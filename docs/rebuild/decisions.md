@@ -3088,3 +3088,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 4:55 PM: Herd phone test merged into design6 (8663cff4): GitHub green, merge-check ALL PASSED. Tools-fixes gate next (chain-final).
 - 5:35 PM: Tools fixes merged into design6 (ca97d056) via gate. Main merge waiting for GitHub on ca97d056. Hourly 5:35 PM: disk 12 GB, Game Plan v148.
 - 6:10 PM: chain-final.sh stopped at its 2-hour background limit while merge-check main was running (design6 GitHub had been green). Restarted main-merge.sh alone.
+- 6:34 PM: Final main merge: design6 ca97d056 (all of today's fixes) into main; no conflicts; merge-check ALL PASSED (0 FAIL); pushed main 7f9699d4..c4195282. NastyPlot build waits for its GitHub run.
