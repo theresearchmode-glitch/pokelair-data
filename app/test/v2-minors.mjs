@@ -1735,6 +1735,24 @@ if (part('main2')) {
       return {bad, sw: document.documentElement.scrollWidth, vw: innerWidth}; });
     ok(!f.bad.length && f.sw <= f.vw, `Stampede six: at ${w} every name and item stays in its spot at 13px or more, no sideways scroll (${f.bad.slice(0, 3).join('; ') || 'all in'}; ${f.sw}/${f.vw})`); }
   await q.close(); }
+/* the herd behind band 2 (Kip L6, Nov 28): the band clips part of the tilted grid, so on a phone (390, isMobile) and a tablet (768) a sprite
+   file may only be fetched when a tile that shows it is visible (its box meets the band), at most 2 spare. Measured Nov 28: 96 tiles of 48
+   Pokémon twice; at 390 78 tiles are visible and they show all 48, so the 48 files fetched are the least that draws the herd as it looks.
+   At 390 the visible tiles also still cover the band: they span at least 80% of its height or 1700px (whichever is less; a fresh visitor's
+   band, with "New here?", runs past 2500px and the 96 tiles span about 1900px of it, ending under the plan board) with no bare line inside
+   that span (sample points every 24px, each within 12px of a visible tile). Fails if the herd draws more Pokémon than the band shows, or shrinks. */
+for (const [w, h] of [[390, 844], [768, 1024]]) { const c = await b.newContext({viewport: {width: w, height: h}, isMobile: true, hasTouch: true, deviceScaleFactor: 2}), q = await c.newPage(), req = [];
+  q.on('request', r => req.push(r.url())); await q.goto('file://' + PAGE + '#home'); await q.waitForTimeout(2500);
+  await q.evaluate(() => { const s = document.querySelector('#main .sds'); if (s) s.scrollIntoView({block: 'center'}); }); await q.waitForTimeout(1500);
+  const r = await q.evaluate(() => { const s = document.querySelector('#main .sds'), hd = s && s.querySelector('.sds-herd'); if (!hd) return {none: true}; const R = s.getBoundingClientRect();
+    const T = [...hd.children].map(t => ({r: t.getBoundingClientRect(), im: t.querySelector('img')})).filter(t => t.im && getComputedStyle(t.im).display !== 'none');
+    const vis = T.filter(({r}) => r.width && r.right > R.left && r.left < R.right && r.bottom > R.top && r.top < R.bottom), urls = i => [i.currentSrc, i.src, ...(i.getAttribute('srcset') || '').split(',').map(x => x.trim().split(' ')[0]).filter(Boolean).map(u => new URL(u, location.href).href)].filter(Boolean);
+    const all = new Set(T.flatMap(t => urls(t.im))), seen = new Set(vis.flatMap(t => urls(t.im))); const top = Math.max(R.top, Math.min(...vis.map(t => t.r.top))), bot = Math.min(R.bottom, Math.max(...vis.map(t => t.r.bottom))); let gap = 0;
+    for (let y = R.top + 2; y < R.bottom - 2; y += 24) { if (y < top || y > bot) continue; let hit = false; for (let x = R.left + 2; x < R.right - 2 && !hit; x += 24) hit = vis.some(({r}) => x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 12 && y <= r.bottom + 12); if (!hit) gap++; }
+    return {tiles: T.length, vis: vis.length, all: [...all], seen: [...seen], span: Math.round(bot - top), H: Math.round(R.height), gap}; });
+  await c.close(); if (r.none) { ok(false, `Stampede six herd (${w}): no herd behind the band`); continue; }
+  const all = new Set(r.all), seen = new Set(r.seen), got = [...new Set(req.filter(u => all.has(u)))], extra = got.filter(u => !seen.has(u)), cover = w > 400 || (r.span >= Math.min(r.H * .8, 1700) && !r.gap);
+  ok(r.tiles >= 48 && got.length >= 12 && got.length <= r.vis + 2 && extra.length <= 2 && cover, `Stampede six herd (${w}): ${got.length} sprite files fetched for ${r.vis} visible tiles of ${r.tiles}, ${extra.length} only for clipped tiles (at most 2)${w > 400 ? '' : `; the visible tiles span ${r.span}px of the ${r.H}px band (at least ${Math.round(Math.min(r.H * .8, 1700))}) with ${r.gap} bare lines inside`}`); }
 /* Home, The Stampede, band 4 "The post is in." (Nov 18; stampede-post.js, css/sd-post.css): the Post Room's and the Dispatch's own pieces
    with live POST data, empty states, the Pelipper clear of every word, widths, sizes, taps, contrast. Each check fails on the placeholder band. */
 { const q = await b.newPage({viewport: {width: 1440, height: 900}}); await q.addInitScript(() => { window.__PL_TEST = 1; });
