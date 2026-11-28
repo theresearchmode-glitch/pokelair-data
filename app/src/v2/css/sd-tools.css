@@ -115,7 +115,8 @@
 .sdt-D .sdt-ml a i{margin-right:0;color:var(--sd-rd-nasty-tx)}
 
 /* desktop (1380+): one grid of seven columns (three, a gutter, three) so both families' rows line up exactly */
-@media (min-width:1380px){.sdt-D .sdt-fams{grid-template-columns:repeat(3,minmax(0,1fr)) var(--s2) repeat(3,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:1fr;gap:var(--s8) var(--s4)}
+/* Nov 28: rows 20px apart at 1380+ (was 32), so Home stays within Sim's 4.5 screens at 1440 (main measured 4.508) */
+@media (min-width:1380px){.sdt-D .sdt-fams{grid-template-columns:repeat(3,minmax(0,1fr)) var(--s2) repeat(3,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:1fr;gap:var(--s5) var(--s4)}
   .sdt-D .sdt-fam,.sdt-D .sdt-six{display:contents}
   .sdt-D .sdt-fam[data-fam="nasty"] .sdt-fh{grid-area:1/1/2/4}.sdt-D .sdt-fam[data-fam="plot"] .sdt-fh{grid-area:1/5/2/8}.sdt-D .sdt-fh{margin:0}
   .sdt-D .sdt-six>.sdt-tile:nth-child(-n+3){grid-row:2}.sdt-D .sdt-six>.sdt-tile:nth-child(n+4){grid-row:3}
