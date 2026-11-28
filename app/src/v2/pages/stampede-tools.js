@@ -91,7 +91,7 @@ V2.sdtModel = () => { const E = V2.esc, X = V2.sdtData(), R = X.rows, num = n =>
     art: K ? `${mon(K.ns[0], 'in the top pair')}<b class="u sdt-plus" aria-hidden="true">+</b>${mon(K.ns[1], 'in the top pair')}` : ''};
   // Archetypes: the two biggest styles, each with its first key Pokémon
   const A = X.arch; T.arch = {name: 'Archetypes', fam: 'plot', line: A.length >= 2 ? `${E(A[0].name)}, ${E(A[1].name)} and more.` : 'The ways teams win right now.',
-    art: A.map(a => `<span class="sdt-wxi">${a.mon ? art(a.mon.n) : ''}<span class="sdt-chip" style="--ty:var(--ty-${a.ty})">${E(a.name)}</span></span>`).join('')};
+    art: A.filter(a => a.mon).map(a => `<span class="sdt-wxi">${a.mon ? art(a.mon.n) : ''}<span class="sdt-chip" style="--ty:var(--ty-${a.ty})">${E(a.name)}</span></span>`).join('')};
   // Popular Sets: the top rated without a Mega stone and its most held item
   const S2 = X.set; T.sets = {name: 'Popular Sets', fam: 'plot', line: S2 ? `${nm(S2.x.n)}'s most held item: ${E(S2.item)}.` : 'The items and moves top players run.', art: S2 ? mon(S2.x.n, 'most held item ' + S2.item) : ''};
   // Events and How We Calculate: their counts, as those pages say them
@@ -116,8 +116,10 @@ V2.sdtMoreList = (more, cls) => { const E = V2.esc; return `<ul class="${cls}">$
 V2.SDT_LOOK = 'D';
 V2.sdtSlip = (t, cls) => { const E = V2.esc;
   const rl = t.rows && t.rows.length ? `<ul class="sdt-rl">${t.rows.map(([a, b]) => `<li><span>${a}</span><b class="u">${b}</b></li>`).join('')}</ul><span class="sdt-stub" aria-hidden="true"><i></i><i></i><i></i></span>` : '';
-  const nx = t.next ? `<p class="sdt-nx"><small>Next event</small><b class="u">${t.next.when}</b><span>${t.next.short}</span></p><span class="sdt-stub" aria-hidden="true"><b class="u">${t.next.when.replace(' ', '<br>')}</b></span>` : '';
-  const pic = t.art || rl || nx ? `<div class="sdt-pic">${t.art || rl || nx}</div>` : '';
+  const nx = t.next ? `<p class="sdt-nx"><small>Next event</small><b class="u">${t.next.when}</b><span>${t.next.short}</span></p><span class="sdt-stub" aria-hidden="true">${/ – /.test(t.next.when) ? `<b class="u x2">${t.next.when.split(' – ').join('<br>')}</b>` /* across two months: "Nov 30" over "Dec 1" (Nov 28: "30 – Dec 1" ran into the words) */ : `<b class="u">${t.next.when.replace(' ', '<br>')}</b>`}</span>` : '';
+  /* no data for its picture (no latest winner, no archetype counts, no calendar yet; HH, Nov 28: empty picture spots at 768): a little
+     printed receipt in the family colour, as How We Calculate's stub, so no slip has an empty spot at any width */
+  const pic = `<div class="sdt-pic">${t.art || rl || nx || '<span class="sdt-stub sdt-stub0" aria-hidden="true"><i></i><i></i><i></i></span>'}</div>`;
   const fig = t.num ? `<p class="sdt-fig"><b class="u${t.numCls || ''}">${t.num}</b><small>${t.unit}</small></p>` : '';
   const bar = t.bar ? `<p class="sdt-bar" role="img" aria-label="${t.say}"><i class="left" style="width:${(100 - t.bar.hi).toFixed(1)}%"></i><i class="roll" style="width:${(t.bar.hi - t.bar.lo).toFixed(1)}%"></i></p>` : '';
   return `<article class="sdt-tile ${cls}" data-fam="${t.fam}"><h4 class="u sdt-t"><a class="sdt-go" href="#${V2.SDT_GO[t.name]}" data-sdtool="${E(t.name)}"${t.name === 'Winning Cores' ? ' data-hmcores' : ''}>${E(t.name)}</a></h4>
@@ -133,5 +135,14 @@ V2.sdTools = () => { const {T, X, more} = V2.sdtModel(), num = n => homeNum(n);
 V2.sdtFit = () => { document.querySelectorAll('.sdt .sdt-mn').forEach(b => { b.style.fontStretch = ''; b.style.hyphens = ''; if (!b.getClientRects().length) return;
   const box = b.parentElement.getBoundingClientRect(), over = () => { const rg = document.createRange(); rg.selectNodeContents(b); return [...rg.getClientRects()].some(r => r.width && (r.left < box.left - 0.5 || r.right > box.right + 0.5)); };
   for (const st of ['88%', '75%']) { if (!over()) return; b.style.fontStretch = st; } if (over()) b.style.hyphens = 'auto'; }); };
-V2.sdToolsAfter = () => { V2.sdtFit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (V2.route() === 'home') V2.sdtFit(); }); };
-addEventListener('resize', () => { if (V2.route && V2.route() === 'home') requestAnimationFrame(V2.sdtFit); });
+/* Events' next event name (1380+, where it prints): two lines at most, whole words. A long name steps to 13px; if it still needs a third
+   line, it ends at the last whole word that fits (no ellipsis; the Events page has the full name). Short names (V2.evShort) are untouched */
+V2.sdtNxFit = () => { document.querySelectorAll('.sdt .sdt-nx b').forEach(d => { d.classList.remove('sm', 'xs'); if (!d.getClientRects().length) return; /* its dates on one line: a range across two
+    months ("Nov 30 – Dec 1") steps to 17px, then 15px, to stay inside the slip */
+    const over = () => { const rg = document.createRange(); rg.selectNodeContents(d); return rg.getBoundingClientRect().width > d.getBoundingClientRect().width + 0.5; };
+    if (over()) d.classList.add('sm'); if (over()) { d.classList.remove('sm'); d.classList.add('xs'); } });
+  document.querySelectorAll('.sdt .sdt-nx span').forEach(s => { const full = s.dataset.full || (s.dataset.full = s.textContent); s.textContent = full; s.classList.remove('sm');
+  if (!s.getClientRects().length) return; const two = () => s.getBoundingClientRect().height <= 2 * parseFloat(getComputedStyle(s).lineHeight) + 1;
+  if (two()) return; s.classList.add('sm'); const w = full.split(' '); while (w.length > 1 && !two()) { w.pop(); while (w.length > 1 && /^(of|the|and|&|[-–—,:])$/i.test(w[w.length - 1])) w.pop(); s.textContent = w.join(' ').replace(/[,:]$/, ''); } }); };
+V2.sdToolsAfter = () => { V2.sdtFit(); V2.sdtNxFit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (V2.route() === 'home') { V2.sdtFit(); V2.sdtNxFit(); } }); };
+addEventListener('resize', () => { if (V2.route && V2.route() === 'home') requestAnimationFrame(() => { V2.sdtFit(); V2.sdtNxFit(); }); });

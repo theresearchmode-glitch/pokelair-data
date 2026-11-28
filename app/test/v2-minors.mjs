@@ -19,6 +19,7 @@
 //   MT390-1 (Nov 26): My Team at 390 with no optional swap is at most 4.35 screens, its links in one row (ONLY=MT390 runs it alone)
 //   MD-1, MD-2 (Nov 26): documents with no producer (singles, status) never hold the numbers back; a real one still does (ONLY=MD)
 //   SP-1..6 (Nov 26): Spicy picks, an extra on top: off = the normal suggestions as before; on = a labelled group, Apply graded as shown, Search finds it (ONLY=SP)
+//   SDE (Nov 28): Home's tool slips never show an empty picture spot; Events' long next event name and its dates fit (ONLY=SDE runs it alone)
 //   BR-C1..C7 (Nov 18): behaviour review: the Apply and Remove holds end on any scroll they didn't make and on leaving My Team,
 //              redraws at 1100-1439 don't move My Team, keyboard Apply keeps the focus (ONLY=BR runs these alone)
 // Exit 1 on any failure.   PAGE=app/dist/v2.html node app/test/v2-minors.mjs   (a --v2 --preview-data build)
@@ -383,6 +384,41 @@ const SP = async () => {
     ok(!pb.length, `SP-7 (Job P): the longest Spicy label's slanted pill stays inside its card at 360, 375, 390 and 430, wrapped or not (${pb.length ? pb.join(' | ') : (pb.ok || []).join(' | ')})`); }
   await c.close(); };
 if (process.env.ONLY === 'SP') { await SP(); await b.close(); console.log(`v2-minors:${fails.length ? fails.length + ' failed' : 'all passed'}`); process.exit(fails.length ? 1 : 0); }
+/* Stampede tools, no empty picture spot (HH, Nov 28: at 768 Archetypes, Events and Winning Teams showed an empty picture spot when their
+   data was missing: no latest winner, no archetype counts, no calendar). Every slip shows a real picture or its stub at 768, 1100 and 1440,
+   with today's data, with a next event across two months (its date stub) and with that data taken away (and with archetypes that have no
+   key Pokémon). And Events' next event (1380+): a 60-character name stays within two lines, inside its picture, cut only between whole
+   words, and its dates across two months stay inside the slip, at 1380, 1440 and 2560. Both failed on the build before the fix. */
+const SDE = async () => { const q = await b.newPage({viewport: {width: 768, height: 1000}}); await q.addInitScript(() => { window.__PL_TEST = 1; }); await q.goto('file://' + PAGE + '#home'); await q.waitForTimeout(2500);
+  const pics = () => q.evaluate(() => { const R = e => e.getBoundingClientRect(), bad = [];
+    for (const t of [...document.querySelectorAll('#main .sdt .sdt-tile')].filter(e => e.getClientRects().length)) { const k = (t.className.match(/sdt-(?!tile)([a-z]+)/) || [])[1], p = t.querySelector('.sdt-pic');
+      if (!p || !p.getClientRects().length || R(p).width < 40 || R(p).height < 40) { bad.push(k + ': no picture'); continue; } const P = R(p);
+      /* something drawn: a sprite, a filled shape (type tag, stub) or printed words, 16 x 12px or more, inside the picture */
+      const drawn = [...p.querySelectorAll('*')].filter(e => { const r = R(e), cs = getComputedStyle(e); if (!e.getClientRects().length || r.width < 16 || r.height < 12 || cs.visibility !== 'visible' || +cs.opacity === 0) return false;
+        if (r.left < P.left - 6 || r.right > P.right + 6 || r.top < P.top - 1 || r.bottom > P.bottom + 1) return false; /* 6px: half the gap to the words (the slanted date stub, "Nov 28–29", is 61px in a 56px picture) */
+        return e.matches('.np-mon .st, img') || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) || getComputedStyle(e, '::before').content !== 'none' && getComputedStyle(e, '::before').backgroundColor !== 'rgba(0, 0, 0, 0)' || [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); });
+      if (!drawn.length) bad.push(k + ': empty picture'); }
+    return bad; });
+  const gone = `(() => { const f = V2.sdtData; V2.sdtData = () => { const o = f(); return Object.assign({}, o, {D: Object.assign({}, o.D, {champ: null}), arch: (o.arch || []).map(a => Object.assign({}, a, {mon: null})), next: null}); }; V2.redraw(); })()`;
+  const x2 = `(() => { const f = V2.dpNext; V2.dpNext = () => { const a = f().slice(); a[0] = Object.assign({}, a[0] || {n: 'Test Regional', t: 'regional', city: ''}, {s: '2026-11-30', e: '2026-12-01'}); return a; }; V2._sdt = {}; V2.redraw(); })()`; /* dates across two months */
+  const emp = []; for (const [st, code] of [['today', ''], ['across two months', x2], ['no data', gone]]) { if (code) { await q.evaluate(c => window.__ev(c), code); await q.waitForTimeout(500); }
+    for (const w of [768, 1100, 1440]) { await q.setViewportSize({width: w, height: 1000}); await q.waitForTimeout(400); const bad = await pics(); if (bad.length) emp.push(`${st} ${w}: ${bad.join(', ')}`); } }
+  ok(!emp.length, `Stampede tools (HH, Nov 28): every slip shows a real picture or its stub (no empty picture spot) at 768, 1100 and 1440, with today's data, with the next event across two months (its date stub) and with the winner, archetypes and calendar missing${emp.length ? ': ' + emp.join(' | ') : ''}`);
+  await q.reload(); await q.waitForTimeout(2500); /* a reload (goto to the same #home is only a hash change: the data stays taken away) */
+  const LONG = 'Pokémon VGC North America International Championships Finals'; /* 60 characters */
+  await q.evaluate(n => window.__ev(`(() => { const f = V2.dpNext; V2.dpNext = () => { const a = f().slice(); a[0] = Object.assign({}, a[0] || {s: CAL.today(), e: CAL.today(), t: 'regional', city: ''}, {n: ${JSON.stringify(n)}, s: '2026-11-30', e: '2026-12-01'}); return a; }; V2._sdt = {}; V2.redraw(); })()`), LONG); await q.waitForTimeout(500); /* and across two months: the longest dates */
+  const lng = []; for (const w of [1380, 1440, 2560]) { await q.setViewportSize({width: w, height: 1000}); await q.waitForTimeout(400); await q.evaluate(() => document.fonts.ready.then(() => 1)); await q.waitForTimeout(200);
+    const r = await q.evaluate(full => { const R = e => e.getBoundingClientRect(), ev = document.querySelector('#main .sdt .sdt-events'), s = ev && ev.querySelector('.sdt-nx span'); if (!s || !s.getClientRects().length) return 'no next event name';
+      const t = s.textContent, S = R(s), P = R(ev.querySelector('.sdt-pic')), T = R(ev), lh = parseFloat(getComputedStyle(s).lineHeight), out = [];
+      if (S.height > 2 * lh + 1) out.push(`${Math.round(S.height / lh)} lines`); if (parseFloat(getComputedStyle(s).fontSize) < 13) out.push('under 13px');
+      if (!t.trim() || !full.startsWith(t) || (t !== full && full[t.length] !== ' ')) out.push(`not cut between whole words: "${t}"`);
+      if (R(ev.querySelector('.sdt-nx')).top < P.top - 1 || S.bottom > P.bottom + 1 || S.right > T.right - 1) out.push('outside its picture');
+      const d = ev.querySelector('.sdt-nx b'), rg = document.createRange(); rg.selectNodeContents(d); const D = rg.getBoundingClientRect(); if (D.right > P.right + 1 || D.left < P.left - 1 || parseFloat(getComputedStyle(d).fontSize) < 15) out.push(`dates "${d.textContent}" out of the slip or under 15px`);
+      const hs = [...document.querySelectorAll('#main .sdt .sdt-tile')].filter(x => Math.abs(R(x).top - T.top) < 2).map(x => Math.round(R(x).height)); if (new Set(hs).size > 1) out.push('row heights ' + hs.join('/'));
+      return out.length ? out.join(', ') + ` ("${t}")` : ''; }, LONG); if (r) lng.push(w + ': ' + r); }
+  ok(!lng.length, `Stampede tools (HH, Nov 28): Events' next event name, 60 characters long, stays within two lines inside its picture, cut only between whole words, 13px or more, row heights even, and its dates across two months stay inside it, at 1380, 1440 and 2560${lng.length ? ': ' + lng.join(' | ') : ''}`);
+  await q.close(); }; /* SDE */
+if (process.env.ONLY === 'SDE') { await SDE(); await b.close(); console.log(`v2-minors:${fails.length ? fails.length + ' failed' : 'all passed'}`); process.exit(fails.length ? 1 : 0); }
 
 const TP3 = async () => { /* TP3-1 (small touches pass 3, Nov 26): a long event name is cut at a whole word. evShort cut every name over 28 letters at
   letter 27, so Test Run's rows read "Buenos Aires Special Champi…" (and 13 more names mid-word, in the rows' screen-reader labels too, and in
@@ -1311,7 +1347,7 @@ for (const [nm, T] of [['next suggestion', ['Flapple', 'Pikachu', 'Garchomp', 'I
        (V2.dpNext, the Events page's upcoming list) with its dates; How We Calculate's receipt lines are the rated count and the events count */
     const ev = s.querySelector('.sdt-events'), hw = s.querySelector('.sdt-method'), nx = V2.dpNext()[0];
     const big = [txt(ev && ev.querySelector('.sdt-fig b')), txt(hw && hw.querySelector('.sdt-fig b'))].map(t => t.replace(/,/g, ''));
-    const nxt = {shown: txt(ev && ev.querySelector('.sdt-nx span')), when: txt(ev && ev.querySelector('.sdt-nx b')), want: nx ? V2.evShort(nx) : '', wantWhen: nx ? CAL.range(nx) : ''};
+    const nxs = ev && ev.querySelector('.sdt-nx span'), nxt = {shown: nxs && nxs.dataset.full || txt(nxs) /* the name it prints from (a long one is fitted to two lines, checked below) */, when: txt(ev && ev.querySelector('.sdt-nx b')), want: nx ? V2.evShort(nx) : '', wantWhen: nx ? CAL.range(nx) : ''};
     const rl = hw ? [...hw.querySelectorAll('.sdt-rl li')].map(li => txt(li.querySelector('span')) + '=' + txt(li.querySelector('b')).replace(/,/g, '')) : [];
     const nums = big.join('/') === META.events.events.length + '/' + RES.teams && (nx ? nxt.shown === nxt.want && nxt.when === nxt.wantWhen : !ev.querySelector('.sdt-nx'))
       && rl.join('|') === 'Pokémon rated=' + V2.ratedRows().length + '|events tracked=' + META.events.events.length;
@@ -1350,6 +1386,7 @@ for (const [nm, T] of [['next suggestion', ['Flapple', 'Pikachu', 'Garchomp', 'I
       return out.length ? out.join(', ') : 'ok'; })); }
   ok(lay.every(x => / ok$/.test(x)), `Stampede tools: at 320 / 390 / 820 / 1100 / 1440 (day and night) no sideways scroll, no text under 13px or out of its spot, every row of slips full and even (Sim, Nov 28: option D) (${lay.join(' | ')})`);
   await q.evaluate(() => { try { localStorage.removeItem('np2.theme'); } catch (e) {} }); await q.close(); }
+await SDE(); /* Stampede tools, no empty picture spot and Events' long names (HH, Nov 28), defined above; ONLY=SDE runs it alone */
 /* Stampede tile fixes (polish sweep Nov 18 night, defects 2-5; docs/rebuild/audits/polish-sweep-nov18-night.md). Each failed on the build before. */
 { const q = await b.newPage({viewport: {width: 1440, height: 900}}); await q.addInitScript(() => { window.__PL_TEST = 1; }); await q.goto('file://' + PAGE + '#home'); await q.waitForTimeout(2500);
   const bt = [], tr = [], dc = [], bars = [], tags = [];
