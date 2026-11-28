@@ -28,10 +28,10 @@ jobs:
     steps:
       - name: Install wrangler (no key in this step)
         run: npm i --no-save --no-package-lock --prefix "$RUNNER_TEMP/wr" wrangler@4.45.0 && echo "WR=$RUNNER_TEMP/wr/node_modules/.bin/wrangler" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ inputs.ref }}
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
       - name: Build the site folder (exactly as deploy.yml does)
@@ -59,6 +59,8 @@ jobs:
           test -n "$url" || { echo "::error::no workers.dev address in the deploy output (is the account's workers.dev subdomain set up?)"; exit 1; }
           echo "PRACTICE=$url" >> "$GITHUB_ENV"; echo "### Practice copy: $url" >> "$GITHUB_STEP_SUMMARY"
       - name: Smoke checks (the same as deploy.yml, against the practice copy)
+        env:
+          CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
         run: |
           sleep 20; bad=0
           chk() { got=$(curl -s -o /tmp/body -w '%{http_code}' "$PRACTICE$1"); if [ "$got" != "$2" ] || ! grep -q -- "$3" /tmp/body; then echo "::error::$1 answered $got (want $2 with '$3')"; bad=1; else echo "ok $1 $got"; fi; }
@@ -66,7 +68,7 @@ jobs:
           chk /pokemon/garchomp 200 'Garchomp in Pokémon Champions'
           chk /data/model.json 200 '{'
           chk /this-page-does-not-exist 404 'noindex'
-          if [ -n "${{ vars.CF_ANALYTICS_TOKEN }}" ]; then curl -s "$PRACTICE/" | grep -q 'cloudflareinsights.com/beacon.min.js' && echo 'ok analytics snippet' || { echo '::error::analytics snippet missing'; bad=1; }; fi
+          if [ -n "$CF_ANALYTICS_TOKEN" ]; then curl -s "$PRACTICE/" | grep -q 'cloudflareinsights.com/beacon.min.js' && echo 'ok analytics snippet' || { echo '::error::analytics snippet missing'; bad=1; }; fi
           code=$(curl -s -o /dev/null -w '%{http_code}' "$PRACTICE/v2.js.map"); [ "$code" = 404 ] && echo "ok no source map" || { echo "::error::source map is public ($code)"; bad=1; }
           curl -sI "$PRACTICE/" | grep -i 'x-robots-tag' || { echo "::error::practice copy answers without noindex"; bad=1; }
           for p in /meta /team /build /pokemon /sitemap.xml /robots.txt; do code=$(curl -s -o /dev/null -w '%{http_code}' "$PRACTICE$p"); echo "$p $code"; [ "$code" = 200 ] || bad=1; done

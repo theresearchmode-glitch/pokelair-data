@@ -11,6 +11,8 @@ on:
     workflows: ["Update Limitless data", "Weekly settings re-check", "Monthly accuracy check"]
     types: [completed]
     branches: [main]
+permissions:
+  contents: read
 # Changes land as a few commits in a row; only the newest one is tested. An older run still going is cancelled
 # (cancelled runs send no failure email), so a half-uploaded change can't trigger a false alarm.
 concurrency:
@@ -33,8 +35,8 @@ jobs:
     steps:
       - name: Wait for the rest of a multi-commit change
         run: sleep 120
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
       - run: npm ci && npx playwright install --with-deps chromium
@@ -62,8 +64,8 @@ jobs:
     steps:
       - name: Wait for the rest of a multi-commit change
         run: sleep 120
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
       # Playwright 1.63 (WebKit 26.6, close to current iPhones) for this job only: the pinned 1.49.1 brings WebKit 18.2, whose Linux
@@ -90,14 +92,14 @@ jobs:
     steps:
       - name: Wait for the rest of a multi-commit change
         run: sleep 120
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
           TEST_DATA: 0c992f6977bc1cecc4e03eb269969a82b99681cf
         run: |
           git fetch --depth=1 origin $TEST_DATA
           git checkout $TEST_DATA -- out/
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
       - run: npm ci && npx playwright install --with-deps chromium
@@ -118,7 +120,7 @@ jobs:
     steps:
       - name: Wait for the rest of a multi-commit change
         run: sleep 120
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
           TEST_DATA: 0c992f6977bc1cecc4e03eb269969a82b99681cf
@@ -126,7 +128,7 @@ jobs:
           git fetch --depth=1 origin $TEST_DATA
           git checkout $TEST_DATA -- out/
           echo "code tests run on the out/ data of ${TEST_DATA:0:7}"
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
       - run: npm ci && npx playwright install --with-deps chromium
@@ -235,7 +237,7 @@ jobs:
       # Strength Score invariants (job 18: NaN/empty-monSd guards, rounded band edge, Item Clause + duplicate-species illegality, non-finite threat weights)
       - run: node experiments/strength-invariants.mjs
         if: ${{ !cancelled() }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: page
           path: app/dist/page.html
@@ -250,14 +252,14 @@ jobs:
     steps:
       - name: Wait for the rest of a multi-commit change
         run: sleep 120
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
           TEST_DATA: 0c992f6977bc1cecc4e03eb269969a82b99681cf
         run: |
           git fetch --depth=1 origin $TEST_DATA
           git checkout $TEST_DATA -- out/
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
       - run: npm ci && npx playwright install --with-deps chromium
@@ -365,14 +367,14 @@ jobs:
     steps:
       - name: Wait for the rest of a multi-commit change
         run: sleep 120
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
           TEST_DATA: 0c992f6977bc1cecc4e03eb269969a82b99681cf
         run: |
           git fetch --depth=1 origin $TEST_DATA
           git checkout $TEST_DATA -- out/
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
       - run: npm ci && npx playwright install --with-deps chromium
@@ -543,14 +545,14 @@ jobs:
     steps:
       - name: Wait for the rest of a multi-commit change
         run: sleep 120
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
           TEST_DATA: 0c992f6977bc1cecc4e03eb269969a82b99681cf
         run: |
           git fetch --depth=1 origin $TEST_DATA
           git checkout $TEST_DATA -- out/
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
       - run: npm ci && npx playwright install --with-deps chromium
@@ -568,8 +570,8 @@ jobs:
     steps:
       - name: Wait for the rest of a multi-commit change
         run: sleep 120
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
       - run: npm ci && npx playwright install --with-deps chromium
@@ -607,8 +609,8 @@ jobs:
       contents: read
       issues: write
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.49.1 @smogon/calc@0.12.0 @pkmn/dex@0.10.11 github:smogon/pokemon-showdown#1242c1e2d9763ba5b85d33f13aecb89bae19ae3d && npx playwright install --with-deps chromium
@@ -627,7 +629,7 @@ jobs:
         # main only (Nov 27): runs on claude/design6 and helper branches carry their own out/, so they opened and closed this issue
         # in turn (5 issues and emails to Sim on Nov 27, two from branch runs). Branch runs still print the audit in the log.
         if: always() && github.ref == 'refs/heads/main'
-        uses: actions/github-script@v8
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           REPORT: ${{ runner.temp }}/audits.md
           BAD: ${{ steps.audits.outputs.bad }}
@@ -657,8 +659,8 @@ jobs:
     steps:
       - name: Wait for the rest of a multi-commit change
         run: sleep 120
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
       - run: npm ci && npx playwright install --with-deps chromium
