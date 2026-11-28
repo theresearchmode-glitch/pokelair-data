@@ -3074,3 +3074,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 2:36 PM: Container restarted at about 2:35 PM; the NastyPlot build watcher was lost and restarted (scratch folder, browsers and worktrees survived).
 - 2:39 PM: Hourly check 2:40 PM: disk 8.0 GB, Game Plan v145, main job live-build.sh waiting for GitHub on main 7f9699d4.
 - 2:51 PM: Sim: fix small issues 1 (empty tile pictures at tablet width), 2 (long event names wrap on desktop), 6 (herd loads hidden pictures on phones); 7 and 8 (workflow permissions, pin actions) as a Dos prompt for his PC.
+- 3:00 PM: Sim: up to 3 helpers to finish today (was 2 at 2:53 PM; was 1). Running: helper 1 (tools D empty pictures + event-name fit, alt/small-fixes-nov28), helper 2 (herd phone pictures, alt/herd-phone), helper 3 (audit guide for Sim's human coder, scratch only). Dos prompt for workflow hardening sent to Sim.
