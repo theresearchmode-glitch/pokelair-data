@@ -3072,3 +3072,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 2:00 PM: Main merge-check passed (4e22f915) but origin/main moved meanwhile: 87cebcc3 'Limitless data 2026-11-28' (GitHub's delayed daily schedule fired after my 7:27 AM run). Not pushing a stale merge (pre-push stamp rule): re-running main-merge.sh on the new main.
 - 2:22 PM: Main re-merge on 87cebcc3: no conflicts, merge-check ALL PASSED (0 FAIL); pushed main 87cebcc3..7f9699d4. NastyPlot build waits for its GitHub run.
 - 2:36 PM: Container restarted at about 2:35 PM; the NastyPlot build watcher was lost and restarted (scratch folder, browsers and worktrees survived).
+- 2:39 PM: Hourly check 2:40 PM: disk 8.0 GB, Game Plan v145, main job live-build.sh waiting for GitHub on main 7f9699d4.
