@@ -3087,3 +3087,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 4:35 PM: Hourly check 4:35 PM: disk 12 GB, Game Plan v147, no helpers running, main job chain-final.sh.
 - 4:55 PM: Herd phone test merged into design6 (8663cff4): GitHub green, merge-check ALL PASSED. Tools-fixes gate next (chain-final).
 - 5:35 PM: Tools fixes merged into design6 (ca97d056) via gate. Main merge waiting for GitHub on ca97d056. Hourly 5:35 PM: disk 12 GB, Game Plan v148.
+- 6:10 PM: chain-final.sh stopped at its 2-hour background limit while merge-check main was running (design6 GitHub had been green). Restarted main-merge.sh alone.
