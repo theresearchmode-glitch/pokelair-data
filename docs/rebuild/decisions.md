@@ -3068,3 +3068,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 11:36 AM: Hourly check 11:36 AM: disk 8.1 GB, Game Plan v142, main job live-build.sh waiting for GitHub green on main e8644e46.
 - 12:02 PM: Main e8644e46 GitHub run 46164366141: one failure, v2-minors main2 F3-2: Home 4.508 screens at 1440 (cap 4.5); every other job green. HH design authority: tools D rows 20px apart at 1380+ (was 32): local measure on main's content 4.49 with 24px less... (checked at 24px: s6 gave 4.49; chose s5 = 12px more margin). Branch alt/d-rowgap a096dc26; chain: gate -> main-merge. Live branch not moved (Promote only after green), NastyPlot not updated yet.
 - 12:35 PM: Hourly check 12:35 PM: disk 8.1 GB, Game Plan v143, main job chain-rg.sh (gate waiting for GitHub on a096dc26).
+- 1:35 PM: Row-gap fix merged into design6 (31c664e1) via gate. Hourly 1:36 PM: disk 8.1 GB, Game Plan v144; main-merge waiting for GitHub on 31c664e1.
