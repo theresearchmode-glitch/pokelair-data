@@ -1,6 +1,6 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 3:13 PM (3:13:09)  date: Sat Nov 28, 2026
-NOW: gates: Dos workflow hardening -> design6, then alt/redact-log (personal address out of decisions.md). HELPERS: 1 tools D empty pictures + event-name fit (alt/small-fixes-nov28), 2 herd phone pictures (alt/herd-phone). DONE: main 7f9699d4 green; NastyPlot files built + checked (not published: waits for fixes); audit guide written. NEXT: gate helper branches, main merge, publish NastyPlot, finalize audit guide hash, tell Sim.
+Updated: time: 3:52 PM (3:52:16)  date: Sat Nov 28, 2026
+NOW: Dos workflow hardening MERGED (53b9a4d6); gate alt/redact-log (personal address out of decisions.md). HELPERS: 1 tools D empty pictures + event-name fit (alt/small-fixes-nov28), 2 herd phone pictures (alt/herd-phone). DONE: main 7f9699d4 green; NastyPlot files built + checked (not published: waits for fixes); audit guide written. NEXT: gate helper branches, main merge, publish NastyPlot, finalize audit guide hash, tell Sim.
 NEXT: Kip job 78 fixes (alt/kip78-fixes e465a57a) through the gate (queued, chain-k78.sh).
 NEXT: Sim picks the tools section (A receipts / B plot board / C two colours two jobs; pictures sent). If C: fix empty tile tops, rewrite the old-markup tests, gate.
 HELPER: tools redesign done (3 branches alt/helper-tools-a/b/c); none running.
