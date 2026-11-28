@@ -32,8 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
       - name: Look for Reg M-D and check Limitless
@@ -45,7 +45,7 @@ jobs:
         run: node md-watch.mjs
       - name: Issues
         if: ${{ !inputs.dry && !inputs.fake_found && !inputs.fake_limitless }}   # a faked run never opens a real issue (code review, Nov 24)
-        uses: actions/github-script@v8
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           WATCH_REPORT: ${{ runner.temp }}/watch.json
         with:
