@@ -1,6 +1,6 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 11:36 AM (11:36:15)  date: Sat Nov 28, 2026
-NOW: live-build.sh: waits for GitHub green on main e8644e46 (herd + Kip 78 + tools D + today's data), builds + checks the NastyPlot files; then HH publishes NastyPlot and tells Sim "ready for your audit". DONE: Preview v275 with D; main pushed.
+Updated: time: 12:36 PM (12:36:05)  date: Sat Nov 28, 2026
+NOW: chain-rg.sh: gate alt/d-rowgap (tools D rows 20px apart at 1380+; main failed F3-2 at 4.508 screens) into design6, then main-merge (no push). NEXT: push main; wait green; build + check + publish NastyPlot from main; tell Sim "ready for your audit".
 NEXT: Kip job 78 fixes (alt/kip78-fixes e465a57a) through the gate (queued, chain-k78.sh).
 NEXT: Sim picks the tools section (A receipts / B plot board / C two colours two jobs; pictures sent). If C: fix empty tile tops, rewrite the old-markup tests, gate.
 HELPER: tools redesign done (3 branches alt/helper-tools-a/b/c); none running.
