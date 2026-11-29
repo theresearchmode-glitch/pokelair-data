@@ -2050,9 +2050,9 @@ a.ra-row,a.gs-mon{color:inherit;text-decoration:none} /* the public site's links
 @media (max-width:699.98px){.gs-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s2)}.gs-facts b{font-size:var(--t17)}}
 @media (max-width:699.98px){.gs-facts{align-items:end}}
 /* Odd widths (Sky S11, Nov 29): at 1100-1319 the spotlight column is too narrow for three facts in a line, so Base Speed sat alone
-   on a second row; there they take the phone's three equal columns. Meta's spotlight only: Usage's .us-facts shares
+   on a second row; there they take the phone's three equal columns. Meta's spotlight only (.gs-sinfo; Sets' facts are not in one): Usage's .us-facts shares
    the class (Kip 166) */
-@media (min-width:1100px) and (max-width:1319.98px){.ra-spot .gs-facts:not(.us-facts){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s3);align-items:end}.ra-spot .gs-facts:not(.us-facts) b{font-size:var(--t17)}}
+@media (min-width:1100px) and (max-width:1319.98px){.gs-sinfo .gs-facts:not(.us-facts){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s3);align-items:end}.gs-sinfo .gs-facts:not(.us-facts) b{font-size:var(--t17)}}
 /* audit v199 #14 (Sim chose A, Nov 17, approved mock-up audit-14-hero-stats-390.png): the share reads "Of teams" and, from 360 up,
    every label keeps one line, so the three labels and the three numbers each sit level; under 360 a label may wrap again */
 @media (min-width:360px) and (max-width:599.98px){.gs-facts span{white-space:nowrap}}
