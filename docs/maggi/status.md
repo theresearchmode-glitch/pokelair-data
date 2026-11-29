@@ -114,3 +114,4 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 2026-11-29 12:22:10 AM EST | M52 | started | alt/maggi-m52-night | night theme axe color-contrast + <=1.5:1 scan across 26 routes x 390/1440
 2026-11-29 12:24:42 AM EST | M52 | done | alt/maggi-m52-night 83f41ab7 | 52/52 night sweeps PASS on hh-batch5 e9417e9c: 0 axe color-contrast violations, 0 real <=1.5:1 bugs
 2026-11-29 12:24:42 AM EST | M53 | started | alt/maggi-m53-privacy | privacy sweep across 27 routes (fresh contexts) + feedback form on hh-batch5 e9417e9c
+2026-11-29 12:26:19 AM EST | M53 | done | alt/maggi-m53-privacy 48f3d233 | 27/27 routes PASS on hh-batch5 e9417e9c: 0 cookies, 0 off-host requests, only cc2.seenNew in localStorage, 0 sessionStorage, feedback sends only {text,page,kind}
