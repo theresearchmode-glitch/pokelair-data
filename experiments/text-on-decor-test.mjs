@@ -40,7 +40,7 @@ try {
       const wb = await p.evaluate(() => { const el = document.querySelector('.pty2 .mtf-sum .is-w'); if (!el) return null; let a = el, bg = null; while (a) { const c = getComputedStyle(a).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(c)) { bg = c; break; } a = a.parentElement; }
         const rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number), L = c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }, lum = q => .2126 * L(q[0]) + .7152 * L(q[1]) + .0722 * L(q[2]);
         const x = lum(rgb(getComputedStyle(el).color)), y = lum(rgb(bg)); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); });
-      ok(wb == null || wb >= 4.5, `${w} ${th}: My Team set card word buttons read at 4.5:1+ (${wb == null ? 'none shown' : wb.toFixed(2) + ':1'})`); }
+      ok(wb != null && wb >= 4.5, `${w} ${th}: My Team set card word buttons read at 4.5:1+ (${wb == null ? 'NOT FOUND: the check could not run' : wb.toFixed(2) + ':1'})`); } /* Maggi M35: a missing card must fail, not pass */
     await p.close(); }
 } finally { await b.close(); }
 console.log(bad ? `text-on-decor-test: ${bad} failed` : 'text-on-decor-test: all passed'); process.exit(bad ? 1 : 0);

@@ -27,7 +27,7 @@ V2.f3Data = () => {
     if (six) { let ms = six.map((m, i) => memberOf({n: m.p.n, a: m.ab || null, it: m.it ? {[S.format]: m.it} : null}, i)).filter(Boolean);
       let G = null; try { const RD = prepOf(ms); G = RD ? CH.gradeOf(RD, proChecks(ms, true), ms) : null; } catch (e) { G = null; }
       const evReg = (String(ev.name).match(/\(Reg ([A-Z]-[A-Z])\)/) || [])[1] || reg;
-      v = {reg: cur, ev, old: !!(evReg && cur && evReg !== cur), evReg, G, rows: ms.map(m => ({p: m.p, n: m.p.n, d: V2.disp(m.p.n), item: m.heldItem || m.item || '', t: V2.f3Ty(m.p.t[0]), t2: m.p.t[1] ? V2.f3Ty(m.p.t[1]) : '', r: V2.f3Rate(m.p.n)}))}; }
+      v = {reg: cur, ev, old: !!(evReg && cur && evReg !== cur), evReg, G, rows: ms.map(m => ({p: m.p, n: m.p.n, d: V2.disp(m.p.n), item: m.heldItem || m.item || '', t: V2.f3Ty(m.p.t[0]), t2: m.p.t[1] && V2.f3Ty(m.p.t[1]) !== V2.f3Ty(m.p.t[0]) ? V2.f3Ty(m.p.t[1]) : '', /* never the same type twice (Maggi M35: an unknown name falls back to Normal) */ r: V2.f3Rate(m.p.n)}))}; }
   } catch (e) { v = null; }
   V2._f3 = {key, v}; return v; };
 V2.f3Band = G => G ? ({A: 'top', B: 'ready', C: 'solid', D: 'work', F: 'miss'})[CH.grade(G.s)] || 'solid' : '';
