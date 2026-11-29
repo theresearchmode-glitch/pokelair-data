@@ -424,12 +424,7 @@ if (process.argv.includes('--v2')) {
     const spriteIds = JSON.parse(sprite), artBase = (b => /^[a-z]/i.test(b) ? '/' + b : b)(artArg || 'art/');
     const {loadPokemonDescCtx, pokemonDesc} = await import('./pokemon-desc.mjs');
     const descCtx = loadPokemonDescCtx(dir + '..', js);
-    const dataDate = (() => {
-      for (const [f, k] of [['limitless.json', 'updated'], ['reg.json', 'checked']]) {
-        try { const v = JSON.parse(fs.readFileSync(dir + '../out/' + f, 'utf8'))[k]; if (v) return String(v).slice(0, 10); } catch {}
-      }
-      return new Date().toISOString().slice(0, 10);
-    })();
+    const dataDate = lastmod || new Date().toISOString().slice(0, 10);
     const seen = new Map(); fs.rmSync(dir + 'dist/pokemon', {recursive: true, force: true}); fs.mkdirSync(dir + 'dist/pokemon', {recursive: true}); /* only this build's pages (Kip job 33 F4) */
     for (const p of roster) {
       const s = slug(p.n); if (!s) throw new Error('public build: empty address for ' + p.n);
