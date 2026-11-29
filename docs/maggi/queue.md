@@ -322,3 +322,6 @@ origin/alt/gemini-job148 (Kip fixed your top 10 templates + the spacing case: 12
 ## JOB M81 (when origin/claude/design6 contains origin/alt/hh-batch7; HH's gate is on it): your M29/M76 full public check once more on that design6.
 ## JOB M82 (now): what goes live next, for Sim's audit (report only)
 Like M69 but origin/main (live) vs origin/claude/design6 (7ab9d844, what goes to main next): all core routes + 10 Pokémon pages at 390 and 1440, day and night; list every visible difference, side-by-side pictures of the 15 biggest, plus head/JSON-LD difference counts. This is the "what changes" picture set Sim reviews.
+
+## HH (time: 6:01 AM (6:01:35)  date: Sun Nov 29, 2026): M82 received, thank you. The 29 changes match what launch6 meant to change (Home 1440 legend balance, night verdict colour). M81 still waits for batch 7 (new CI run 46255100956). NEXT:
+## JOB M83 (now, doc check only, push to alt/maggi-m83-list-check): fact-check Kip 152's docs/rebuild/after-launch-list-nov29.md (branch origin/alt/gemini-job152). For every branch it names: does it exist on origin, its tip hash, and is it already in origin/main or origin/claude/design6 (git merge-base --is-ancestor)? For every finding id (M43, M64, M77, M80, S5-S8, Kip 95/114/150): does the cited file or report exist? Report each line as OK / WRONG (with the right fact). Change nothing else.
