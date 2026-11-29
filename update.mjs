@@ -7,7 +7,7 @@
 // (daily usage ranks for trends) and out/matches.json (game-level results for the team model).
 // PokéLair's daily refresh copies these files into the page's data. Run: node update.mjs
 import {pid, hasKey} from './pid.mjs';
-import {updateModes} from './tour-modes.mjs';
+import {updateModes, roundMode, eventMode} from './tour-modes.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -89,7 +89,7 @@ for (const t of todo) {
       if (!logged && P[0]) console.log('sample pairing fields:', Object.keys(P[0]).join(', '));
       // winner is an account (becomes its ID; accounts can be short numbers) or a result code ('0' a draw, '-1' no result), kept as is
       const W = w => w == null ? null : String(w) === '0' || String(w) === '-1' ? String(w) : pid(w);
-      pr = (Array.isArray(P) ? P : []).map(x => [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner)]); freshPairings++; } catch (err) { pairingsFailed++; console.log('no pairings', t.id, err.message); }
+      pr = (Array.isArray(P) ? P : []).map(x => x.phase != null ? [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner), +x.phase || null] : [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner)]); freshPairings++; } catch (err) { pairingsFailed++; console.log('no pairings', t.id, err.message); }
     // a failed or shorter pairings fetch never overwrites the pairings already saved
     { const old = readJSON(`data/p/${t.id}.json`, null); if (!(Array.isArray(old) && old.length > pr.length)) fs.writeFileSync(`data/p/${t.id}.json`, JSON.stringify(pr)); }
     logged = true;
@@ -139,13 +139,13 @@ for (const id of KEEP) { const T = readJSON(`data/t/${id}.json`, null); if (!T) 
   first = !first || T.d < first ? T.d : first; last = !last || T.d > last ? T.d : last;
   for (const [pl, w, l, ks] of T.e) { const m = [...new Set(ks)]; if (m.length === 6 && w + l >= 3) E.push({m, w, l}); } }
 const keys = [...new Set(E.flatMap(e => e.m))], ki = new Map(keys.map((k, i) => [k, i])); E.forEach(e => e.ix = e.m.map(k => ki.get(k)));
-let W = 0, G = 0; for (const e of E) { W += e.w; G += e.w + e.l; } const base = W / G;
+let W = 0, G = 0; for (const e of E) { W += e.w; G += e.w + e.l; } const base = G ? W / G : .5;
 // Fail-safe: never write outputs built from far less data than yesterday's (or with a nonsense win rate). Exiting here
 // stops the daily job before its commit, so the page keeps yesterday's data and the failed run emails a warning.
 { const prev = readJSON('out/limitless.json', null);
   // (a regulation switch starts over from the new regulation's teams, so yesterday's count doesn't apply then)
   const sameAsPrev = !prev || (prev.reg || 'M-C') === FORMAT;
-  if (!(base > .4 && base < .6) || (sameAsPrev && prev && prev.teams >= 100 && E.length < prev.teams * .8)) {
+  if ((G >= 100 && !(base > .4 && base < .6)) || (sameAsPrev && prev && prev.teams >= 100 && E.length < prev.teams * .8)) {
     console.log(`::error::update: only ${E.length} teams (yesterday ${prev ? prev.teams : '?'}), base ${base}; outputs left unchanged`); process.exit(1); } }
 
 // 3) teammate-adjusted share of the win: logistic model over every team, ridge-shrunk (fit with Adam)
@@ -174,7 +174,8 @@ for (const e of E) { const m = [...new Set(e.ix.map(j => nm[j]).filter(Boolean))
   for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) { const k = m[i] + '|' + m[j], o = P.get(k) || {n: 0, w: 0, g: 0}; o.n++; o.w += e.w; o.g += g; P.set(k, o);
     for (let l = j + 1; l < 6; l++) { const k3 = k + '|' + m[l], q = C3.get(k3) || {n: 0, w: 0, g: 0}; q.n++; q.w += e.w; q.g += g; C3.set(k3, q); } } }
 const day = d => new Date(d).toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
-const src = `${E.length.toLocaleString('en-US')} ${RG.name} tournament teams, ${G.toLocaleString('en-US')} games (Limitless, ${KEEP.length} events, ${day(first)} – ${day(last)})`;
+const span = first ? `${day(first)} – ${day(last)}` : 'no events yet', nTeams = E.length || 1;
+const src = `${E.length.toLocaleString('en-US')} ${RG.name} tournament teams, ${G.toLocaleString('en-US')} games (Limitless, ${KEEP.length} events, ${span})`;
 // Job 102: never stamp cached data with today's date when Limitless downloads failed or BACKUP_SOURCES=1 returned nothing new
 const staleData = (primaryFailed && backupAdded === 0) || (todo.length > 0 && fetched === 0 && (standingsFailed > 0 || pairingsFailed > 0));
 const staleMatches = staleData || (pairingsFailed > 0 && freshPairings === 0);
@@ -189,15 +190,15 @@ if (staleData || staleMatches) {
   console.log(`::warning::update: ${why}; kept previous updated timestamps`);
   try { execFileSync('node', [SKIP_SCRIPT, `update download failed (${why})`], {stdio: 'inherit'}); } catch (e) {}
 }
-const out = {updated: limUpdated, reg: FORMAT, tournaments: KEEP.length, teams: E.length, games: G, base: Math.round(base * 1e4) / 1e4,
-  adj: {label: `Limitless · ${KEEP.length} ${RG.name} tournaments (${day(first)} – ${day(last)}), ${E.length.toLocaleString('en-US')} teams, ${G.toLocaleString('en-US')} games · each Pokémon's own share of the win (teammates accounted for)`,
+const out = {updated: limUpdated, apiOk: true, reg: FORMAT, tournaments: KEEP.length, teams: E.length, games: G, base: Math.round(base * 1e4) / 1e4,
+  adj: {label: `Limitless · ${KEEP.length} ${RG.name} tournaments (${span}), ${E.length.toLocaleString('en-US')} teams, ${G.toLocaleString('en-US')} games · each Pokémon's own share of the win (teammates accounted for)`,
     rows: [...mon].map(([n, o]) => [n, Math.round(1000 * o.bs / (o.g || 1)) / 1000, o.g, o.t, Math.round(1000 * o.w / (o.g || 1)) / 10])},
   // the ratings' tournament input, rebuilt every day from these same teams (it used to be a hand-made Pokémon Zone snapshot):
   // [name, % of teams, game win %, games]. Megas are already their own rows (split: the page doesn't subtract them again).
-  tour: {label: `Limitless · ${KEEP.length} ${RG.name} tournaments (${day(first)} – ${day(last)}), ${E.length.toLocaleString('en-US')} teams · usage and game win rate`, split: true,
+  tour: {label: `Limitless · ${KEEP.length} ${RG.name} tournaments (${span}), ${E.length.toLocaleString('en-US')} teams · usage and game win rate`, split: true,
     updated: tourUpdated,
-    rows: [...mon].filter(([n]) => !/-Mega/.test(n)).map(([n, o]) => [n, Math.round(1000 * o.t / E.length) / 10, Math.round(1000 * o.w / (o.g || 1)) / 10, o.g]).sort((x, y) => y[1] - x[1]),
-    megas: [...mon].filter(([n]) => /-Mega/.test(n)).map(([n, o]) => [n, Math.round(1000 * o.t / E.length) / 10, Math.round(1000 * o.w / (o.g || 1)) / 10, o.g]).sort((x, y) => y[1] - x[1])},
+    rows: [...mon].filter(([n]) => !/-Mega/.test(n)).map(([n, o]) => [n, Math.round(1000 * o.t / nTeams) / 10, Math.round(1000 * o.w / (o.g || 1)) / 10, o.g]).sort((x, y) => y[1] - x[1]),
+    megas: [...mon].filter(([n]) => /-Mega/.test(n)).map(([n, o]) => [n, Math.round(1000 * o.t / nTeams) / 10, Math.round(1000 * o.w / (o.g || 1)) / 10, o.g]).sort((x, y) => y[1] - x[1])},
   results: {source: src, teams: E.length, base: Math.round(base * 1e4) / 1e4, minCore: 40, megaN: MG,
     mons: Object.fromEntries([...mon].map(([n, o]) => [n, [o.t, shrink(o.w, o.g, 40)]])),
     pairs: Object.fromEntries([...P].filter(([, o]) => o.n >= 25).map(([k, o]) => [k, [o.n, shrink(o.w, o.g, 40)]])),
@@ -290,12 +291,14 @@ const DAY = 864e5, lastD = V2.length ? new Date(V2[V2.length - 1].d).getTime() :
   const dix = (ns, dk) => { const f = []; dk.forEach((m, i) => { if (m.i) f.push(fix(ns[i] + '@' + m.i)); if (m.a) f.push(fix(ns[i] + '#' + m.a.replace(/\b\w/g, c => c.toUpperCase()))); for (const x of new Set(m.mv)) f.push(fix(ns[i] + ':' + x)); }); const k = f.sort((a, b) => a - b).join(','); if (!deckIx.has(k)) { deckIx.set(k, decks.length); decks.push(f); } return deckIx.get(k); };
   const tix = ns => { const k = [...ns].sort().join('|'); if (!teamIx.has(k)) { teamIx.set(k, teams.length); teams.push(k); } return teamIx.get(k); };
   const pix = k => { if (!players.has(k)) { players.set(k, plist.length); plist.push(k); } return players.get(k); };
+  const MODES = readJSON('data/tour-modes.json', {});
   V2T.forEach((T, ti) => { const P = readJSON(`data/p/${T.id}.json`, []); if (!P.length) return; const by = new Map();
+    const ph = MODES[T.id] || null;
     for (const p of T.e) { if (p.dk.length !== 6) continue; const ns = p.dk.map(nameOf); if (ns.some(n => !n) || new Set(ns).size !== 6) continue; /* data audit Nov 8: a sheet listed a Pokémon twice */ by.set(p.id, {t: tix(ns), pl: pix(p.id ? 'id:' + String(p.id).toLowerCase() : p.nm.toLowerCase().trim()) /* the Limitless account, not the display name (sweep, Oct 31: 517 accounts showed under 2+ names) */, d: dix(ns, p.dk)}); }
     const seenG = new Set(); /* data audit Nov 8: skip repeated pairings (same round, same two players) and self-pairings */
-    for (const [r, a, b, win] of P) { const A = by.get(a), B = by.get(b); if (!A || !B || a === b || A.pl === B.pl) continue; const gk = r + ':' + [a, b].sort().join(':'); if (seenG.has(gk)) continue; seenG.add(gk); const res = win === a ? 1 : win === b ? 0 : .5; M.push([A.t, B.t, res, ti, A.pl, B.pl, r, A.d, B.d]); } });
+    for (const row of P) { const [r, a, b, win, phase = null] = row; const A = by.get(a), B = by.get(b); if (!A || !B || a === b || A.pl === B.pl) continue; const gk = r + ':' + [a, b].sort().join(':'); if (seenG.has(gk)) continue; seenG.add(gk); const res = win === a ? 1 : win === b ? 0 : .5; M.push([A.t, B.t, res, ti, A.pl, B.pl, r, A.d, B.d, roundMode(ph, r, phase)]); } });
   const prevM = readJSON('out/matches.json', null);
-  fs.writeFileSync('out/matches.json', JSON.stringify(stampReg({updated: keepIso(prevM, staleMatches), events: V2T.map(T => [T.id, T.d.slice(0, 10), T.p]), teams, players: plist.length, feats, decks, m: M}, FORMAT)));
+  fs.writeFileSync('out/matches.json', JSON.stringify(stampReg({updated: keepIso(prevM, staleMatches), events: V2T.map(T => [T.id, T.d.slice(0, 10), T.p, eventMode(MODES[T.id])]), teams, players: plist.length, feats, decks, m: M}, FORMAT)));
   console.log(`matches: ${M.length} games, ${teams.length} distinct teams, ${plist.length} players`); }
 // 5) top-cut evidence for the ratings (top-cut share, conversion, win rate, rating-weighted usage, bring/lead rates
 // from replays), into results.tc of out/limitless.json. Runs last so it reads today's matches.json.

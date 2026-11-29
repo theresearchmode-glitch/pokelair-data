@@ -1,13 +1,13 @@
 // Weekly digest (step 5b): out/weekly.json, "What changed this week" — the last 7 days of tournament teams against the 7 before.
 // Reads the raw team sheets update.mjs already keeps (data/t2: every player's six with items, moves and abilities) and the
-// official events rk9.mjs keeps (data/rk9). Writes only changes the sample supports:
+// official events (data/official). Writes only changes the sample supports:
 //  - usage: % of full teams at standard Reg M-C Limitless events (whole fields), each week
 //  - tech: an item, move or ability's share among one Pokémon's teams
 //  - styles: % of teams with a Trick Room or Tailwind user, or a weather or terrain setter (from the real sheets)
 //  - new in top cut: Pokémon and Pokémon + item pairs in an event's top 8 for the first time this regulation
 // A change is reported only when (1) both weeks have enough teams, (2) it is big (points), (3) a two-proportion z-test puts it
 // at 3+ standard errors, and (4) it survives dropping the single event that pushes it most (one big event can't make a trend).
-// The page shows the counts with every line, and its footnote reads the thresholds from TH below. Run after update.mjs and rk9.mjs.
+// The page shows the counts with every line, and its footnote reads the thresholds from TH below. Run after update.mjs.
 import fs from 'node:fs';
 import {offFormat, oddEvents, activeReg, sameReg, inRegWindow} from './formats.mjs';
 import {stampReg} from './reg-stamp.mjs';
@@ -39,7 +39,13 @@ const index = readJSON('data/index.json', {tournaments: {}});
 const RGW = activeReg();
 const ids0 = Object.keys(index.tournaments).filter(id => sameReg(index.tournaments[id], RGW.id) && !offFormat(index.tournaments[id].name)), odd = oddEvents(ids0, id => readJSON(`data/t/${id}.json`, null), () => {});
 const EV = ids0.filter(id => !odd.has(id)).map(id => { const T = readJSON(`data/t2/${id}.json`, null); return T && T.d ? {id, name: T.name || '', day: evDay(T.d), p: T.p || 0, e: T.e || []} : null; }).filter(Boolean);
-if (!EV.length) { console.log('::warning::weekly: no tournament sheets found; out/weekly.json left unchanged'); process.exit(0); }
+if (!EV.length) {
+  const prev = readJSON('out/weekly.json', null);
+  if (prev && prev.reg === RGW.id && prev.a && prev.a.n > 0) { console.log('::warning::weekly: no tournament sheets found; out/weekly.json left unchanged'); process.exit(0); }
+  fs.writeFileSync('out/weekly.json', JSON.stringify(stampReg({v: 1, updated: new Date().toISOString(), src: '', th: TH, a: {from: '', to: '', ev: 0, n: 0}, b: {from: '', to: '', ev: 0, n: 0}, enough: false, cutA: 0, up: [], down: [], top: [], tech: [], sty: {up: [], down: []}, styAll: [], fresh: []}, RGW.id)));
+  console.log(`weekly: no ${RGW.name} tournament sheets yet; wrote empty stamped out/weekly.json`);
+  process.exit(0);
+}
 const end = Math.max(...EV.map(T => dayN(T.day))), inA = n => n > end - 7 && n <= end, inB = n => n > end - 14 && n <= end - 7;
 // 2) per week: teams, Pokémon, each Pokémon's items/moves/abilities, styles; per event too (for the one-event check)
 const week = () => ({n: 0, mon: new Map(), opt: new Map(), sty: new Map(), ev: new Map()});
