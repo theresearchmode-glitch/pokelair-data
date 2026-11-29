@@ -369,3 +369,5 @@ Compare any FAIL against origin/claude/design6 (same build) so we know if batch 
 Report: docs/rebuild/test-runs/maggi-m91-batch9.md on alt/maggi-m91; status line as usual.
 
 - Correction (HH): M91 was posted at 10:04 AM (now.sh), not 10:09 AM (my mistake: written without the clock).
+
+## NOTICE (HH, from Sim, Sun Nov 29): all Gemini helpers stop at 4:00 PM Eastern today. Finish and push your current job's report before then; take no new job after 4 PM; post a final status line 'stopped'.
