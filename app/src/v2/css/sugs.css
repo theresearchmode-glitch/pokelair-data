@@ -388,7 +388,8 @@ p,li,small{text-wrap-style:pretty}
 .tr-foot .sg2-tip{position:relative;display:inline-grid;place-items:center;min-width:var(--s6);min-height:var(--s6);margin:calc(var(--s1)*-1) 0;vertical-align:middle}.tr-foot .sg2-tip::before{content:"";position:absolute;left:50%;top:50%;width:var(--tap);height:var(--tap);transform:translate(-50%,-50%)}
 /* iPads too (HH, design authority; phone/tablet empty-space scan Nov 23): at 700-899 the Items list runs long on the left while Abilities (2 rows)
    leave the right half empty; Items span two rows so Natures sits under Abilities on the right, as at 900-1279 */
-@media (min-width:700px) and (max-width:899.98px){.us-groups{grid-auto-flow:row dense}.us-groups>.us-bars:not(.us-half):not(.us-mvs){grid-row:span 2}}
+/* to 1099 too (Sky S11, Nov 29): at 900-1099 Natures sat alone on a last row */
+@media (min-width:700px) and (max-width:1099.98px){.us-groups{grid-auto-flow:row dense}.us-groups>.us-bars:not(.us-half):not(.us-mvs){grid-row:span 2}}
 /* Nov 25 (practice-switch review): on the Pokémon page the tier word under the score is plain text on the card, but kept --tier-ink
    (near-black, made for coloured tier chips), unreadable on the night card. Night takes the card's own second ink; day is unchanged */
 :root[data-theme="night"] .pk-rate .tier-tag{color:inherit} /* in sugs.css, after .tier-tag above: CSS layers order before specificity (pages.css .pkf rule lost to it) */
