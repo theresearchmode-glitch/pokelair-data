@@ -271,3 +271,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 165 | done | alt/gemini-job165 bc053bce4 | wrote exact before/after doc drafts for all 5 Job 164 disagreements (with decisions.md quotes & times) + full sim-launch-steps.md draft (Sim steps only, ET) in kip-job165-doc-drafts.md; no existing docs edited | Sun Nov 29,  7:10 AM
 165 | idle | - | waiting for next job in queue.md | Sun Nov 29,  7:20 AM
 166 | started | alt/gemini-job166 - | CSS-only bug review of git diff origin/claude/design6...origin/alt/hh-batch8 (d352a048) | Sun Nov 29,  7:27 AM
+166 | done | alt/gemini-job166 87ebe3f14 | CSS review of batch8 d352a048: REAL BUG pages.css:2054 .gs-facts 3-col grid leaks onto #usage .us-facts (pages.css:2118 omits grid-template-columns, while 2120/3931-3932 keep 26px 4.4em horizontal rows); .tm-sug/.sg2-spo 600px 0 disagreements; kit.css:188 .k-mp dead under 191; report kip-job166-batch8-css-review.md | Sun Nov 29,  7:29 AM
