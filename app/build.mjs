@@ -423,7 +423,7 @@ if (process.argv.includes('--v2')) {
     const pkCrit = SPLIT && pruneCss && v2CssRaw && Object.keys(PK_SCR).length ? pruneCss(v2CssRaw, ph + '\n' + ['Garchomp', 'Incineroar', 'Absol-Mega', 'Charizard-Mega-Y', 'Pikachu'].map(n => PK_SCR[n] || '').join('\n')) : '';
     const spriteIds = JSON.parse(sprite), artBase = (b => /^[a-z]/i.test(b) ? '/' + b : b)(artArg || 'art/');
     const {loadPokemonDescCtx, pokemonDesc} = await import('./pokemon-desc.mjs');
-    const descCtx = loadPokemonDescCtx(dir + '..');
+    const descCtx = loadPokemonDescCtx(dir + '..', js);
     const dataDate = (() => {
       for (const [f, k] of [['limitless.json', 'updated'], ['reg.json', 'checked']]) {
         try { const v = JSON.parse(fs.readFileSync(dir + '../out/' + f, 'utf8'))[k]; if (v) return String(v).slice(0, 10); } catch {}
