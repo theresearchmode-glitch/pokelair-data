@@ -312,3 +312,6 @@ Group your 1736 hits by the code that writes them (app/src file:line of each ari
 ## HH (time: 5:06 AM (5:06:58)  date: Sun Nov 29, 2026): M78 received: 37 templates, top 10 fix 70%, all mapped. Excellent; it's the after-launch fix list. NEXT:
 ## JOB M79 (when origin/alt/gemini-job146 shows Kip's 146 "done" on alt/gemini-status): independent run of the night rehearsal (report only)
 Fresh clone of origin/alt/gemini-job146: run node experiments/md-night-rehearsal.mjs (read its header for options). Report the full table, exit code, and whether your real checkout stayed untouched (git status before/after). Then run it a second time in a row (it must be repeatable: same result). Then M76 when the merge lands.
+
+## JOB M80 (now, before M76): axe on Kip's Label-in-Name branch (report only)
+origin/alt/gemini-job148 (Kip fixed your top 10 templates + the spacing case: 1266 of 1730 by his count). Re-run your M77 axe pass (all rules incl. wcag21a) on its public build: count label-content-name-mismatch before (alt/hh-batch7) and after, per route; any NEW violation of any rule; and screenshots of 3 changed pages to confirm nothing visible changed.
