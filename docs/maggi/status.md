@@ -76,3 +76,4 @@ M32 | done | alt/maggi-m32-review 5ff95191 | reviewed Kip's model-fixes/model-le
 M33 | started | alt/maggi-m33-md-dryrun | offline Reg M-D day-one dry run (Dec 2 06:30 EST) + day-one screenshots | 2026-11-28 21:55 EST
 M33 | done | alt/maggi-m33-md-dryrun d1790eb7 | 25-step Reg M-D day-one dry run + 8 screenshots (390/1440): 0 M-C leaks, 0 pageerrors, Meta underdog + Not Rated active | 2026-11-28 21:59 EST
 M34 | started | alt/maggi-m34-overflow | sweeping 26 routes x 10 widths (320..1920) x day/night on alt/hh-batch4b for sideways scroll and clipped text | 2026-11-28 22:00 EST
+M34 | done | alt/maggi-m34-overflow 1b7cbcee | 520 states (26 routes x 10 widths x day/night on hh-batch4b): 0 horizontal scroll, 0 clipped text, 4 routes with minor right-edge overhang listed for HH with screenshots | 2026-11-28 22:03 EST
