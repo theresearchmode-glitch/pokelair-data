@@ -104,7 +104,7 @@ V2.pages.usage = {place: 'meta', draw() { const E = V2.esc, U = V2.usUi;
   const srcs = `<div class="us-ctl"><div class="k-sent u us-sent"><span>Count the picks on</span> <span class="us-srcs" role="group" aria-label="Source">${V2.usSrcs.map(([k, l]) => `<button type="button" class="k-w" data-ussrc="${k}" aria-pressed="${U.src === k}"${META[SRC[k]] ? '' : ' disabled title="No data from this source yet"'}><span>${l}</span></button>`).join('')}</span></div>
     ${d ? `<p class="fine us-src">${E(V2.usLine(d))}${U.src === 'ladder' ? E(V2.usNext(d)) : ''}</p>` : ''}
     <div class="gs-ctl"><div class="ra-find"><label class="np-field ra-q">${V2.ICON.search}<input type="search" data-usq value="${E(U.q)}" placeholder="Find a Pokémon in the ranks" aria-label="Find a Pokémon in the ranks" autocomplete="off">${V2.CLR}</label></div></div></div>`;
-  if (!d || !rows.length) return `<div class="ra gsp us"><div class="gs-top">${head}${tabs}</div><div class="gs-body">${srcs}<p class="tm-sub">Usage appears after the next data refresh.</p>${V2.dayDog()}</div></div>`;
+  if (!d || !rows.length) return `<div class="ra gsp us"><div class="gs-top">${head}${tabs}</div><div class="gs-body">${srcs}<p class="tm-sub">No meta data loaded yet. Usage appears after the next data refresh.</p>${V2.dayDog()}</div></div>`;
   const q = U.q.trim().toLowerCase(), byQ = R => V2.usName(R).toLowerCase().includes(q), sc = V2.usScale(rows);
   let body;
   if (q) { const hit = rows.filter(byQ); body = `<p class="us-count"><b class="u">${hit.length}</b> ${hit.length ? `match${hit.length === 1 ? '' : 'es'}` : ''}</p>${hit.length ? `<div class="us-list">${V2.usAxis(sc)}${V2.usRows(hit, sc, 'row', 'Matches')}</div>` : '<p class="k-none">No Pokémon in this list matches that.</p>'}`; }
