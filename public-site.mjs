@@ -24,7 +24,7 @@ const b = spawnSync(process.execPath, ['app/build.mjs', '--v2', '--split', '--sp
 if (b.status !== 0) { console.error((b.stdout || '') + (b.stderr || '')); fail('the public build failed'); }
 
 // 2. copy it, only the kinds of files a page needs
-const ALLOW = /\.(html|js|css|json|woff2|svg|png|webp|ico|txt|xml)$|^_redirects$|^_headers$/, SKIP = new Set(['v2.js.map', 'preview.json']);
+const ALLOW = /\.(html|js|css|json|webmanifest|woff2|svg|png|webp|ico|txt|xml)$|^_redirects$|^_headers$/, SKIP = new Set(['v2.js.map', 'preview.json']);
 fs.rmSync(DIR, {recursive: true, force: true}); fs.mkdirSync(DIR, {recursive: true});
 let files = 0; const skipped = [];
 const copy = (from, to) => { for (const e of fs.readdirSync(from, {withFileTypes: true})) { const a = path.join(from, e.name), z = path.join(to, e.name);

@@ -1,10 +1,12 @@
 # Dos prompt: switch the nastyplot.org deploy on — LAUNCH Tue Dec 1, 10:00 AM Eastern (Sim, Sat Nov 28 8:40 PM)
 **ON HOLD until Tue Dec 1, 10:00 AM Eastern (Sim moved the launch, Sat Nov 28 8:11 PM; time set 8:40 PM). Do not flip DEPLOY_ENABLED before then.**
-Checked by Dos, Sat Nov 28 9:24 PM: DEPLOY_ENABLED and FAST_DATA are both MISSING (no environments either), so step 4 is "New repository variable".
+Checked by Dos, Sat Nov 28 9:24 PM and again Sun Nov 29 (read-only rehearsal): DEPLOY_ENABLED and FAST_DATA are both MISSING (no environments
+either), so step 4 is "New repository variable". Secrets: CLOUDFLARE_API_TOKEN and THE_NP_PID_KEY present; variable CLOUDFLARE_ACCOUNT_ID present.
 Paste the box into Dos. Written by HH.
 
 ```
-Dos, this is the NastyPlot launch switch. Sim is with you. Work in the browser on GitHub, repository
+Dos, this is the NastyPlot launch switch. Sim is with you. Use CLAUDE IN CHROME (the Chrome extension), NOT the browser built
+into Claude. Work on GitHub, repository
 theresearchmode-glitch/pokelair-data. Never paste, print or screenshot a secret's value. Change only what this job says.
 
 1. Open Settings -> Secrets and variables -> Actions.
@@ -14,16 +16,20 @@ theresearchmode-glitch/pokelair-data. Never paste, print or screenshot a secret'
    "missing").
 4. Set DEPLOY_ENABLED to exactly: true   (all lower case, no spaces, no quotes). If it's missing, "New repository variable" ->
    Name DEPLOY_ENABLED, Value true. If it exists, click its pencil icon and change the value to true. Save.
-5. Do NOT change FAST_DATA (that's for Dec 1) or anything else.
+5. Do NOT change FAST_DATA or anything else. (FAST_DATA goes on only on the Reg M-D night, after the Dec 2 patch is on main;
+   Sim's switch.)
 6. Report back: steps 2-4 results, and the exact time you saved DEPLOY_ENABLED = true (look at your clock, say the time zone).
 ```
 
 ## What happens after (for Sim)
-- From the moment DEPLOY_ENABLED is true, the next "Promote to live" on GitHub publishes the live branch to nastyplot.org and
-  runs a smoke test on the real address. If the smoke test fails, it rolls back by itself.
-- **Timing:** today's data update (started by HH at 7:30 AM) will finish, pass its tests and Promote in about 1-2 hours. If
-  DEPLOY_ENABLED is already true by then, the site goes live THEN (with today's code, before the herd and the new tools). If you
-  want it exactly at 7 PM, flip it at 7 PM, or flip it now and accept an earlier quiet start: either is safe; the herd and the
-  tools then arrive with the evening merge (each tested update deploys by itself).
+- Saving DEPLOY_ENABLED = true publishes NOTHING by itself (Dos, Sun Nov 29). The site goes out on the next "Promote to live" on
+  GitHub, or straight away if Dos opens Actions -> Deploy nastyplot.org -> Run workflow with "rollback" left unticked (false).
+  HH says which: if live already has the launch commit, Run workflow is the way (Promote would say "live is already at a newer
+  tested commit" and stop).
+- The deploy publishes the live branch to nastyplot.org as a Cloudflare WORKER named "nastyplot" (not a Pages project). The first
+  deploy creates the Worker and attaches nastyplot.org (wrangler.toml routes, custom_domain = true), then a smoke test runs on the
+  real address; if it fails, it rolls back by itself.
 - Tell HH the moment it's saved; HH watches the deploy, checks pages on nastyplot.org and then walks you through Google Search
-  Console (sim-launch-steps.md step 5, Dos can do the Cloudflare DNS part).
+  Console (launch-day-runbook-dec1.md step 5: verification already done Sun Nov 29, only the sitemap is left). Search Console is owned by the nastyplotgaming Google account (Sim, Sun Nov 29):
+  Chrome opens in a different account, so switch Chrome to nastyplotgaming BEFORE "Add a website". Dos adds the TXT record in
+  Cloudflare DNS.

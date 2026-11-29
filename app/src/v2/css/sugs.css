@@ -30,7 +30,7 @@
 .tm-sug .sg2-why li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;background:var(--plot);transform:skewX(var(--slant))}
 .sg2-why b{color:var(--ink)}.sg2-why .warnline{color:var(--mid-text)}
 .sg2-why .thcalc{display:block;font:400 var(--t13)/1.5 var(--b);color:var(--ink-3)}
-@media (min-width:900px){@container (min-width:560px){.tm-sug li{grid-template-areas:"k sw ap" "mv sw ap" "ln ln ln" "wy wy wy"}
+@media (min-width:900px){@container (min-width:600px){.tm-sug li{grid-template-areas:"k sw ap" "mv sw ap" "ln ln ln" "wy wy wy"}
   .tm-sug li>.sg2-ln{grid-area:ln;margin-top:var(--s2)}.tm-sug li>.sg2-why{grid-area:wy}.tm-sug li>.np-btn2{grid-area:ap;align-self:center}}}
 .tm-sug .np-btn2{align-self:flex-start}
 .sg2-all{display:inline-flex;align-items:center;min-height:var(--tap);margin-top:var(--s2)}
@@ -388,7 +388,8 @@ p,li,small{text-wrap-style:pretty}
 .tr-foot .sg2-tip{position:relative;display:inline-grid;place-items:center;min-width:var(--s6);min-height:var(--s6);margin:calc(var(--s1)*-1) 0;vertical-align:middle}.tr-foot .sg2-tip::before{content:"";position:absolute;left:50%;top:50%;width:var(--tap);height:var(--tap);transform:translate(-50%,-50%)}
 /* iPads too (HH, design authority; phone/tablet empty-space scan Nov 23): at 700-899 the Items list runs long on the left while Abilities (2 rows)
    leave the right half empty; Items span two rows so Natures sits under Abilities on the right, as at 900-1279 */
-@media (min-width:700px) and (max-width:899.98px){.us-groups{grid-auto-flow:row dense}.us-groups>.us-bars:not(.us-half):not(.us-mvs){grid-row:span 2}}
+/* to 1099 too (Sky S11, Nov 29): at 900-1099 Natures sat alone on a last row */
+@media (min-width:700px) and (max-width:1099.98px){.us-groups{grid-auto-flow:row dense}.us-groups>.us-bars:not(.us-half):not(.us-mvs){grid-row:span 2}}
 /* Nov 25 (practice-switch review): on the Pokémon page the tier word under the score is plain text on the card, but kept --tier-ink
    (near-black, made for coloured tier chips), unreadable on the night card. Night takes the card's own second ink; day is unchanged */
 :root[data-theme="night"] .pk-rate .tier-tag{color:inherit} /* in sugs.css, after .tier-tag above: CSS layers order before specificity (pages.css .pkf rule lost to it) */
@@ -415,7 +416,7 @@ p,li,small{text-wrap-style:pretty}
 .sg2-sp .sg2-spo{margin-top:var(--s4)}
 .sg2-adj .sg2-spin{margin-top:var(--s4)}
 .sg2-spf{display:grid;gap:var(--s2)}
-@media (min-width:900px){@container (min-width:560px){.sg2-spo li{grid-template-areas:"k sw ap" "mv sw ap" "sp sp sp" "ln ln ln" "wy wy wy"}.sg2-spo li>.sg2-spf{grid-area:sp;margin-top:var(--s2)}}}
+@media (min-width:900px){@container (min-width:600px){.sg2-spo li{grid-template-areas:"k sw ap" "mv sw ap" "sp sp sp" "ln ln ln" "wy wy wy"}.sg2-spo li>.sg2-spf{grid-area:sp;margin-top:var(--s2)}}}
 .sg2-spl{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1);margin:0}
 .sg2-spl .k-tag{white-space:normal;max-width:calc(100% - var(--s2));margin-left:var(--s1)} /* Job P (WebKit check wkb-10): the pill is slanted (-8deg), so its corners reach about 3px past its box when a long label wraps to two lines; 4px each side keeps them inside the card */
 .sg2-spr{font:400 var(--t13)/1.5 var(--b);color:var(--ink-3)}
