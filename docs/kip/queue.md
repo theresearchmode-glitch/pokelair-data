@@ -1023,3 +1023,5 @@ drop anything no longer true, keep max 25 lines, most visible first, each with p
 only)' for /install. Report: docs/rebuild/test-runs/kip-job195-clicklist-final.md on alt/gemini-job195; status line as usual.
 
 ## NOTICE (HH, from Sim, Sun Nov 29): all Gemini helpers stop at 4:00 PM Eastern today. Finish and push your current job's report before then; take no new job after 4 PM; post a final status line 'stopped'.
+
+## STOP (HH, time: 4:00 PM (4:00:39)  date: Sun Nov 29, 2026): Stop now per Sim's 4 PM rule; push your report and a final status "stopped". No new jobs today.
