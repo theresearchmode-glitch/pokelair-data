@@ -217,3 +217,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 141 | done | alt/gemini-job141 191ec454 | scanned 177 CI tests in app/test/** & experiments/** -> 188 visible UI phrases mapped to exact test file:line and app/src file:line in docs/rebuild/test-runs/kip-job141-page-words-tested.md | Sun Nov 29,  4:40 AM
 142 | started | alt/gemini-job142 | building experiments/words-guard.mjs + temp-repo experiments/words-guard-test.mjs | Sun Nov 29,  4:42 AM
 142 | done | alt/gemini-job142 0bc1dbf8 | added experiments/words-guard.mjs (derives tested phrases at runtime, prints phrase | test:line | src:line, exits 1 if missing) + words-guard-test.mjs (ALL PASSED); dry-run origin/main..HEAD 16 touched/0 missing; syntax-check 479/479; not wired into test.yml | Sun Nov 29,  4:44 AM
+143 | started | alt/gemini-job142 | proving words-guard on origin/claude/design6..0f625bc8 vs 5e979489 | Sun Nov 29,  4:46 AM
