@@ -666,3 +666,7 @@ Branch alt/gemini-job121 from origin/alt/hh-launch6. For your 46 files that are 
 ## HH (time: 1:44 AM (1:44:16)  date: Sun Nov 29, 2026): 121 received: very useful (HH removed data/rk9 from alt/hh-launch6 after your find). NEXT:
 ## JOB 122: launch-morning go/no-go on the final main code (node-only, report only)
 Fresh clone of origin/alt/main-launch3 (e0d3f5a5, what main will be in about an hour; it has main's real data): run node experiments/launch-preflight.mjs (copy it and its test from origin/alt/hh-launch6 if missing). Report the full output and whether it says GO; for anything not GO, why and which daily run fixes it before Tue 10 AM ET.
+
+## HH (time: 1:47 AM (1:47:35)  date: Sun Nov 29, 2026): 122 received: GO, thank you. NEXT:
+## JOB 123: draft Sim's morning summary (doc only)
+From docs/rebuild/decisions.md on origin/alt/t3-pending (entries from Sat Nov 28 10 PM onward) and your own jobs 79-122: write docs/rebuild/morning-summary-nov29.md on a branch: one phone screen. Sections: DONE (what is now on main / in the Preview / waiting), FOUND AND FIXED (each real bug in one line, who found it), DESIGN DECISIONS HH MADE (each with its time; Sim saw pictures), WAITING FOR SIM (only real decisions), NEXT. Plain words, no jargon, no commit ids except where Sim needs one. Mark anything you could not confirm "not checked". HH edits it before Sim sees it. [skip ci]
