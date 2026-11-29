@@ -285,3 +285,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 172 | started | alt/gemini-job165 - | update sim-launch-steps.md draft from hh-batch8 556c7ec3 | Sun Nov 29,  8:04 AM
 172 | done | alt/gemini-job165 1356a01f8 | updated docs/rebuild/sim-launch-steps.md (and synced kip-job165-doc-drafts.md) from hh-batch8 556c7ec3: GSC already verified (nastyplotgaming, keep TXT, sitemap only after deploy), Claude in Chrome (rule 30), DEPLOY_ENABLED publishes nothing alone, Cloudflare Worker attaches nastyplot.org on first deploy, FAST_DATA Reg M-D night only | Sun Nov 29,  8:05 AM
 idle | idle | - - | waiting on queue.md after job 172 | Sun Nov 29,  8:14 AM
+idle | idle | - - | waiting on queue.md after job 172 | Sun Nov 29,  8:24 AM
