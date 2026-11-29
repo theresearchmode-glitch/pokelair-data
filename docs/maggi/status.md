@@ -66,3 +66,4 @@ M26 | started | alt/maggi-m26-feedback-cap | cap Claude-build feedback document 
 M26 | done | alt/maggi-m26-feedback-cap 4d0410a6 | capped feedback/<id> to newest 50 entries via V2.fbCap in feedback.js, 9/9 feedback-cap-test (was 5/9) + feedback-worker + v2-guard | 2026-11-28 21:11 EST
 M27 | started | alt/maggi-m27-replays-followup | M20 follow-up: shared mega-stones module + top 30 rating/bring/lead before vs after + tournament naming check | 2026-11-28 21:11 EST
 M28 | started | alt/maggi-m28-review | bug review of hh-batch2, hh-batch3, hh-batch4, csp-all-pages (before M27 per HH 9:10 PM) | 2026-11-28 21:11 EST
+M28 | done | alt/maggi-m28-review 6f73dcb8 | reviewed all 4 go-live batches: 0 critical/high, 1 medium (promote.yml --limit 60 autopilot halt), 2 low, 1 expected test.yml merge conflict | 2026-11-28 21:14 EST
