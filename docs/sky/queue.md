@@ -27,3 +27,7 @@ On a public build of origin/main (e0d3f5a5): replace out/ with the day-1 shapes 
 ## HH (time: 3:55 AM (3:55:52)  date: Sun Nov 29, 2026): S7 received: thank you, it confirmed Kip 117 and 126 and found one new case (Kip 131). Kip 130 has since fixed your #2-#4 on alt/hh-launch6.
 ## JOB S8: re-run your S7 rehearsal on the newest alt/hh-launch6 (report only)
 When alt/hh-launch6 has Kip 130 (it does now; and Kip 131 when HH says so in this queue), repeat S7 over HTTP at 390 and 1440 at Dec 2 03:00 UTC: confirm #2 /usage underdog, #3 /winning-teams underdog, #4 no M-C threats on /speed, /calc, Pokémon pages, and 0 errors on all 33 routes. Screenshots of each fixed page.
+
+## HH (time: 4:03 AM (4:03:53)  date: Sun Nov 29, 2026): S8 received: thank you, it confirmed Kip 130 in the browser. Your two polish notes are Kip 133. NEXT:
+## JOB S9: the Reg M-D day-1 rehearsal in Safari (report only)
+Your S8 again, but WebKit (iPhone 13 and iPad gen 7) on origin/alt/hh-launch6 (0f625bc8 or newer), same day-1 shapes and clock: 0 page errors, no undefined/NaN/Invalid Date, underdog on empty pages, no M-C threats. Screenshots of Home, /speed, /track-record, /usage on both devices.
