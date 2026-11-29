@@ -455,7 +455,10 @@ if (process.argv.includes('--v2')) {
     console.log(`public: ${seen.size} Pokémon pages + sitemap entries, ${ownFileRows.length} tool pages; page files load from the site root; brand icons at the root`);
   }
   // the CSP hashes come from the page as finally written (the static first screen above rewrites it)
-  if (writeHeaders) writeHeaders(fs.readFileSync(dir + 'dist/v2.html', 'utf8'));
+  /* Gemini review H-2 (Nov 28): from EVERY built page, not only v2.html: the personal tool pages (/team, /build...) carry stateHead and
+     stateDrop (above), which the header missed, so the browser blocked them. The scripts are shared, so this adds only a few hashes. */
+  if (writeHeaders) { const walk = d => fs.readdirSync(d, {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(d + e.name + '/') : e.name.endsWith('.html') ? [d + e.name] : []);
+    writeHeaders([dir + 'dist/v2.html', ...walk(dir + 'dist/').filter(f => f !== dir + 'dist/v2.html')].map(f => fs.readFileSync(f, 'utf8')).join('\n')); }
   // the font files beside the built page (fonts/ is the default place the page reads them from)
   fs.mkdirSync(dir + 'dist/fonts', {recursive: true}); for (const f of fs.readdirSync(dir + 'src/v2/fonts')) if (f.endsWith('.woff2')) fs.copyFileSync(dir + 'src/v2/fonts/' + f, dir + 'dist/fonts/' + f);
   console.log(`built dist/v2.html (${(page.length / 1024).toFixed(0)} KB; ${P.css.length} CSS layers, ${P.data.length} data files, ${P.scripts.length} scripts${(P.logic || []).length ? `, ${P.logic.length} shared logic files` : ''})`);

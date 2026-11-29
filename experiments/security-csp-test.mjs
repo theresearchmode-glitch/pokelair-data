@@ -106,7 +106,11 @@ const {inlineCount} = verifyCspAndHtml(html, hdrsText);
 const rules = parseHeadersFile(hdrsText);
 /* the static pages (Nov 26, night queue 8: /pokemon and the light 404) live under the same CSP: every inline script on them must be
    hashed in it too (only the page's theme script is inline there; JSON-LD data blocks don't run and need none) */
-const STATIC = ['pokemon.html', '404.html'].filter(f => fs.existsSync(path.join(distDir, f)));
+/* Gemini review H-2 (Nov 28): every built page, not just these two: the 8 personal tool pages (/team, /build...) carry two more inline
+   scripts (stateHead/stateDrop in app/build.mjs) that the header missed */
+const walkHtml = d => fs.readdirSync(d, {withFileTypes: true}).flatMap(e => e.isDirectory() ? walkHtml(path.join(d, e.name)).map(f => path.join(e.name, f)) : e.name.endsWith('.html') ? [e.name] : []);
+const STATIC = walkHtml(distDir).filter(f => f !== 'v2.html');
+assert.ok(STATIC.length > 20, `expected the tool and Pokémon pages in ${distDir}, found ${STATIC.length} html files`);
 { const ss = ((headersForPath(rules, '/v2.html')['Content-Security-Policy'] || '').match(/script-src\s+([^;]+)/) || ['', ''])[1];
   for (const f of STATIC) for (const m of fs.readFileSync(path.join(distDir, f), 'utf8').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) { if (/\bsrc\s*=|application\/ld\+json/i.test(m[1])) continue;
     const h = `'sha256-${crypto.createHash('sha256').update(m[2], 'utf8').digest('base64')}'`; assert.ok(ss.includes(h), `${f}: inline <script> hash ${h} missing from script-src`); } }
@@ -174,7 +178,9 @@ try {
   assert.equal(xssFired, false, 'XSS payload executed via #team= link!');
 
   // 3. the static pages (/pokemon, the light 404) under the same CSP
-  for (const f of STATIC) { await page.goto(`${origin}/${f}`, {waitUntil: 'networkidle'}); const v = await page.evaluate(() => window.__cspViolations);
+  /* the hash check above covers every page; the browser opens the tool pages, the 404s and two Pokémon pages (about 370 pages would add ~5 min) */
+  const BROWSE = [...STATIC.filter(f => !f.includes(path.sep)), ...STATIC.filter(f => f.includes(path.sep)).slice(0, 2)];
+  for (const f of BROWSE) { await page.goto(`${origin}/${f}`, {waitUntil: 'networkidle'}); const v = await page.evaluate(() => window.__cspViolations);
     assert.equal(v.length, 0, `CSP violations on /${f}: ${JSON.stringify(v)}`); assert.equal(cspViolations.length, 0, `Console CSP errors on /${f}: ${JSON.stringify(cspViolations)}`);
     assert.equal(externalReqs.length, 0, `External requests on /${f}: ${JSON.stringify(externalReqs)}`); }
 
