@@ -1,7 +1,7 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
 Updated: time: 5:21 AM (5:21:04)  date: Sun Nov 29, 2026
 DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
-NOW: batch 8 = Sim's split-screen fixes (alt/hh-batch8 b426cfa5): Usual suspects, Mystery Gift sheet, Saved Teams (Mega above name; Rename/Delete in header), Team Card/Poster without items, odd-width fixes, launch docs. GitHub run 46267235921 on the tip (waiter pid in .main-running). Next fixes on Sim's list: item title mid-word break (Leftover/s), nature stats lone row, Battle 'Their Six' heading over the dashed line, footer cut off. Tests now always over http with sprites, real fonts and data (file:// blocked fonts: earlier 0s withdrawn).
+NOW: batch 8 (alt/hh-batch8 eadbed01) = every fix from Sim's split-screen list (before/after sent 8:42 AM) + odd widths + launch docs. GitHub run 46268846220 on the tip (waiter pid in .main-running). Then gate2 into design6, Kip's sheet into main, republish NastyPlot. Review Kip 173 (Add to Home Screen) and design the instructions page.
 NEXT: Sky S13 'refuses to break' (every page and sheet, 320-2560); Kip 173 Add to Home Screen (manifest, tests, steps draft; HH designs the page); then batch 8 gate -> design6 -> main (Kip's sheet) -> republish NastyPlot so Sim's panel shows the fixes.
 NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip's morning summary (123/135), audit guide (138), audit status (137); tell Sim 'ready for your audit'.
 NEXT: after launch: Kip 136 speed split (M72 clean); Kip 89/90 CI split (S3 clean); words guard in merge-check (Kip 144); Label-in-Name fixes (M78 list, Kip 148 branch); design6 takes main's 46 newer files (Kip 121).
