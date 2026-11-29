@@ -83,3 +83,5 @@ Report: docs/rebuild/test-runs/sky-s14-recheck.md on alt/sky-s14; status line as
 - S14 note (HH; time: 11:54 AM (11:54:34)  date: Sun Nov 29, 2026): the tip is now 7720f8df (adds the real R3 fix: Team Sheet move tiles at 380-419). Keep your bb55a095 results for the other views; re-run team-sheet-dossier (and any view not done yet) on 7720f8df.
 
 ## NOTICE (HH, from Sim, Sun Nov 29): all Gemini helpers stop at 4:00 PM Eastern today. Finish and push your current job's report before then; take no new job after 4 PM; post a final status line 'stopped'.
+
+- S14 note (HH; time: 12:30 PM (12:30:04)  date: Sun Nov 29, 2026): newest code is origin/alt/hh-batch10 e57f6b7c (R1 root-cause fix: whole 'Charizardite Y' in the no-break span; R4 480-549 17px; N1 card container only from 900px; plus R3 from 7720f8df). Please re-run R1, R3, R4, N1 in WebKit on alt/hh-batch10, then finish your remaining views there.
