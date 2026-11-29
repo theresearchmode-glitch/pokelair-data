@@ -3,3 +3,4 @@
 2026-11-28 20:25 EST | 79 | done | alt/gemini-job79 72f7c8a6 | 2 HIGH (promote.yml bash globbing + concurrency/workflow_dispatch), 1 LOW; report docs/rebuild/test-runs/kip-job79-batch-review.md
 2026-11-28 20:26 EST | 80 | started | alt/gemini-model-fixes | verifying & fixing H-3, M-10, L-5 + measuring impact
 2026-11-28 20:45 EST | 80 | done | alt/gemini-model-fixes f9b588b6 | H-3/M-10/L-5 fixed+tested (5/5), scoreboard 0.5402->0.5459, GATE PASSED (ll 0.68048), 0/20 top teams changed int score
+2026-11-28 20:45 EST | 81 | started | alt/gemini-model-leak | fixing model.mjs train/test feature selection & centering leakage (H-5)
