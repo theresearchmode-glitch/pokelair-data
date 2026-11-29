@@ -173,3 +173,5 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 125 | started | alt/gemini-job125 - | auditing JSON-LD structured data across all 374 built HTML pages | Sun Nov 29,  1:53 AM
 125 | done | alt/gemini-job125 d5f63143 | 373/374 pages carry valid JSON-LD (0 parse errors: 372 WebSite, 347 BreadcrumbList, 1 CollectionPage); gaps: WebPage+dateModified+image on 346 Pokemon pages, Organization+logo on Home, WebPage+Breadcrumb on 23 tool pages | Sun Nov 29,  1:54 AM
 126 | started | alt/gemini-job126 - | implementing data-driven Pokémon page descriptions (<=155 chars) in app/build.mjs + fail-first pokemon-desc-test.mjs | Sun Nov 29,  1:57 AM
+126 | done | alt/gemini-job126 9e114592 | app/pokemon-desc.mjs wired into build.mjs: 346/346 unique, 111-155 chars, 0 boilerplate, Reg M-D day-1 safe; pokemon-desc-test 5 FAILED -> ALL PASSED (seo-check/pokemon-pages-test need browser check) | Sun Nov 29,  2:02 AM
+127 | started | alt/gemini-job127 - | adding schema.org WebPage (dateModified + primaryImageOfPage) on Pokémon pages + Organization (logo + url) on Home + JSON-LD test | Sun Nov 29,  2:02 AM
