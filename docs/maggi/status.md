@@ -132,3 +132,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 12:54 AM EST | M57 | done | alt/maggi-m57-home-widths (44b8d2e1): 43 widths (320..1920 step 40 + 1366/1440/1536), 0 errors, 0 h-scroll, 0 orphan receipt chips; 2 real overflows caught (w=320 .f3-band Tournament ready 118/105px, w=720 button.np-fsrcb right 731>720px) with 2 shots |
 
 | 2026-11-29 01:03 AM EST | idle | waiting for next job or claude/design6 merge (M29) |
+
+| 2026-11-29 01:03 AM EST | M29 | started | Full public-site check on origin/claude/design6 (8bb163d7) + origin/main out/ |
