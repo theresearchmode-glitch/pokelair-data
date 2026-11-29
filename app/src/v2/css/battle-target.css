@@ -93,6 +93,9 @@
 .btg-pk .np-mon{--iw:72px}
 .btg-pk b{display:block;max-width:100%;margin-top:var(--s2);font:700 var(--t15)/1.25 var(--b)}
 .btg-pk small{display:block;max-width:100%;font:500 var(--t13)/1.3 var(--b);color:var(--k-ink2)}
+/* S13 (Sky's test): at 360-370 'Charizardite Y' (kept whole) was wider than its 69px slot and ran into 'Focus Sash' beside it:
+   tighter gaps there, and the item's last letter may drop to a second line ('Charizardite' / 'Y') */
+@media (max-width:399.98px){.btg-grp{column-gap:var(--s2)}.btg-row{column-gap:0}}
 .btg-pk em{display:inline-block;margin-top:var(--s1);padding:0 var(--s2);background:var(--k-go);color:var(--k-on-go);font-size:var(--t15);font-style:italic;line-height:1.4;transform:skewX(-10deg)}
 .btg-g.lead .btg-pk b{color:var(--k-plot-text)}.btg-pk.tgt b{color:var(--k-nasty-text)}
 .btg-pk:focus-visible{outline:3px solid var(--k-plot);outline-offset:2px}

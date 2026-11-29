@@ -30,6 +30,7 @@ Page list from the code (checked: V2.pages in app/src/v2). Rules used:
 | compare | /compare | Compare Two Teams · NastyPlot | Put two Pokémon Champions teams side by side: Strength Score, matchups and which one wins more. |
 | box (My Box) | /box | My Box · NastyPlot | The Pokémon you own in Pokémon Champions, and the best teams you can build from them. |
 | about | /about | About NastyPlot | NastyPlot is a free, fan-made toolkit for Pokémon Champions, built on real tournament data. No accounts, no ads. |
+| install | /install | Get the NastyPlot App: Add It to Your Home Screen | Add NastyPlot to your iPhone, iPad, Android or computer home screen in a few taps. It opens full screen like an app. Free, no app store. |
 | privacy | /privacy | Privacy · NastyPlot | No accounts, no trackers: what NastyPlot stores (only on your device) and what it never collects. |
 | **pokemon** (template) | /pokemon/{name} | {Pokémon}: sets, usage & win rate · NastyPlot | {Pokémon} in Pokémon Champions: its most common set, {usage}% of teams, {win}% win rate, best partners and counters. |
 | **move sheet** | /move/{name} | {Move}: who uses it in Pokémon Champions · NastyPlot | {Move} ({type}, {power} power): what it does in doubles and the Pokémon that run it most in Pokémon Champions. |

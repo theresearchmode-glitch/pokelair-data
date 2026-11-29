@@ -23,5 +23,6 @@
   "compare": "/compare",
   "box": "/box",
   "about": "/about",
-  "about=priv": "/privacy"
+  "about=priv": "/privacy",
+  "install": "/install"
 }
