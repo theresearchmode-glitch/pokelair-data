@@ -324,12 +324,32 @@ V2.REG_START_MD = '2026-12-02T02:00:00Z';
    staleness line takes over). It hides as soon as the data knows M-D (r.now or r.id M-D). */
 V2.mdCountdown = (now = Date.now(), short = false) => { try { const r = typeof regInfo === 'function' && regInfo(), endMs = Date.parse(V2.REG_END_MC), stMs = Date.parse(V2.REG_START_MD);
   if (r && !r.now && r.id === 'M-C' && now >= stMs && now < stMs + 2 * 864e5) return short ? 'Reg M-D has started.' : 'Reg M-D has started: our numbers switch to it at the next data update.';
-  if (!r || r.now || r.id !== 'M-C' || !(now < endMs)) return '';
+  /* until M-D starts (02:00 UTC), not only until M-C's last minute begins (01:59): that minute had no line at all (readiness check, Nov 29) */
+  if (!r || r.now || r.id !== 'M-C' || !(now < stMs)) return '';
+  /* the build's prerender (build.mjs sets __NP_PRERENDER in its browser): a fixed time with its zone and no relative day, as Google and
+     the first paint see it until the script puts the visitor's own form in (it was UTC with no label, "(in 3 days)" going stale between deploys) */
+  if (window.__NP_PRERENDER) { const et = new Date(endMs).toLocaleString('en-US', {timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' ET';
+    return short ? `Reg M-D: ${et}.` : `Reg M-D is coming: M-C ends ${et}, with the Dec 2 balance patch.`; }
   /* calendar days in the viewer's own time zone, so the last day says "today" (code review, Nov 24: it said "tomorrow" 59 min before the end) */
   const end = new Date(endMs), day = x => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()), d = Math.round((day(end) - day(new Date(now))) / 864e5),
     when = end.toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
   const lt = d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`; /* short form for phones: the long one pushed the start buttons off the first screen at 390x844 (Stampede hero 3b, Nov 24) */
   return short ? `Reg M-D ${d <= 0 ? 'arrives today' : d === 1 ? 'arrives tomorrow' : `in ${d} days`}.` : `Reg M-D is coming: M-C ends ${when} (${lt}), with the Dec 2 balance patch.`; } catch (e) { return ''; } };
+/* the line on a page left open (readiness check, Nov 29: opened at 01:58Z and left 3 minutes it still said "M-C ends ... (today)"): a timer
+   to the next moment its words can change (M-D's start, 2 days later, the viewer's midnight for today/tomorrow, UTC midnight for Day N),
+   and a re-check when a background tab (whose timers the browser holds back) comes back. It redraws only when what Home shows (the line,
+   the headline's "before"/"for") no longer matches the clock, so a box being typed in is never reset for nothing. */
+V2.mdStale = (now = Date.now()) => { try { const st = Date.parse(V2.REG_START_MD), m = document.querySelector('#main .f3-words'), sd = document.querySelector('#main .sdh-say');
+  if (m) { const tx = s => ((m.querySelector(s) || {}).textContent || ''); if (tx('.f3-md-l') !== (V2.mdCountdown(now) || V2.regDay(now) || '')) return true;
+    const h = tx('.f3-h1s'); if (h && /\bbefore Reg\b/.test(h) !== (now < st)) return true; }
+  if (sd) { const c = sd.querySelector('.sdh-cds'); if ((c ? c.textContent : '') !== (V2.mdCountdown() ? V2.mdCountdown(now, true) : '')) return true; }
+  return false; } catch (e) { return false; } };
+V2.mdNext = (now = Date.now()) => { const st = Date.parse(V2.REG_START_MD), d = new Date(now), loc = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(),
+  utc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1), at = [st, st + 2 * 864e5, loc, utc].filter(t => t > now);
+  return Math.min(Math.min(...at) - now + 250, 6 * 36e5); }; /* a quarter second past the moment; at most 6 hours, then it looks again */
+V2.mdCheck = () => { if (V2.dataReady && V2.dataReady() && V2.mdStale() && V2.redraw) try { V2.redraw(); } catch (e) { console.error(e); } };
+V2.mdWatch = () => { clearTimeout(V2._mdT); V2._mdT = setTimeout(() => { V2.mdCheck(); V2.mdWatch(); }, V2.mdNext()); };
+if (!window.__NP_PRERENDER) { V2.mdWatch(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { V2.mdCheck(); V2.mdWatch(); } }); }
 /* Day N note (Nov 25; runbook day-one states; HH's design call under authority): for a new regulation's first 4 weeks, the Meta
    line under the tabs says how young the data is, "Day 3 of Reg M-D · 4 events · 212 teams", in place of "Reg M-D doubles · 212
    tournament teams" (same line and length: 0px added at 320-2560, measured). Days count in UTC because a regulation starts 02:00 UTC (Dec 2), still Dec 1 evening in the Americas. */

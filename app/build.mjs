@@ -341,7 +341,10 @@ if (process.argv.includes('--v2')) {
           await new Promise(r => srv.listen(0, '127.0.0.1', r));
         }
         const b = await chromium.launch(), pg = await b.newPage({viewport: {width: SPLIT ? 390 : 1280, height: SPLIT ? 844 : 900}});
-        try { await pg.addInitScript(D => { const snap = v => ({exists: v != null, data: () => v}); window.__NP_CLAUDE = {use: async n => n === 'db' ? {doc: p => ({onSnapshot: cb => { const k = p.startsWith('meta/') ? p.slice(5) : ''; setTimeout(() => cb(snap(k && !k.endsWith('_2') ? D[k] : null)), 0); return () => {}; }, get: async () => snap(null), set: async () => {}, update: async () => {}})} : null}; }, docs);
+        /* the prerender marks itself (shell.js V2.mdCountdown: a fixed, zone-labelled time, no relative day); NP_PRERENDER_NOW fixes its
+           clock for tests (experiments/md-countdown-test.mjs), as a real build on that day would see it */
+        try { await pg.addInitScript(() => { window.__NP_PRERENDER = 1; }); if (process.env.NP_PRERENDER_NOW) await pg.clock.setFixedTime(new Date(process.env.NP_PRERENDER_NOW));
+          await pg.addInitScript(D => { const snap = v => ({exists: v != null, data: () => v}); window.__NP_CLAUDE = {use: async n => n === 'db' ? {doc: p => ({onSnapshot: cb => { const k = p.startsWith('meta/') ? p.slice(5) : ''; setTimeout(() => cb(snap(k && !k.endsWith('_2') ? D[k] : null)), 0); return () => {}; }, get: async () => snap(null), set: async () => {}, update: async () => {}})} : null}; }, docs);
           await pg.goto(srv ? `http://127.0.0.1:${srv.address().port}/` : 'file://' + dir + 'dist/v2.html#home');
           await pg.waitForFunction(() => window.V2 && V2._dataOk && document.querySelector('#main h1'), null, {timeout: 30000});
           const keys = seoRows.map(r => r.key), toolKeys = ownFileRows.map(r => r.key), pkNames = SPLIT ? rosterForPre.map(p => p.n) : [];
