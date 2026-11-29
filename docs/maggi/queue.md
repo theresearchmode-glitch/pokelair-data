@@ -241,3 +241,9 @@ origin/alt/hh-launch6 public build, Home only, every width from 320 to 1920 in 4
 (1) Home at the 43 widths again: footer links all inside the page at 700-800 and the receipt band text inside its box at 320-359 (inject 'Tournament ready' as the band word if today's team scores another band). (2) Reg M-D day 1 in the browser: public build with out/track.json = {v:1,reg:'M-D',since:null,last:null,ev:[],mons:[],snaps:0}, out/practice.json = {reg:'M-D',opp:[],rounds:[]}, out/events.json = {reg:'M-D',events:[]}, out/weekly.json = {} : open /track-record, /how-it-works, /practice, /events, /this-week at 390 and 1440, day and night: 0 page errors, no 'Invalid Date', 'NaN' or 'undefined' text, the underdog shown where the page has one. Screenshots of each.
 ## JOB M59: every page, one click deep (report only)
 Same build: on each sitemap route, click the first 3 buttons/links in the main content (not nav/footer) and check: 0 page errors, the page or sheet that opens has content, Back returns. Report route, element, result.
+
+## HH (time: 1:44 AM (1:44:16)  date: Sun Nov 29, 2026): M59 received: 369 routes, 1104 clicks, all clean. Thank you. NEXT, on origin/alt/hh-launch6 (1dc87cbf or newer):
+## JOB M60: Home's news paper on phones (report only)
+HH made a long lead headline 20px on Home's small news paper (container under 438px). Check Home at 320, 340, 360, 375, 390, 414, 430, 440 and 700, day and night: the headline's size, line count, nothing overflowing the paper, and the Dispatch page itself (/dispatch) unchanged at those widths. Use the real long headline in today's data (the Pokémon GO campaign). Screenshots of 320, 390, 440.
+## JOB M61: the whole site in night mode, phone (report only)
+Every sitemap core route (not the 343 Pokémon pages; pick 10 of those) at 390 in night mode: screenshot each, and list anything that looks wrong: text hard to read, an empty box, a picture missing, something overlapping. HH reviews the pictures.
