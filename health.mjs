@@ -37,7 +37,7 @@ const FILES = [
   ['meta_ingame.json', 'op.gg in-game rankings (paused Nov 18: op.gg terms)', 9999, d => d.updated, [1e3, 1e6], d => arr(d.top, 10) || 'fewer than 10 Pokémon'],
   ['meta_ladder.json', 'Smogon monthly ladder stats', 40, d => d.month || (inLaunch ? d.updated || (RG && RG.checked) || todayIso : ''), [5e3, 2e6], d => arr(d.top, 10) || 'fewer than 10 Pokémon', [20, d => Array.isArray(d.top)]],
   ['events.json', 'Events', 3, d => d.updated, [10e3, 5e6], d => arr(d.events, 5) || 'fewer than 5 events', [20, d => Array.isArray(d.events)]],
-  ['official.json', 'Official events (Victory Road + VR Pastes, top 64)', 3, d => d.updated, [1e3, 5e6], d => Array.isArray(d.events) || 'no event list', [20, d => Array.isArray(d.events)]],
+  ['official.json', 'Official events (Victory Road + VR Pastes, top 64)', 3, d => d.updated, [80, 5e6] /* Gemini M-2 (Nov 28): an empty event list (~0.1 KB) is real after a switch, not only in the first 14 days; the shape check still needs the list */, d => Array.isArray(d.events) || 'no event list', [20, d => Array.isArray(d.events)]],
   ['perf.json', 'Ratings inputs', 2, d => d.updated, [5e3, 2e6], d => !!(d.tour && d.adj) || 'no Limitless table', [20, d => !!(d.reg && d.reg.id === REG)]],
   ['practice.json', 'Team preview practice', 4, d => d.updated, [5e3, 2e6], d => arr(d.rounds, 20) || 'fewer than 20 games', [20, d => Array.isArray(d.rounds)]],
   ['weekly.json', 'This week vs last week', 2, d => d.updated, [200, 1e6], d => d.v === 1 || 'unknown version', [20, d => d.v === 1]],
