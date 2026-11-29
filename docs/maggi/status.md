@@ -203,3 +203,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 04:09 AM EST | M70 | done | alt/maggi-m70-sky-sprites (89854434): ALL PASS on sky-link-asset-check (9b78fa1d) vs hh-launch6 (0f625bc8) — 3200/3200 rendered imgs loaded (0 broken, 0 image 404s) across 53 routes (23 core + 10 Mega + 10 form + 10 plain) x 390/1440; only 10326.webp removed (SHA1 byte-identical to 10314.webp), meowstic-f-mega & meowstic-m-mega switched cleanly to 10314.webp |
 
 | 2026-11-29 04:11 AM EST | M71 | started | Browser check of Kip 133 day-1 wording on /speed and /calc Step 4 (Reg M-D day-1 vs normal day, 390/1440, day/night) on origin/alt/gemini-job133 |
+
+| 2026-11-29 04:16 AM EST | M71 | done | alt/maggi-m71-day1-wording (df61bf44): ALL 16/16 views PASS on origin/alt/gemini-job133 (f68b342e) — Reg M-D day 1 (Dec 2 03:00 UTC, 6-mon team) /speed has no 0 of the 0 line, /calc Step 4 shows Reg M-D refresh sentence with no 0/0/0 or OPEN THE KO BOARD; normal day unchanged; 0 errors, 16 shots |
