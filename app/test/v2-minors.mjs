@@ -424,7 +424,16 @@ if (process.env.ONLY === 'SDE') { await SDE(); await b.close(); console.log(`v2-
    AUD-1a/b/c heading words and levels, AUD-2 chip small text contrast, AUD-3/4 Battle's Their Six sheet (row names, team count),
    AUD-7 Pokémon page section numbers, AUD-8 Home receipt's last line clear of the zigzag, AUD-10 Search box names its results. ONLY=AUD runs them alone. */
 const AUD = async () => { const ctx = await b.newContext({viewport: {width: 1440, height: 900}}), q = await ctx.newPage(); await q.addInitScript(() => { window.__PL_TEST = 1; });
-  const go = async (h, w = 1440, hh = 900) => { await q.setViewportSize({width: w, height: hh}); await q.goto('file://' + PAGE + '#home'); await q.goto('file://' + PAGE + h); await q.reload(); await q.waitForTimeout(2500); };
+  const go = async (h, w = 1440, hh = 900) => { await q.setViewportSize({width: w, height: hh}); await q.goto('about:blank'); await q.goto('file://' + PAGE + h, {waitUntil: 'load'});
+    try { await q.waitForFunction(want => { const m = document.getElementById('main'); if (!m || !m.childElementCount) return false;
+      if (decodeURIComponent(location.hash) !== decodeURIComponent(want)) return false;
+      if (!(window.V2 && typeof V2.dataReady === 'function' && V2.dataReady())) return false;
+      if (m.querySelector('.np-loading, [data-v2err]')) return false;
+      if (/Getting today['’]s numbers/.test(m.textContent || '')) return false; return true; }, h, {timeout: 15000}); }
+    catch (e) { const st = await q.evaluate(() => { const m = document.getElementById('main');
+      return {hash: location.hash, ready: !!(window.V2 && V2.dataReady && V2.dataReady()), loading: !!(m && m.querySelector('.np-loading')), err: !!(m && m.querySelector('[data-v2err]')), head: m ? m.textContent.replace(/\s+/g, ' ').trim().slice(0, 80) : 'no #main'}; }).catch(() => ({}));
+      throw new Error(`AUD go(${h}) did not finish drawing within 15 s: ${JSON.stringify(st)}`); }
+    await q.evaluate(() => document.fonts && document.fonts.ready).catch(() => {}); };
   // AUD-1a: Battle's headline has a real space between its two lines (it read "Who are you facing?Plan the match." to screen readers that join text)
   await go('#battle'); const bh = await q.evaluate(() => { const h = document.querySelector('#main .bt-head h1'); return h ? [h.textContent, h.getBoundingClientRect().height] : null; });
   ok(bh && /\? Plan the match\.$/.test(bh[0]), `AUD-1a: Battle's headline reads with a space between its lines ("${bh && bh[0]}")`);
