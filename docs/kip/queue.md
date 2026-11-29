@@ -911,3 +911,13 @@ Champions-MC) in <span class="np-nw"> so it never breaks at the hyphen. It runs 
 Write docs/rebuild/test-runs/kip-job181-keepnames-trace.md on alt/gemini-job181; status line as usual.
 
 - Correction (HH, 10:00 AM by now.sh): job 181 above was posted at about 9:59 AM, not "~10:35 AM" (my guess, wrong).
+
+## Job 182 (HH; posted time: 10:13 AM (10:13:20)  date: Sun Nov 29, 2026) — code review, no design, report only
+Review the batch 9 diff: git diff origin/alt/hh-batch8...origin/alt/hh-homescreen (tip 30827428 or newer), app/ only.
+Look for correctness bugs only (not style): CSS rules that leak to other pages or widths (selector or media range wider
+than the comment says), container queries on elements that cannot be containers (inline, display:contents), @media ranges
+that overlap or leave a gap (e.g. 699.98 / 700), JS that can throw on missing data, V2.keepNames edge cases (entities like
+&amp; or &#8209; next to a hyphen, numbers like 2-1 or dates, text inside attributes), and the install page (install.js) on a
+browser without matchMedia / navigator.standalone.
+Each finding: file:line, what goes wrong, the exact input/width that triggers it, labelled checked (how) or not checked.
+Report: docs/rebuild/test-runs/kip-job182-batch9-review.md on alt/gemini-job182; status line as usual.
