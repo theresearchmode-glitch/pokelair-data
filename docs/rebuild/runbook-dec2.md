@@ -22,8 +22,9 @@ to 02:00Z Dec 2, idempotent) and experiments/md-roster-step.mjs (roster, items, 
    Pokemon have no weight (SPECIES_WT) and new items/abilities no info text until they run (fields-audit fails on it).
 3. If the Showdown pin does not yet have the patch (smogon/pokemon-showdown#12475), run apply-dec2-patch.mjs --write once more: step 2
    regenerated move-acc/move-meta/info-text from the old pin. Safe to repeat (done-predicates).
-4. In the SAME commit, retire the apply-dec2-patch-test.mjs step in test.yml (or switch it to its post-patch mode if built by then): it
-   copies the repo's data and expects it unpatched, so it fails (12 of 30) once the patch is committed.
+4. (Updated Nov 28, HH, after Kip job 87.) Nothing to retire: apply-dec2-patch-test.mjs and fields-audit-dec2-test.mjs both have a
+   post-patch mode (they load the pre-patch files from git, full commit id 978d82138db6d8f0d3863bdb86d51a9fe2c5e906) and pass before AND after
+   the patch commit. fields-audit.mjs takes the patch accuracies as the reference from 02:00Z (alt/helper-md-ready). Check both are green.
 5. fields-audit stays red on the 5 patched moves until the Showdown pin moves to a commit with #12475 (expected; the pin bump
    branch alt/helper-showdown-pin waits for that).
 6. app/test/run.mjs needs the frozen out/ (design6); the empty M-D day-one out/ belongs on main/live only.

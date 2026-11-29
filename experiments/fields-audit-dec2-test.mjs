@@ -9,6 +9,7 @@
 //   3. patched data, clock Nov 30: fails (the patch values are not accepted early)
 //   4. unpatched data, clock Dec 3: fails (after the patch time the old numbers are wrong)
 // If the pinned Showdown already has the patch, 3 and 4 are reported as not applicable (the reference itself has moved).
+// Works before AND after the patch commit: in post-patch mode the unpatched copy is rebuilt from git (Kip job 87).
 // Run: node experiments/fields-audit-dec2-test.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -40,6 +41,16 @@ try {
   let refPatched = false;
   try { const PS = createRequire(path.join(ROOT, 'package.json'))('pokemon-showdown'); refPatched = PS.Dex.mod('champions').moves.get('Rock Slide').accuracy === 95; } catch (e) {}
   const un = scratch('unpatched'), pa = scratch('patched');
+  // Kip job 87 (Nov 28): after the patch commit the repo's own files ARE patched, so a copy of them is no longer "unpatched" and checks 1/4
+  // would fail on the night. Post-patch mode (as apply-dec2-patch-test): the unpatched copy gets the pre-patch files from git (978d8213).
+  const probe = spawnSync(process.execPath, [path.join(ROOT, 'experiments/apply-dec2-patch.mjs'), '--root', ROOT], {encoding: 'utf8'});
+  if (probe.status === 0 && /nothing to change/.test(probe.stdout + probe.stderr)) {
+    const PRE = '978d82138db6d8f0d3863bdb86d51a9fe2c5e906' /* full id: a shallow CI checkout can fetch a full commit id, not a short one */, T = ['app/src/data/data.js', 'app/src/data/info-text.js', 'app/src/data/move-acc.js', 'app/src/data/move-meta.js', 'app/src/v2/pages/infosheet.js', 'app/test/run.mjs'];
+    const load = ref => { const o = {}; for (const f of T) { const g = spawnSync('git', ['-C', ROOT, 'show', `${ref}:${f}`], {encoding: 'utf8', maxBuffer: 1 << 28}); if (g.status !== 0) return null; o[f] = g.stdout; } return o; };
+    let pre = load(PRE); if (!pre) { spawnSync('git', ['-C', ROOT, 'fetch', '--depth=1', 'origin', PRE], {encoding: 'utf8'}); pre = load(PRE); }
+    ok(!!pre, `0. post-patch mode: the repo is already patched; the unpatched copy uses the pre-patch files from ${PRE}`);
+    if (pre) for (const [f, txt] of Object.entries(pre)) fs.writeFileSync(path.join(un, f), txt);
+  }
   const ap = spawnSync(process.execPath, [path.join(pa, 'experiments/apply-dec2-patch.mjs'), '--root', pa, '--write', '--force'], {encoding: 'utf8'});
   ok(ap.status === 0, `0. apply-dec2-patch.mjs --write --force on the scratch copy (exit ${ap.status})`);
   const acc = fs.readFileSync(path.join(pa, 'app/src/data/move-acc.js'), 'utf8');
