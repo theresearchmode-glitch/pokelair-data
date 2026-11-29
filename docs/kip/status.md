@@ -108,3 +108,5 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 93 | started | alt/gemini-health-md | testing health.mjs across Dec 1..17 (M-C and post-switch M-D) | Sat Nov 28, 11:24 PM
 93 | done | alt/gemini-health-md f03ba496 | found & fixed 3 M-D switch-night/Day-15 health.mjs false alarms (paused meta_ingame, byReg ratings_log/scoreboard, paused perf.ingame); fail-first test 2 FAIL->ALL PASS; md-day-one 22/22, reg-guard, syntax PASS | Sat Nov 28, 11:28 PM
 94 | started | alt/gemini-fetch-limits | auditing every outbound fetch/http call in *.mjs and sources/** for timeout, retries, and stale-file date bugs | Sat Nov 28, 11:28 PM
+94 | done | alt/gemini-fetch-limits 67e1c5f4 | audited all outbound downloads; added AbortSignal.timeout+retries to calendar.mjs & official.mjs; fixed sources.mjs overwriting stale file with fresh date on total outage; fetch-limits-test 5/5 & syntax PASS | Sat Nov 28, 11:32 PM
+95 | started | alt/gemini-score-report | Strength Score honesty & calibration report on origin/main out/ (events since Nov 1) | Sat Nov 28, 11:32 PM
