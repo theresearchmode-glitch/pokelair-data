@@ -1,7 +1,7 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 10:05 AM (10:05:59)  date: Sun Nov 29, 2026
+Updated: time: 10:16 AM (10:16:14)  date: Sun Nov 29, 2026
 DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
-NOW: Sky's refuses-to-break test on EVERY view (all sheets, pages, share views) 320-1920 on hs 30827428 (pid in .main-running). Batch 9 GitHub run on 30827428; batch 8 run 46273294987: 13/15 green, 2 running.
+NOW: Sky's test on Build (chip fix), Sets, Usage, Gifts 320-1920 (pid in .main-running). All 15 sheet/share views: 0 findings. Batch 8 merge gate into design6 running (gate-b8.log).
 NEXT: fix what the all-views run finds; Usage Natures box gap at 1100-1270; Maggi M91 results; batch 8 gate -> design6; batch 9 gate; design6 -> main; republish NastyPlot; Preview.
 NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip's morning summary (123/135), audit guide (138), audit status (137); tell Sim 'ready for your audit'.
 NEXT: after launch: keepNames on the prerendered public first screen (Kip 181: static pages skip it; first paint only, left for after launch to keep SEO tests untouched); Usage Natures box gap 1100-1270 (designed layout, detector flags it); Kip 136 speed split (M72 clean); Kip 89/90 CI split (S3 clean); words guard in merge-check (Kip 144); Label-in-Name fixes (M78 list, Kip 148 branch); design6 takes main's 46 newer files (Kip 121).
