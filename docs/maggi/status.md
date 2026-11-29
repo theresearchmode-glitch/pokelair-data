@@ -100,3 +100,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 2026-11-28 11:50:32 PM EST | M45 | done | alt/maggi-m45-errors c5eaccb1 | all 4 error-path scenarios PASS on hh-followup 9ea32c93 public build: blocked /data (11 routes, 0 errs), 5s delay (static -> hydrated), offline after load (graceful safeDraw), #team=garbage + /pokemon/xyz + 404
 2026-11-28 11:52:38 PM EST | M43 | done | alt/maggi-m43-devices 023a913f | follow-up: 0 visible overlaps on /gifts, /build, /battle (all invisible 44px tap-padding, +5.5px to +28px ink clearance; 3 cropped shots added)
 2026-11-28 11:52:38 PM EST | M46 | started | alt/maggi-m46-e2e | Track Record & Score My Team E2E (5 real out/ teams x 390/768/1440 x day/night) on hh-followup 9ea32c93
+2026-11-28 11:57:09 PM EST | M46 | done | alt/maggi-m46-e2e 720f803f | 30/30 real out/events.json team pastes PASS (390/768/1440 day/night, 0 errs); Track Record 6/6 views PASS, every number exact-matched to out/track.json; 12 shots
+2026-11-28 11:57:09 PM EST | M47 | started | alt/maggi-m47-keyboard | keyboard-only Tab/focus/Escape pass on hh-followup 9ea32c93
