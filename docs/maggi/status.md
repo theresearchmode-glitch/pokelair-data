@@ -236,3 +236,4 @@ M82 | started | 2026-11-29 05:47 EST | alt/maggi-m82-main-vs-d6 | visual diff + 
 M82 | done | 2026-11-29 05:59 EST | alt/maggi-m82-main-vs-d6 (0f60df18) | origin/main (e0d3f5a5) vs claude/design6 (7ab9d844): 103/132 identical, 29 changed (Home 1440 5+4 legend + 10 Pokemon night verdict colour), 15 side-by-side shots, 346 Pokemon desc + 368 JSON-LD diffs
 M83 | started | 2026-11-29 06:02 EST | alt/maggi-m83-list-check | fact-checking Kip 152 docs/rebuild/after-launch-list-nov29.md (origin/alt/gemini-job152)
 M83 | done | 2026-11-29 06:04 EST | alt/maggi-m83-list-check (0c9c1ecf0) | fact-checked Kip 152 after-launch-list-nov29.md: 5/5 merge branches OK (not in main/d6), caught 2 WRONG (M27 report/branch missing; hh-batch7 tip moved 2572db5d->f5aafcd58) + 2 minor notes (Sky S6b tip ca0917a30; test.yml:145-155 nuance)
+M84 | started | 2026-11-29 06:07 EST | alt/maggi-m84-batch7-bugs | bug review of git diff origin/claude/design6...origin/alt/hh-batch7 (f5aafcd5)
