@@ -69,3 +69,4 @@ S13 | working | pushed partial #2 (599942667): all 15 nav & footer pages swept o
 S13 | working | sweeping hh-homescreen e4ddb0774: 18/33 day views done (17 at 0 findings incl. team, battle, meta, usage, all 4 pokemon, moves/items/abilities/nature, gift-set!); finishing remaining day + night/webkit/dpr2/heights | Sun Nov 29 10:41:40 AM EST 2026
 S13 | working | hh-homescreen e4ddb0774: 32/33 Cr day + all 18 sheets/pokemon + heights + dpr2 + WebKit day complete (confirmed WebKit 700px Charizardi/te Y break); finishing Cr night & WebKit night | Sun Nov 29 10:56:09 AM EST 2026
 S13 | working | refined WebKit Range/hyphen handling (verified 7/7 self-test); finishing Home 1440-2560 + Chromium night 320-2560 sweep on e4ddb0774 | Sun Nov 29 11:09:03 AM EST 2026
+S13 | working | verified Track Record C17 fixed on b2a752478 (0 findings day+night) + hoisted hit-test style recalc; completing final night sheets & Home desktop widths | Sun Nov 29 11:19:36 AM EST 2026
