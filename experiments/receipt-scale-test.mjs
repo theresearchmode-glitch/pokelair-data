@@ -17,7 +17,8 @@ try { for (const w of [1280, 1440, 1600, 1920]) { const p = await b.newPage({vie
     const B = r.bars.filter(x => x.r >= 40).sort((a, b) => a.r - b.r), W = B.map(x => x.right - x.left);
     ok(B.every((x, i) => i === 0 || W[i] >= W[i - 1] - 1), `${w}: a higher rating never draws a shorter bar (${B.map((x, i) => x.r + ':' + Math.round(W[i])).join(' ')})`);
     ok(B.every((x, i) => B.every((y, j) => j <= i || y.r - x.r < 5 || W[j] - W[i] >= 4)), `${w}: ratings 5+ apart draw visibly different bars`);
-    { const p94 = B.filter(x => x.r >= 60); ok(p94.every((x, i) => i === 0 || x.r === p94[i - 1].r || (W[B.indexOf(x)] - W[B.indexOf(p94[i - 1])]) / (x.r - p94[i - 1].r) >= 3), `${w}: one rating point is at least 3px of bar from 60 up (Sim: 92 looked longer than 94)`); }
+    { const fl = Math.min(...W), p94 = B.filter((x, i) => x.r >= 60 && W[i] > fl + 1); /* bars held at the number floor are compared with the floor check below, not here */
+      ok(p94.every((x, i) => i === 0 || x.r === p94[i - 1].r || (W[B.indexOf(x)] - W[B.indexOf(p94[i - 1])]) / (x.r - p94[i - 1].r) >= 3), `${w}: one rating point is at least 3px of bar from 60 up, above the number floor (Sim: 92 looked longer than 94; ${p94.map(x => x.r + ':' + Math.round(W[B.indexOf(x)])).join(' ')})`); }
     if (r.shown) { const T = r.ticks, lo = T[0], hi = T[T.length - 1], md = T[1], px = v => lo.x + (hi.x - lo.x) * (v - lo.at) / (hi.at - lo.at);
       ok(Math.abs(md.x - px(md.at)) <= 2, `${w}: the ${md.at} mark sits where it belongs between ${lo.at} and ${hi.at}`);
       const floor = Math.min(...W), atFloor = x => Math.abs((x.right - x.left) - floor) <= 1 && px(x.r) - x.left <= floor; // a bar held at the 48/64px floor (room for its number) only when its rating's true length is shorter
