@@ -114,3 +114,5 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 96 | started | alt/gemini-launch-runbook | writing one-page launch-day runbook docs/rebuild/launch-day-runbook-dec1.md with file:line citations | Sat Nov 28, 11:35 PM
 96 | done | alt/gemini-launch-runbook eab34ff8 | wrote one-page launch-day-runbook-dec1.md (10 AM ET steps, Sim/Dos/HH roles, deploy smoke + auto/manual rollback, GSC + sitemap, file:line citations) | Sat Nov 28, 11:37 PM
 97 | started | alt/gemini-ci-split | merging origin/alt/hh-followup into alt/gemini-ci-split and verifying 0 MISSING / 0 DOUBLE run: steps | Sat Nov 28, 11:38 PM
+97 | done | alt/gemini-ci-split 7b18dc62 | merged origin/alt/hh-followup 9ea32c93 cleanly (0 conflicts); YAML valid, 99/99 test steps verified (MISSING: 0, DOUBLE: 0), 11/11 other jobs identical; ready for HH GitHub proof run | Sat Nov 28, 11:39 PM
+98 | started | alt/gemini-job98 | checking launch files on fresh node-only build of origin/alt/hh-followup | Sat Nov 28, 11:39 PM
