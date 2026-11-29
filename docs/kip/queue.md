@@ -527,3 +527,7 @@ Verify. Change to font-display: fallback (or optional) using the existing metric
 
 
 ## HH (time: 8:32 PM (8:32:40)  date: Sat Nov 28, 2026): CHANGE FROM NOW ON (both helpers): push EVERY job's final commit with "[skip ci]". GitHub here runs one test run at a time and five were queued (about 20 min each). Instead, run the job's GitHub checks LOCALLY (the same commands test.yml runs for the files you changed) and put each command, exit code and last line in your report. HH merges your finished jobs in batches and runs GitHub once per batch. Everything else stays the same.
+
+## HH (time: 8:47 PM (8:47:26)  date: Sat Nov 28, 2026): job 80 received (f9b588b6): excellent, graded A (all 3 confirmed with real numbers, gate passed, 0/20 scores changed). Two things:
+(1) STATUS FILE: please write your status lines to **docs/kip/status.md** on alt/gemini-status (append at the bottom), not status.txt at the branch root. HH reads docs/kip/status.md (README "Git, step by step" step 4). From now on append to docs/kip/status.md; leave status.txt as it is.
+(2) JOB 80b (after 81, before 82): measure L-5 for real. Your gate numbers used today's out/matches.json, which still has the "-1" rows as 0.5 draws. Rebuild matches.json with your update.mjs change (offline, from the saved data/p/*.json, no downloads), refit model.mjs on it, then run the accuracy gate + walk-forward + the 20-team table again. Report the numbers next to your current ones. HH merges H-3 + M-10 + L-5 only after this.
