@@ -85,3 +85,4 @@
 - 2026-11-28 20:54 EST | 80b | started | alt/gemini-model-fixes | measuring L-5 offline matches.json rebuild + model refit + gate + 20-team table
 80b | done | alt/gemini-model-fixes 52266158 | offline L-5 matches rebuild (-1535 '-1' rows, 48419 decisive unchanged), refit calib_ll 0.67994, accuracy-gate GATE PASSED (ll 0.68048 identical), 20-team table added | Sat Nov 28,  9:11 PM
 83 | started | alt/gemini-weight ca97d056 | measuring public build byte breakdown + phone load speed
+80c | started | alt/gemini-model-fixes-golive ca97d056 | splitting H-3 + M-10 (without L-5 update.mjs) onto go-live branch | Sat Nov 28,  9:23 PM
