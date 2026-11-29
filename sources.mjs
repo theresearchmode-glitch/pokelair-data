@@ -18,10 +18,23 @@ const notYet = why => { throw new Error(`not available yet for ${RG.name}${why ?
 const UA = {'User-Agent': NP_UA};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let calls = 0;
-async function get(url, opt = {}) { if (calls++) await sleep(1500);
-  for (let k = 0; k < 3; k++) { const r = await politeFetch(url, {headers: {...UA, ...(opt.headers || {})}, redirect: opt.redirect || 'follow'});
-    if (opt.raw) return r; if (r.ok) return r.text(); if (r.status === 429 || r.status >= 500) { await sleep(15000); continue; } throw new Error(url + ' ' + r.status); }
-  throw new Error(url + ' failed'); }
+const RETRY_MS = process.env.SOURCES_RETRY_MS != null ? +process.env.SOURCES_RETRY_MS : 15000;
+const OUT_FILE = process.env.SOURCES_OUT || 'out/sources.json';
+async function get(url, opt = {}) { if (calls++) await sleep(process.env.SOURCES_RETRY_MS != null ? 0 : 1500);
+  let lastErr;
+  for (let k = 0; k < 3; k++) {
+    try {
+      const r = await politeFetch(url, {headers: {...UA, ...(opt.headers || {})}, redirect: opt.redirect || 'follow'});
+      if (opt.raw) return r; if (r.ok) return r.text();
+      if (r.status === 429 || r.status >= 500) { lastErr = new Error(url + ' ' + r.status); if (k < 2 && RETRY_MS > 0) await sleep(RETRY_MS); continue; }
+      throw new Error(url + ' ' + r.status);
+    } catch (e) {
+      lastErr = e;
+      if (e && / 4\d\d$/.test(e.message) && !/ 429$/.test(e.message)) throw e;
+      if (k < 2 && RETRY_MS > 0) await sleep(RETRY_MS);
+    }
+  }
+  throw lastErr || new Error(url + ' failed'); }
 // any site's name -> our roster name: Showdown ids ("Indeedee-F", "Rotom-Wash"), official team-sheet style ("Arcanine [Hisuian Form]"),
 // Megas written "Mega Charizard Y" or "Charizard-Mega-Y". null when it isn't on the roster.
 export function norm(raw) { let n = dec(String(raw || '')).replace(/\s+/g, ' ').trim(); if (!n) return null;
@@ -39,7 +52,7 @@ const tryIt = async (k, f) => { try { const v = await f(); if (v) out[k] = v; el
 // that refusal is respected. Its tier list and the official-events data it shows are not part of the daily data.
 // Showdowntier: one table, every row carries data-name / data-tier / data-usage / data-win / data-rating
 await tryIt('sdt', async () => { if (!SRC.showdowntier) notYet('no Showdowntier page listed in regulation.json');
-  const h = await get(`https://showdowntier.com/formats/${SRC.showdowntier}/index.html`), rows = [], miss = [];
+  const h = await get(process.env.SOURCES_SDT_URL || `https://showdowntier.com/formats/${SRC.showdowntier}/index.html`), rows = [], miss = [];
   { const why = sourcePageCheck('showdowntier', h, RG.id); if (why) notYet(why); }
   for (const m of h.matchAll(/<tr[^>]*data-rank="(\d+)"[^>]*data-name="([^"]+)"[^>]*data-tier="([^"]*)"[^>]*data-usage="([\d.]+)"[^>]*data-win="([\d.]+)"[^>]*data-rating="([\d.]+)"/g)) {
     const n = norm(m[2]); if (!n) { miss.push(m[2]); continue; } rows.push({n, tier: m[3], u: +(+m[4]).toFixed(2), w: +(+m[5]).toFixed(2), r: Math.round(+m[6])}); }
@@ -52,7 +65,7 @@ await tryIt('sdt', async () => { if (!SRC.showdowntier) notYet('no Showdowntier 
 // built from Limitless events). The 'gen9championsvgc2026regmc' format we read before is its Showdown LADDER data, a different
 // population, which made 14 of 40 top items look like conflicts (Rillaboom: Life Orb there, Miracle Seed 75.5% in tournaments).
 await tryIt('pika', async () => { const F = SRC.pikalytics; if (!F) notYet('no Pikalytics page listed in regulation.json');
-  const h = await get(`https://www.pikalytics.com/ai/pokedex/${F}`), rows = [], miss = [];
+  const h = await get(process.env.SOURCES_PIKA_URL || `https://www.pikalytics.com/ai/pokedex/${F}`), rows = [], miss = [];
   /* its tournament page has no regulation in its address: the sample events' names must be mostly this regulation's */
   { const why = sourcePageCheck('pikalytics', h, RG.id); if (why) notYet(why); }
   // Nov 9: a row whose win rate or record is "N/A" (Mega Floette's) used to fail this pattern and vanish without a trace;
@@ -70,10 +83,16 @@ await tryIt('pika', async () => { const F = SRC.pikalytics; if (!F) notYet('no P
       const rec = t.match(/\*\*Record\*\* \| (\d+)-(\d+)/); date = date || (t.match(/\*\*Data Date\*\* \| ([\d-]+)/) || [])[1] || null;
       sets[r.n] = {it: sec('Items').slice(0, 4), mv: sec('Moves').slice(0, 6), g: rec ? +rec[1] + +rec[2] : null}; } catch (e) {} }
   return {date: new Date().toISOString().slice(0, 10), dataDate: date, scope, rows, sets, miss}; });
-fs.writeFileSync('out/sources.json', JSON.stringify(stampReg(out, RG.id)));
+// Job 94 (audit H-4 pattern): never wipe out/sources.json with a fresh date when every source failed
+if (!out.sdt && !out.pika) {
+  console.log('::warning::sources: all sources failed; kept previous ' + OUT_FILE + ' untouched');
+} else {
+  fs.writeFileSync(OUT_FILE, JSON.stringify(stampReg(out, RG.id)));
+}
 // Nov 9 (no silent failures): each source problem is recorded like a skipped step (skip.mjs -> out/skips.json), so the same
 // source failing two days in a row raises the 'Daily data problem' alarm in health.mjs instead of one warning line a day
 { const {execFileSync} = await import('node:child_process'), real = out.problems.filter(p => !/not available yet/.test(p)); for (const k of new Set(real.map(p => p.split(':')[0]))) { try { execFileSync('node', ['skip.mjs', `source ${k} skipped (${real.filter(p => p.startsWith(k + ':')).join(' | ').slice(0, 300)})`], {stdio: 'inherit'}); } catch (e) {} } }
 for (const k of ['sdt', 'pika']) { const s = out[k];
   console.log(`sources: ${k} ${s ? `${s.rows.length} rows, dated ${s.date || s.dataDate || '?'}; top ${s.rows.slice(0, 3).map(r => `${r.n} ${r.u}%`).join(', ')}${s.miss && s.miss.length ? '; unmapped ' + s.miss.slice(0, 12).join(', ') : ''}` : 'missing'}`); }
 if (out.problems.length) console.log('::warning::sources: ' + out.problems.join(' | '));
+if (!out.sdt && !out.pika) process.exitCode = 1;

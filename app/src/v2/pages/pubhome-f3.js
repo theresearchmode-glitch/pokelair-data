@@ -27,7 +27,7 @@ V2.f3Data = () => {
     if (six) { let ms = six.map((m, i) => memberOf({n: m.p.n, a: m.ab || null, it: m.it ? {[S.format]: m.it} : null}, i)).filter(Boolean);
       let G = null; try { const RD = prepOf(ms); G = RD ? CH.gradeOf(RD, proChecks(ms, true), ms) : null; } catch (e) { G = null; }
       const evReg = (String(ev.name).match(/\(Reg ([A-Z]-[A-Z])\)/) || [])[1] || reg;
-      v = {reg: cur, ev, old: !!(evReg && cur && evReg !== cur), evReg, G, rows: ms.map(m => ({p: m.p, n: m.p.n, d: V2.disp(m.p.n), item: m.heldItem || m.item || '', t: V2.f3Ty(m.p.t[0]), r: V2.f3Rate(m.p.n)}))}; }
+      v = {reg: cur, ev, old: !!(evReg && cur && evReg !== cur), evReg, G, rows: ms.map(m => ({p: m.p, n: m.p.n, d: V2.disp(m.p.n), item: m.heldItem || m.item || '', t: V2.f3Ty(m.p.t[0]), t2: m.p.t[1] && V2.f3Ty(m.p.t[1]) !== V2.f3Ty(m.p.t[0]) ? V2.f3Ty(m.p.t[1]) : '', /* never the same type twice (Maggi M35: an unknown name falls back to Normal) */ r: V2.f3Rate(m.p.n)}))}; }
   } catch (e) { v = null; }
   V2._f3 = {key, v}; return v; };
 V2.f3Band = G => G ? ({A: 'top', B: 'ready', C: 'solid', D: 'work', F: 'miss'})[CH.grade(G.s)] || 'solid' : '';
@@ -37,7 +37,7 @@ V2.f3Link = n => { const s = window.__NP_PUBLIC && typeof V2.pubSlug === 'functi
 V2.f3Words = D => { const E = V2.esc, now = Date.now(), mdAt = Date.parse(V2.REG_START_MD || ''), before = isFinite(mdAt) && now < mdAt;
   const reg = D && D.reg ? D.reg : '', em = before ? 'before <span class="nw">Reg M-D.</span>' : reg && reg !== 'M-C' ? `for <span class="nw">Reg ${E(reg)}.</span>` : 'for <span class="nw">Reg M-D.</span>'; /* the regulation never splits (Job FF: "M-D." sat alone at 320) */
   const teams = (typeof RES === 'object' && RES && RES.teams) || 0, md = V2.mdCountdown(now) || V2.regDay(now) || '', mdS = V2.mdCountdown(now, true) || V2.regDay(now) || '';
-  const tys = D ? [...new Set(D.rows.map(x => x.t))] : [];
+  const tys = D ? [...new Set(D.rows.flatMap(x => x.t2 ? [x.t, x.t2] : [x.t]))] : []; /* both types of every Pokémon (Sim, Nov 28: "it looks wrong" with one) */
   return {before, html: `<div class="f3-words"><p class="k-kicker">Team builder · Strength Score</p>
     <h1 class="k-h1 u f3-h1" id="f3-h1"><span class="f3-sl">Sharply raise <em>your win rate.</em></span> <span class="f3-h1s">Rate your Pokémon Champions team ${em}</span></h1>
     <p class="k-lead f3-lead"><span class="f3-l0">Add your six. </span>NastyPlot rings it up out of 100${teams ? ` against ${E(Number(teams).toLocaleString('en-US'))} real tournament teams` : ''}, then shows its Matchups and exactly what to change.</p>
@@ -47,10 +47,10 @@ V2.f3Words = D => { const E = V2.esc, now = Date.now(), mdAt = Date.parse(V2.REG
 V2.f3Page = () => { const E = V2.esc, D = V2.f3Data(), W = V2.f3Words(D);
   let pr = ''; if (D && D.rows.length) { const s = D.G ? Math.round(D.G.s) : null, when = V2.f3Date(D.ev.date);
     const lab = D.old ? `The last Reg ${E(D.evReg)} winning team` : 'Winning team';
-    const rows = D.rows.map((x, i) => { const r = x.r != null ? x.r : 40, len = Math.max(0, Math.min(100, (r - 40) / 60 * 100));
+    const rows = D.rows.map((x, i) => { const r = x.r != null ? x.r : 60, len = Math.max(0, Math.min(100, (r - 60) / 40 * 100)); /* ruler 60-100 (Sim, Nov 28: "why does 92 look longer than 94": on 40-100, 2 points were ~5px); under 60 sits at the number floor */
       const sid = typeof SPRITE_ID === 'object' ? SPRITE_ID[x.n] : null, sm = V2.art(sid, false), bg = V2.art(sid, true);
-      return `<li class="f3-pl" style="--c:var(--f3-${x.t});--num:var(--f3-num-${x.t});--on:var(--f3-on-${x.t});--r:${r};--len:${len.toFixed(1)};--d:${(i * .1).toFixed(1)}s">
-        <div class="f3-lab"><span class="f3-sp" aria-hidden="true">${V2.mon(x.n, {bare: true, iw: 36})}</span><span class="f3-n"><b>${E(x.d)}</b>${x.item ? `<small>${V2.keepForm ? V2.keepForm(E(x.item)) : E(x.item)}</small>` : ''}</span><span class="f3-t">${E(x.t)}</span></div>
+      return `<li class="f3-pl${x.t2 ? ' f3-dual' : ''}" style="--c:var(--f3-${x.t});--num:var(--f3-num-${x.t});--on:var(--f3-on-${x.t});${x.t2 ? `--c2:var(--f3-${x.t2});--num2:var(--f3-num-${x.t2});` : ''}--r:${r};--len:${len.toFixed(1)};--d:${(i * .1).toFixed(1)}s">
+        <div class="f3-lab"><span class="f3-sp" aria-hidden="true">${V2.mon(x.n, {bare: true, iw: 36})}</span><span class="f3-n"><b>${E(x.d)}</b>${x.item ? `<small>${V2.keepForm ? V2.keepForm(E(x.item)) : E(x.item)}</small>` : ''}</span><span class="f3-ts"><span class="f3-t">${E(x.t)}</span>${x.t2 ? `<span class="f3-t" style="--c:var(--f3-${x.t2});--on:var(--f3-on-${x.t2})">${E(x.t2)}</span>` : ''}</span></div>
         <a class="f3-bar" href="${E(V2.f3Link(x.n))}" data-v2mon="${E(x.n)}" aria-label="${x.r != null ? `${x.r}, ${E(x.d)}'s Rating` : `${E(x.d)}, not rated`}"><b class="u f3-r" aria-hidden="true">${x.r != null ? x.r : '–'}</b><img class="f3-art" src="${sm}"${sm !== bg ? ` srcset="${sm} 240w, ${bg} 384w" sizes="(min-width: 1280px) 100px, 64px"` : ''} alt="" loading="lazy" decoding="async"></a></li>`; }).join('');
     const stamp = W.before ? 'Reg M-D · Dec 2' : '';
     pr = `<figure class="f3-pr" aria-labelledby="f3-rc-h"><div class="f3-paper" aria-hidden="true"></div>
@@ -58,7 +58,7 @@ V2.f3Page = () => { const E = V2.esc, D = V2.f3Data(), W = V2.f3Words(D);
       <ol class="f3-rows">${rows}</ol>
       <div class="f3-ft">${s != null ? `<p class="u f3-band">Strength Score<br><span>${E(CH.wordOf(D.G.s))}</span></p><p class="u f3-big" aria-label="Strength Score ${s} out of 100">${s}<small>/100</small></p>` : ''}
       ${stamp ? `<p class="u f3-stamp" aria-hidden="true">${stamp}</p>` : ''}</div>
-      <p class="f3-scale" aria-hidden="true"><span>Rating 40</span><span>70</span><span>100</span></p></figure>`; }
+      <p class="f3-scale" aria-hidden="true"><span data-at="60"><i>Rating </i>60</span><span data-at="80">80</span><span data-at="100">100</span></p></figure>`; }
   else pr = `<figure class="f3-pr f3-empty"><div class="f3-paper" aria-hidden="true"></div><div class="f3-hd"><p class="f3-top"><span class="u">NastyPlot</span><span>Receipt</span></p><p class="f3-meta">No winning team in today's data yet. The receipt prints after the next event.</p></div></figure>`;
   return `<div class="f3-home"><section class="f3-hero f3-anim" aria-labelledby="f3-h1"><div class="f3-panel" aria-hidden="true"><i class="f3-rays"></i><i class="f3-dots"></i></div>${W.html}${pr}</section></div>`; };
 /* Home (Job DD, Nov 26; Sim: Final 3 is the FIRST SCREEN, nothing else removed, rule 18): F3's hero replaces only the Stampede's hero; the

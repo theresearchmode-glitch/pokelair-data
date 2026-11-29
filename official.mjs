@@ -15,32 +15,50 @@
 // Fail-safe: if the new output disagrees with the previous file beyond the gate, or shrinks, the previous file is kept.
 //   OFFICIAL_TOP    teams kept per event (default 64, as rk9.mjs)
 //   OFFICIAL_CACHE  replay folder: answer requests from <dir>/<sha1(url)>.txt and never touch the network (tests)
-import fs from 'node:fs'; import crypto from 'node:crypto';
+import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path';
+import {execFileSync} from 'node:child_process'; import {fileURLToPath} from 'node:url';
 import {readJSON, dec, ROSTER, mapMon, validItem, bad} from './names.mjs';
 import {opid, okeys, keyScore} from './pid.mjs';
 import {stampReg} from './reg-stamp.mjs';
 import {activeReg, regProfile, inRegWindow} from './formats.mjs';
 export const UA = 'NastyPlot data job (github.com/theresearchmode-glitch/pokelair-data; hello@nastyplot.org)';
+const SKIP_SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'skip.mjs');
 // gap G1 (Nov 24): the regulation and its first day come from the regulation profile (regulation.json, the regulation our numbers
 // are built from). With no official id listed for it, every event is skipped as not this regulation's, never read as another one's.
 const ACT = activeReg(), RGP = regProfile(ACT.id) || {}, RG_ID = (RGP.sources || {}).official || null;
 const STAMP_REG = process.env.OFFICIAL_REG || ACT.id;
 const TOP = +(process.env.OFFICIAL_TOP || 64), REG = process.env.OFFICIAL_REG || RG_ID || 'not-available-yet', REG_START = RGP.since || ACT.since, CACHE = process.env.OFFICIAL_CACHE || '';
-const DIR = 'data/official', VR = 'https://victoryroad.pro/wp-json/wp/v2/pages', LQ = 'https://liquipedia.net/pokemon/api.php';
+const DIR = 'data/official', VR = process.env.OFFICIAL_VR || 'https://victoryroad.pro/wp-json/wp/v2/pages', LQ = process.env.OFFICIAL_LQ || 'https://liquipedia.net/pokemon/api.php';
+const OFFICIAL_TIMEOUT_MS = +(process.env.OFFICIAL_TIMEOUT_MS || 60000);
+const OFFICIAL_RETRY_MS = process.env.OFFICIAL_RETRY_MS != null ? +process.env.OFFICIAL_RETRY_MS : null;
 const GAP = {'victoryroad.pro': 1100, 'www.vrpastes.com': 1100, 'vrpaste-backend.vercel.app': 1100, 'liquipedia.net': 2100}, GAP0 = process.env.GAP != null ? +process.env.GAP : null;  /* GAP=0 only for the offline stress test */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const last = {}; let calls = 0;
 const key = u => crypto.createHash('sha1').update(u).digest('hex').slice(0, 24) + '.txt';
-// one request at a time per site, GAP ms apart; 429/5xx wait (Retry-After when given) and retry twice
+// one request at a time per site, GAP ms apart; timeout + retry twice on 429/5xx/network errors
 async function get(url) {
   if (CACHE) { const f = `${CACHE}/${key(url)}`; if (!fs.existsSync(f)) throw new Error('not in cache: ' + url); return fs.readFileSync(f, 'utf8'); }
   const host = new URL(url).host, wait = (last[host] || 0) + (GAP0 != null ? GAP0 : GAP[host] || 1100) - Date.now(); if (wait > 0) await sleep(wait);
+  let lastErr;
   for (let k = 0; k < 3; k++) { last[host] = Date.now(); calls++;
-    const r = await fetch(url, {headers: {'User-Agent': UA, 'Accept-Encoding': 'gzip'}});
-    if (r.ok) return r.text();
-    if (r.status === 429 || r.status >= 500) { await sleep(Math.min(120, +(r.headers.get('retry-after') || 30)) * 1000); continue; }
-    throw new Error(url + ' ' + r.status); }
-  throw new Error(url + ' failed'); }
+    try {
+      const r = await fetch(url, {signal: AbortSignal.timeout(OFFICIAL_TIMEOUT_MS), headers: {'User-Agent': UA, 'Accept-Encoding': 'gzip'}});
+      if (r.ok) return r.text();
+      if (r.status === 429 || r.status >= 500) {
+        lastErr = new Error(url + ' ' + r.status);
+        const ms = OFFICIAL_RETRY_MS != null ? OFFICIAL_RETRY_MS : Math.min(120, +(r.headers.get('retry-after') || 30)) * 1000;
+        if (k < 2 && ms > 0) await sleep(ms);
+        continue;
+      }
+      throw new Error(url + ' ' + r.status);
+    } catch (e) {
+      lastErr = e;
+      if (e && / 4\d\d$/.test(e.message) && !/ 429$/.test(e.message)) throw e;
+      const ms = OFFICIAL_RETRY_MS != null ? OFFICIAL_RETRY_MS : 5000 * (k + 1);
+      if (k < 2 && ms > 0) await sleep(ms);
+    }
+  }
+  throw lastErr || new Error(url + ' failed'); }
 const strip = h => dec(String(h || '').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 // "2027 Puebla Regional Championships" -> the official name "2027 Puebla Pokémon Regional Championships"
 const offName = t => t.replace(/ (Regional|International|Special|World) Championships$/, ' Pokémon $1 Championships');
@@ -129,6 +147,7 @@ async function run() {
   let list; try { list = JSON.parse(await get(`${VR}?search=${season}&per_page=100&_fields=id,slug,modified,title`)); if (!Array.isArray(list)) throw new Error('not a page list'); }
   catch (e) { console.log(`::warning::official: Victory Road page list unavailable (${e.message}); kept the previous out/official.json`); return; }
   const pages = list.map(p => ({slug: String(p.slug || ''), modified: p.modified, title: strip(p.title && p.title.rendered)})).filter(p => /^[A-Za-z0-9_-]{1,80}$/.test(p.slug) /* a slug becomes a file name (Kip job 36 A #3) */ && /^\d{4} .+ (Regional|International|Special|World) Championships$/.test(p.title));
+  let pageErrors = 0, lqError = false;
   for (const p of pages) { const E = index.events[p.slug];
     if (E && E.modified === p.modified && (E.done || E.skip || !E.failed)) continue;  /* unchanged page: read again only to retry failed pastes */
     try { const j = JSON.parse(await get(`${VR}?slug=${p.slug}&_fields=id,slug,modified,title,content`))[0]; if (!j) continue;
@@ -148,7 +167,7 @@ async function run() {
       fs.writeFileSync(`${DIR}/${p.slug}.json`, JSON.stringify({slug: p.slug, name: base.name, date: P.date, players: P.masters, capacity: P.capacity, teams}));
       index.events[p.slug] = {...base, done: !failed, teams: teams.length, failed};
       console.log(`official: ${base.name} (${P.date}), ${P.masters} Masters, ${teams.length}/${rows.length} team sheets${failed ? `, ${failed} to retry next run` : ''}`);
-    } catch (e) { console.log(`official: ${p.slug} skipped: ${e.message}`); } }
+    } catch (e) { pageErrors++; console.log(`official: ${p.slug} skipped: ${e.message}`); } }
   fs.writeFileSync(`${DIR}/index.json`, JSON.stringify(index));
   // 2) Liquipedia check, one batched API query for the events not yet confirmed (an event is re-checked for 14 days)
   const evSlugs = RG_ID ? Object.keys(index.events).filter(s => index.events[s].teams && !index.events[s].skip && inRegWindow(index.events[s].date, ACT)) : [];
@@ -162,7 +181,7 @@ async function run() {
     for (const pg of (J.query && J.query.pages) || []) { const t = norm(pg.title), s = titles.get(t) || titles.get(back.get(t)); if (!s) continue;
       lq[s] = pg.missing ? {missing: true, title: t} : {title: t, rev: pg.revisions[0].timestamp, fetched: now.toISOString().slice(0, 10), q: lqStore(parseLiquipedia(pg.revisions[0].slots.main.content))}; }
     fs.writeFileSync(`${DIR}/liquipedia.json`, JSON.stringify(lq));
-  } catch (e) { console.log(`official: Liquipedia check skipped: ${e.message}`); } }
+  } catch (e) { lqError = true; console.log(`official: Liquipedia check skipped: ${e.message}`); } }
   // 3) the output, newest first, and its checks
   const evs = evSlugs.map(s => ({s, E: readJSON(`${DIR}/${s}.json`, null)})).filter(x => x.E && x.E.teams.length).sort((a, b) => b.E.date < a.E.date ? -1 : 1);
   const checks = [];
@@ -179,12 +198,23 @@ async function run() {
       if (Q.sdate && Q.sdate !== E.date) c.flags.push(`start date: Victory Road ${E.date}, Liquipedia ${Q.sdate}`);
       for (const t of E.teams) { const r = findPerson(Q.place, t.pk || t.player, 2); if (!r) continue;  /* across a whole list, no loose (score 1) matches */ c.liquipedia.placed++; if (t.st >= r[0] && t.st <= r[1]) c.liquipedia.agree++; else c.flags.push(`#${t.st}: Liquipedia places ${r[0] === r[1] ? r[0] : r.join('–')}`); } }
     checks.push(c); }
-  const out = {updated: now.toISOString(), source: `Victory Road + VR Pastes · official VGC events (Masters top ${TOP}) · checked against Liquipedia`,
+  const prev = readJSON('out/official.json', null);
+  const partialOutage = pageErrors > 0 || lqError;
+  // Job 102: a partial VR event-page or Liquipedia outage must not re-date out/official.json; keep previous updated and log via skip.mjs
+  const outUpdated = partialOutage
+    ? ((prev && (prev.reg || 'M-C') === STAMP_REG && prev.updated) || (evs[0] && evs[0].E && evs[0].E.date) || now.toISOString())
+    : now.toISOString();
+  if (partialOutage) {
+    const why = [pageErrors ? `${pageErrors} event page(s) failed` : '', lqError ? 'Liquipedia check failed' : ''].filter(Boolean).join('; ');
+    console.log(`::warning::official: partial outage (${why}); kept previous updated timestamp`);
+    try { execFileSync('node', [SKIP_SCRIPT, `official partial outage (${why})`], {stdio: 'inherit'}); } catch (e) {}
+  }
+  const out = {updated: outUpdated, source: `Victory Road + VR Pastes · official VGC events (Masters top ${TOP}) · checked against Liquipedia`,
     attribution: 'Standings and team sheets: Victory Road (victoryroad.pro, vrpastes.com). Placement check: Liquipedia (liquipedia.net), CC-BY-SA 3.0.',
-    events: evs.map(({E}) => ({name: E.name, date: E.date, players: E.players, teams: E.teams.map(t => ({player: opid(t.player), pk: okeys(t.pk || t.player), st: t.st, mons: t.mons.map(m => ({n: m.n || m.sp, i: m.i, a: m.a, nt: m.nt, mv: m.mv}))}))})),
+    events: evs.map(({E}) => ({name: E.name, date: E.date, players: E.players, teams: E.teams.map(t => ({player: opid(t.player), st: t.st, mons: t.mons.map(m => ({n: m.n || m.sp, i: m.i, a: m.a, nt: m.nt, mv: m.mv}))}))})),
     checks};
   // 4) gate: the new file against the previous out/official.json, team by team (same event date and placement)
-  const prev = readJSON('out/official.json', null), cmp = compare(prev, out);
+  const cmp = compare(prev, out);
   fs.writeFileSync('out/official_compare.json', JSON.stringify(stampReg(cmp, STAMP_REG)));
   console.log(`official: vs previous file (${cmp.previous}): ${cmp.summary}`);
   const prevTeams = prev ? (prev.events || []).reduce((a, e) => a + (e.teams || []).length, 0) : 0, newTeams = out.events.reduce((a, e) => a + e.teams.length, 0);
