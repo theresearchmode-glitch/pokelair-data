@@ -175,6 +175,14 @@
 .svt2-foot .np-score .w span{font-size:var(--t20)}
 .svt2-part{color:var(--ink-2)}
 /* Rename and Delete in the card's header, after the name and "Open now" (Sim, Nov 29: they sat alone on a second action row) */
+/* Sky S13 (Nov 29): sized by the card, not the window: under 560px of card the six sit 3 + 3 (names had 53-77px and ran into each
+   other at 480-510 and 900-1050 wide), and under 620px the four actions sit 2 + 2 (Team Poster sat alone on a second line); names never
+   break inside a word or at a hyphen (Kommo-o) */
+.svt2-card{container:svc / inline-size}
+.svt2-six .np-mon b{overflow-wrap:normal;hyphens:none}
+@container svc (max-width:559.98px){.svt2-six{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:var(--s3)}}
+@container svc (max-width:619.98px){.svt2-card .svt2-acts{display:grid;grid-template-columns:repeat(2,max-content);justify-content:start}}
+@container svc (max-width:299.98px){.svt2-foot .np-score{flex-wrap:wrap}.svt2-card>header{row-gap:0}}
 .svt2-card>header{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}.svt2-card>header h3{margin-right:auto}
 .svt2-hacts{display:flex;gap:var(--s2)}.svt2-hacts .np-link{min-height:var(--tap);padding:0 var(--s1);font-size:var(--t15)}
 .svt2-acts,.svt2-del{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}.svt2-acts .np-link,.svt2-del .np-link{min-height:var(--tap);padding:0 var(--s1)}

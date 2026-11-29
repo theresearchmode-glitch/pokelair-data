@@ -30,6 +30,8 @@ V2.disp = n => { const p = V2.byName.get(n); return p && p.d ? p.d : n.replace(/
 // a lone form letter stays with the word before it ('Charizard Y', 'Charizardite Y', 'Charizard Y\'s'; Nov 12 rule), for text built elsewhere
 V2.keepForm = h => String(h).replace(/([A-Za-z]) ([XYZ])(?![A-Za-z])/g, '$1\u00a0$2');
 V2.tileName = d => V2.esc(String(d).replace(/^Mega /, '')).replace(/ ([XYZ])$/, '\u00a0$1'); // a tile's name without 'Mega' (the tag says it)
+/* a hyphenated name never breaks at its hyphen (Sky S13, Nov 29: "Kommo-" / "o"): the word is kept whole on one line */
+V2.keepHy = h => String(h).replace(/(^|[\s>])([^\s<>]*\w-\w[^\s<>]*)/g, '$1<span class="np-nw">$2</span>');
 V2.nameHtml = d => d.startsWith('Mega ') ? `<span class="mg">Mega</span> ${V2.esc(d.slice(5)).replace(/ ([XYZ])$/, '\u00a0$1')}` : `<span class="mg none" aria-hidden="true">&nbsp;</span>${V2.esc(d)}`;
 // a Pokémon's own colour (already normalised: hue kept, saturation 72%+, lightness 56%) as an r,g,b triplet for rgba()
 V2.cp = n => { const id = typeof SPRITE_ID === 'object' ? SPRITE_ID[n] : null, m = (typeof ART_META === 'object' && ART_META[id]) || [150, 150, 165]; return m[0] + ',' + m[1] + ',' + m[2]; };
@@ -40,7 +42,7 @@ V2.mon = (n, o = {}) => { const id = typeof SPRITE_ID === 'object' ? SPRITE_ID[n
   const sm = id ? V2.art(id, false) : '', bg = id ? V2.art(id, true) : '', useSm = o.iw && o.iw <= 80;
   const img = id ? (o.big ? `<img src="${bg}" alt="" loading="lazy" decoding="async">`
     : `<img src="${useSm ? sm : bg}"${sm !== bg ? ` srcset="${sm} 240w, ${bg} 384w" sizes="${o.iw ? o.iw + 'px' : '(max-width: 699.98px) 84px, 120px'}"` : ''} alt="" loading="lazy" decoding="async">`) : '';
-  return `<div class="np-mon${o.sel ? ' sel' : ''}${o.ft ? ' ft' : ''}" style="--cp:${m[0]},${m[1]},${m[2]};--fo:${m[3]}${o.iw ? ';--iw:' + o.iw + 'px' : ''}"><div class="st"><i class="pool" aria-hidden="true"></i>${img}${V2.disp(n).startsWith('Mega ') && (!o.bare || o.tag) && !o.mgName ? '<span class="np-megatag">Mega</span>' : ''}</div>${o.bare ? '' : o.mgName ? `<b>${V2.nameHtml(V2.disp(n))}</b>` : `<b>${V2.esc(V2.disp(n).replace(/^Mega /, ''))}</b>`}${o.sub ? `<small>${V2.esc(o.sub)}</small>` : ''}</div>`; };
+  return `<div class="np-mon${o.sel ? ' sel' : ''}${o.ft ? ' ft' : ''}" style="--cp:${m[0]},${m[1]},${m[2]};--fo:${m[3]}${o.iw ? ';--iw:' + o.iw + 'px' : ''}"><div class="st"><i class="pool" aria-hidden="true"></i>${img}${V2.disp(n).startsWith('Mega ') && (!o.bare || o.tag) && !o.mgName ? '<span class="np-megatag">Mega</span>' : ''}</div>${o.bare ? '' : `<b>${V2.keepHy(o.mgName ? V2.nameHtml(V2.disp(n)) : V2.esc(V2.disp(n).replace(/^Mega /, '')))}</b>`}${o.sub ? `<small>${V2.esc(o.sub)}</small>` : ''}</div>`; };
 // drawn icons (the ⌕ glyph renders tiny in Instrument Sans)
 V2.ICON = {fwd: '<svg class="np-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', back: '<svg class="np-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', search: '<svg class="np-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
   // My Box: a storage box (lid, body, handle slot), drawn like the search glass
