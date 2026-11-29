@@ -15,13 +15,15 @@
 // Fail-safe: if the new output disagrees with the previous file beyond the gate, or shrinks, the previous file is kept.
 //   OFFICIAL_TOP    teams kept per event (default 64, as rk9.mjs)
 //   OFFICIAL_CACHE  replay folder: answer requests from <dir>/<sha1(url)>.txt and never touch the network (tests)
-import fs from 'node:fs'; import crypto from 'node:crypto';
+import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path';
+import {execFileSync} from 'node:child_process'; import {fileURLToPath} from 'node:url';
 import {readJSON, dec, ROSTER, mapMon, validItem, bad} from './names.mjs';
 import {opid, okeys, keyScore} from './pid.mjs';
 import {stampReg} from './reg-stamp.mjs';
 export const UA = 'NastyPlot data job (github.com/theresearchmode-glitch/pokelair-data; hello@nastyplot.org)';
+const SKIP_SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'skip.mjs');
 const TOP = +(process.env.OFFICIAL_TOP || 64), REG = process.env.OFFICIAL_REG || 'M-C', REG_START = '2026-09-01', CACHE = process.env.OFFICIAL_CACHE || '';
-const DIR = 'data/official', VR = process.env.OFFICIAL_VR || 'https://victoryroad.pro/wp-json/wp/v2/pages', LQ = 'https://liquipedia.net/pokemon/api.php';
+const DIR = 'data/official', VR = process.env.OFFICIAL_VR || 'https://victoryroad.pro/wp-json/wp/v2/pages', LQ = process.env.OFFICIAL_LQ || 'https://liquipedia.net/pokemon/api.php';
 const OFFICIAL_TIMEOUT_MS = +(process.env.OFFICIAL_TIMEOUT_MS || 60000);
 const OFFICIAL_RETRY_MS = process.env.OFFICIAL_RETRY_MS != null ? +process.env.OFFICIAL_RETRY_MS : null;
 const GAP = {'victoryroad.pro': 1100, 'www.vrpastes.com': 1100, 'vrpaste-backend.vercel.app': 1100, 'liquipedia.net': 2100}, GAP0 = process.env.GAP != null ? +process.env.GAP : null;  /* GAP=0 only for the offline stress test */
@@ -140,6 +142,7 @@ async function run() {
   let list; try { list = JSON.parse(await get(`${VR}?search=${season}&per_page=100&_fields=id,slug,modified,title`)); if (!Array.isArray(list)) throw new Error('not a page list'); }
   catch (e) { console.log(`::warning::official: Victory Road page list unavailable (${e.message}); kept the previous out/official.json`); return; }
   const pages = list.map(p => ({slug: String(p.slug || ''), modified: p.modified, title: strip(p.title && p.title.rendered)})).filter(p => /^[A-Za-z0-9_-]{1,80}$/.test(p.slug) /* a slug becomes a file name (Kip job 36 A #3) */ && /^\d{4} .+ (Regional|International|Special|World) Championships$/.test(p.title));
+  let pageErrors = 0, lqError = false;
   for (const p of pages) { const E = index.events[p.slug];
     if (E && E.modified === p.modified && (E.done || E.skip || !E.failed)) continue;  /* unchanged page: read again only to retry failed pastes */
     try { const j = JSON.parse(await get(`${VR}?slug=${p.slug}&_fields=id,slug,modified,title,content`))[0]; if (!j) continue;
@@ -159,7 +162,7 @@ async function run() {
       fs.writeFileSync(`${DIR}/${p.slug}.json`, JSON.stringify({slug: p.slug, name: base.name, date: P.date, players: P.masters, capacity: P.capacity, teams}));
       index.events[p.slug] = {...base, done: !failed, teams: teams.length, failed};
       console.log(`official: ${base.name} (${P.date}), ${P.masters} Masters, ${teams.length}/${rows.length} team sheets${failed ? `, ${failed} to retry next run` : ''}`);
-    } catch (e) { console.log(`official: ${p.slug} skipped: ${e.message}`); } }
+    } catch (e) { pageErrors++; console.log(`official: ${p.slug} skipped: ${e.message}`); } }
   fs.writeFileSync(`${DIR}/index.json`, JSON.stringify(index));
   // 2) Liquipedia check, one batched API query for the events not yet confirmed (an event is re-checked for 14 days)
   const evSlugs = Object.keys(index.events).filter(s => index.events[s].teams && !index.events[s].skip);
@@ -173,7 +176,7 @@ async function run() {
     for (const pg of (J.query && J.query.pages) || []) { const t = norm(pg.title), s = titles.get(t) || titles.get(back.get(t)); if (!s) continue;
       lq[s] = pg.missing ? {missing: true, title: t} : {title: t, rev: pg.revisions[0].timestamp, fetched: now.toISOString().slice(0, 10), q: lqStore(parseLiquipedia(pg.revisions[0].slots.main.content))}; }
     fs.writeFileSync(`${DIR}/liquipedia.json`, JSON.stringify(lq));
-  } catch (e) { console.log(`official: Liquipedia check skipped: ${e.message}`); } }
+  } catch (e) { lqError = true; console.log(`official: Liquipedia check skipped: ${e.message}`); } }
   // 3) the output, newest first, and its checks
   const evs = evSlugs.map(s => ({s, E: readJSON(`${DIR}/${s}.json`, null)})).filter(x => x.E && x.E.teams.length).sort((a, b) => b.E.date < a.E.date ? -1 : 1);
   const checks = [];
@@ -190,12 +193,23 @@ async function run() {
       if (Q.sdate && Q.sdate !== E.date) c.flags.push(`start date: Victory Road ${E.date}, Liquipedia ${Q.sdate}`);
       for (const t of E.teams) { const r = findPerson(Q.place, t.pk || t.player, 2); if (!r) continue;  /* across a whole list, no loose (score 1) matches */ c.liquipedia.placed++; if (t.st >= r[0] && t.st <= r[1]) c.liquipedia.agree++; else c.flags.push(`#${t.st}: Liquipedia places ${r[0] === r[1] ? r[0] : r.join('–')}`); } }
     checks.push(c); }
-  const out = {updated: now.toISOString(), source: `Victory Road + VR Pastes · official VGC events (Masters top ${TOP}) · checked against Liquipedia`,
+  const prev = readJSON('out/official.json', null);
+  const partialOutage = pageErrors > 0 || lqError;
+  // Job 102: a partial VR event-page or Liquipedia outage must not re-date out/official.json; keep previous updated and log via skip.mjs
+  const outUpdated = partialOutage
+    ? ((prev && (prev.reg || 'M-C') === REG && prev.updated) || (evs[0] && evs[0].E && evs[0].E.date) || now.toISOString())
+    : now.toISOString();
+  if (partialOutage) {
+    const why = [pageErrors ? `${pageErrors} event page(s) failed` : '', lqError ? 'Liquipedia check failed' : ''].filter(Boolean).join('; ');
+    console.log(`::warning::official: partial outage (${why}); kept previous updated timestamp`);
+    try { execFileSync('node', [SKIP_SCRIPT, `official partial outage (${why})`], {stdio: 'inherit'}); } catch (e) {}
+  }
+  const out = {updated: outUpdated, source: `Victory Road + VR Pastes · official VGC events (Masters top ${TOP}) · checked against Liquipedia`,
     attribution: 'Standings and team sheets: Victory Road (victoryroad.pro, vrpastes.com). Placement check: Liquipedia (liquipedia.net), CC-BY-SA 3.0.',
     events: evs.map(({E}) => ({name: E.name, date: E.date, players: E.players, teams: E.teams.map(t => ({player: opid(t.player), st: t.st, mons: t.mons.map(m => ({n: m.n || m.sp, i: m.i, a: m.a, nt: m.nt, mv: m.mv}))}))})),
     checks};
   // 4) gate: the new file against the previous out/official.json, team by team (same event date and placement)
-  const prev = readJSON('out/official.json', null), cmp = compare(prev, out);
+  const cmp = compare(prev, out);
   fs.writeFileSync('out/official_compare.json', JSON.stringify(stampReg(cmp, REG)));
   console.log(`official: vs previous file (${cmp.previous}): ${cmp.summary}`);
   const prevTeams = prev ? (prev.events || []).reduce((a, e) => a + (e.teams || []).length, 0) : 0, newTeams = out.events.reduce((a, e) => a + e.teams.length, 0);

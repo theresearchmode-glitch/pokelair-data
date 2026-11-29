@@ -7,7 +7,7 @@
 import {politeFetch} from '../http.mjs';
 import {sdReg} from '../formats.mjs';
 
-const BASE = 'https://replay.pokemonshowdown.com';
+const BASE = process.env.REPLAY_BASE || 'https://replay.pokemonshowdown.com';
 
 // Parse Showdown's packed |showteam|p1|... string into update.mjs decklist entries.
 // Packed format per mon: Species|Nickname|Item|Ability|Moves|Nature|EVs|Gender|IVs|Shiny|Level|Misc (',,,,,Tera')
