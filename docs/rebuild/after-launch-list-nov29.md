@@ -4,7 +4,7 @@
 
 ## 1. Ready Branches to Merge (Kip 150 Order — 0 Conflicts, 55/55 Node Tests PASS)
 - **Batch A-1 (`alt/gemini-job144` `60458d96d`):** Wire `experiments/words-guard.mjs` into `docs/rebuild/merge-check.sh` so future wording edits cannot silently break tests [Kip 142–144, Kip 150].
-- **Batch A-2 (`alt/gemini-ci-split` `7b18dc624`):** Split `.github/workflows/test.yml` into parallel jobs + npm/browser caches (all 6 new `batch7` tests survive intact at `test.yml:145–155`) [Kip 89/90/97, Kip 150].
+- **Batch A-2 (`alt/gemini-ci-split` `7b18dc624`):** Split `.github/workflows/test.yml` into parallel jobs + npm/browser caches (`ci-split` has not merged `batch7` yet; in Kip 150's merged dry run all 6 new `batch7` tests survived, and `batch7`'s own `test.yml:145–155` holds 10 test steps) [Kip 89/90/97, Kip 150, Maggi M83].
 - **Batch B-1 (`alt/gemini-job149` `56a2f980a`):** Fix 36/37 WCAG 2.1 A Label-in-Name (`label-content-name-mismatch`) `aria-label` templates (`1,698/1,730` hits, 98.2%; M80 proved top 10 cut hits `-65.9%`) [Maggi M77/M78/M80, Kip 148–150].
 - **Batch B-2 (`alt/gemini-job136` `a7efe977e`):** Route-split `v2.js` for faster phone load (`-14.6 KB` gz, `-111 ms` on Fast 3G, 10/10 route parity verified by M72) [Kip 83/136, Sky S1, Maggi M72, Kip 150].
 - **Batch C (`alt/gemini-job121` `dd0d399e1`):** Converge `claude/design6` with `main`'s 46 newer data/workflow/experiment files (`update.yml`, `update.mjs`, `weekly.mjs`, `crosscheck.mjs`) [Kip 121, Kip 150].
@@ -19,10 +19,10 @@
 ## 3. Score & Model Work (Sim's Next Focus)
 - **Rule 21 independent check cadence on Strength Score:** Run the repeatable frozen-model vs unseen-games log-loss check once enough Reg M-D games accumulate (baseline dry run on `1,163` unseen games was `UNKNOWN`, combo `dLL +0.00218`; Nov calibration ECE `3.27 pts` across `16,730` games) [Kip 95 `b068c56d`, Kip 114 `5e403ae9`].
 - **Model `L-5` (drop `-1` no-result pairings in model fit):** Re-verify independently under Rule 21 before merging (exact no-op on 5 walk-forward weeks / `23,614` games in Kip 88, moved 5/20 top teams by up to 3 in full refit in Kip 80b) [decisions.md Sat 9:13 PM, 10:51 PM; Kip 80b/88].
-- **Replay parsing (`M20` — self speed drops & Mega Stone holders):** Re-run full Rule 21 before/after ratings & bring-rate check before landing (touches 97% of Bo3 games) [decisions.md Sat 8:41 PM; Maggi M20/M27].
+- **Replay parsing (`M20` — self speed drops & Mega Stone holders):** Re-run full Rule 21 before/after ratings & bring-rate check before landing (touches 97% of Bo3 games; M27 is the queued follow-up job still to do after launch, not a finished report) [decisions.md Sat 8:41 PM; Maggi M20 `f78e69a9`].
 
 ## 4. Small Fixes & Hardening
 - **Remaining Label-in-Name tail (3 templates):** Fix `#15 archetypes.js:25` (`32` hits) together with `app/test/behaviour/adapters/v2.B-build.mjs:408`'s strict `aria-label` regex, plus polish the `pk-pc` (`74` hits) and `sp2-m.me` (`24` hits) gaps flagged by Maggi M80 [Kip 149, Maggi M80 `2121b4fe`].
 - **Further phone speed wins beyond `job136`:** Trim `v2.css` (`147 KB` gz; Sky S6 also flagged `v2.js` & `v2.css` `>500 KB` raw) and defer Search-open hydration (`2.55 s` JS on Fast 3G + 4× CPU) [Maggi M44 `bc9c9c22`, Sky S6 `9b78fa1d`].
 - **Security & workflow tidy-ups from Job 78 & Dos hardening:** Remaining `L3/L4` workflow permissions/pinning, `update.yml` `MODEL_SHADOW` lines (admin-only repo vars on `main`), `L5` comments, and `L6` herd phone tiles [decisions.md 5:01 AM, 3:00 PM; Kip 78].
-- **Reg M-D day-1 minor notes already covered in `batch7` (confirm on Dec 2):** All Sky S5–S8 functional & copy items are now fixed across `design6` (`7ab9d844`) and `batch7` (`2572db5d`); confirm live `out/reg.json` and zero stale `M-C` numbers on Dec 2 morning [Sky S5–S8, Kip 130/131/133].
+- **Reg M-D day-1 minor notes already covered in `batch7` (confirm on Dec 2):** All Sky S5–S8 functional & copy items are now fixed across `design6` (`7ab9d844`) and `batch7` (`f5aafcd5`, where CI moved `public-link-asset-test` + `sitemap-seo-test` to the today's-data job); confirm live `out/reg.json` and zero stale `M-C` numbers on Dec 2 morning [Sky S5–S8, Kip 130/131/133].
