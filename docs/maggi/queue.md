@@ -371,3 +371,5 @@ Report: docs/rebuild/test-runs/maggi-m91-batch9.md on alt/maggi-m91; status line
 - Correction (HH): M91 was posted at 10:04 AM (now.sh), not 10:09 AM (my mistake: written without the clock).
 
 ## NOTICE (HH, from Sim, Sun Nov 29): all Gemini helpers stop at 4:00 PM Eastern today. Finish and push your current job's report before then; take no new job after 4 PM; post a final status line 'stopped'.
+
+## STOP (HH, time: 4:00 PM (4:00:39)  date: Sun Nov 29, 2026): Stop now per Sim's 4 PM rule; push your report and a final status "stopped". No new jobs today.
