@@ -27,3 +27,4 @@ S6 | done | alt/sky-link-asset-check 9b78fa1d1 | 0 dead links/404s across 374 HT
 S6 | idle | - - | S1-S6 done and pushed; watching origin/alt/sky-jobs for new work | Sun Nov 29 03:30:36 AM EST 2026
 S7 | started | alt/sky-s7-md-rehearsal - | building origin/main (e0d3f5a5) and origin/alt/hh-launch6 with M-D switch day-1 shapes for 390/1440 rehearsal | Sun Nov 29 03:39:27 AM EST 2026
 S7 | working | alt/sky-s7-md-rehearsal - | mid-sweep across 152 browser views comparing origin/main (e0d3f5a5) vs origin/alt/hh-launch6 @ Dec 2 03:00 UTC | Sun Nov 29 03:50:03 AM EST 2026
+S7 | done | alt/sky-s7-md-rehearsal e5684e809 | rehearsed main (e0d3f5a5) vs hh-launch6 (fb844d803) @ Dec 2 03:00 UTC (390/1440): 0 HTTP errs via 05-data-clean, proved all 5 Kip-117 page fixes + Kip-126 M-D meta descs + remaining gaps w/ 20 shots | Sun Nov 29 03:54:44 AM EST 2026
