@@ -118,3 +118,5 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 98 | started | alt/gemini-job98 | checking launch files on fresh node-only build of origin/alt/hh-followup | Sat Nov 28, 11:39 PM
 98 | done | alt/gemini-job98 f0e678a5 | fresh node-only public build on hh-followup 9ea32c93: robots.txt OK, 369/369 sitemap URLs built, 374/374 HTML CSP hashes covered, 3745/3745 local refs resolved (0 misses) | Sat Nov 28, 11:41 PM
 99 | started | alt/gemini-job99 | Reg M-D night dry run following docs/rebuild/md-start-night-plan.md on frozen-data copy at Dec 2 02:30Z | Sat Nov 28, 11:41 PM
+99 | done | alt/gemini-job99 ce46c6eb | Reg M-D night dry run at 2026-12-02T02:30Z on hh-followup (9ea32c93) + frozen out/ (0c992f69): all 15 node-only steps PASS, report in docs/rebuild/test-runs/kip-job99-md-night-dryrun.md | Sat Nov 28, 11:44 PM
+100 | started | alt/gemini-job100 | auditing every date/updated stamp in out/*.json and whether failed downloads can stamp stale data with a new date | Sat Nov 28, 11:44 PM
