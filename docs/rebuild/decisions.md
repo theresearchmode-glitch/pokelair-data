@@ -3195,3 +3195,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 2:23 PM: Sim, Sun Nov 29, 2:2x PM: Sky done for now; Sim will restart Kip, Maggi or Sky if HH asks.
 - 2:23 PM: Correction: the line above is Sim at 2:23 PM by the log stamp; I wrote '2:2x' without the clock again.
 - 2:56 PM: Main candidate 979e9522 GitHub run 46299726805: success. Running merge-check (main's test list + design6's) on it before the fast-forward push to main.
+- 3:28 PM: Main = 8a1c4900 (merge-check ALL PASSED for main; GitHub run 46299726805 green on the merged content). NastyPlot artifact republished v166 from it (index.html + v2.js; fonts and 360 v2art kept; capabilities carried forward). Local smoke of the same files: 0 page errors at 390/760/1440 on Home, My Team, Meta, This Week. Undo: v165 files in scratchpad/live-undo-nov29.
