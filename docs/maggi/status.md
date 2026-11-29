@@ -145,3 +145,6 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 01:42 AM EST | M59 | done | alt/maggi-m59-oneclick (5a7addfa): ALL PASS on hh-launch6 (e24da78b) — 369/369 sitemap routes (26 core + 343 pokemon), 1104 main-content clicks, 0 load/console/page errors, 0 empty targets, 100% Back return rate |
 
 | 2026-11-29 01:45 AM EST | M60 | started | Home news paper on phones (9 widths x day/night) + /dispatch check on origin/alt/hh-launch6 |
+
+| 2026-11-29 01:49 AM EST | M60 | done | alt/maggi-m60-newspaper (352af692): ALL PASS on hh-launch6 (1dc87cbf) — Home news paper 20px across 320..440 & 700 (5 lines at 390, 0 overflow, 0 h-scroll, 0 errors, day & night), Dispatch (#news) unchanged (26px at 320..440, 34px at 700), 7 shots |
+| 2026-11-29 01:49 AM EST | M61 | started | Whole site in night mode at 390 (23 core sitemap routes + 10 pokemon pages) on origin/alt/hh-launch6 (1dc87cbf) |
