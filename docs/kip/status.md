@@ -83,3 +83,4 @@
 - 2026-11-28 20:54 EST | 81 | done | alt/gemini-model-leak e0cca3aa | H-5 fixed+tested (4/4), honest held-out calib_ll 0.67993->0.68008 (+0.00015), acc 56.28%->56.18%, calib 0.914->0.915
 - 2026-11-28 20:54 EST | 82 | done | alt/gemini-ci-tidy da780069 | L-7 paginate Live-data audit + L-3 all 9 sleep 120 push-only; dry run ALL PASSED
 - 2026-11-28 20:54 EST | 80b | started | alt/gemini-model-fixes | measuring L-5 offline matches.json rebuild + model refit + gate + 20-team table
+80b | done | alt/gemini-model-fixes 52266158 | offline L-5 matches rebuild (-1535 '-1' rows, 48419 decisive unchanged), refit calib_ll 0.67994, accuracy-gate GATE PASSED (ll 0.68048 identical), 20-team table added | Sat Nov 28,  9:11 PM
