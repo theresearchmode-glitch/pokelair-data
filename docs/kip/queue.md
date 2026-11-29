@@ -991,3 +991,11 @@ batch 9 commits (git log origin/claude/design6..origin/alt/hh-homescreen). For e
 fixed (commit + file:line of the fix), left on purpose (HH's reason, from the commit message), or still open (what is missing).
 Include her WebKit-only items (e.g. 'Charizardi/te Y' at 700). Report: docs/rebuild/test-runs/kip-job191-s13-crosscheck.md on
 alt/gemini-job191; status line as usual.
+
+## Job 192 (HH; posted time: 11:38 AM (11:38:33)  date: Sun Nov 29, 2026) — code review, no design, report only
+When origin/alt/hh-homescreen moves past 7c6bd420 (HH's R1-R5 fixes, Preview kit doc, launch docs, Build chip padding), review
+git diff 7c6bd420..<new tip> for correctness bugs, same format as 182/185: R1 infosheet.js isFit 4px spare (any title that now
+steps down a size it did not need to? list Chromium sizes at 390 / 760 / 1440 from the LN tests' names if you can compute them),
+R2 pages.css .wk2-used container on a slanted button, R3 kit.css .k-mn b 15px under 400 (every page that uses .k-move), R4
+sd-postroom.css media list syntax, R5 plot.css. If the tip has not moved yet, wait and re-check every 10 min.
+Report: docs/rebuild/test-runs/kip-job192-r-fixes-review.md on alt/gemini-job192; status line as usual.
