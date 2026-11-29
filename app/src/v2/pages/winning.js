@@ -91,7 +91,7 @@ V2.pages.tournaments = {place: 'meta', draw() { const E = V2.esc, d = META.teams
   const top = `<div class="gs-top wt-top">${head}<div class="ra-spotw wt-spot-w">${V2.wtYours()}</div>${tabs}</div>`;
   /* player review 2d (Nov 17): on phones and tablets the search comes first; Your Team moves under it (shown once per width) */
   const spotN = `<div class="ra-spotw wt-spot-n">${V2.wtYours()}</div>`;
-  if (!G.length) return `<div class="ra gsp wt wt2">${top}<div class="gs-body"><p class="tm-sub">Top teams appear here after the next data refresh.</p></div></div>`;
+  if (!G.length) return `<div class="ra gsp wt wt2">${top}<div class="gs-body"><p class="tm-sub">Top teams appear here after the next data refresh.</p>${V2.dayDog()}</div></div>`;
   /* the group chips as the kit's plot sentence (Show me [Official events · 32] [Last 7 days · 58]), the search right under it */
   const sent = U.f.length ? '' : V2.kSent(['Show me', ...G.map(([g, n]) => ({w: `${g} · ${n}`, on: g === U.grp, attrs: {'data-wtgrp': g}}))], {label: 'Which teams', hint: false});
   const ctl = `<div class="wt2-ctl">${sent}<div class="wt2-find">${U.f.length ? '' : '<span class="k-sent u wt2-or">or search</span>'}${V2.wtSearch()}</div>${src ? `<p class="k-hint wt-src">${U.f.length ? '' : 'Blue words are buttons. '}${src}</p>` : ''}</div>`;
