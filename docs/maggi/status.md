@@ -59,3 +59,5 @@ M22 | done | alt/maggi-m22-search e6cfdc04 | 5 search alias/ranking fixes, 47/47
 M23 | started | alt/maggi-m23-counts | auditing team/event/Pokemon counts across all pages | 2026-11-28 20:48 EST
 M23 | done | alt/maggi-m23-counts 176fda04 | audited all page counts on both builds (all agree today; Battle 0 confirmed in battle.js:51,55, untouched), 13/13 counts-agree-test on both builds | 2026-11-28 21:02 EST
 M24 | started | alt/maggi-m24-worker | Turnstile remoteip + IPv6 /64 rate key in worker/feedback.mjs | 2026-11-28 21:02 EST
+M24 | done | alt/maggi-m24-worker e3d093e0 | Turnstile remoteip + IPv6 /64 rateKey in worker/feedback-lib.mjs & feedback.mjs, feedback-worker ALL PASSED, count-worker 40/40, feedback-guard 44/44 | 2026-11-28 21:04 EST
+M25 | started | alt/maggi-m25-shared-consts | replacing fragile build-script regexes over page code with shared constants / loud checks | 2026-11-28 21:04 EST
