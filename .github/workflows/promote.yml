@@ -34,17 +34,20 @@ jobs:
           # promote only if the CODE at this commit (the files that start a push run, minus the data the bot writes: out/, app/src/data/post.js) is
           # exactly the code of a main commit whose full push run passed. Otherwise a code push that failed its tests could reach live
           # with the next data update. If no such run is found, live stays where it is (players keep the last tested version).
-          if [ "${{ github.event.workflow_run.event }}" != "push" ]; then
+          EV="${{ github.event.workflow_run.event }}"
+          if [ "$EV" != "push" ] && [ "$EV" != "workflow_dispatch" ]; then   # push and manual runs are full runs (Kip job 79 F2)
             OK=""
             # the code = the files whose change starts a full push run (test.yml's push paths), minus the data the bot writes
-            PATHS=$(grep -m1 "^    paths:" .github/workflows/test.yml | sed "s/^[^[]*\[//; s/\].*$//" | tr -d "' " | tr ',' '\n' | grep -vx 'out/\*\*')
+            PATHS=$(git show "$SHA:.github/workflows/test.yml" | grep -m1 "^    paths:" | sed "s/^[^[]*\[//; s/\].*$//" | tr -d "' " | tr ',' '\n' | grep -vx 'out/\*\*')
             [ -n "$PATHS" ] || { echo "::error::could not read test.yml push paths"; exit 1; }
-            for C in $(gh run list -R "$GITHUB_REPOSITORY" --workflow "Test NastyPlot page" --branch main --event push --status success --limit 40 --json headSha -q '.[].headSha'); do
+            # Kip job 79 F1: git (not bash) matches the patterns, against both commits; :(glob) so * stays inside one folder, as in GitHub's paths filter
+            ARGS=(); while IFS= read -r p; do [ -n "$p" ] && ARGS+=(":(glob)$p"); done <<< "$PATHS"
+            for C in $(gh run list -R "$GITHUB_REPOSITORY" --workflow "Test NastyPlot page" --branch main --status success --limit 60 --json headSha,event -q '.[] | select(.event == "push" or .event == "workflow_dispatch") | .headSha'); do
               git cat-file -e "$C^{commit}" 2>/dev/null || continue
               git merge-base --is-ancestor "$C" "$SHA" || continue
-              if git diff --quiet "$C" "$SHA" -- $PATHS ':(exclude)out/**' ':(exclude)app/src/data/post.js'; then OK="$C"; break; fi
+              if git diff --quiet "$C" "$SHA" -- "${ARGS[@]}" ':(exclude)out/**' ':(exclude)app/src/data/post.js'; then OK="$C"; break; fi
             done
-            if [ -z "$OK" ]; then echo "::error::not promoting $SHA: its code has no passing full (push) test run on main"; exit 1; fi
+            if [ -z "$OK" ]; then echo "::error::not promoting $SHA: its code has no passing full (push or manual) test run on main"; exit 1; fi
             echo "code of $SHA = code of $OK (full push run passed)"
           fi
           git push origin "$SHA:refs/heads/live"

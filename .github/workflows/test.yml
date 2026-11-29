@@ -16,7 +16,8 @@ permissions:
 # Changes land as a few commits in a row; only the newest one is tested. An older run still going is cancelled
 # (cancelled runs send no failure email), so a half-uploaded change can't trigger a false alarm.
 concurrency:
-  group: test-${{ github.ref }}
+  # Kip job 79 F2 (Nov 28): data runs (workflow_run) get their own group, so a data run never cancels a code push run in progress
+  group: test-${{ github.ref }}-${{ github.event_name == 'workflow_run' && 'data' || 'code' }}
   cancel-in-progress: true
 jobs:
   # The new site's behaviour tests (code review C-C1, Nov 17): one job per group, since a full run is ~40 min, over one job's limit.
