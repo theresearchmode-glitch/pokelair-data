@@ -28,7 +28,7 @@ V2.ticket = (ev, big) => { const E = V2.esc, w = ev.top[0], ns = w ? w.mons.map(
 // On the kit (Nov 22): each upcoming event is a small calendar ticket (ink date stub, name, dates and place); a live one wears the kit's pink
 // LIVE NOW tag. Two show (two across on desktop); "All N ›" is the step's one link and lists them all.
 V2.evCal = () => { const C = META.calendar, E = V2.esc;
-  if (!C || typeof CAL === 'undefined') return '<p class="ev-none k-none">The event calendar appears after the next data refresh.</p>';
+  if (!C || !Array.isArray(C.ev) || typeof CAL === 'undefined') return '<p class="ev-none k-none">The event calendar appears after the next data refresh.</p>';
   const t = CAL.today(), next = C.ev.filter(e => e.e >= t && e.t !== 'national'), past = C.ev.filter(e => e.e < t && ['regional', 'sc', 'international', 'worlds'].includes(e.t)).slice(-3).reverse();
   const shown = V2.evUi.cal ? next : next.slice(0, 2), age = C.checked ? CAL.days(t, C.checked) : 0;
   const row = e => { const [k, w] = CAL.when(e), d = new Date(e.s + 'T12:00:00'), place = e.t === 'online' ? '' : [e.city !== e.n ? e.city : '', CAL.country(e.cc)].filter(Boolean).join(', ');
@@ -36,14 +36,15 @@ V2.evCal = () => { const C = META.calendar, E = V2.esc;
     const inner = `<span class="ev-cd" aria-hidden="true"><b class="u">${d.getDate()}</b><small>${d.toLocaleDateString('en-US', {month: 'short'})}</small></span><span class="ev-cm"><span class="ev2-ckw"><small class="ev2-ck">${E(CAL.range(e))}${kind ? ' · ' + E(kind) : ''}</small><span class="ev-cw ${k}${k === 'live' ? ' k-tag u k-live' : ''}">${w}</span></span><b class="u">${E(e.n)}</b>${place ? `<small>${E(place)}</small>` : ''}</span>`;
     return `<li>${V2.safeUrl(e.url) ? `<a class="ev-crow" href="${E(V2.safeUrl(e.url))}" target="_blank" rel="noopener" aria-label="${E(e.n)}, ${E(CAL.range(e))}, ${w}: details (opens a new tab)">${inner}</a>` : `<span class="ev-crow">${inner}</span>`}</li>`; };
   const pastH = past.length ? `<p class="ev-cpast"><span>Recent:</span> ${past.map(e => { const r = CAL.results(e); return r ? `<button type="button" class="np-link k-link" data-evgo="${E(r.id)}">${E(e.n)} Results&nbsp;›</button>` : `<span>${E(e.n)} · results not in yet</span>`; }).join('')}</p>` : '';
+  const src = C.src || {};
   return `${shown.length ? `<ul class="ev-cal${shown.length % 2 ? ' odd' : ''}">${shown.map(row).join('')}</ul>` : '<p class="ev-none k-none">No upcoming events listed right now.</p>'}${pastH}
-    <p class="fine ev-csrc">From <a href="${E(V2.safeUrl(C.src.url) || 'https://victoryroad.pro/') /* https only (Kip job 36 C #2) */}" target="_blank" rel="noopener">${E(C.src.name)}</a>${C.checked ? `, checked ${E(evDate(C.checked))}${age > 2 ? ` (${age} days ago)` : ''}` : ''}. VGC days, in each event's local dates.</p>`; };
-V2.evCalBtn = () => { const C = META.calendar; if (!C || typeof CAL === 'undefined') return ''; const t = CAL.today(), n = C.ev.filter(e => e.e >= t && e.t !== 'national').length;
+    <p class="fine ev-csrc">From <a href="${E(V2.safeUrl(src.url) || 'https://victoryroad.pro/') /* https only (Kip job 36 C #2) */}" target="_blank" rel="noopener">${E(src.name || 'Victory Road')}</a>${C.checked ? `, checked ${E(evDate(C.checked))}${age > 2 ? ` (${age} days ago)` : ''}` : ''}. VGC days, in each event's local dates.</p>`; };
+V2.evCalBtn = () => { const C = META.calendar; if (!C || !Array.isArray(C.ev) || typeof CAL === 'undefined') return ''; const t = CAL.today(), n = C.ev.filter(e => e.e >= t && e.t !== 'national').length;
   return n > 2 || V2.evUi.cal ? `<button type="button" class="np-link k-link ev-call" data-evcal aria-expanded="${V2.evUi.cal}">${V2.evUi.cal ? 'Show Fewer' : `All ${n}&nbsp;›`}</button>` : ''; };
 // plan step 2: Coming up (the step itself carries .ev-plate, its title .ev-ph: dispatch.js scrolls to it, the tests read it)
 V2.evPlate = n => `<section class="k-step ev-plate" aria-label="Next events"><span class="k-n" aria-hidden="true">${n}</span><div class="k-sec"><h2 class="k-h2 u ev-ph">Coming up.</h2><span class="k-note">from the Victory Road calendar</span>${V2.evCalBtn()}</div>${V2.evCal()}</section>`;
 /* say it once (Nov 16, re-verify #2): the counts sit under the headline. On the kit: the kit's facts row (big slanted numbers, small words) */
-V2.evCounts = () => { const E = META.events, ev = E ? E.events : [], on = ev.filter(e => e.src !== 'official').length, off = ev.length - on;
+V2.evCounts = () => { const E = META.events, ev = E && Array.isArray(E.events) ? E.events : [], on = ev.filter(e => e.src !== 'official').length, off = ev.length - on;
   const cell = (v, l) => `<span class="ev-n"><b class="u">${homeNum(v)}</b><small>${l}</small></span>`;
   return E ? `<div class="ev-counts"><p class="ev-ns" role="group" aria-label="Events counted this regulation">${cell(ev.length, 'events')}${off ? cell(on, 'online') + cell(off, 'official') : ''}<span class="ev-reg">this regulation</span></p>
     <details class="ev-what"><summary>What counts as an event?</summary><p>${V2.esc(V2.evSrc(E.source))}</p></details></div>` : ''; };
@@ -79,16 +80,16 @@ V2.evOpen = ev => { const E = V2.esc, off = ev.src === 'official';
     <h3 class="u ev-plh">The Placings, 1st to ${placeTxt(ev.top.length)}</h3><div class="wt-rows ev-rows">${ev.top.map((t, i) => V2.evRow(ev, t, i)).join('')}</div></section>`; };
 V2.pages.events = {place: 'meta', draw() { const E = V2.esc, D = META.events, U = V2.evUi;
   const tabs = `${V2.tourTabs('events')}`;
-  const ev = D ? D.events : [], opened = D && U.open && ev.find(e => e.id === U.open);
+  const ev = D && Array.isArray(D.events) ? D.events : [], opened = D && U.open && ev.find(e => e.id === U.open);
   /* Sim Q33 B (Nov 19): on phones the latest winner comes first, so the counts move under it (the end of step 1); 700 and up they sit in the header */
   const lead = D && !opened && innerWidth < 700;
   /* on the kit (Nov 22, HH's events2 mock "THE JOBS"): the Meta pages' shared header with the kit's kicker chip, the counts as the kit's facts
      row, then the plot sentence (the All / Official / 100+ players filter) and the plan line: 1 the latest score (Sim Q33 B: the latest
      winner first), 2 coming up (Next Events), 3 the ticket wall. One column at every width, so the markup order is the screen order */
   const head = `<section class="ra-h"><p class="k-kicker np-eyebrow ra-kk"><span>META · THE JOBS</span></p><h1 class="k-h1 u"><span>Every event.</span> <span class="pl">Every winning crew.</span></h1>
-    <div class="ev2-intro"><p class="ra-lede">Recent tournaments and who won them, with every top-cut team sheet inside.</p>${D && !lead ? V2.evCounts() : ''}</div>${tabs}</section>`;
+    <div class="ev2-intro"><p class="ra-lede">Recent tournaments and who won them, with every top-cut team sheet inside.</p>${D && ev.length && !lead ? V2.evCounts() : ''}</div>${tabs}</section>`;
   const top = `<div class="gs-top wt-top ev-top">${head}${tabs}</div>`;
-  if (!D) return `<div class="ra gsp ev ev2">${top}<div class="gs-body"><p class="tm-sub">Tournament results appear here after the next data refresh.</p>${V2.dayDog()}</div></div>`;
+  if (!D || !ev.length) return `<div class="ra gsp ev ev2">${top}<div class="gs-body"><p class="tm-sub">Tournament results appear here after the next data refresh.</p>${V2.dayDog()}</div></div>`;
   if (opened) return `<div class="ra gsp ev ev2">${top}<div class="gs-body">${V2.evOpen(opened)}</div></div>`;
   let list = ev; if (U.filter === 'official') list = list.filter(e => e.src === 'official'); else if (U.filter === 'big') list = list.filter(e => e.players >= 100);
   const cap = (innerWidth < 700 ? 7 : 13) + U.more * 12 /* Sim Q31 (Nov 19): phones open on the latest plus 6 (desktop 12); Show More adds 12 */, shown = list.slice(0, cap), small = shown.slice(1);

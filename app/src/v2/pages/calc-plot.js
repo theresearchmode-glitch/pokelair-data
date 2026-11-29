@@ -74,6 +74,7 @@ V2.pcKoStep = C => { const K = V2.PC_K, W = V2.ARN_W, open = V2.dcOpen && V2.dcO
   if (!C.ms.length) return {note: K.mine, body: `<p class="pc-kempty">${K.empty}</p>${V2.kLink('Go to My Team', {href: '#team'})}
     <details class="arn-kb pc-kgo" data-dcfold="k"${open ? ' open' : ''}><summary class="arn-kbbar k-go u" data-kmax="2"><span class="t">${K.go}</span><span class="t2" aria-hidden="true">${K.close}</span><span class="c vh">${W.kbEmpty}</span></summary><div class="arn-kbin">${V2.dcBoard(C)}</div></details>`};
   const L = V2.dcKB(), c = V2.dcCounts(L), mine = dir === 'mine';
+  if (!L.length) return {note: mine ? K.mine : K.theirs, body: `<p class="pc-kempty">Top threats for ${V2.esc(typeof regName === 'function' ? regName() : 'this regulation')} appear after the next data refresh.</p>`};
   const facts = V2.kFacts([[c.ko, 'down in one hit', mine], [c.can, 'can go down'], [c.sv, 'survive']]);
   return {note: mine ? K.mine : K.theirs, body: `${facts}<ul class="pc-krs">${L.slice(0, 6).map(b => V2.pcKoRow(b, dir)).join('')}</ul>
     <details class="arn-kb pc-kgo" data-dcfold="k"${open ? ' open' : ''}><summary class="arn-kbbar k-go u" data-kmax="2"${wide ? ' aria-controls="arn-kbfull"' : ''}><span class="t">${K.go}</span><span class="t2" aria-hidden="true">${K.close}</span><span class="c vh">${mine ? W.kbMine : W.kbTheirs}: ${c.ko} down in one hit · ${c.can} can go down · ${c.sv} survive</span></summary>${wide ? '' : `<div class="arn-kbin">${V2.dcBoard(C)}</div>`}</details>`}; };

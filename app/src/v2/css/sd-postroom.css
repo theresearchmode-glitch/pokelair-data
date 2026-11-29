@@ -76,7 +76,8 @@
 .pr-sheet{--c:var(--pc8,6);--cg:var(--s5);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s6) var(--cg);margin:0;padding:0}
 .pr-sheet>li{flex:0 0 calc((100% - (var(--c) - 1) * var(--cg)) / var(--c));min-width:0;max-width:220px}
 /* Sim, Nov 18: rows spread evenly (postroom.js picks --pcN per width); no blank spaces, a short last row sits centred */
-@media (min-width:700px) and (max-width:1099.98px){.pr-sheet{--c:var(--pc6,4)}}
+/* S13 (Sky's test): eight stamps a row from 1100 to 1319 left 67-75px a stamp and clipped 'Aug '26'; the six-wide spread runs to 1319 */
+@media (min-width:700px) and (max-width:1319.98px){.pr-sheet{--c:var(--pc6,4)}}
 @media (min-width:380px) and (max-width:699.98px){.pr-sheet{--c:var(--pc3,3);--cg:var(--s3);row-gap:var(--s4)}}
 @media (max-width:379.98px){.pr-sheet{--c:var(--pc3,3);--cg:var(--s3);row-gap:var(--s4)}}
 .pr-sw{position:relative;display:grid;filter:drop-shadow(0 1px 1px var(--pr-shadow)) drop-shadow(0 4px 6px var(--pr-shadow-2))}
@@ -113,8 +114,18 @@
 @media (max-width:699.98px){.pr-sheet:not(.on)>li:nth-child(n+7){display:none}.pr-more{margin-top:var(--s2)}} /* 8px over its 44px tap, as Q32's buttons */
 @media (min-width:700px){.pr-mph{display:none}}
 /* a Pokémon gift's set (sheet) */
-.pr-setsh{display:grid;gap:var(--s3);justify-items:start}.pr-setsh h2{font-size:var(--t28)}.pr-setsh .np-mon{--iw:160px;margin:0}
-.pr-setdl{display:grid;gap:var(--s2);margin:0}.pr-setdl>div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:var(--s3)}.pr-setdl dt{font:600 var(--t13)/1.5 var(--b);color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}.pr-setdl dd{margin:0;font:500 var(--t15)/1.5 var(--b)}
+/* Sim, Nov 29: padded like the info sheets (.is2), the Pokémon beside its name, the set as receipt rows (dashed rules), moves as kit tickets */
+.pr-setsh{display:grid;gap:var(--s5);padding:var(--s6) var(--s8) var(--s8);color:var(--k-ink)}
+.pr-sethd{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--s4);padding-right:var(--tap)}
+.pr-sethd .np-mon{--iw:120px;margin:0}.pr-sethd .np-eyebrow{margin:0 0 var(--s1)}.pr-sethd h2{margin:0;font-size:var(--t34);line-height:1.1}
+.pr-setdl{display:grid;margin:0;border-top:2px solid var(--k-ink)}
+.pr-setdl>div{display:grid;grid-template-columns:8em minmax(0,1fr);align-items:baseline;gap:var(--s3);padding:var(--s2) 0;border-bottom:1px dashed var(--k-rule)}
+.pr-setdl dt,.pr-setk{margin:0;font:600 var(--t13)/1.5 var(--b);color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.pr-setdl dd{margin:0;font:600 var(--t17)/1.5 var(--b)}
+.pr-setmv{display:grid;gap:var(--s2)}.pr-setsh .k-btn{justify-self:start}
+.pr-setsh .pr-src{margin:0;padding-top:var(--s3);border-top:1px solid var(--k-rule)}
+@media (max-width:699.98px){.pr-setsh{gap:var(--s4);padding:var(--s4) var(--s4) var(--s6)}.pr-sethd .np-mon{--iw:88px}.pr-sethd h2{font-size:var(--t28)}.pr-setdl>div{grid-template-columns:7em minmax(0,1fr)}}
+@media (max-width:359.98px){.pr-sethd{grid-template-columns:1fr}.pr-sethd .np-mon{--iw:72px}} /* Sky S13: at 320-330 'Machamp' beside the sprite ran past the sheet (after the phone rule, so its 72px wins: Kip 182) */
 .pr-setsh .pr-src{color:var(--ink-2)}.pr-setsh .pr-src a{color:var(--plot-text)}
 /* Sim Q56 A (Nov 19, 10:42 PM): at 700-819 a sheet of 9+ stamps sits 5 across and a long name ("Incineroar") ran past its stamp; one size
    smaller there with a little less side padding (still the slanted logo font) */
@@ -162,3 +173,6 @@
    "Which stamps"), and the three chips grow to fill the row edge to edge at 15px with 8px sides (331px at 375). Under 360 the three can't share a row at 15px (13 would fit, but Unbounded stays 15+), so 320-359 keeps today's sentence */
 @media (min-width:360px) and (max-width:479.98px){.gr2-stamps .k-sent{font-size:var(--t15)}.gr2-stamps .k-sent > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .gr2-stamps .k-w{flex:1 1 auto;padding:0 var(--s2)}}
+/* S13 (Sky's test): at 700-720 the four parts of 'Show all · 8  Pokémon · 4  items · 4' wrapped 3 + 1 in the 527px step; a size smaller there */
+@media (min-width:550px) and (max-width:559.98px),(min-width:730px) and (max-width:759.98px){.gr2-stamps .k-sent{font-size:var(--t20);column-gap:var(--s2)}}
+@media (min-width:480px) and (max-width:549.98px),(min-width:700px) and (max-width:729.98px){.gr2-stamps .k-sent{font-size:var(--t17);column-gap:var(--s2)}} /* Sky R4: 480-540 and exactly 700 still wrapped 3 + 1 */

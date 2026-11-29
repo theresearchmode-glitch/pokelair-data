@@ -186,6 +186,12 @@ button.k-move{cursor:pointer}
 .k-mt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1)}
 @container (max-width:299.98px){.k-mt{flex-direction:row;justify-content:flex-start;gap:6px}}
 @container (max-width:159.98px){.k-mt{gap:var(--s1);padding:2px var(--s1)}.k-tyi{width:12px;height:12px}.k-mp{padding:0 var(--s1)}}
+/* Odd widths (Sky S11, Nov 29): under 190px the type word and its % can't share the tab (FIGHTING ran into 100% on phones 360-428
+   and desktops 1100-1300), so the tab keeps the type word, the name keeps its full row, and the % sits beside what the move does */
+@container (max-width:189.98px){.k-mt{grid-column:1/-1}.k-mn{display:contents}.k-mn b{grid-column:1/-1;grid-row:2;padding:var(--s1) var(--s2) 0}.k-mn small{grid-column:1;grid-row:3;padding-left:var(--s2)}.k-mp{grid-row:3;grid-column:2;align-self:end;padding:0 var(--s1) 0 0;background:none;color:var(--k-ink)}}
+/* Sky R3 / Kip 192: in the Team Sheet at 380-419 a move tile is 88px and 'Earthquake', 'Clangorous Soul' ran 3px past it: under 100px the
+   name and its line give back their side padding */
+@container (max-width:99.98px){.k-mn b{padding-left:var(--s1);padding-right:var(--s1)}.k-mn small{padding-left:var(--s1)}}
 
 /* ===== the show-more (Wave 2 part 1, Sim chose A, Nov 22): the list's tail. A solid PLOT-blue slanted box with the chevron,
    "Show N more" in Unbounded slanted 800, then a dashed PLOT line to the end of the list's width (it echoes the pink dashed plan

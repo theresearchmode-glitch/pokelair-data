@@ -27,7 +27,7 @@ V2.mthSprites = h => String(h).replace(/<div class="npspr">([\s\S]*?)<\/div><\/d
   return `<div class="npspr">${cells.join('')}</div></div>`; });
 V2.pages.method = {place: 'meta', draw() { const E = V2.esc, want = ((location.hash || '').split('=')[1] || ''), teams = typeof RES !== 'undefined' && RES && RES.teams, g = META.model && META.model.games;
   let n = 0; if (want && V2._mthAt !== V2.drawN) V2._mthAt = V2.drawN, setTimeout(() => { const d = document.querySelector(`.inf-tile[data-mth="${CSS.escape(want)}"]`); if (d) d.scrollIntoView({block: 'start'}); }, 60); /* a part opened from a link scrolls into view, once per arrival (code review A1-I4) */
-  const fr = typeof npFresh === 'function' ? npFresh() : '', T = META.track, trk = T && T.ev ? `Tracking since ${npDay(T.since)} · ${T.ev.length} event${T.ev.length === 1 ? '' : 's'} checked` : 'Every rating is saved daily and checked against later events';
+  const fr = typeof npFresh === 'function' ? npFresh() : '', T = META.track, trk = T && T.since && Array.isArray(T.ev) ? `Tracking since ${npDay(T.since)} · ${T.ev.length} event${T.ev.length === 1 ? '' : 's'} checked` : 'Every rating is saved daily and checked against later events';
   /* reskin (Nov 22, Sim approved direction B "one grid", 12:34 PM; mock docs/rebuild/mocks/reskin-nov22/method-mock.inject.js): the kit head; beside it
      ONE drawn key, the 0-100 rating scale as a slanted plot bar in the tier colours (decoration, aria-hidden: the words stay in the legend under it),
      the counts and freshness on top of it; the ten parts as today (their folds, data-mth, #method=<key> and the cc2.chf.np_<key> memory unchanged);

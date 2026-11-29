@@ -126,6 +126,7 @@ if (process.argv.includes('--v2')) {
     pokemon: ['src/v2/pages/pokemon.js'],
     method: ['src/app/63-method-data.js', 'src/v2/pages/method.js'],
     about: ['src/v2/pages/about.js'],
+    install: ['src/v2/pages/install.js'],
     feedback: ['src/app/53-feedback-data.js', 'src/v2/pages/feedback.js'],
     'info-text': ['src/data/info-text.js']
   };
@@ -250,10 +251,11 @@ if (process.argv.includes('--v2')) {
         seoRows.push({key, path: addr, title, desc});
       }
     }
-    const {websiteJsonLd, jsonLdScriptTag, pokemonPageGraphJsonLd} = await import('./public-jsonld.mjs'); pokemonLd = (s, name) => jsonLdScriptTag(pokemonPageGraphJsonLd(s, name, seoMap.home || null));
+    const {websiteJsonLd, homePageGraphJsonLd, jsonLdScriptTag, pokemonPageGraphJsonLd} = await import('./public-jsonld.mjs'); pokemonLd = (s, name, opts) => jsonLdScriptTag(pokemonPageGraphJsonLd(s, name, seoMap.home || null, opts));
     const wsLd = websiteJsonLd(seoMap.home || null);
+    const homeLd = homePageGraphJsonLd(seoMap.home || null);
     const ldRuntime = `(function(){var base=${JSON.stringify(wsLd).replace(/</g, '\\u003c')};function syncLd(){var el=document.getElementById('np-jsonld');if(!el)return;var p=String(location.pathname||'/').replace(/\\/+$/,'')||'/';if(p.indexOf('/pokemon/')===0){var slug='';try{slug=decodeURIComponent(p.slice(9)).replace(/\\.html$/,'')}catch(e){el.textContent=JSON.stringify(base);return}if(el.textContent.indexOf('"item":"https://nastyplot.org/pokemon/'+encodeURIComponent(slug)+'"')>=0)return;var label=null;try{var m=typeof byName==='object'&&byName&&byName.get(slug);if(m&&m.d)label=m.d;else if(typeof ROSTER==='object'&&window.V2&&V2.pubSlug){for(var i=0;i<ROSTER.length;i++)if(V2.pubSlug(ROSTER[i].n)===slug){label=typeof disp==='function'?disp(ROSTER[i].n):ROSTER[i].n;break}}}catch(e){}if(!label||document.querySelector('meta[name="robots"][content*="noindex"]')){el.textContent=JSON.stringify(base);return}var ws=Object.assign({},base);delete ws['@context'];el.textContent=JSON.stringify({'@context':'https://schema.org','@graph':[ws,{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'NastyPlot',item:'https://nastyplot.org/'},{'@type':'ListItem',position:2,name:'Pokémon A to Z',item:'https://nastyplot.org/pokemon'},{'@type':'ListItem',position:3,name:label,item:'https://nastyplot.org/pokemon/'+encodeURIComponent(slug)}]}]})}else{el.textContent=JSON.stringify(base)}}window.__npSyncJsonLd=syncLd;addEventListener('popstate',syncLd);addEventListener('hashchange',syncLd);var ps=history.pushState,rs=history.replaceState;if(ps)history.pushState=function(){var r=ps.apply(this,arguments);syncLd();return r};if(rs)history.replaceState=function(){var r=rs.apply(this,arguments);syncLd();return r};syncLd()})();`;
-    pubTag = jsonLdScriptTag(wsLd) + '\n' + `<script>window.__NP_PUBLIC=1;window.__NP_SEO=${JSON.stringify(seoMap).replace(/</g, '\\u003c')};${SPLIT_ROUTES ? `window.__NP_ROUTES=${JSON.stringify(routeManifest).replace(/</g, '\\u003c')};window.__NP_RDEPS=${JSON.stringify(routeDeps).replace(/</g, '\\u003c')};` : ''}${ldRuntime}</script>\n`;
+    pubTag = jsonLdScriptTag(homeLd) + '\n' + `<script>window.__NP_PUBLIC=1;window.__NP_SEO=${JSON.stringify(seoMap).replace(/</g, '\\u003c')};${SPLIT_ROUTES ? `window.__NP_ROUTES=${JSON.stringify(routeManifest).replace(/</g, '\\u003c')};window.__NP_RDEPS=${JSON.stringify(routeDeps).replace(/</g, '\\u003c')};` : ''}${ldRuntime}</script>\n`;
   }
   /* review Nov 18 (C6): if v2.js can't be fetched, the loading line gives way to the site's page error notice (V2.safeDraw's words).
      Security (Kip job 24, Nov 25): moved from an inline onerror attribute into a separate inline <script> right after it, which the
@@ -388,7 +390,8 @@ if (process.argv.includes('--v2')) {
     h = h.replace(/(src|href)="(v2\.(?:js|css)|fonts\/)/g, '$1="/$2').replace(/url\((['"]?)fonts\//g, 'url($1/fonts/'); /* quoted or not (Kip job 33 F5) */
     h = h.replace(/<link rel="icon" type="image\/svg\+xml" href="data:[^"]*">/, '<link rel="icon" type="image/svg+xml" href="/favicon.svg">')
       .replace(/<link rel="icon" type="image\/png" sizes="32x32" href="data:[^"]*">/, '<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">')
-      .replace(/<link rel="apple-touch-icon" sizes="180x180" href="data:[^"]*">/, '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">');
+      .replace(/<link rel="apple-touch-icon" sizes="180x180" href="data:[^"]*">/, '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NastyPlot"><meta name="apple-mobile-web-app-status-bar-style" content="default">');
+    if (!h.includes('<link rel="manifest" href="/site.webmanifest">')) throw new Error('public build: manifest link not inserted');
     /* SEO fix 6 (Nov 25): the link-preview picture is the brand kit's 720 px devil profile picture (4-social/facebook/facebook-profile-720.png,
        the one head.html's note names), copied as is to /og-image.png below; the old /og-icon.png was never published */
     const ogSrc = dir + '../docs/brand/nastyplot-brand-assets/4-social/facebook/facebook-profile-720.png'; if (!fs.existsSync(ogSrc)) throw new Error('public build: brand-kit og image missing');
@@ -421,13 +424,17 @@ if (process.argv.includes('--v2')) {
     }
     const pkCrit = SPLIT && pruneCss && v2CssRaw && Object.keys(PK_SCR).length ? pruneCss(v2CssRaw, ph + '\n' + ['Garchomp', 'Incineroar', 'Absol-Mega', 'Charizard-Mega-Y', 'Pikachu'].map(n => PK_SCR[n] || '').join('\n')) : '';
     const spriteIds = JSON.parse(sprite), artBase = (b => /^[a-z]/i.test(b) ? '/' + b : b)(artArg || 'art/');
+    const {loadPokemonDescCtx, pokemonDesc} = await import('./pokemon-desc.mjs');
+    const descCtx = loadPokemonDescCtx(dir + '..', js);
+    const dataDate = lastmod || new Date().toISOString().slice(0, 10);
     const seen = new Map(); fs.rmSync(dir + 'dist/pokemon', {recursive: true, force: true}); fs.mkdirSync(dir + 'dist/pokemon', {recursive: true}); /* only this build's pages (Kip job 33 F4) */
     for (const p of roster) {
       const s = slug(p.n); if (!s) throw new Error('public build: empty address for ' + p.n);
       if (seen.has(s)) throw new Error(`public build: ${p.n} and ${seen.get(s)} share the address /pokemon/${s}`); seen.set(s, p.n);
-      const name = disp(p.n), title = (t => t.length <= 60 ? t : `${name}: Champions set, rating & partners`)(`${name} in Pokémon Champions: best set, rating & partners`) /* same as V2.pubTitle (pokemon.js) */, desc = `${name} in Pokémon Champions doubles: its best tournament set, its rating and its best partners, from real tournament results. Free, no account.`;
+      const name = disp(p.n), title = (t => t.length <= 60 ? t : `${name}: Champions set, rating & partners`)(`${name} in Pokémon Champions: best set, rating & partners`) /* same as V2.pubTitle (pokemon.js) */, desc = pokemonDesc(p, descCtx);
       const sid = spriteIds[p.n], pre = (SPLIT_ROUTES && routeManifest.pokemon ? `<link rel="preload" as="script" href="${routeManifest.pokemon}">` : '') + (sid == null || sid === '' ? '' : `<link rel="preload" as="image" href="${esc(artBase + sid + '.webp')}">`);
-      let page = ownHead(ph, title, desc, `https://nastyplot.org/pokemon/${s}`).replace(/<script type="application\/ld\+json" id="np-jsonld">[\s\S]*?<\/script>/, () => pokemonLd(s, name)).replace('</head>', () => pre + '</head>');
+      const imageUrl = sid == null || sid === '' ? null : `https://nastyplot.org/art/${encodeURIComponent(String(sid))}.webp`;
+      let page = ownHead(ph, title, desc, `https://nastyplot.org/pokemon/${s}`).replace(/<script type="application\/ld\+json" id="np-jsonld">[\s\S]*?<\/script>/, () => pokemonLd(s, name, {title, desc, dateModified: dataDate, imageUrl})).replace('</head>', () => pre + '</head>');
       if (SPLIT && PK_SCR[p.n]) page = applyCritCss(putScreen(page, PK_SCR[p.n], false), pkCrit);
       fs.writeFileSync(dir + `dist/pokemon/${s}.html`, page);
     }
@@ -467,8 +474,26 @@ if (process.argv.includes('--v2')) {
       for (const f of fs.readdirSync(itemArtDir)) if (f.endsWith('.webp')) fs.copyFileSync(itemArtDir + f, dir + 'dist/art/items/' + f); }
     /* the brand kit's icons at the site root (search engines look for /favicon.ico and a real icon URL; never redrawn, copied as is) */
     const icoDir = dir + '../docs/brand/nastyplot-brand-assets/3-website-icons/';
-    for (const f of ['favicon.ico', 'favicon.svg', 'favicon-48.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) if (fs.existsSync(icoDir + f)) fs.copyFileSync(icoDir + f, dir + 'dist/' + f);
-    console.log(`public: ${seen.size} Pokémon pages + sitemap entries, ${ownFileRows.length} tool pages; page files load from the site root; brand icons at the root`);
+    for (const f of ['favicon.ico', 'favicon.svg', 'favicon-48.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png']) if (fs.existsSync(icoDir + f)) fs.copyFileSync(icoDir + f, dir + 'dist/' + f);
+    /* Web App Manifest (Job 173, Nov 29; Sim: Add to Home Screen): background_color and theme_color = tokens.css day --bg (#FBFAF7);
+       icons copied as-is from docs/brand/nastyplot-brand-assets/3-website-icons/ */
+    const manifest = {
+      id: '/',
+      name: 'NastyPlot',
+      short_name: 'NastyPlot',
+      start_url: '/',
+      scope: '/',
+      display: 'standalone',
+      background_color: '#FBFAF7',
+      theme_color: '#FBFAF7',
+      icons: [
+        {src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any'},
+        {src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any'},
+        {src: '/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'},
+      ],
+    };
+    fs.writeFileSync(dir + 'dist/site.webmanifest', JSON.stringify(manifest, null, 2) + '\n');
+    console.log(`public: ${seen.size} Pokémon pages + sitemap entries, ${ownFileRows.length} tool pages; page files load from the site root; brand icons + site.webmanifest at the root`);
   }
   // the CSP hashes come from the page as finally written (the static first screen above rewrites it)
   /* Gemini review H-2 (Nov 28): from EVERY built page, not only v2.html: the personal tool pages (/team, /build...) carry stateHead and
