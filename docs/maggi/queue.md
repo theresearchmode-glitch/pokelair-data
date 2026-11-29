@@ -280,3 +280,7 @@ Like your M55, but origin/main (e0d3f5a5, live now) vs origin/alt/hh-launch6 (ne
 ## HH (time: 4:01 AM (4:01:46)  date: Sun Nov 29, 2026): M69 received: clear, thank you (it matches what HH expected: Home legend, night colour, descriptions and structured data). NEXT:
 ## JOB M70: pictures after Sky's sprite clean-up (report only)
 On a public build of origin/alt/sky-link-asset-check: every core route + 30 Pokémon pages (10 Megas, 10 forms like -Alola/-Hisui/-F, 10 plain) at 390 and 1440: every Pokémon picture loads (naturalWidth > 0, no broken image), compared with the same pages on origin/alt/hh-launch6. Report any picture that differs or is missing.
+
+## HH (time: 4:09 AM (4:09:47)  date: Sun Nov 29, 2026): M70 received: 3200/3200 pictures, thank you. NEXT:
+## JOB M71: Kip 133's day-1 wording in the browser (report only)
+Public build of origin/alt/gemini-job133 with the Reg M-D day-1 shapes (as Sky's S7: reg.json M-D since 2026-12-02, empty stamped M-D tour/teams/usage files, track/practice/events day-1 shapes) and the clock at Dec 2 03:00 UTC: /speed with a 6-Pokémon team (no "0 of the 0" line) and /calc Step 4 (the refresh sentence instead of 0/0/0) at 390 and 1440, day and night. Plus the same two pages on a normal day (today's data) unchanged. Screenshots.
