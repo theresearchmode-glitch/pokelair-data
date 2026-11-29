@@ -146,3 +146,42 @@ Before fixes on `8bb163d78`, three SHA-256 duplicate groups existed in `site/`:
 1. **External outbound URLs (`not checked` live over the internet):** External `<a href>` links (e.g., Showdown / Limitless / PokéAPI attribution links on `/about` and `/how-it-works`) were classified as external and not fetched over the network; every internal URL (`https://nastyplot.org/...` and relative paths) was checked.
 2. **Source files `app/src/v2/art/10326.webp`, `app/src/v2/art-s/10326.webp`, and `app/sp/10326.webp` in git (`not deleted`):** Per the hard rule against touching picture assets, those `.webp` files in `app/` were left untouched on disk while `SPRITE_ID` and `public-site.mjs` were updated in code so the built public site no longer references or ships duplicate `10326.webp`.
 3. **`experiments/md-roster-step-test.mjs` sub-steps 5a–5c (`checked`, pre-existing unrelated issue on `8bb163d78`):** Steps 1a–4a (including `3d 15-visual-helpers.js SPRITE_ID updated`) pass, while 5a–5c fail on `origin/claude/design6` because `md-roster-step-test.mjs`'s `/tmp` scratch copy omits `app/shared/disp.mjs` (`ERR_MODULE_NOT_FOUND`). Not touched in S6 since it is unrelated to links/assets.
+
+---
+
+## 5. Job S6b Follow-Up — Making Every Test Check Able to Fail (Addressing Kip Job 132 Review)
+
+- **Addressed all 4 findings from Kip Job 132 (`origin/alt/gemini-job132`):**
+  1. **Non-tautological expected-file manifest check (`MEDIUM`):** Replaced `reportedCount === allFiles.length` with an independent expected-file manifest computed directly from repo sources (`pub-paths.json` 23 tool pages, `data.js` 346 Pokémon pages, `app/src/v2/fonts/*.woff2`, `window.__NP_ROUTES`, `meta-keys.json` 17 JSON docs, `SPRITE_ID` + `V2.art(<id>)` in `art/` & `art-s/`, `items.json` in `art/items/` & `art-s/items/`, and static assets). Asserts `expected=1482 === actual === reported` with `missing=none` and `extra=none` (`checked`).
+  2. **Explicit `ITEM_IMG` check in Check 4b (`MEDIUM`):** Parses `ITEM_IMG` from `site/v2.js` + `app/src/v2/art/items.json` and verifies all `166` items exist in **both** `art/items/<slug>.webp` and `art-s/items/<slug>.webp` (`checked`).
+  3. **Tidied all 3 `LOW` items:** Added null guard on `SPRITE_ID` match calling `fail(...)` in `public-site.mjs`, scanned `app/src/v2/` for literal `V2.art(<id>)` calls alongside `'491.webp'`, and removed the unused `meowLoaded` variable in `experiments/public-link-asset-test.mjs` (`checked`).
+
+- **Target-Breaking Mutation Runs (`checked`):**
+  1. **Delete one sprite file (`mv art/445.webp`):**
+     - Command: `node experiments/public-link-asset-test.mjs /tmp/sky-s6b-site`
+     - Exit code: **`1`**
+     - Failing lines:
+       - `FAIL  built site matches independent expected file manifest (expected=1482, actual=1481; missing=art/445.webp; extra=none)`
+       - `FAIL  zero static dead links or missing assets ... (broken=... pokemon/garchomp.html -> link[href]="/art/445.webp" (404) ...)`
+       - `FAIL  every SPRITE_ID entry exists in art/ and art-s/ (355 entries, missing=art/445.webp (Garchomp))`
+       - `FAIL  Playwright live crawl has 0 network 4xx/5xx ... (net=3, dom=5, err=0, meow=true)`
+     - Exact last line: `public-link-asset-test: 3 passed, 4 failed`
+  2. **Add a duplicate asset (`cp art/10314.webp art/10326.webp`):**
+     - Command: `node experiments/public-link-asset-test.mjs /tmp/sky-s6b-site`
+     - Exit code: **`1`**
+     - Failing lines:
+       - `FAIL  built site matches independent expected file manifest (expected=1482, actual=1483; missing=none; extra=art/10326.webp)`
+       - `FAIL  no duplicate asset shipped under two names (art/10314.webp == art/10326.webp [18400B])`
+     - Exact last line: `public-link-asset-test: 5 passed, 2 failed`
+  3. **Remove one item picture (`mv art/items/life-orb.webp`):**
+     - Command: `node experiments/public-link-asset-test.mjs /tmp/sky-s6b-site`
+     - Exit code: **`1`**
+     - Failing lines:
+       - `FAIL  built site matches independent expected file manifest (expected=1482, actual=1481; missing=art/items/life-orb.webp; extra=none)`
+       - `FAIL  every ITEM_IMG entry exists in art/items/ and art-s/items/ (166 items, missing=art/items/life-orb.webp (Life Orb))`
+     - Exact last line: `public-link-asset-test: 5 passed, 2 failed`
+  4. **Real build (`node experiments/public-link-asset-test.mjs` & `node experiments/public-site-test.mjs`):**
+     - Exit codes: **`0`** and **`0`**
+     - Exact last lines:
+       - `public-link-asset-test: 8 passed, 0 failed`
+       - `public-site-test: all passed`

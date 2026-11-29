@@ -34,8 +34,15 @@ const copy = (from, to) => { for (const e of fs.readdirSync(from, {withFileTypes
 copy(DIST, DIR);
 // 3. the pictures (both 384px art/ and 240px art-s/ for srcset/thumbnails; skip unused crowd-*.webp and unreferenced duplicate sprites)
 const sprSrc = fs.readFileSync(path.join(ROOT, 'app/src/app/15-visual-helpers.js'), 'utf8');
-const sprObj = JSON.parse(sprSrc.match(/const SPRITE_ID = (\{[^\n]*?\});/)[1]);
-const keepArt = new Set([...Object.values(sprObj).map(id => `${id}.webp`), '491.webp']);
+const sprMatch = sprSrc.match(/const SPRITE_ID = (\{[^\n]*?\});/);
+if (!sprMatch) fail('SPRITE_ID not found in app/src/app/15-visual-helpers.js');
+const sprObj = JSON.parse(sprMatch[1]);
+/* keep every active SPRITE_ID plus any literal V2.art(<id>) in v2 scripts (e.g. 491.webp Darkrai on the loading screen) */
+const extraArt = [];
+const scanV2 = d => { for (const e of fs.readdirSync(d, {withFileTypes: true})) { const p = path.join(d, e.name);
+  if (e.isDirectory()) scanV2(p); else if (e.name.endsWith('.js')) for (const m of fs.readFileSync(p, 'utf8').matchAll(/\bV2\.art\(\s*(\d+)\b/g)) extraArt.push(`${m[1]}.webp`); } };
+scanV2(path.join(ROOT, 'app/src/v2'));
+const keepArt = new Set([...Object.values(sprObj).map(id => `${id}.webp`), '491.webp', ...extraArt]);
 const putFile = (src, dst) => { const isNew = !fs.existsSync(dst); fs.copyFileSync(src, dst); if (isNew) files++; };
 const ART = path.join(ROOT, 'app/src/v2/art'); fs.mkdirSync(path.join(DIR, 'art'), {recursive: true});
 for (const f of fs.readdirSync(ART)) if (/\.(webp|png)$/.test(f) && !/^crowd-/.test(f) && (!/^\d+\.webp$/.test(f) || keepArt.has(f))) putFile(path.join(ART, f), path.join(DIR, 'art', f));

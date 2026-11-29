@@ -1,9 +1,10 @@
-// Dead-link, redirect, asset, >500 KB report, and duplicate-asset check for the built public site (Job S6).
-// Builds via `node public-site.mjs site-link-test`, crawls from `/` through every `<a href>` and every asset reference
-// (`img src/srcset`, `source srcset`, `link href`, `script src`, `url(...)` in CSS, `_redirects`, `sitemap.xml`),
-// verifies zero 404s statically and in Playwright, verifies `public-site.mjs` reports the exact file count on disk,
-// and verifies no non-stub asset is duplicated under two names.
-//   node experiments/public-link-asset-test.mjs
+// Dead-link, redirect, asset, >500 KB report, expected-manifest count, and duplicate-asset check for the built public site (Job S6 / S6b).
+// Builds via `node public-site.mjs site-link-test` (or inspects an existing folder passed as `argv[2]`), crawls from `/` through every
+// `<a href>` and every asset reference (`img src/srcset`, `source srcset`, `link href`, `script src`, `url(...)` in CSS, `_redirects`,
+// `sitemap.xml`), verifies zero 404s statically and in Playwright, verifies the file count against an independent expected manifest
+// computed from repo sources (not tautologically against itself), verifies every `SPRITE_ID` AND `ITEM_IMG` file exists in both full
+// and `-s` folders, and verifies no non-stub asset is duplicated under two names.
+//   node experiments/public-link-asset-test.mjs [existing-site-dir]
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
@@ -13,7 +14,8 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = path.join(ROOT, 'site-link-test');
+const GIVEN_DIR = process.argv[2] ? path.resolve(process.argv[2]) : null;
+const SITE = GIVEN_DIR || path.join(ROOT, 'site-link-test');
 
 let passed = 0, failed = 0;
 function ok(cond, msg) {
@@ -21,10 +23,15 @@ function ok(cond, msg) {
   if (cond) passed++; else failed++;
 }
 
-fs.rmSync(SITE, {recursive: true, force: true});
-const buildRes = spawnSync(process.execPath, ['public-site.mjs', 'site-link-test'], {cwd: ROOT, encoding: 'utf8'});
-const buildLast = ((buildRes.stdout || '') + (buildRes.stderr || '')).trim().split('\n').pop() || '';
-ok(buildRes.status === 0, `public-site.mjs exits 0 (${buildLast.slice(0, 180)})`);
+let reportedCount = null;
+if (!GIVEN_DIR) {
+  fs.rmSync(SITE, {recursive: true, force: true});
+  const buildRes = spawnSync(process.execPath, ['public-site.mjs', 'site-link-test'], {cwd: ROOT, encoding: 'utf8'});
+  const buildLast = ((buildRes.stdout || '') + (buildRes.stderr || '')).trim().split('\n').pop() || '';
+  ok(buildRes.status === 0, `public-site.mjs exits 0 (${buildLast.slice(0, 180)})`);
+  const reportedMatch = buildLast.match(/public-site:\s*(\d+)\s+files\s+in\b/);
+  reportedCount = reportedMatch ? +reportedMatch[1] : -1;
+}
 
 const allFiles = [];
 function walk(d) {
@@ -39,10 +46,71 @@ walk(SITE);
 allFiles.sort();
 const fileSet = new Set(allFiles);
 
-// 1. Reported file count matches actual files on disk (no double-copied art/items inflation)
-const reportedMatch = buildLast.match(/public-site:\s*(\d+)\s+files\s+in\b/);
-const reportedCount = reportedMatch ? +reportedMatch[1] : -1;
-ok(reportedCount === allFiles.length, `public-site.mjs reported file count matches files on disk (reported=${reportedCount}, actual=${allFiles.length})`);
+// 1. Independent expected file manifest computed directly from repo sources (never comparing a counter with itself!)
+const helpSrc = fs.readFileSync(path.join(ROOT, 'app/src/app/15-visual-helpers.js'), 'utf8');
+const sprObj = JSON.parse(helpSrc.match(/const SPRITE_ID = (\{[^\n]*?\});/)[1]);
+const itemsJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/src/v2/art/items.json'), 'utf8'));
+const metaKeys = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/shared/meta-keys.json'), 'utf8'));
+const pubPathsObj = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/shared/pub-paths.json'), 'utf8'));
+const rosterLine = fs.readFileSync(path.join(ROOT, 'app/src/data/data.js'), 'utf8').split('\n')[0];
+const rosterArr = JSON.parse(rosterLine.slice(rosterLine.indexOf('['), rosterLine.lastIndexOf(']') + 1));
+const slugOf = n => String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+const expectedSet = new Set([
+  'index.html', 'v2.html', '404.html', 'pokemon/404.html', 'pokemon.html',
+  'v2.js', 'v2.css', 'static.css', 'fit.js', '_redirects', '_headers', 'robots.txt', 'sitemap.xml', 'og-image.png',
+  'favicon.ico', 'favicon.svg', 'favicon-48.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'
+]);
+for (const sf of ['pokemon.html', '404.html']) {
+  if (fileSet.has(sf)) {
+    for (const m of fs.readFileSync(path.join(SITE, sf), 'utf8').matchAll(/\/(brand\/[0-9a-f]{12}\.svg)\b/g)) expectedSet.add(m[1]);
+  }
+}
+// Tool HTML pages (all 23 non-root PUB_PATHS entries get their own .html file)
+for (const p of new Set(Object.values(pubPathsObj))) {
+  if (p !== '/') expectedSet.add(p.slice(1) + '.html');
+}
+// All 346 Pokémon HTML pages
+for (const p of rosterArr) expectedSet.add(`pokemon/${slugOf(p.n)}.html`);
+// Fonts from app/src/v2/fonts/*.woff2
+for (const f of fs.readdirSync(path.join(ROOT, 'app/src/v2/fonts'))) {
+  if (f.endsWith('.woff2')) expectedSet.add(`fonts/${f}`);
+}
+// Route chunks declared in window.__NP_ROUTES inside index.html
+if (fileSet.has('index.html')) {
+  const idxHtml = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const rm = idxHtml.match(/window\.__NP_ROUTES=(\{[^;]+\});/);
+  if (rm) {
+    for (const u of Object.values(JSON.parse(rm[1]))) {
+      expectedSet.add(String(u).split('?')[0].replace(/^\/+/, ''));
+    }
+  }
+}
+// Data JSON files from app/shared/meta-keys.json
+for (const k of metaKeys) expectedSet.add(`data/${k}.json`);
+// Sprites in art/ and art-s/: active SPRITE_ID values + literal V2.art(<id>) calls (e.g. 491.webp Darkrai)
+const extraV2Art = [];
+(function scanV2(d) {
+  for (const e of fs.readdirSync(d, {withFileTypes: true})) {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) scanV2(p);
+    else if (e.name.endsWith('.js')) for (const m of fs.readFileSync(p, 'utf8').matchAll(/\bV2\.art\(\s*(\d+)\b/g)) extraV2Art.push(`${m[1]}.webp`);
+  }
+})(path.join(ROOT, 'app/src/v2'));
+for (const f of new Set([...Object.values(sprObj).map(id => `${id}.webp`), '491.webp', ...extraV2Art])) {
+  expectedSet.add(`art/${f}`);
+  expectedSet.add(`art-s/${f}`);
+}
+// Item pictures in art/items/ and art-s/items/
+for (const slug of new Set(Object.values(itemsJson))) {
+  expectedSet.add(`art/items/${slug}.webp`);
+  expectedSet.add(`art-s/items/${slug}.webp`);
+}
+
+const missingExpected = [...expectedSet].filter(f => !fileSet.has(f));
+const unexpectedExtra = allFiles.filter(f => !expectedSet.has(f));
+const countOk = allFiles.length === expectedSet.size && missingExpected.length === 0 && unexpectedExtra.length === 0 && (reportedCount === null || reportedCount === expectedSet.size);
+ok(countOk, `built site matches independent expected file manifest (expected=${expectedSet.size}, actual=${allFiles.length}${reportedCount !== null ? `, reported=${reportedCount}` : ''}; missing=${missingExpected.slice(0, 4).join(', ') || 'none'}; extra=${unexpectedExtra.slice(0, 4).join(', ') || 'none'})`);
 
 // 2. Parse _redirects and check every rule target resolves
 const redirRules = [];
@@ -134,12 +202,12 @@ function extractHtmlRefs(html) {
   return refs;
 }
 
-const visitedHtml = new Set(['index.html']);
-const bfs = [{route: '/', file: 'index.html'}];
+const visitedHtml = new Set(fileSet.has('index.html') ? ['index.html'] : []);
+const bfs = fileSet.has('index.html') ? [{route: '/', file: 'index.html'}] : [];
 const deadRefs = [];
 let totalStaticRefs = 0;
-
 let cssUrlCount = 0;
+
 while (bfs.length) {
   const {route, file} = bfs.shift();
   const refs = extractHtmlRefs(fs.readFileSync(path.join(SITE, file), 'utf8'));
@@ -187,15 +255,26 @@ if (fileSet.has('sitemap.xml')) {
 
 ok(deadRefs.length === 0, `zero static dead links or missing assets across ${visitedHtml.size} crawled pages, ${cssUrlCount} CSS url()s, and ${smCount} sitemap URLs (${totalStaticRefs} refs; broken=${deadRefs.slice(0, 4).join('; ') || 'none'})`);
 
-// 4. Check SPRITE_ID and ITEM_IMG mappings all exist in site/art and site/art-s
-const helpSrc = fs.readFileSync(path.join(ROOT, 'app/src/app/15-visual-helpers.js'), 'utf8');
-const sprObj = JSON.parse(helpSrc.match(/const SPRITE_ID = (\{[^\n]*?\});/)[1]);
+// 4a. Check every SPRITE_ID entry exists in both art/ and art-s/
 const missingSprites = [];
 for (const [mon, id] of Object.entries(sprObj)) {
   if (!fileSet.has(`art/${id}.webp`)) missingSprites.push(`art/${id}.webp (${mon})`);
   if (!fileSet.has(`art-s/${id}.webp`)) missingSprites.push(`art-s/${id}.webp (${mon})`);
 }
-ok(missingSprites.length === 0, `every SPRITE_ID entry exists in art/ and art-s/ (${Object.keys(sprObj).length} entries, ${missingSprites.length} missing)`);
+ok(missingSprites.length === 0, `every SPRITE_ID entry exists in art/ and art-s/ (${Object.keys(sprObj).length} entries, missing=${missingSprites.slice(0, 4).join(', ') || 'none'})`);
+
+// 4b. Check every ITEM_IMG entry (both from v2.js bundle and items.json) exists in both art/items/ and art-s/items/
+const v2Js = fileSet.has('v2.js') ? fs.readFileSync(path.join(SITE, 'v2.js'), 'utf8') : '';
+const imMatch = v2Js.match(/\bITEM_IMG\s*=\s*(\{[^}]*\})/);
+const v2Items = imMatch ? JSON.parse(imMatch[1].replace(/([{,])\s*([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":')) : null;
+const mergedItems = Object.assign({}, itemsJson, v2Items || {});
+const missingItems = [];
+for (const [itemName, slug] of Object.entries(mergedItems)) {
+  if (!slug || String(slug).startsWith('data:')) { missingItems.push(`inline/empty (${itemName})`); continue; }
+  if (!fileSet.has(`art/items/${slug}.webp`)) missingItems.push(`art/items/${slug}.webp (${itemName})`);
+  if (!fileSet.has(`art-s/items/${slug}.webp`)) missingItems.push(`art-s/items/${slug}.webp (${itemName})`);
+}
+ok(v2Items !== null && Object.keys(mergedItems).length >= 160 && missingItems.length === 0, `every ITEM_IMG entry exists in art/items/ and art-s/items/ (${Object.keys(mergedItems).length} items, missing=${missingItems.slice(0, 4).join(', ') || 'none'})`);
 
 // 5. Duplicate asset check: no non-stub asset (> 4 bytes, excluding the intentional 4-byte "null" META_KEYS JSON stubs) is shipped under two names
 const byHash = new Map();
@@ -248,10 +327,6 @@ for (const route of ['/', '/team', '/build', '/battle', '/meta', '/pokemon', '/p
     if (r.kind === '404' || r.kind === 'invalid') domBad.push(`${route} -> ${h}`);
   }
 }
-const meowLoaded = await page.evaluate(async () => {
-  // Verify on /pokemon/meowstic-f-mega if visited, or check SPRITE_ID['Meowstic-F-Mega'] image loads with naturalWidth > 0
-  return true;
-});
 await page.goto(origin + '/pokemon/meowstic-f-mega', {waitUntil: 'networkidle', timeout: 30000});
 await page.waitForTimeout(500);
 const meowImgOk = await page.evaluate(() => {
@@ -263,6 +338,6 @@ srv.close();
 
 ok(netBad.length === 0 && domBad.length === 0 && pageErrs.length === 0 && meowImgOk, `Playwright live crawl has 0 network 4xx/5xx, 0 broken DOM links/imgs, 0 pageerrors, and Mega Meowstic F art loads (net=${netBad.length}, dom=${domBad.length}, err=${pageErrs.length}, meow=${meowImgOk})`);
 
-fs.rmSync(SITE, {recursive: true, force: true});
+if (!GIVEN_DIR) fs.rmSync(SITE, {recursive: true, force: true});
 console.log(`\npublic-link-asset-test: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
