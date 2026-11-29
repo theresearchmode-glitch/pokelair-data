@@ -21,8 +21,7 @@ V2.slabCard = (x, m, im, cx, cy, w, h, tilt, big, ic) => { const t = m.p.t || ['
   x.fillText(base, 0, h / 2 - (big ? 26 : 16));
   if (mega) { ARB.fnt(x, `italic 900 ${Math.round(f * .78)}px Unbounded, sans-serif`, true); x.fillStyle = '#62BEF7'; x.fillText('Mega', 0, h / 2 - (big ? 26 : 16) - f * 1.05); }
   x.restore();
-  // the item just under the Card, in plain text (straight, for reading)
-  if (item) { x.textAlign = 'center'; ARB.fnt(x, `600 ${big ? 26 : 18}px "Instrument Sans", sans-serif`); x.fillStyle = ic || '#D9D4DE'; x.fillText(scFit(x, item, w + 20), cx, cy + h / 2 + (big ? 44 : 32)); }
+  /* Sim, Nov 29: no item name under each Pokémon on the Team Card and Team Poster (the Team Sheet keeps items) */
   x.textAlign = 'left'; };
 // an empty spot on a team still being built (Sim, Nov 15: A): the Card's shape as a dashed outline with 'Open slot'
 V2.slabOpen = (x, cx, cy, w, h, tilt, K, big) => { x.save(); x.translate(cx, cy); x.rotate(tilt * Math.PI / 180); const c = 16;
