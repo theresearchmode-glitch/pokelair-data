@@ -25,7 +25,7 @@ function toast(t, undo, ms) { if (undo && ui.undo) try { ui.undoAfter = JSON.str
 function keepScroll(fn) { fn(); }
 
 // today's arena type palette, applied to the logic's TC as today's page does at load (74-arena.js): Dark slate violet, Normal cool grey
-try { Object.assign(TC, AR.TC_FIX); } catch (e) {}
+try { Object.assign(TC, (typeof AR === 'object' && AR.TC_FIX) || {Dark: '#5E5068', Normal: '#A6A2AE'}); } catch (e) {}
 // box changes from the shared logic (applyBox, 45-team-links.js): the rebuild's toast with the box's own Undo (pages/box.js)
 function toastBox(t) { V2.needRoute('box', () => V2.bxToast(t)); } /* speed review: box.js may be its own file on the public site */
 /* Sim, Nov 16 (batch 10A; code review A2-I2 + A2-I3): the Strength Score's number, band word and band colour all come from the ONE

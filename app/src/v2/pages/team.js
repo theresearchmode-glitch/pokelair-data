@@ -315,7 +315,7 @@ V2.openShare = savedId => { const U = V2.shUi, t = savedId && S.teams.find(x => 
   V2.needRoute('team', () => V2.shDraw()); };
 /* Nov 15 (audit): draws run one at a time and only the newest pick is shown and saved (quick taps could show the wrong image) */
 V2.shDraw = () => { const t = V2.shTok = (V2.shTok || 0) + 1; V2.shQ = (V2.shQ || Promise.resolve()).then(() => t === V2.shTok ? V2.shDraw0(t) : null).catch(() => {}); return V2.shQ; };
-V2.shDraw0 = async (tok) => { const U = V2.shUi, box = document.querySelector('[data-sh2img]'), sv = document.querySelector('[data-sh2save]'); if (!box) return; const SV = U.saved, ms = SV ? SV.ms : members(), was = CH.shareMode, kind = SV ? 'poster' : U.kind;
+V2.shDraw0 = async (tok) => { await new Promise(r => V2.needRoute('team', r)); const U = V2.shUi, box = document.querySelector('[data-sh2img]'), sv = document.querySelector('[data-sh2save]'); if (!box) return; const SV = U.saved, ms = SV ? SV.ms : members(), was = CH.shareMode, kind = SV ? 'poster' : U.kind;
   if (sv) sv.disabled = true; CH.shareMode = U.mode; let c = null;
   try { c = SV ? await V2.slab(ms, 'tall', U.mode !== 'dark', SV.name) : kind === 'poster' ? await V2.slab(ms, 'tall', U.mode !== 'dark') : kind === 'sheet' ? await (V2.tapeImage ? V2.tapeImage(ms, U.mode === 'dark') : buildSheetImage(ms)) /* Nov 15: the Team Sheet image in the Tale of the Tape look (share-tape.js) */ : await V2.slab(ms, 'wide', U.mode !== 'dark'); } catch (e) { c = null; } finally { CH.shareMode = was; }
   if (U.url) { try { URL.revokeObjectURL(U.url); } catch (e) {} U.url = null; }
