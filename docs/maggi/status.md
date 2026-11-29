@@ -124,3 +124,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 12:47 AM EST | M56 | done | alt/maggi-m56-gifts-dates (28166752): 6 faked dates x 390/1440, 0 errors, 24 shots; 10M1NTRNR rolls off Jan 1 cleanly, but CAUGHT g-willow-outfit overwritten by origin/main out/post.json because V2.postTake merges news not gifts (works cleanly with built-in POST); also Dec 31 23:00 UTC top stat shows 31 days instead of last day |
 
 | 2026-11-29 12:49 AM EST | M56b | started | Re-checking Dec 31 23:00 UTC top stat on origin/alt/hh-launch6 + origin/main out/post.json |
+
+| 2026-11-29 12:52 AM EST | M56b | done | alt/maggi-m56b-dec31 (241a2964): false alarm in M56 regex; actual DOM stat shows Today one ends (cropped shot included, UTC, post.json checked 2026-11-18T02:21:50Z) |
