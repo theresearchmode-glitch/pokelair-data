@@ -61,7 +61,8 @@ const TEAMF = process.env.TEAM_FEATS === '0' ? [] : ['noMega', 'protectLow', ...
 // Kept as an experiment only: TR_FEAT=1 turns it on. Speeds from the site's roster (app/src/data/data.js).
 // the basics of each sheet: team-basics.mjs (shared with the page's check, experiments/suggest-gaps.mjs)
 const deckTF = !TEAMF.length || !hasSets ? [] : M.decks.map(fs_ => deckBasics(fs_.map(f => M.feats[f])));
-const tvCache = new Map(), teamVec = (t, d) => { if (!TEAMF.length) return []; const key = t * 100000 + (d ?? 99999); let v = tvCache.get(key); if (v) return v;
+const DECK_STRIDE = (M.decks ? M.decks.length : 0) + 1;
+const tvCache = new Map(), teamVec = (t, d) => { if (!TEAMF.length) return []; const key = t * DECK_STRIDE + (d == null ? DECK_STRIDE - 1 : d); let v = tvCache.get(key); if (v) return v;
   v = TEAMF.map(k => k === 'noMega' ? (teams[t].some(n => /-Mega/.test(n)) ? 0 : 1) : (d != null && deckTF[d] ? deckTF[d][k] : 0)); tvCache.set(key, v); return v; };
 // time split: last 20% of events (by date) held out
 const evDates = M.events.map(e => e[1]); const order = [...evDates.keys()].sort((a, b) => evDates[a] < evDates[b] ? -1 : 1);
@@ -106,7 +107,7 @@ function fit(games, opt) { let {useSkill = true, usePairs = true, useSets = fals
   // the team-wide basics' own game weights (v7): the same as W unless teamHalf differs from half
   const WT = teamHalf === half ? W : games.map(g => teamHalf ? Math.pow(.5, (last - day(evDates[g[3]])) / teamHalf) : 1), WTn = games.length / (WT.reduce((a, x) => a + x, 0) || 1);
   // a deck's set features as [feature, value]: 1 − freq when the deck has it, −freq when the species is there without it
-  const dv = new Map(), deckVec = (t, d) => { if (!useSets || d == null) return []; const key = t * 100000 + d; let v = dv.get(key); if (v) return v; v = []; const has = new Set(deckF[d]);
+  const dv = new Map(), deckVec = (t, d) => { if (!useSets || d == null) return []; const key = t * DECK_STRIDE + d; let v = dv.get(key); if (v) return v; v = []; const has = new Set(deckF[d]);
     for (const n of teams[t]) for (const j of (spFeats.get(n) || [])) v.push([j, (has.has(j) ? 1 : 0) - freq[j]]); dv.set(key, v); return v; };
   const x = (t, d) => { let v = 0; for (const j of tf[t].f) v += b[j]; if (usePairs) for (const j of tf[t].p) v += q[j]; for (const [j, w] of deckVec(t, d)) v += c[j] * w; const tv = teamVec(t, d); for (let k = 0; k < tv.length; k++) v += T[k] * tv[k]; return v; };
   for (let it = 1; it <= iters; it++) { const Gr = P.map(a => new Float64Array(a.length));

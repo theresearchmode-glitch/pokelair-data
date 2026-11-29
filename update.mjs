@@ -17,6 +17,7 @@ import {lkey, lmap, reportUnknown, canonSet, canonReport, canonNature} from './n
 import {primaryStatus, fetchBackupEvents} from './sources/fallback.mjs';
 import {victoryRoadAdapter} from './sources/victoryroad.mjs';
 import {showdownOtsAdapter} from './sources/showdown-ots.mjs';
+import {pairingResult} from './team-x.mjs';
 // the regulation every number is built from (out/reg.json from reg.mjs; Reg M-C until a newer one has enough data)
 const RG = activeReg();
 const API = 'https://play.limitlesstcg.com/api', FORMAT = RG.id, MAX_FETCH = +(process.env.MAX_FETCH || 40), GAP_MS = +(process.env.GAP||6500), USE_BACKUPS = process.env.BACKUP_SOURCES === '1';
@@ -84,9 +85,9 @@ for (const t of todo) {
     if (hasP(t.id) && (now - new Date(t.date)) >= 3 * 864e5) { logged = true; index.tournaments[t.id] = {d: t.date, p: t.players, name: t.name, f: t.format || FORMAT}; fetched++; continue; }
     try { const P = await get(`/tournaments/${t.id}/pairings`);
       if (!logged && P[0]) console.log('sample pairing fields:', Object.keys(P[0]).join(', '));
-      // winner is an account (becomes its ID; accounts can be short numbers) or a result code ('0' a draw, '-1' no result), kept as is
-      const W = w => w == null ? null : String(w) === '0' || String(w) === '-1' ? String(w) : pid(w);
-      pr = (Array.isArray(P) ? P : []).map(x => [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner)]); } catch (err) { console.log('no pairings', t.id, err.message); }
+      // winner is an account (becomes its ID; accounts can be short numbers) or '0' (draw); '-1' (no result) is dropped (Job 80, audit L-5)
+      const W = w => w == null ? null : String(w) === '0' ? '0' : pid(w);
+      pr = (Array.isArray(P) ? P : []).filter(x => x && String(x.winner) !== '-1').map(x => [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner)]); } catch (err) { console.log('no pairings', t.id, err.message); }
     // a failed or shorter pairings fetch never overwrites the pairings already saved
     { const old = readJSON(`data/p/${t.id}.json`, null); if (!(Array.isArray(old) && old.length > pr.length)) fs.writeFileSync(`data/p/${t.id}.json`, JSON.stringify(pr)); }
     logged = true;
@@ -98,7 +99,7 @@ if (USE_BACKUPS) {
   if (!st.ok) {
     console.log(`::warning::update: primary source ${st.reason} (newest ${st.newest || 'none'}); running backup adapters`);
     const bk = await fetchBackupEvents({format: FORMAT, sdFormat: RG.sd, index, adapters: [victoryRoadAdapter, showdownOtsAdapter], maxFetch: Math.max(1, MAX_FETCH - fetched)});
-    const W = w => w == null ? null : String(w) === '0' || String(w) === '-1' ? String(w) : pid(w);
+    const W = w => w == null ? null : String(w) === '0' ? '0' : pid(w);
     for (const t of bk.tournaments) {
       if (!safeId(t && t.id)) continue;
       const s = bk.standingsById.get(t.id) || [], P = bk.pairingsById.get(t.id) || [];
@@ -107,7 +108,7 @@ if (USE_BACKUPS) {
       fs.writeFileSync(`data/t/${t.id}.json`, JSON.stringify({d: t.date, p: t.players, e, f: t.format || FORMAT}));
       const e2 = s.map(x => ({id: pid(x.player || ''), nm: pid(x.player || x.name || ''), pl: x.placing ?? null, w: x.record ? x.record.wins : 0, l: x.record ? x.record.losses : 0, ti: x.record ? (x.record.ties || 0) : 0, dk: (x.decklist || []).map(mv)}));
       fs.writeFileSync(`data/t2/${t.id}.json`, JSON.stringify({v: 3, d: t.date, p: t.players, name: t.name, f: t.format || FORMAT, e: e2}));
-      const pr = P.map(x => [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner)]);
+      const pr = P.filter(x => x && String(x.winner) !== '-1').map(x => [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner)]);
       fs.writeFileSync(`data/p/${t.id}.json`, JSON.stringify(pr));
       index.tournaments[t.id] = {d: t.date, p: t.players, name: t.name, f: t.format || FORMAT}; fetched++;
     }
@@ -275,7 +276,7 @@ const DAY = 864e5, lastD = V2.length ? new Date(V2[V2.length - 1].d).getTime() :
   V2T.forEach((T, ti) => { const P = readJSON(`data/p/${T.id}.json`, []); if (!P.length) return; const by = new Map();
     for (const p of T.e) { if (p.dk.length !== 6) continue; const ns = p.dk.map(nameOf); if (ns.some(n => !n) || new Set(ns).size !== 6) continue; /* data audit Nov 8: a sheet listed a Pokémon twice */ by.set(p.id, {t: tix(ns), pl: pix(p.id ? 'id:' + String(p.id).toLowerCase() : p.nm.toLowerCase().trim()) /* the Limitless account, not the display name (sweep, Oct 31: 517 accounts showed under 2+ names) */, d: dix(ns, p.dk)}); }
     const seenG = new Set(); /* data audit Nov 8: skip repeated pairings (same round, same two players) and self-pairings */
-    for (const [r, a, b, win] of P) { const A = by.get(a), B = by.get(b); if (!A || !B || a === b || A.pl === B.pl) continue; const gk = r + ':' + [a, b].sort().join(':'); if (seenG.has(gk)) continue; seenG.add(gk); const res = win === a ? 1 : win === b ? 0 : .5; M.push([A.t, B.t, res, ti, A.pl, B.pl, r, A.d, B.d]); } });
+    for (const [r, a, b, win] of P) { const A = by.get(a), B = by.get(b); if (!A || !B || a === b || A.pl === B.pl) continue; const res = pairingResult(a, b, win); if (res == null) continue; const gk = r + ':' + [a, b].sort().join(':'); if (seenG.has(gk)) continue; seenG.add(gk); M.push([A.t, B.t, res, ti, A.pl, B.pl, r, A.d, B.d]); } });
   fs.writeFileSync('out/matches.json', JSON.stringify(stampReg({updated: new Date().toISOString(), events: V2T.map(T => [T.id, T.d.slice(0, 10), T.p]), teams, players: plist.length, feats, decks, m: M}, FORMAT)));
   console.log(`matches: ${M.length} games, ${teams.length} distinct teams, ${plist.length} players`); }
 // 5) top-cut evidence for the ratings (top-cut share, conversion, win rate, rating-weighted usage, bring/lead rates
