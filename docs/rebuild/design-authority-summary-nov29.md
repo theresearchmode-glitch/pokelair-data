@@ -28,6 +28,6 @@ Every visual decision HH made under design authority, as logged in docs/rebuild/
 - **Sat Nov 28** (each shown to Sim with pictures; Sim's own picks marked):
   - 3:26 AM: Home six band: two rows of three at every width (was one overlapping row of six on desktop). Sim: "Love it".
   - 3:51 AM: the herd behind the six band (most-used Pokémon in grey, your six in colour). Sim's pick: "NOW THIS IS AMAZING".
-  - 9:00 AM: Home tools section option D (receipts that Play and Read). Sim's pick: "love it. lets do it." Sim also OK'd Home up to 4.5 screens at 1440, More tools 3+3 on tablets, and dropping the "Pick 4" tag.
+  - 6:35 AM: Home tools section option D (receipts that Play and Read). Sim's pick: "love it. lets do it." Sim also OK'd Home up to 4.5 screens at 1440, More tools 3+3 on tablets, and dropping the "Pick 4" tag.
   - 12:02 PM: tools D rows 20px apart at 1380+ (was 32), so Home stays within 4.5 screens (main measured 4.508).
   - 4:10 PM: a tool slip with no data shows a family-colour receipt stub (never an empty spot, never a random Pokémon); long next-event names fit 2 lines at 13px, cut at a whole word; cross-month dates fit.
