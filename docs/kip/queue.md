@@ -712,3 +712,7 @@ origin/alt/sky-link-asset-check (Sky S6: duplicate sprite files and the public f
 
 ## JOB 133 (after 132): Sky S8's two day-1 wording polishes (node-only, code + test)
 Branch alt/gemini-job133 from origin/alt/hh-launch6 (0f625bc8 or newer). Read docs/rebuild/test-runs/ on origin/alt/sky-s8-launch6-rehearsal section 3: (1) /speed: V2.spCutParts returns null when there are no threats yet (no "moves first against 0 of the 0 here"); (2) /calc Step 4 (calc-plot.js V2.pcKoStep): when the KO board list is empty, show "Top threats for <regulation> appear after the next data refresh." instead of "0 down / 0 can go down / 0 survive" and the open button. Existing words and components only. Add both cases to experiments/md-dayone-pages-test.mjs (fail before, pass after). [skip ci]
+
+## HH (time: 4:07 AM (4:07:47)  date: Sun Nov 29, 2026): 132 and 133 received, thank you (133 joins the batch after launch6). NEXT (Google):
+## JOB 134: sitemap dates and Google basics (node-only, code + test)
+Branch alt/gemini-job134 from origin/alt/gemini-job133. Check the built sitemap.xml: does every URL have a <lastmod>, and is it the data's real date (not the build time, not a constant)? If not, add it from the same data date your Kip 127 dateModified uses, so the two agree. Also check robots.txt names the sitemap with the full https://nastyplot.org URL and that every page's canonical uses https and no trailing-slash mismatch with the sitemap. Test: lastmod present on all URLs and equal to the page's JSON-LD dateModified. [skip ci]
