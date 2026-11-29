@@ -1,8 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
 Updated: time: 5:21 AM (5:21:04)  date: Sun Nov 29, 2026
 DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
-NOW: batch 7 is IN claude/design6 (20094f76; GitHub green after one rerun). Batch 8 (alt/hh-batch8 cfc5f6fb, off design6): Sky S11 odd-width fixes. Done: move cards under 190px (% to the detail row), Usage Natures 900-1099. Running: v2-minors (all parts) on batch 8, frozen data (pid in .main-running). Next in batch 8: Team 'Garchomp' mid-word break at 1366, Meta fact row [2+1] at 1180/1280.
-NEXT: Maggi M81 (full public check on design6 with batch 7). Then batch 8 GitHub + gate; then design6 -> main using Kip's main-merge-sheet-nov29.md (156/157, 0 code conflicts) before Dec 1 9 PM.
+NOW: batch 8 (alt/hh-batch8 556c7ec3: 4 odd-width CSS fixes + launch-day docs). GitHub run 46263196658 on 59465780 (same code; the tip adds docs only) running (waiter pid in .main-running); when green, a run on the tip, then gate2 into design6. Local v2-minors: 263 pass, 3 FAIL (Kip 170: none reachable by batch 8; font/timing); Maggi M90 compares with and without batch 8. Sky S12: 344/344 so far. Done today: Search Console verified; live artifact republished from main (v165).
+NEXT: design6 -> main with Kip's sheet (169: same 2 files / 3 hunks, 0 code conflicts) before Dec 1 9 PM; then republish the live artifact again so batch 8's fixes show. Data update started by hand 12:43Z (GitHub's daily schedule runs 8-9 h late); Preview republishes when it promotes.
 NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip's morning summary (123/135), audit guide (138), audit status (137); tell Sim 'ready for your audit'.
 NEXT: after launch: Kip 136 speed split (M72 clean); Kip 89/90 CI split (S3 clean); words guard in merge-check (Kip 144); Label-in-Name fixes (M78 list, Kip 148 branch); design6 takes main's 46 newer files (Kip 121).
 NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, afternoon md-night-rehearsal (expect 15/16), 9 PM THE NIGHT ORDER.
