@@ -48,6 +48,7 @@ function parseArgs(argv) {
   const args = {
     selfTest: false,
     noBuild: false,
+    repoDir: ROOT,
     preset: 'full',
     browser: 'chromium',
     themes: ['day', 'night'],
@@ -65,6 +66,7 @@ function parseArgs(argv) {
   for (const raw of argv.slice(2)) {
     if (raw === '--self-test') args.selfTest = true;
     else if (raw === '--no-build') args.noBuild = true;
+    else if (raw.startsWith('--repo-dir=')) args.repoDir = path.resolve(raw.slice(11));
     else if (raw.startsWith('--preset=')) args.preset = raw.slice(9);
     else if (raw.startsWith('--browser=')) args.browser = raw.slice(10);
     else if (raw.startsWith('--themes=')) args.themes = raw.slice(9).split(',').filter(Boolean);
@@ -82,40 +84,42 @@ function parseArgs(argv) {
   return args;
 }
 
-export function buildWithTodayData() {
-  console.log('[build] Checking out origin/main -- out/ and building app/dist/v2.html ...');
-  execFileSync('git', ['checkout', 'origin/main', '--', 'out/'], { cwd: ROOT, stdio: 'inherit' });
+export function buildWithTodayData(repoRoot = ROOT) {
+  const appDir = path.join(repoRoot, 'app');
+  const distHtml = path.join(appDir, 'dist', 'v2.html');
+  console.log(`[build] Checking out origin/main -- out/ and building ${distHtml} ...`);
+  execFileSync('git', ['checkout', 'origin/main', '--', 'out/'], { cwd: repoRoot, stdio: 'inherit' });
   try {
     execFileSync(
       process.execPath,
       ['build.mjs', '--v2', '--preview-data', '--art=../src/v2/art/'],
-      { cwd: APP_DIR, stdio: 'inherit' }
+      { cwd: appDir, stdio: 'inherit' }
     );
   } finally {
     execFileSync('git', ['restore', '--staged', '--worktree', '--source=HEAD', '--', 'out/'], {
-      cwd: ROOT,
+      cwd: repoRoot,
       stdio: 'inherit',
     });
   }
   const dirtyOut = execFileSync('git', ['status', '--short', '--', 'out/'], {
-    cwd: ROOT,
+    cwd: repoRoot,
     encoding: 'utf8',
   }).trim();
   if (dirtyOut) {
     throw new Error(`out/ was not cleanly restored:\n${dirtyOut}`);
   }
-  if (!fs.existsSync(DIST_HTML)) {
-    throw new Error(`Expected ${DIST_HTML} to exist after build`);
+  if (!fs.existsSync(distHtml)) {
+    throw new Error(`Expected ${distHtml} to exist after build`);
   }
 }
 
-function startAppServer() {
+function startAppServer(appDir = APP_DIR) {
   const srv = http.createServer((req, res) => {
     try {
       const cleanUrl = decodeURIComponent((req.url || '/').split('?')[0]);
       const rel = cleanUrl === '/' ? '/dist/v2.html' : cleanUrl;
-      const fp = path.resolve(APP_DIR, '.' + rel);
-      if (!fp.startsWith(APP_DIR + path.sep) && fp !== APP_DIR) {
+      const fp = path.resolve(appDir, '.' + rel);
+      if (!fp.startsWith(appDir + path.sep) && fp !== appDir) {
         res.writeHead(403);
         res.end('Forbidden');
         return;
@@ -222,15 +226,9 @@ export const ALL_VIEWS = [
     expectArt: true,
     openFn: async page => {
       await page.evaluate(() => {
-        if (V2.btSetOpp && (!S.opp || S.opp.filter(Boolean).length < 6)) {
-          let picked = null;
-          try { picked = typeof gauntletTeams === 'function' ? gauntletTeams()[0] : null; } catch (e) {}
-          if (picked && picked.mons && picked.mons.length >= 6) {
-            const ns = picked.mons.map(m => (m && m.n) || m);
-            V2.btSetOpp(ns, { who: picked.player, label: picked.who, key: ns.slice().sort().join('|'), ev: picked.ev || '' });
-          } else {
-            V2.btSetOpp(['Gengar-Mega', 'Incineroar', 'Rillaboom', 'Pelipper', 'Archaludon', 'Kingambit'], null);
-          }
+        const cur = V2.btPlan ? V2.btPlan() : { theirs: [] };
+        if (V2.btSetOpp && (!cur.theirs || cur.theirs.length < 6)) {
+          V2.btSetOpp(['Gengar-Mega', 'Incineroar', 'Rillaboom', 'Pelipper', 'Archaludon', 'Kingambit'], null);
           V2.redraw();
         }
       });
@@ -417,8 +415,7 @@ function browserAuditFactory() {
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
     }
-    const root = document.querySelector('.np-sheet') || document.getElementById('app') || document.body;
-    const imgs = [...root.querySelectorAll('img')];
+    const imgs = [...document.querySelectorAll('img')];
     for (const img of imgs) {
       if (img.loading === 'lazy') img.loading = 'eager';
     }
@@ -702,14 +699,21 @@ function browserAuditFactory() {
                   break;
                 }
               }
-              const pieces = splitIdx > 0 ? `"${word.slice(0, splitIdx)}" / "${word.slice(splitIdx)}"` : `"${word}" (${lines.length} lines)`;
+              const leftPart = splitIdx > 0 ? word.slice(0, splitIdx).replace(/-$/, '') : '';
+              const rightPart = splitIdx > 0 ? word.slice(splitIdx).replace(/^-/, '') : '';
               const atHyphen = splitIdx > 0 && (word[splitIdx - 1] === '-' || word[splitIdx] === '-');
-              pushFinding(
-                'MID_WORD_BREAK',
-                compLabel(start[0].parentElement),
-                `Word ${pieces} broke across lines${atHyphen ? ' (at hyphen)' : ' mid-word'}`,
-                { word, pieces, atHyphen, rectTop: Math.round(lines[0].top), rectLeft: Math.round(lines[0].left) }
-              );
+              // Ordinary prose hyphens ('sound-based', 'same-type', 'in-game') may break at the hyphen on purpose;
+              // still flag short fragments (<=2 chars like 'Kommo-'/'o', 'M-'/'C', 'U-'/'turn', 'top-'/'8') and proper/species names ('Chien-Pao', 'Champions-MC').
+              const isOrdinaryProseHyphen = atHyphen && leftPart.length >= 2 && rightPart.length >= 3 && /^[a-z]+$/.test(rightPart);
+              if (!isOrdinaryProseHyphen) {
+                const pieces = splitIdx > 0 ? `"${word.slice(0, splitIdx)}" / "${word.slice(splitIdx)}"` : `"${word}" (${lines.length} lines)`;
+                pushFinding(
+                  'MID_WORD_BREAK',
+                  compLabel(start[0].parentElement),
+                  `Word ${pieces} broke across lines${atHyphen ? ' (at hyphen)' : ' mid-word'}`,
+                  { word, pieces, atHyphen, rectTop: Math.round(lines[0].top), rectLeft: Math.round(lines[0].left) }
+                );
+              }
             }
           }
         }
@@ -864,7 +868,7 @@ function browserAuditFactory() {
         if (!isSrOrDecor(el) && (cs.overflowX === 'hidden' || cs.overflowX === 'clip')) {
           const hasDirectText = [...el.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim().length > 0)
             || (el.children.length <= 3 && el.textContent.trim().length > 0 && !el.querySelector('ul, ol, dl, section, article, div'));
-          if (hasDirectText && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1.5) {
+          if (hasDirectText && el.clientWidth > 4 && el.clientHeight > 4 && el.scrollWidth > el.clientWidth + 1.5) {
             const txt = el.textContent.replace(/\s+/g, ' ').trim().slice(0, 50);
             const er = el.getBoundingClientRect();
             pushFinding(
@@ -894,7 +898,7 @@ function browserAuditFactory() {
       const disp = cs.display;
       const isGrid = disp === 'grid' || disp === 'inline-grid';
       const isFlexWrap = (disp === 'flex' || disp === 'inline-flex') && cs.flexWrap !== 'nowrap';
-      if ((isGrid || isFlexWrap) && !el.matches('button, a, label, summary')) {
+      if ((isGrid || isFlexWrap) && !el.matches('button, a, label, summary, .sds-herd, .sdh-crowd, .npbands')) {
         if (el.matches('.ed-tys, .ms-tyr > div, .pk-tyr > div, .ty, .ms-ty')) continue;
         const kids = [...el.children].filter(k => {
           if (!isVisibleEl(k)) return false;
@@ -907,9 +911,14 @@ function browserAuditFactory() {
           const rows = [];
           for (const k of kids) {
             const kr = k.getBoundingClientRect();
-            const row = rows.find(R => Math.abs(kr.top - R.top) <= Math.min(kr.height, R.height) * 0.45);
-            if (!row) rows.push({ top: kr.top, height: kr.height, items: [{ el: k, r: kr }] });
-            else row.items.push({ el: k, r: kr });
+            const row = rows.find(R => Math.min(kr.bottom, R.maxBottom) - Math.max(kr.top, R.minTop) > 4);
+            if (!row) {
+              rows.push({ minTop: kr.top, maxBottom: kr.bottom, items: [{ el: k, r: kr }] });
+            } else {
+              row.minTop = Math.min(row.minTop, kr.top);
+              row.maxBottom = Math.max(row.maxBottom, kr.bottom);
+              row.items.push({ el: k, r: kr });
+            }
           }
           if (rows.length >= 2) {
             const prev = rows[rows.length - 2];
@@ -918,8 +927,10 @@ function browserAuditFactory() {
             const innerW = elRect.width - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
             const loneItem = last.items[0];
             const isFullSpan = last.items.length === 1 && loneItem.r.width >= innerW * 0.76;
+            const isMultiBtnGroup = last.items.length === 1 && loneItem.el.querySelectorAll('button, a').length >= 2;
+            const belowPrevRow = loneItem.r.top >= prev.maxBottom - 4;
             const isActionBar = el.matches('[class*="acts"], .ms-go, .sh-links');
-            if (!isFullSpan && last.items.length === 1 && (prev.items.length >= 3 || (isActionBar && prev.items.length >= 2))) {
+            if (!isFullSpan && !isMultiBtnGroup && belowPrevRow && last.items.length === 1 && (prev.items.length >= 3 || (isActionBar && prev.items.length >= 2))) {
               const loneTxt = loneItem.el.textContent.replace(/\s+/g, ' ').trim().slice(0, 36) || loneItem.el.getAttribute('aria-label') || loneItem.el.tagName;
               const counts = rows.map(r => r.items.length).join('+');
               pushFinding(
@@ -1461,15 +1472,17 @@ function summarizeByComponent(allFindings) {
 
 async function main() {
   const args = parseArgs(process.argv);
+  const appDir = path.join(args.repoDir, 'app');
+  const distHtml = path.join(appDir, 'dist', 'v2.html');
   if (!args.noBuild) {
-    buildWithTodayData();
-  } else if (!fs.existsSync(DIST_HTML)) {
-    buildWithTodayData();
+    buildWithTodayData(args.repoDir);
+  } else if (!fs.existsSync(distHtml)) {
+    buildWithTodayData(args.repoDir);
   }
 
-  const srv = await startAppServer();
+  const srv = await startAppServer(appDir);
   const baseUrl = `http://127.0.0.1:${srv.port}`;
-  console.log(`[server] Serving ${APP_DIR} at ${baseUrl}/dist/v2.html`);
+  console.log(`[server] Serving ${appDir} at ${baseUrl}/dist/v2.html`);
 
   try {
     if (args.selfTest) {
@@ -1489,6 +1502,12 @@ async function main() {
     };
 
     const results = [];
+    const saveOut = () => {
+      if (!args.outJson) return;
+      const af = results.flatMap(r => r.findings);
+      fs.mkdirSync(path.dirname(args.outJson), { recursive: true });
+      fs.writeFileSync(args.outJson, JSON.stringify({ sessions: results.length, grouped: summarizeByComponent(af), allFindings: af }, null, 2));
+    };
     let cursor = 0;
     const workerFn = async () => {
       while (cursor < tasks.length) {
@@ -1507,6 +1526,7 @@ async function main() {
           shotsDir: args.shotsDir,
         });
         results.push(res);
+        saveOut();
         console.log(
           `[done ${results.length}/${tasks.length}] ${t.browserName} dpr=${t.dpr} h=${t.height} ${t.theme} ${t.view.id}: ` +
           `${t.widths.length} widths checked, ${res.findings.length} raw findings`
