@@ -24,6 +24,12 @@ try {
         if (v < (large ? 3 : 4.5)) out.push(`"${own.slice(0, 30)}" ${v.toFixed(2)}:1`); }
       return out; });
     ok(fails.length === 0, `${w} ${th}: every text on My Team's band reads at AA on the band and on a stripe${fails.length ? ' (' + fails.join(', ') + ')' : ''}`);
+    /* Maggi M30 (Nov 28): the #1 rank badge on Ratings is white on pink at 15px on phones: needs 4.5:1 (was 4.14 on --k-nasty) */
+    if (w === 390) { await p.goto('file://' + PAGE + '#meta'); await p.waitForSelector('.rs-b.one .rs-rk', {timeout: 15000}).catch(() => {});
+      const rk = await p.evaluate(() => { const el = document.querySelector('.rs-b.one .rs-rk'); if (!el) return null; const cs = getComputedStyle(el), rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number);
+        const L = c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }, lum = a => .2126 * L(a[0]) + .7152 * L(a[1]) + .0722 * L(a[2]); const x = lum(rgb(cs.color)), y = lum(rgb(cs.backgroundColor));
+        return {r: (Math.max(x, y) + .05) / (Math.min(x, y) + .05), size: cs.fontSize}; });
+      ok(rk && rk.r >= 4.5, `${w} ${th}: the #1 rank badge reads at 4.5:1+ (${rk ? rk.r.toFixed(2) + ':1 at ' + rk.size : 'not found'})`); }
     await p.close(); }
 } finally { await b.close(); }
 console.log(bad ? `text-on-decor-test: ${bad} failed` : 'text-on-decor-test: all passed'); process.exit(bad ? 1 : 0);
