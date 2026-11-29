@@ -84,3 +84,4 @@ M36 | done | alt/maggi-m36-axe c41b6bd3 | 104-run axe-core WCAG 2.0-2.2 AA sweep
 M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refresh prompt vs page META_KEYS vs split-docs.mjs | 2026-11-28 22:14 EST
 2026-11-28 10:18:08 PM EST | M37 | done | alt/maggi-m37-refresh-audit 45f244a3 | all 15 active docs match META_KEYS & split-docs; 2 legacy NOWAIT keys (singles, status); M17 schema clean; 2 prompt/monitoring notes for HH
 2026-11-28 10:19:10 PM EST | M39 | started | alt/maggi-m39-kip83 | re-checking Kip job 83 (alt/gemini-weight e43a23fb): public-site diff -r + browser checks + cross-route audit
+2026-11-28 10:51:38 PM EST | M39 | done | alt/maggi-m39-kip83 a70eb26d | DO NOT MERGE alt/gemini-weight e43a23fb: Home hero loses Strength Score 85/100, /team wipes RES to null, /track-record wrong bands, info-text pulls team.js
