@@ -242,6 +242,13 @@ for (const [rel, maxDays, pick, optional] of DATA_CHECKS) {
   const limStr = maxDays >= 9999 ? 'paused' : `${limH}h`;
   console.log(`   ${rel.padEnd(22)} ${String(stamp || '-').slice(0, 19).padEnd(20)} ${hStr.padStart(8)} / ${limStr.padEnd(7)} ${ok ? 'OK' : 'STALE'}`);
   if (!ok) reasons.push(`out/${rel}: ${isNaN(h) ? 'no date' : `${h.toFixed(1)}h old (limit ${limH}h)`}`);
+  // out/post.json: 'ran' is the daily news run (checked above); 'checked' is the manual gift list check (> 7d = warning only, not NO-GO)
+  if (rel === 'post.json' && doc && doc.checked) {
+    const chH = ageHours(doc.checked);
+    if (!isNaN(chH) && chH > 7 * 24) {
+      console.log(`   WARNING: out/post.json gift list checked ${String(doc.checked).slice(0, 10)} (${(chH / 24).toFixed(1)}d / ${chH.toFixed(1)}h old; > 7d)`);
+    }
+  }
 }
 
 // Also report any extra out/*.json files with a top-level 'updated' stamp (informational)

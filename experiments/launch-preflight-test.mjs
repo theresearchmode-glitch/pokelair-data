@@ -103,6 +103,22 @@ try {
     ok(r.status === 1 && /^NO-GO/.test(last) && /Disallow: \//.test(r.stdout) && /missing built page/.test(r.stdout) && /missing inline script hash/.test(r.stdout),
       `4. broken robots.txt + missing sitemap page + missing CSP hash triggers NO-GO (exit=${r.status}, last=${JSON.stringify(last)})`);
   }
+
+  // 5. out/post.json: fresh ran + checked > 7 days old -> WARNING only (still GO); stale ran -> NO-GO
+  {
+    const {dir, siteDir, outDir} = makeCleanCopy(); dirs.push(dir);
+    fs.writeFileSync(path.join(outDir, 'post.json'), JSON.stringify({ran: FRESH_ISO, checked: '2026-11-18T02:21:50Z'}));
+    const rWarn = runPreflight(siteDir, outDir);
+    const lastW = (rWarn.stdout || '').trim().split('\n').pop();
+    ok(rWarn.status === 0 && lastW === 'GO' && /WARNING: out\/post\.json gift list checked/.test(rWarn.stdout),
+      `5a. post.json with fresh ran and checked > 7d warns but stays GO (exit=${rWarn.status}, last=${JSON.stringify(lastW)})`);
+
+    fs.writeFileSync(path.join(outDir, 'post.json'), JSON.stringify({ran: STALE_ISO, checked: FRESH_ISO}));
+    const rStale = runPreflight(siteDir, outDir);
+    const lastS = (rStale.stdout || '').trim().split('\n').pop();
+    ok(rStale.status === 1 && /^NO-GO/.test(lastS) && /out\/post\.json:.*75\.0h old/.test(rStale.stdout),
+      `5b. post.json with stale ran triggers NO-GO (exit=${rStale.status}, last=${JSON.stringify(lastS)})`);
+  }
 } finally {
   for (const d of dirs) fs.rmSync(d, {recursive: true, force: true});
 }
