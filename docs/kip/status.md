@@ -156,3 +156,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 116 | done | alt/gemini-job116 d696f962 | audited all 27 public routes (Node vm draw + code): 2 HIGH Reg M-D day-1 bugs (track.js RangeError crash + method.js Invalid Date), 4 MEDIUM empty-doc/day-1 guards (events/practice/thisweek/meta), 7 Rule 23 underdog gaps | Sun Nov 29,  1:09 AM
 117 | started | alt/gemini-job117 - | fixing 2 HIGH + 4 MEDIUM Reg M-D day-1/empty-data guards + fail-first experiments/day-one-pages-test.mjs | Sun Nov 29,  1:11 AM
 117 | done | alt/gemini-job117 c990eb3c | fixed 2 HIGH (track.js, method.js) + 4 MEDIUM (events/practice/thisweek/24-sheet-data) guards; day-one-pages-test 0/10 -> 10/10 PASS; v2-guard & syntax-check PASS (run.mjs needs browser check) | Sun Nov 29,  1:14 AM
+118 | started | alt/gemini-job118 - | checking HH hand-resolved main merge (b658d45c) file-by-file + running test suite & shadow model | Sun Nov 29,  1:19 AM
