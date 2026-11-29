@@ -153,3 +153,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 115 | started | alt/gemini-job115 - | writing plain-language audit changelog (origin/main..origin/alt/hh-launch6) for Sim | Sun Nov 29,  1:02 AM
 115 | done | alt/gemini-job115 995805a2 | plain-language launch changelog (docs/rebuild/audit-changelog-nov29.md) comparing origin/main..origin/alt/hh-launch6 (9e296ba9), grouped by page and kind | Sun Nov 29,  1:03 AM
 116 | started | alt/gemini-job116 - | auditing empty/missing/Reg-M-D-day-1 data handling across all app/src/v2/pages/*.js | Sun Nov 29,  1:03 AM
+116 | done | alt/gemini-job116 d696f962 | audited all 27 public routes (Node vm draw + code): 2 HIGH Reg M-D day-1 bugs (track.js RangeError crash + method.js Invalid Date), 4 MEDIUM empty-doc/day-1 guards (events/practice/thisweek/meta), 7 Rule 23 underdog gaps | Sun Nov 29,  1:09 AM
