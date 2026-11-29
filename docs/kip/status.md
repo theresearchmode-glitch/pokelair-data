@@ -313,3 +313,4 @@ idle | idle | - - | waiting on queue.md after job 175 | Sun Nov 29,  9:01 AM
 - | idle | - - | waiting on queue.md after job 182 | Sun Nov 29, 10:26 AM
 183 | started | alt/gemini-job183 - | merge prep sheet: origin/claude/design6 (fa37317d2) into origin/main + origin/alt/hh-homescreen (e4ddb0774) on top | Sun Nov 29, 10:27 AM
 183 | done | alt/gemini-job183 ebc444568 | docs/rebuild/test-runs/kip-job183-merge-sheet.md: Pair 1 (design6 fa37317d2 -> main 12280722d) 2 files/3 hunks (test.yml paths union 126 + code-tests union, v2-minors.mjs:672 wording; 0 out/data touched); Pair 2 (hh-homescreen e4ddb0774 on top) 0 conflicts (22 files, auto-merges cleanly); combined syntax-check 482/482 + gift-set-sheet-test PASS | Sun Nov 29, 10:30 AM
+184 | started | alt/gemini-job184 - | authority-summary update for Sun Nov 29 8:00 AM to now from origin/alt/t3-pending ac0c9ae8e | Sun Nov 29, 10:36 AM
