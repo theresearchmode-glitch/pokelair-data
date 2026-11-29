@@ -97,3 +97,4 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 2026-11-28 11:34:22 PM EST | M44 | started | alt/maggi-m44-speed | phone load speed (Fast 3G + 4x CPU) on hh-followup 9ea32c93
 2026-11-28 11:48:20 PM EST | M44 | done | alt/maggi-m44-speed bc9c9c22 | Fast 3G + 4x CPU measured on 6 phone pages: h1 353-424ms, LCP 444-1579ms, CLS <= 0.036; top 3 wins: v2.js (433KB gz), v2.css (147KB gz), Search-open hydration (2.55s JS)
 2026-11-28 11:48:20 PM EST | M45 | started | alt/maggi-m45-errors | error paths sweep on hh-followup 9ea32c93 public build
+2026-11-28 11:50:32 PM EST | M45 | done | alt/maggi-m45-errors c5eaccb1 | all 4 error-path scenarios PASS on hh-followup 9ea32c93 public build: blocked /data (11 routes, 0 errs), 5s delay (static -> hydrated), offline after load (graceful safeDraw), #team=garbage + /pokemon/xyz + 404
