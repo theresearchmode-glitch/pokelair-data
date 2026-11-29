@@ -151,3 +151,5 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 114 | started | alt/gemini-job114 - | drafting Rule 21 independent check plan for Strength Score + running once on origin/main data | Sun Nov 29, 12:49 AM
 114 | done | alt/gemini-job114 5e403ae9 | Rule 21 check plan + dry run on origin/main (aea648c1 frozen models vs 1,163 unseen games -> UNKNOWN; combo dLL +0.00218 vs live) | Sun Nov 29, 12:58 AM
 115 | started | alt/gemini-job115 - | writing plain-language audit changelog (origin/main..origin/alt/hh-launch6) for Sim | Sun Nov 29,  1:02 AM
+115 | done | alt/gemini-job115 995805a2 | plain-language launch changelog (docs/rebuild/audit-changelog-nov29.md) comparing origin/main..origin/alt/hh-launch6 (9e296ba9), grouped by page and kind | Sun Nov 29,  1:03 AM
+116 | started | alt/gemini-job116 - | auditing empty/missing/Reg-M-D-day-1 data handling across all app/src/v2/pages/*.js | Sun Nov 29,  1:03 AM
