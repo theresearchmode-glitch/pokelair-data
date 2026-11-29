@@ -122,6 +122,8 @@
 .sh-st.best b{color:var(--k-plot-text)}.sh-st.best .sh-bar i{background:var(--k-plot)}
 @media (prefers-reduced-motion:reduce){.sh-file .k-card:hover .k-art{translate:none}}
 @media (max-width:999.98px){.sh-dossier{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Kip 180: at 2 columns (970-990) the 118% art reached 2px past the sheet; never more than 30px past a card, inside the 32px padding */
+.sh-dossier .k-art{width:min(118%,calc(100% + 60px))}
 /* phones (phone length: no longer than today's Tale of the Tape, 2269px at 390): the card with its stats under it on the left, the set
    (the moves, then Item / Ability / Nature one line each) on the right; the moves' "what it does" line is left to the move tickets elsewhere */
 @media (max-width:699.98px){
