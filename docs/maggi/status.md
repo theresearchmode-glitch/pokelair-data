@@ -225,3 +225,4 @@ M77 | started | 2026-11-29 04:49 EST | alt/maggi-m77-a11y-batch7 | axe full pass
 M77 | done | 2026-11-29 04:56 EST | alt/maggi-m77-a11y-batch7 (ecedfcd6) | 132 axe sweeps: 0 violations on M41 tags + best-practice, 1 rule (label-content-name-mismatch wcag21a) on 26/33 routes; keyboard Tab Home+Team 100% focus visible, 0 traps
 M78 | started | 2026-11-29 04:59 EST | alt/maggi-m78-label-in-name | group 1736 label-content-name-mismatch hits by app/src file:line + proposed WCAG 2.5.3 aria-labels
 M78 | done | 2026-11-29 05:06 EST | alt/maggi-m78-label-in-name (f0674d61) | 1730/1730 hits mapped to 37 app/src templates (0 unmapped); top 10 fix 1202 (69.5%); 306 hits are missing space between adjacent inline spans
+M79 | started | 2026-11-29 05:09 EST | alt/maggi-m79-night-rehearsal | independent back-to-back runs of experiments/md-night-rehearsal.mjs on fresh clone of origin/alt/gemini-job146 (626c05907)
