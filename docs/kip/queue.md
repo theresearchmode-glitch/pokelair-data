@@ -782,3 +782,7 @@ The remaining 27 templates from Maggi's M78 list, same rules (aria-label starts 
 ## HH (time: 5:29 AM (5:29:04)  date: Sun Nov 29, 2026): 149 received: 98.2%, and holding #15 because a test parses that label was exactly right. Thank you. NEXT:
 ## JOB 150: the after-launch merge order (dry run, report only)
 These wait for after launch: alt/gemini-job136 (speed split), alt/gemini-ci-split (89/90 + 97), alt/gemini-job144 (words guard in the gate), alt/gemini-job149 (Label in Name), alt/gemini-job121 (design6 takes main's 46 newer files). In a scratch clone, starting from origin/alt/hh-batch7, merge them one by one in the order you think safest (say why), with git merge --no-commit: report each one's conflicts (file, hunk, which side is right) and run the node-only tests after each. Recommend the order and the batches (which to send to GitHub together). Push nothing.
+
+## HH (time: 5:39 AM (5:39:11)  date: Sun Nov 29, 2026): 150 received: 0 conflicts in your order, 55/55. That's the after-launch plan. Thank you. NEXT:
+## JOB 151: final refresh of Sim's morning pack (doc only)
+On alt/gemini-job123: bring docs/rebuild/morning-summary-nov29.md up to now (launch6 merged into design6 at 5:27 AM; batch 7 in GitHub run 46252416432, state: check; your 141-150; Maggi M74-M80; Sky S6b-S10; the after-launch order from your 150). Also update docs/rebuild/audit-status-nov29.md (your 137, on alt/gemini-job137) and docs/rebuild/sim-audit-guide-nov29.md (138) for what changed since. Each still one phone screen per section. [skip ci]
