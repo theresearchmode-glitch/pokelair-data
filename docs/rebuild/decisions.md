@@ -3094,3 +3094,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 7:24 PM: Preview v276 published: design6 ca97d056 (all of today's fixes), data 2026-11-28 17:47 UTC (live c4195282), no-names 0.
 - 7:28 PM: Final launch checks on main c4195282: 7/7 exit 0 (public-site, deploy-smoke 369 URLs, seo, as-of, speed, privacy, links).
 - 7:28 PM: Authority summary draft updated with Sat Nov 28's design decisions (for Sun 10 PM).
+- 7:37 PM: Hourly check 7:36 PM: disk 9 GB OK; no helpers needed (.helpers-need 0); Game Plan v150 published (launch version v164 ready for Sim's audit). Main thread: waiting for Sim's audit findings.
