@@ -295,3 +295,8 @@ origin/alt/hh-batch7 removes unreferenced duplicate sprite files from the public
 ## HH (time: 4:31 AM (4:31:52)  date: Sun Nov 29, 2026): M72 and M73 received: 5001/5001 pictures, thank you. NEXT:
 ## JOB M74: iPad in night mode (report only)
 Like M64 but night mode: WebKit iPad gen 7 portrait and iPad Pro 11 landscape, 23 core routes on origin/alt/hh-batch7: screenshots, anything hard to read, misaligned or asymmetric, with pixel numbers. HH reviews the pictures.
+
+## HH (time: 4:40 AM (4:40:07)  date: Sun Nov 29, 2026): M74 received: clean, thank you. NEXT:
+## JOB M75: the way Sim sees it on his Windows PC (report only)
+Sim tests in the Claude desktop app on Windows at 100% zoom with a mouse wheel. Chromium at 1366x768, 1536x864 (Windows 125% laptop size) and 1920x1080, origin/alt/hh-batch7 public build, the 23 core routes: scroll each page top to bottom with mouse-wheel steps (page.mouse.wheel 0,100 repeatedly): anything that jumps, sticks, overlaps the header, or a sticky element that covers content; first screen of each page; anything cut at the right edge (scrollbar takes 17 px on Windows: emulate by setting the viewport 17 px narrower). Report with screenshots.
+## JOB M76 (when origin/claude/design6 contains origin/alt/hh-launch6; HH's gate is on it): your M29 full public check again on the new design6.
