@@ -28,7 +28,8 @@ Source of truth: Pokémon HOME news 878 (in-game). pokemon.com's "Wed Dec 2 6 PM
    Setup once, in the checkout: `npm ci && (cd node_modules/pokemon-showdown && node build)` (Showdown pinned in package.json).
    a. `node experiments/md-roster-step.mjs --ps node_modules/pokemon-showdown --reg M-D --add <file> --write`
    b. `node experiments/gen-move-meta.mjs ./ ./` (dir 1 holds node_modules/pokemon-showdown, dir 2 node_modules/@smogon/calc + @pkmn/dex)
-   c. `PSDIR=<folder of raw Showdown files, '/' written as '_'> node experiments/gen-info-text.mjs` (folder made by Kip job 107's script)
+   c. `node experiments/fetch-ps-raw.mjs --out /tmp/psraw` (Kip job 107; add `--commit <id>` once the Showdown pin moves), then
+      `PSDIR=/tmp/psraw node experiments/gen-info-text.mjs`
    d. `node experiments/apply-dec2-patch.mjs --write` again (safe to repeat)
    e. tests: apply-dec2-patch-test, fields-audit-dec2-test, `node experiments/rules-fixes-test.mjs --src`, md-day-one-test;
    then the same branch -> GitHub -> gate -> main flow as step 3.
