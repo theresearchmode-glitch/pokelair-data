@@ -251,3 +251,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 156 | done | alt/gemini-job156 9d04d950e | wrote docs/rebuild/main-merge-sheet-nov29.md (alt/main-launch4, exact 3 hunk resolutions, merge-check.sh, first-parent check) | Sun Nov 29,  6:27 AM
 157 | started | alt/gemini-job157 - | dry-run main-merge-sheet-nov29.md in scratch worktree + check alt/main-launch* on origin | Sun Nov 29,  6:28 AM
 157 | done | alt/gemini-job157 c4e8ff37d | dry-ran sheet in scratch worktree; caught & fixed 2 sheet bugs on alt/gemini-job156 906ae3362 (Hunk 2 duplicate 3 lines, grep ======= false hits); alt/main-launch4 FREE on origin | Sun Nov 29,  6:31 AM
+158 | started | alt/gemini-job123 - | refresh docs/rebuild/morning-summary-nov29.md (batch 7 f5aafcd5, Maggi M82-M86, Sky S10, Kip 153-157) | Sun Nov 29,  6:33 AM
