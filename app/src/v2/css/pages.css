@@ -4707,3 +4707,4 @@ button.k-link{margin:0;padding:0;border:0;background:none;font-family:var(--b);t
 .pk-tyr.wk{--mk:var(--bad)}.pk-tyr.rs{--mk:var(--good)}.pk-tyr.im{--mk:var(--ink)}
 .pk-tyc{display:flex;flex-wrap:wrap;gap:var(--s2)}
 @media (max-width:429.98px){.pk-tyr{grid-template-columns:minmax(0,1fr);gap:var(--s2)}}
+@media (min-width:380px) and (max-width:419.98px){.sh-file .k-moves{column-gap:var(--s1)}} /* Sky R3: the two 88px move tiles get 4px more between them for their names (Safari draws names about 2% wider) */
