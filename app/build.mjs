@@ -271,8 +271,8 @@ if (process.argv.includes('--v2')) {
      page carries (theme before paint, __NP_PUBLIC/__NP_SEO/JSON-LD runtime, NP_ART, the v2.js fallback), computed from the final HTML, so
      no 'unsafe-inline'/'unsafe-eval'. Data blocks (type="application/ld+json") don't run and need no hash. style-src keeps 'unsafe-inline'
      for style="" attributes (type chips, layout tokens). Checked by experiments/security-csp-test.mjs. */
-  const securityHeaders = html => {
-    const hashes = [];
+  const securityHeaders = (html, extra = []) => {
+    const hashes = [...extra];
     for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
       const attrs = m[1], type = (attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i) || [])[1];
       if (/\bsrc\s*=/i.test(attrs) || (type && !/^(text|application)\/(javascript|ecmascript)$|^module$/i.test(type))) continue;
@@ -313,7 +313,7 @@ if (process.argv.includes('--v2')) {
        rules rewrote to themselves and are gone (files are served as they are; /data/* goes through the Worker). No splat lines left. */
     fs.writeFileSync(dir + 'dist/_redirects', pubPaths.map(p => `${p}/ ${p} 301\n`).join('') + pubPaths.filter(p => !ownFile.has(p)).map(p => `${p} /v2 200\n`).join(''));
     const cacheHeaders = '/v2.js\n  Cache-Control: public, max-age=31536000, immutable\n/v2.css\n  Cache-Control: public, max-age=31536000, immutable\n/static.css\n  Cache-Control: public, max-age=31536000, immutable\n/routes/*\n  Cache-Control: public, max-age=31536000, immutable\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/art/*\n  Cache-Control: public, max-age=2592000\n/art-s/*\n  Cache-Control: public, max-age=2592000\n/data/*\n  Cache-Control: public, max-age=300, stale-while-revalidate=3600\n';
-    writeHeaders = html => fs.writeFileSync(dir + 'dist/_headers', securityHeaders(html) + cacheHeaders);
+    writeHeaders = (html, extra) => fs.writeFileSync(dir + 'dist/_headers', securityHeaders(html, extra) + cacheHeaders);
     writeHeaders(page);
   }
   /* Sim, Nov 16 (B-I3, option B): a static first screen. A phone used to show a blank page for about 2 s while the script ran (first paint
@@ -474,7 +474,14 @@ if (process.argv.includes('--v2')) {
   /* Gemini review H-2 (Nov 28): from EVERY built page, not only v2.html: the personal tool pages (/team, /build...) carry stateHead and
      stateDrop (above), which the header missed, so the browser blocked them. The scripts are shared, so this adds only a few hashes. */
   if (writeHeaders) { const walk = d => fs.readdirSync(d, {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(d + e.name + '/') : e.name.endsWith('.html') ? [d + e.name] : []);
-    writeHeaders([dir + 'dist/v2.html', ...walk(dir + 'dist/').filter(f => f !== dir + 'dist/v2.html')].map(f => fs.readFileSync(f, 'utf8')).join('\n')); }
+    /* one page at a time, keeping only the hashes (GitHub, Nov 28: joining every page into one string broke the non-split build:
+       370 pages x ~4.6 MB of inline script = 'RangeError: Invalid string length'). Same rule as securityHeaders: inline, runnable scripts */
+    const extra = new Set();
+    for (const f of walk(dir + 'dist/')) for (const m of fs.readFileSync(f, 'utf8').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      const attrs = m[1], type = (attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i) || [])[1];
+      if (/\bsrc\s*=/i.test(attrs) || (type && !/^(text|application)\/(javascript|ecmascript)$|^module$/i.test(type))) continue;
+      extra.add(`'sha256-${crypto.createHash('sha256').update(m[2], 'utf8').digest('base64')}'`); }
+    writeHeaders(fs.readFileSync(dir + 'dist/v2.html', 'utf8'), [...extra]); }
   // the font files beside the built page (fonts/ is the default place the page reads them from)
   fs.mkdirSync(dir + 'dist/fonts', {recursive: true}); for (const f of fs.readdirSync(dir + 'src/v2/fonts')) if (f.endsWith('.woff2')) fs.copyFileSync(dir + 'src/v2/fonts/' + f, dir + 'dist/fonts/' + f);
   console.log(`built dist/v2.html (${(page.length / 1024).toFixed(0)} KB; ${P.css.length} CSS layers, ${P.data.length} data files, ${P.scripts.length} scripts${(P.logic || []).length ? `, ${P.logic.length} shared logic files` : ''})`);
