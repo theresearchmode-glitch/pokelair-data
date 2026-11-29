@@ -95,3 +95,4 @@
 87 | started | alt/gemini-job87 | Dec 2 balance-patch node-only dry run on launch code | Sat Nov 28, 10:20 PM
 87 | done | alt/gemini-job87 4a7c9a0e | Dec 2 node-only dry run on hh-batch6 c6a1cb6b: patch+idempotency+rules-fixes+reg-guard+split-docs+md-day-one PASS; FOUND CI blocker: fields-audit-dec2-test fails post-patch (2/6) | Sat Nov 28, 10:25 PM
 88 | started | alt/gemini-job88 | Rule 21 independent walk-forward check for L-5 (-1 pairings) | Sat Nov 28, 10:25 PM
+88 | done | alt/gemini-job88 55804719 | L-5 Rule 21 check: exact no-op on model.json & 5/5 walk-forward weeks (23,614 games, max|Δp|=0.00e+0); 80b 5-team shift was Nov 24 vs fresh model.mjs, not L-5; SAFE TO MERGE | Sat Nov 28, 10:51 PM
