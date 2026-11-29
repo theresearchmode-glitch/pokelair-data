@@ -3617,6 +3617,7 @@ a.ra-row,a.gs-mon{color:inherit;text-decoration:none} /* the public site's links
 .pk-is{display:grid;gap:var(--s5);align-content:start;min-width:0}
 .pk-verdict{margin:0;font-size:var(--t28);line-height:1.15;color:var(--k-ink)}
 .pk-verdict em{font-style:inherit;color:var(--pk-t1,var(--k-plot-text))}
+:root[data-theme="night"] .pk-verdict em{color:color-mix(in srgb,var(--pk-t1,var(--k-plot-text)) 60%,var(--ink))} /* night (HH, Nov 29, Maggi M61): the day-tuned type colours sat at 2.3-4.4:1 on the night page (Dark 2.26); 60% type + 40% ink keeps the hue and reaches 5.3:1+ for all 18 types (computed) */
 .pkf .k-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3) var(--s5);margin:0}
 .pkf .k-facts b{font-size:var(--t28)}
 .pk-setc{min-width:0;padding:var(--s5) var(--s6) var(--s6);background:var(--k-card);box-shadow:0 1px 0 var(--k-rule),0 18px 36px -24px var(--k-card-shadow)}
