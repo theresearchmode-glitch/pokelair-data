@@ -27,3 +27,20 @@
 3. `timeout 300 node experiments/syntax-check.mjs` → `exit=0`, last line: `syntax-check: all 469 scripts parse`
 4. `timeout 300 node app/test/v2-guard.mjs` → `exit=0`, last line: `v2 guard: clean (no !important outside reduced motion, no id selectors, type and spacing on the scale, colours only in tokens.css)`
 5. `node app/test/seo-check.mjs` and `node experiments/pokemon-pages-test.mjs` → **needs a browser check: HH/Maggi** (both import Playwright, which stalls on this machine per standing rule).
+
+## Job 126b Follow-Up — Exact Site Rating Engine (`0 / 346` Mismatches)
+
+- **Date:** Sun Nov 29, 2026, 2:15 AM EST
+- **What changed:**
+  - `app/pokemon-desc.mjs`: deleted the hand-rolled `shownRating()` / `tierOf()` and `out/ratings_log.json` reader. Added `loadOutMetaDocs()`, `hydrateMetaInVm()` (applying the exact `03-persistence.js:101` cleaners: `cleanResults` → `RES`, `cleanPerf` → `META.perf` + `META.reg`, `cleanMeta`, `cleanTeams`, `cleanHistory`, `cleanEvents`, `cleanTrack`, `usageCache = {}`, `metaVersion++`, `fixMetaSrc()`, `clearCaches()`), and `computeSiteRatings()` which runs the built `app/dist/v2.js` in a Node `vm` and reads `RS(r.total)` and `lTier(r.total).k` directly from `ratings()`.
+  - `experiments/pokemon-desc-test.mjs`: loads the built `app/dist/v2.js` + `app/dist/routes/pokemon.js` in Node `vm`, hydrates with `hydrateMetaInVm(ctx, loadOutMetaDocs(ROOT))`, renders `V2.preScreen('pokemon', m.n)` for **all 346 Pokémon**, and verifies that every page's `<meta name="description">` Rating number and tier letter match the rendered hero.
+- **Comparison count:** **346 pages compared, 0 mismatches** (`checked (node experiments/pokemon-desc-test.mjs)`).
+- **Spot-checked fixes from HH's review:**
+  - `farfetchd`: `Farfetch’d in Pokémon Champions (Reg M-C): Rating 15 (F tier), Normal/Flying, 60 Speed. Most common set, counters & partners.` (was `14`, now `15`, matching the page)
+  - `wigglytuff`: `Wigglytuff in Pokémon Champions (Reg M-C): Rating 21 (F tier), Normal/Fairy, 45 Speed. Most common set, counters & partners.` (was `19`, now `21`, matching the page)
+- **Commands run:**
+  1. `timeout 300 node experiments/pokemon-desc-test.mjs` → `exit=0`, last line: `pokemon-desc-test: ALL PASSED` (`all 346 pages match hero Rating & tier (0 mismatches)`)
+  2. `timeout 300 node experiments/syntax-check.mjs` → `exit=0`, last line: `syntax-check: all 471 scripts parse`
+  3. `timeout 300 node app/test/v2-guard.mjs` → `exit=0`, last line: `v2 guard: clean (no !important outside reduced motion, no id selectors, type and spacing on the scale, colours only in tokens.css)`
+  4. `node app/test/seo-check.mjs` / `node experiments/pokemon-pages-test.mjs` → **needs a browser check: HH/Maggi**.
+
