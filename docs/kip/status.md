@@ -341,3 +341,4 @@ idle | idle | - - | waiting on queue.md after job 175 | Sun Nov 29,  9:01 AM
 - | idle | - - | waiting on queue.md after job 194 | Sun Nov 29, 12:05 PM
 195 | started | alt/gemini-job195 - | updating Sim's audit click list for final main candidate origin/alt/main-launch5 (45a47fdc) | Sun Nov 29, 12:06 PM
 195 | done | alt/gemini-job195 d7fdbf5f0 | docs/rebuild/test-runs/kip-job195-clicklist-final.md (alt/main-launch5 45a47fdcd): 16-item final click list for Sim updated with <380px Home/Team height fixes, Sky R1-R5 (Safari sheet titles, This Week 1024 cards, Team Sheet 380-419 moves, Gifts Show row, Build mini-pictures), Kip 182/185 fixes, and (public site only) for /install | Sun Nov 29, 12:07 PM
+- | stopped | - - | stopped on user request | Sun Nov 29 12:10 EST
