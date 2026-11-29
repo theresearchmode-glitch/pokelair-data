@@ -49,17 +49,14 @@
 //   item was re-published more than a day later).
 //   Interviews: none. The official feed has no interviews; the mock-up's came from fan sites (see the research note).
 // held[]   found but not placed (pages ignore it): name, reason, src.
-var POST = {checked: '2026-11-18T02:21:50Z',
+var POST = {checked: '2026-11-29T04:53:22Z',
   gifts: [
-    // ---- live on Nov 18 (UTC) ----
-    {id: 'g-laic-training-tickets', kind: 'item', item: 'Training Ticket', name: 'Training Ticket', amount: 2, how: 'Serial Code',
-      start: '2026-11-11T00:00:00Z', end: '2026-11-22T23:59:00Z', approx: ['start', 'end'], code: 'LA1CTRA1N1NG27',
-      src: ['https://nintendoeverything.com/?p=929482', 'https://www.nintendolife.com/guides/pokemon-champions-mystery-gift-codes-list',
-        'https://nintendoeverything.com/pokemon-champions-mystery-gift-codes-list/',
-        'https://www.analyticsinsight.net/news/pokémon-champions-free-code-offers-players-two-training-tickets'],
-      note: 'Not on an official channel we could find; code printed by Nintendo Everything (Nov 11) and Nintendo Life (Nov 12). ' +
-        'Start: day of the first report (Nov 11); Nintendo Everything\'s list says Nov 1, so the real start is unsure. End: both say ' +
-        'Nov 22 (day only); Analytics Insight says 11:59 pm UTC.'},
+    // ---- live or coming, checked Nov 29 (UTC) ----
+    {id: 'g-willow-outfit', kind: 'item', item: 'Clothing', name: 'Professor Willow Outfit Set', amount: 1, how: 'Event Gift',
+      start: '2026-12-08T01:00:00Z', end: '2026-12-18T14:59:59Z', extras: ['Training Ticket ×10'],
+      src: ['https://champions-news.pokemon-home.com/en/page/879.html'],
+      note: 'Pokémon GO campaign. Bring Pokémon befriended in Pokémon GO over through Pokémon HOME as visitors; 1 Training Ticket the ' +
+        'first time for each of 10 regions (Kanto to Paldea). Official page read Nov 29: Dec 8 01:00 UTC to Dec 18 14:59 UTC.'},
     {id: 'g-coupons-10m1ntrnr', kind: 'item', item: 'Quick Coupon', name: 'Quick Coupons', amount: 100, how: 'Serial Code',
       start: '2026-09-09T00:00:00Z', end: '2026-12-31T23:59:59Z', approx: ['start', 'end'], code: '10M1NTRNR',
       src: ['https://www.levelup.com/noticias/pokemon-champions-tiene-regalos-misteriosos-y-aun-estas-a-tiempo-de-canjearlos/',
@@ -73,6 +70,14 @@ var POST = {checked: '2026-11-18T02:21:50Z',
       src: ['https://champions-news.pokemon-home.com/en/page/850.html'],
       note: 'Vivillon Visitor Campaign. Only for players who bring a Vivillon befriended in Pokémon Legends: Z-A over through Pokémon HOME.'},
     // ---- past ----
+    {id: 'g-laic-training-tickets', kind: 'item', item: 'Training Ticket', name: 'Training Ticket', amount: 2, how: 'Serial Code',
+      start: '2026-11-11T00:00:00Z', end: '2026-11-22T23:59:00Z', approx: ['start', 'end'],
+      src: ['https://nintendoeverything.com/?p=929482', 'https://www.nintendolife.com/guides/pokemon-champions-mystery-gift-codes-list',
+        'https://nintendoeverything.com/pokemon-champions-mystery-gift-codes-list/',
+        'https://www.analyticsinsight.net/news/pokémon-champions-free-code-offers-players-two-training-tickets'],
+      note: 'Not on an official channel we could find; code printed by Nintendo Everything (Nov 11) and Nintendo Life (Nov 12). ' +
+        'Start: day of the first report (Nov 11); Nintendo Everything\'s list says Nov 1, so the real start is unsure. End: both say ' +
+        'Nov 22 (day only); Analytics Insight says 11:59 pm UTC.'},
     {id: 'g-worlds-outfit', kind: 'item', item: 'Clothing', name: '2026 Worlds Outfit Set (red cap and shirt)', amount: 1, how: 'Serial Code',
       start: '2026-08-28T00:00:00Z', end: '2026-09-03T23:59:00Z', approx: ['start'],
       src: ['https://www.levelup.com/en/news/pokemon-world-championships-2026-here-are-all-the-freebies-you-can-get-by-watching-the-event/',
