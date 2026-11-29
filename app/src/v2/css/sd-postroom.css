@@ -124,8 +124,8 @@
 .pr-setdl dd{margin:0;font:600 var(--t17)/1.5 var(--b)}
 .pr-setmv{display:grid;gap:var(--s2)}.pr-setsh .k-btn{justify-self:start}
 .pr-setsh .pr-src{margin:0;padding-top:var(--s3);border-top:1px solid var(--k-rule)}
-@media (max-width:359.98px){.pr-sethd{grid-template-columns:1fr}.pr-sethd .np-mon{--iw:72px}} /* Sky S13: at 320-330 'Machamp' beside the sprite ran past the sheet */
 @media (max-width:699.98px){.pr-setsh{gap:var(--s4);padding:var(--s4) var(--s4) var(--s6)}.pr-sethd .np-mon{--iw:88px}.pr-sethd h2{font-size:var(--t28)}.pr-setdl>div{grid-template-columns:7em minmax(0,1fr)}}
+@media (max-width:359.98px){.pr-sethd{grid-template-columns:1fr}.pr-sethd .np-mon{--iw:72px}} /* Sky S13: at 320-330 'Machamp' beside the sprite ran past the sheet (after the phone rule, so its 72px wins: Kip 182) */
 .pr-setsh .pr-src{color:var(--ink-2)}.pr-setsh .pr-src a{color:var(--plot-text)}
 /* Sim Q56 A (Nov 19, 10:42 PM): at 700-819 a sheet of 9+ stamps sits 5 across and a long name ("Incineroar") ran past its stamp; one size
    smaller there with a little less side padding (still the slanted logo font) */

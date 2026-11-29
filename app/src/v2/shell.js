@@ -37,7 +37,7 @@ V2.tileName = d => V2.esc(String(d).replace(/^Mega /, '')).replace(/ ([XYZ])$/, 
    textarea (the Showdown box), a select or option (text only), a script, a style or an SVG. Run on each page's and sheet's HTML before it is drawn. */
 V2.keepNames = h => String(h).split(/(<textarea[\s\S]*?<\/textarea>|<select[\s\S]*?<\/select>|<option[\s\S]*?<\/option>|<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>|<[^>]*>)/i)
   .map(part => part.startsWith('<') ? part : part.replace(/[A-Za-z\u00c0-\u024f0-9.'\u2019]+(?:-[A-Za-z\u00c0-\u024f0-9.'\u2019]+)+/g,
-    w => /^[A-Z\u00c0-\u00de]/.test(w) || /-[^-]{1,2}$/.test(w) ? `<span class="np-nw">${w}</span>` : w)).join('');
+    w => /^[A-Z\u00c0-\u00de]/.test(w) || /-[A-Za-z]{1,2}\.?$/.test(w) ? `<span class="np-nw">${w}</span>` : w)).join('');
 V2.keepHy = h => String(h).split(/(<[^>]*>)/).map(part => part.startsWith('<') ? part : part.replace(/[^\s<>]*\w-\w[^\s<>]*/g, w => `<span class="np-nw">${w}</span>`)).join(''); /* text between tags only, never inside a tag (aria-hidden) */
 V2.nameHtml = d => d.startsWith('Mega ') ? `<span class="mg">Mega</span> ${V2.esc(d.slice(5)).replace(/ ([XYZ])$/, '\u00a0$1')}` : `<span class="mg none" aria-hidden="true">&nbsp;</span>${V2.esc(d)}`;
 // a Pokémon's own colour (already normalised: hue kept, saturation 72%+, lightness 56%) as an r,g,b triplet for rgba()
