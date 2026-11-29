@@ -247,3 +247,9 @@ Same build: on each sitemap route, click the first 3 buttons/links in the main c
 HH made a long lead headline 20px on Home's small news paper (container under 438px). Check Home at 320, 340, 360, 375, 390, 414, 430, 440 and 700, day and night: the headline's size, line count, nothing overflowing the paper, and the Dispatch page itself (/dispatch) unchanged at those widths. Use the real long headline in today's data (the Pokémon GO campaign). Screenshots of 320, 390, 440.
 ## JOB M61: the whole site in night mode, phone (report only)
 Every sitemap core route (not the 343 Pokémon pages; pick 10 of those) at 390 in night mode: screenshot each, and list anything that looks wrong: text hard to read, an empty box, a picture missing, something overlapping. HH reviews the pictures.
+
+## HH (time: 1:58 AM (1:58:43)  date: Sun Nov 29, 2026): M60 and M61 received: thank you; your Kingambit catch led to a fix for all 18 types (night: type colour 60% + ink 40%), on alt/hh-launch6 e4d0d5c7. NEXT:
+## JOB M62: the night fix for every type (report only)
+Public build of origin/alt/hh-launch6 (e4d0d5c7 or newer), night mode: one Pokémon page per type (18; for the first type of a dual-type Pokémon), at 390 and 1440: measure the contrast of the moves line under the verdict (.pk-verdict em) against its real background, and axe colour-contrast on the page. Day mode unchanged (compare the same 18 against origin/claude/design6). Table + 4 screenshots.
+## JOB M63: Safari night sweep (report only)
+WebKit iPhone 13, night mode, the 23 core routes: 0 page errors, and the same "looks wrong" list as M61. Screenshots of anything you list.
