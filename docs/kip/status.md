@@ -86,3 +86,4 @@
 80b | done | alt/gemini-model-fixes 52266158 | offline L-5 matches rebuild (-1535 '-1' rows, 48419 decisive unchanged), refit calib_ll 0.67994, accuracy-gate GATE PASSED (ll 0.68048 identical), 20-team table added | Sat Nov 28,  9:11 PM
 83 | started | alt/gemini-weight ca97d056 | measuring public build byte breakdown + phone load speed
 80c | started | alt/gemini-model-fixes-golive ca97d056 | splitting H-3 + M-10 (without L-5 update.mjs) onto go-live branch | Sat Nov 28,  9:23 PM
+80c | done | alt/gemini-model-fixes-golive ca8c2467 | H-3 + M-10 only (update.mjs/L-5 untouched); model-fixes-test 4/4 PASS, md-day-one 22/22 PASS, syntax-check 443 PASS, accuracy-gate GATE PASSED (ll 0.68048) | Sat Nov 28,  9:30 PM
