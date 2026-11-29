@@ -84,7 +84,11 @@ await tryIt('pika', async () => { const F = SRC.pikalytics; if (!F) notYet('no P
       sets[r.n] = {it: sec('Items').slice(0, 4), mv: sec('Moves').slice(0, 6), g: rec ? +rec[1] + +rec[2] : null}; } catch (e) {} }
   return {date: new Date().toISOString().slice(0, 10), dataDate: date, scope, rows, sets, miss}; });
 // Job 94 (audit H-4 pattern): never wipe out/sources.json with a fresh date when every source failed
-if (!out.sdt && !out.pika) {
+// Merge into main (Nov 29): keep the previous file only when it is this regulation's and a source really failed; on a switch day the
+// sources are "not available yet" for the new regulation, and the new, stamped file must replace the old regulation's (reg-guard).
+const realFail = out.problems.some(p => !/not available yet/.test(p));
+let prevReg = null; try { prevReg = JSON.parse(fs.readFileSync(OUT_FILE, 'utf8')).reg || null; } catch (e) {}
+if (!out.sdt && !out.pika && realFail && prevReg === RG.id) {
   console.log('::warning::sources: all sources failed; kept previous ' + OUT_FILE + ' untouched');
 } else {
   fs.writeFileSync(OUT_FILE, JSON.stringify(stampReg(out, RG.id)));
@@ -95,4 +99,4 @@ if (!out.sdt && !out.pika) {
 for (const k of ['sdt', 'pika']) { const s = out[k];
   console.log(`sources: ${k} ${s ? `${s.rows.length} rows, dated ${s.date || s.dataDate || '?'}; top ${s.rows.slice(0, 3).map(r => `${r.n} ${r.u}%`).join(', ')}${s.miss && s.miss.length ? '; unmapped ' + s.miss.slice(0, 12).join(', ') : ''}` : 'missing'}`); }
 if (out.problems.length) console.log('::warning::sources: ' + out.problems.join(' | '));
-if (!out.sdt && !out.pika) process.exitCode = 1;
+if (!out.sdt && !out.pika && realFail) process.exitCode = 1; /* merge into main (Nov 29): "not available yet" on a switch day is expected, not a failure */
