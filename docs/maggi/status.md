@@ -85,3 +85,4 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 2026-11-28 10:18:08 PM EST | M37 | done | alt/maggi-m37-refresh-audit 45f244a3 | all 15 active docs match META_KEYS & split-docs; 2 legacy NOWAIT keys (singles, status); M17 schema clean; 2 prompt/monitoring notes for HH
 2026-11-28 10:19:10 PM EST | M39 | started | alt/maggi-m39-kip83 | re-checking Kip job 83 (alt/gemini-weight e43a23fb): public-site diff -r + browser checks + cross-route audit
 2026-11-28 10:51:38 PM EST | M39 | done | alt/maggi-m39-kip83 a70eb26d | DO NOT MERGE alt/gemini-weight e43a23fb: Home hero loses Strength Score 85/100, /team wipes RES to null, /track-record wrong bands, info-text pulls team.js
+2026-11-28 10:52:39 PM EST | M40 | started | alt/maggi-m40-kip8485 | browser checks for Kip 84 (alt/gemini-fonts baa17ba7) and Kip 85 (alt/gemini-leftovers 70722b1a)
