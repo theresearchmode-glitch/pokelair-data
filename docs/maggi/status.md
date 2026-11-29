@@ -165,3 +165,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 02:24 AM EST | idle | waiting for M65 green light or next job |
 
 | 2026-11-29 02:27 AM EST | M66 | started | Testing 20 real and edge-case Showdown team pastes into Score My Team at 390 and 1440 on origin/alt/hh-launch6 |
+
+| 2026-11-29 02:33 AM EST | M66 | done | alt/maggi-m66-pastes (b18c1ae0): 20 Showdown pastes (10 real tournament + Copy for Showdown round-trip + 9 edge cases) x 390/1440 on hh-launch6 (fb844d80); 0 errors, 20/20 390=1440; apostrophes/dots/gender/nicknames/CRLF/forms parse cleanly; Megas normalize stone+ability; out-of-roster Flabebe/Urshifu & non-Champions items/Knock Off stripped |
