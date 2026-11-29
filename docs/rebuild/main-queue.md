@@ -1,8 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
 Updated: time: 5:21 AM (5:21:04)  date: Sun Nov 29, 2026
 DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
-NOW: batch 8 (alt/hh-batch8 eadbed01) = every fix from Sim's split-screen list (before/after sent 8:42 AM) + odd widths + launch docs. GitHub run 46268846220 on the tip (waiter pid in .main-running). Then gate2 into design6, Kip's sheet into main, republish NastyPlot. Review Kip 173 (Add to Home Screen) and design the instructions page.
-NEXT: Sky S13 'refuses to break' (every page and sheet, 320-2560); Kip 173 Add to Home Screen (manifest, tests, steps draft; HH designs the page); then batch 8 gate -> design6 -> main (Kip's sheet) -> republish NastyPlot so Sim's panel shows the fixes.
+NOW: batch 8 (alt/hh-batch8 3a45675e): GitHub re-run after the Saved Teams delete-confirm fix (A-team SAVED-04/06 now 10/10 locally). Batch 9 (alt/hh-homescreen c3680b6d): Get the App page (/install) + Kip 173/175 + Sky S13 fixes (Saved Teams, gift sheet: 198 -> 0 findings). Running: Sky's refuses-to-break test on all other sheets, Pokémon pages and share views (pid in .main-running).
+NEXT: fix what that test finds (Kommo-o page heading, pk-basics 3+1, Team Sheet 'Reg M-C'); batch 8 gate -> design6; batch 9 push + GitHub + gate; design6 -> main (Kip's sheet: same 2 files / 3 hunks); republish NastyPlot; Preview after each batch.
 NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip's morning summary (123/135), audit guide (138), audit status (137); tell Sim 'ready for your audit'.
 NEXT: after launch: Kip 136 speed split (M72 clean); Kip 89/90 CI split (S3 clean); words guard in merge-check (Kip 144); Label-in-Name fixes (M78 list, Kip 148 branch); design6 takes main's 46 newer files (Kip 121).
 NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, afternoon md-night-rehearsal (expect 15/16), 9 PM THE NIGHT ORDER.
