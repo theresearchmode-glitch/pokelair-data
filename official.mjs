@@ -31,7 +31,7 @@ async function get(url) {
   if (CACHE) { const f = `${CACHE}/${key(url)}`; if (!fs.existsSync(f)) throw new Error('not in cache: ' + url); return fs.readFileSync(f, 'utf8'); }
   const host = new URL(url).host, wait = (last[host] || 0) + (GAP0 != null ? GAP0 : GAP[host] || 1100) - Date.now(); if (wait > 0) await sleep(wait);
   for (let k = 0; k < 3; k++) { last[host] = Date.now(); calls++;
-    const r = await fetch(url, {headers: {'User-Agent': UA, 'Accept-Encoding': 'gzip'}});
+    const r = await fetch(url, {headers: {'User-Agent': UA, 'Accept-Encoding': 'gzip'}, signal: AbortSignal.timeout(60000)}); // Gemini M-5 (Nov 28): 60 s like http.mjs, so a hung host can't stall the daily job
     if (r.ok) return r.text();
     if (r.status === 429 || r.status >= 500) { await sleep(Math.min(120, +(r.headers.get('retry-after') || 30)) * 1000); continue; }
     throw new Error(url + ' ' + r.status); }

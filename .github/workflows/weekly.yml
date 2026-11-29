@@ -26,4 +26,5 @@ jobs:
           git add out/recheck.json 2>/dev/null || exit 0
           git diff --cached --quiet && exit 0
           git commit -m "Weekly settings re-check $(date -u +%F)"
-          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; git rebase --abort 2>/dev/null || true; sleep 10; done
+          exit 1  # Gemini M-4 (Nov 28): all 3 pushes failed = a red run, not a silent green
