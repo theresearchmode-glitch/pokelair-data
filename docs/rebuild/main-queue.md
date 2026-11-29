@@ -1,11 +1,11 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 2:01 AM (2:01:52)  date: Sun Nov 29, 2026
-NOW: main merge e0d3f5a5 in $S/mm3 (main c4195282 + alt/hh-batch5 e9417e9c, hand-resolved; + sources switch-day fix + phone Home headline 20px / cap 8.05). Local merge-check ALL PASSED (stamp written). Waiting: GitHub run 46234047017 on alt/main-launch3 (same commit), waiter pid in .main-running. Then push e0d3f5a5 to main (check origin/main is its first parent), PING SIM.
-NOW: alt/hh-launch6 (next batch): legend, footer/band overflows, phone headline, night verdict colour, night docs, data/rk9 removal, Kip 103/106/107/112/117; Kip 126/127 (Pokémon descriptions + structured data) to join. Then launch6 -> GitHub -> gate -> design6 -> main before Dec 1 9 PM (Kip 119: only test.yml conflicts).
-NEXT: after main: republish NastyPlot from main (drop fire_trigger/sample), host-wrapper + WebKit checks, Preview, launch checks; 'ready for your audit'; edit Kip 123's morning summary.
-NEXT: after launch: Kip 83 + Sky S1 speed split; Kip 89/90 CI split; design6 takes main's 46 newer files (Kip 121 trial branch: 44/45 pass).
+Updated: time: 3:40 AM (3:40:06)  date: Sun Nov 29, 2026
+DONE 2:26 AM: main = e0d3f5a5 (launch merge), main's post-push run green, Promote moved live (deploy skipped: DEPLOY_ENABLED off).
+NOW: alt/hh-launch6 ff13f11e = next batch (Kip 103/106/107/112/117/126/127/129, Sky S4, HH design/colour/doc fixes). First GitHub run 46238088963 FAILED: Kip 126b vm hydration crashes the public build on frozen data (reproduced) + 2 JSON-LD errors -> Kip 126c (priority). Then Kip 130 (Sky S5 day-1 findings: M-C threat leak, /usage, /winning-teams, /sets). Then trigger the run (workflow_dispatch), gate2 -> design6 -> main.
+MORNING (never-overnight rule): republish NastyPlot from main (drop fire_trigger/sample; artifact-capabilities skill first), Safari/host-wrapper checks, Preview, edit Kip 123's morning summary, tell Sim 'ready for your audit'.
+NEXT: after launch: Kip 83 + Sky S1; Kip 89/90 CI split; design6 takes main's 46 newer files (Kip 121).
 NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, 9 PM THE NIGHT ORDER.
-HELPERS: Kip 126 running, 127 queued; Maggi M62 running, M63 queued; Sky S2 running. Watch: monitor baoqvci2s.
+HELPERS: Kip 126c then 130; Maggi M67, M68; Sky S7. Watch: monitor (re-arm after restart).
 (Older NEXT/DONE lines from before Sat 11 PM were removed here: all done or replaced by the launch-date move; history stays in decisions.md and git.)
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
 - NOW: GitHub run 1516 on main c565e865 (threat-check fix) -> Promote to live.
