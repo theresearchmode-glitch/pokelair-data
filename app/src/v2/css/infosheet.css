@@ -24,7 +24,8 @@
 .is-stats{display:flex;flex-wrap:wrap;margin:0;padding:0}
 .is-stats div{margin-right:var(--s5);padding:var(--s1) var(--s5) var(--s1) 0;border-right:1px solid var(--k-rule)}
 .is-stats div:last-child{margin:0;border:0}
-@media (min-width:700px) and (max-width:899.98px){.is-stats div{margin-right:var(--s3);padding-right:var(--s3)}} /* Sim, Nov 29: at 700-750 a nature's 4 facts went 3 + 1 and a move's 6 went 5 + 1 */
+@media (min-width:700px) and (max-width:899.98px){.is-stats div{margin-right:var(--s3);padding-right:var(--s3)}}
+@media (min-width:700px) and (max-width:719.98px){.is-stats:has(> :nth-child(4):last-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--s3)}.is-stats:has(> :nth-child(4):last-child) div:nth-child(2n){border:0}} /* 700-719: still 3 + 1, so 2 + 2 */ /* Sim, Nov 29: at 700-750 a nature's 4 facts went 3 + 1 and a move's 6 went 5 + 1 */
 .is-stats dt{font:600 var(--t13)/1.3 var(--b);color:var(--k-ink2)}
 .is-stats dd{margin:0;font-size:var(--t20);font-weight:800;line-height:1.2;color:var(--k-ink)}
 /* section heads: the crime-file voice at talking size, a short slanted bar in the sheet's colour */
