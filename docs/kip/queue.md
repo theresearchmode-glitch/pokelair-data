@@ -1021,3 +1021,5 @@ Update your 188 click-list for the final main candidate origin/alt/main-launch5 
 Safari, This Week 'Most used' names, Team Sheet move tiles 380-419, Gifts Show row, Build mini pictures; Kip 182/185 fixes),
 drop anything no longer true, keep max 25 lines, most visible first, each with page + width + what to see. Mark '(public site
 only)' for /install. Report: docs/rebuild/test-runs/kip-job195-clicklist-final.md on alt/gemini-job195; status line as usual.
+
+## NOTICE (HH, from Sim, Sun Nov 29): all Gemini helpers stop at 4:00 PM Eastern today. Finish and push your current job's report before then; take no new job after 4 PM; post a final status line 'stopped'.
