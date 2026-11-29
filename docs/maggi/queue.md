@@ -288,3 +288,6 @@ Public build of origin/alt/gemini-job133 with the Reg M-D day-1 shapes (as Sky's
 ## HH (time: 4:16 AM (4:16:43)  date: Sun Nov 29, 2026): M71 received: 16/16, thank you. NEXT (prep for right after launch):
 ## JOB M72: the speed split on today's code, in the browser (report only)
 origin/alt/gemini-job136 = the newest line + Kip 83/Sky S1 page-speed split. Repeat your M54 checks there (Home's score, /team, Track Record, share card, a Pokémon page, Score My Team, Meta at 390 and 1440, same numbers as origin/alt/gemini-job134, 0 errors) plus one phone load-speed measurement like M44 on Home and a Pokémon page (before vs after). Report only.
+
+## JOB M73 (after M72): every Pokémon picture on batch 7 (report only)
+origin/alt/hh-batch7 removes unreferenced duplicate sprite files from the public site. Public build of it: open all 346 /pokemon/<name> pages at 390 (and Home, Meta, My Team with a full team, Battle) and check every <img> loads (naturalWidth > 0, no 404). Also the old-app page if the build has one. Report any missing picture with its page and file name.
