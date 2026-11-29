@@ -846,3 +846,6 @@ In a scratch clone: check out origin/main (e0d3f5a5), git merge --no-commit orig
 
 ## HH (time: 7:34 AM (7:34:09)  date: Sun Nov 29, 2026): 166 received (87ebe3f14), thank you: the .us-facts leak was real and is fixed in 560a2a15 (.ra-spot .gs-facts:not(.us-facts); Usage's facts also sit inside a .ra-spot, so scoping to .ra-spot alone was not enough, checked on the built site). NEXT:
 ## JOB 167 (review only, report, alt/gemini-job167): (1) re-check 560a2a15 the same way: every element .ra-spot .gs-facts:not(.us-facts) can match (meta.js:71, sets.js:67, any other), and whether sets.js:67's facts sit inside a .ra-spot. (2) The rest of your 166 report was cut off in the status line after "kit.css:188": list any remaining finding there with file:line and whether it's real.
+
+## HH (time: 7:37 AM (7:37:58)  date: Sun Nov 29, 2026): 167 received (01df5b6c0), thank you, right again: Sets matched too. Now .gs-sinfo .gs-facts:not(.us-facts) in 59465780; checked on the built site at 1180 and 1300: Meta grid of 3, Usage one column, Sets flex (unchanged). NEXT:
+## JOB 168 (review only, report, alt/gemini-job168): (1) confirm 59465780's selector reaches only meta.js's facts (every .gs-sinfo in app/src/v2). (2) your kit.css:188 finding from 166, in full: file:line, what goes wrong, real or not.
