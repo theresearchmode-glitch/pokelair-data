@@ -1,7 +1,7 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 10:12 PM (10:12:53)  date: Sat Nov 28, 2026
-NOW: ONE go-live branch alt/hh-golive be299eb4 (batches 1,3,4b,5,6 + Kip 80c + countdown + night plan) -> gate.sh waiting for GitHub run #1899, then full local gate (pid in .main-running). Then alt/hh-followup (Maggi M35/M36 fixes, stamp/box colours) through the gate. Kip: 83 phone weight (told to skip the stalled v2-minors). Maggi: M37 refresh coverage, M38 review of Kip, M29 after merge.
-NEXT: after both merges: main merge (main-merge.sh, then push from mm3 after ancestor check) + NastyPlot republish (drop fire_trigger/sample) + launch checks + Preview; Kip 84/85 batch after; tell Sim 'ready for audit' when everything is in.
+Updated: time: 11:00 PM (11:00:32)  date: Sat Nov 28, 2026
+NOW: go-live run #1899 failed on HH bugs (public build RangeError from joining all pages; tokens-doc; dual-bar background-color for F3-8; phone Home 7.98 > 7.95; receipt-scale floor case): all fixed on alt/hh-followup 33d85e0d+ (uncommitted CSS/test fixes in tbg), frozen-data reruns running (pid in .main-running). Next: commit, push alt/hh-followup WITHOUT [skip ci] (it includes golive), gate2.sh on it. Helpers: Kip 89 CI split; Maggi M40; Sky S1-S3 (new, mailbox alt/sky-jobs).
+NEXT: after the follow-up gate: main merge + NastyPlot republish (drop fire_trigger/sample) + launch checks + Preview; Kip 83 only after Sky S1 fixes + Maggi re-check; tell Sim 'ready for audit'.
 NEXT: launch Tue Dec 1 10 AM (Dos launch prompt); M-D night per updated md-start-night-plan.md; authority summary trigger Dec 1 8:30 AM.
 NEXT: launch Tue Dec 1: DEPLOY_ENABLED via Dos prompt, deploy watch, Search Console; authority summary at launch.
 NEXT: Kip job 78 fixes (alt/kip78-fixes e465a57a) through the gate (queued, chain-k78.sh).
