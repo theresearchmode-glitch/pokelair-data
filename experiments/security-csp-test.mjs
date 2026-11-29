@@ -109,7 +109,10 @@ const rules = parseHeadersFile(hdrsText);
 /* Gemini review H-2 (Nov 28): every built page, not just these two: the 8 personal tool pages (/team, /build...) carry two more inline
    scripts (stateHead/stateDrop in app/build.mjs) that the header missed */
 const walkHtml = d => fs.readdirSync(d, {withFileTypes: true}).flatMap(e => e.isDirectory() ? walkHtml(path.join(d, e.name)).map(f => path.join(e.name, f)) : e.name.endsWith('.html') ? [e.name] : []);
-const STATIC = walkHtml(distDir).filter(f => f !== 'v2.html');
+// v1 and test-harness pages (page.html, test.html, *-test.html) are written into dist/ by other test steps when they share one
+// checkout (the local merge gate); public-site.mjs empties dist/ before its build, so they are never published. Same list as seo-check.mjs.
+const NOT_PUBLIC = f => f === 'v2.html' || f === 'page.html' || f === 'test.html' || /-test\.html$/.test(f);
+const STATIC = walkHtml(distDir).filter(f => !NOT_PUBLIC(f));
 assert.ok(STATIC.length > 20, `expected the tool and Pokémon pages in ${distDir}, found ${STATIC.length} html files`);
 { const ss = ((headersForPath(rules, '/v2.html')['Content-Security-Policy'] || '').match(/script-src\s+([^;]+)/) || ['', ''])[1];
   for (const f of STATIC) for (const m of fs.readFileSync(path.join(distDir, f), 'utf8').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) { if (/\bsrc\s*=|application\/ld\+json/i.test(m[1])) continue;
