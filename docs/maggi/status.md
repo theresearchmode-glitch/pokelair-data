@@ -148,3 +148,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 
 | 2026-11-29 01:49 AM EST | M60 | done | alt/maggi-m60-newspaper (352af692): ALL PASS on hh-launch6 (1dc87cbf) — Home news paper 20px across 320..440 & 700 (5 lines at 390, 0 overflow, 0 h-scroll, 0 errors, day & night), Dispatch (#news) unchanged (26px at 320..440, 34px at 700), 7 shots |
 | 2026-11-29 01:49 AM EST | M61 | started | Whole site in night mode at 390 (23 core sitemap routes + 10 pokemon pages) on origin/alt/hh-launch6 (1dc87cbf) |
+
+| 2026-11-29 01:52 AM EST | M61 | done | alt/maggi-m61-night-phone (d014f331): 33 routes (23 core + 10 pokemon) at 390 night mode on hh-launch6 (1dc87cbf), 33 full-page shots, 0 errors/404s/h-scroll/empty-boxes; 1 visual catch: /pokemon/kingambit Dark-type italic tagline under hero card is dim (2.26:1) |
