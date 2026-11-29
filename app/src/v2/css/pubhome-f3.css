@@ -42,12 +42,12 @@
 .f3-ts{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.f3-ts .f3-t{margin:0}
 .f3-dual .f3-bar{box-shadow:-8px 0 22px color-mix(in srgb,var(--c) 60%,transparent),10px 0 22px color-mix(in srgb,var(--c2) 60%,transparent),6px 6px 0 var(--f3-bar-shade);color:var(--num2);background:linear-gradient(90deg,var(--c) 0 18%,transparent 18% 50%,var(--c2) 50%),linear-gradient(90deg,var(--c) 0 26%,var(--c2) 26% 29%,var(--c) 29% 34%,var(--c2) 34% 38%,var(--c) 38% 41%,var(--c2) 41% 46%,var(--c) 46% 48%,var(--c2) 48%)} /* Sim, Nov 28 ("make the colors look better together"): no hard split: the first type hands off to the second in slanted stripes that
    thin out (the bar's slant slants them), so the number always sits on solid second-type colour */
-.f3-bar{position:relative;display:block;height:44px;width:max(130px,calc(var(--len) * 1% - 110px));margin-left:var(--s4);background:var(--c);color:var(--num);text-decoration:none;transform:skewX(-14deg);
+.f3-bar{position:relative;display:block;height:44px;width:max(64px,calc(var(--len) * (100% - var(--s4) - var(--f3-room)) / 100));margin-left:var(--s4);background:var(--c);color:var(--num);text-decoration:none;transform:skewX(-14deg);
   box-shadow:0 0 24px color-mix(in srgb,var(--c) 70%,transparent),6px 6px 0 var(--f3-bar-shade)}
 .f3-bar:focus-visible{outline:3px solid var(--f3-sticker);outline-offset:4px}
 .f3-bar::after{content:"";position:absolute;top:-8px;right:0;bottom:-8px;left:0} /* a 44px+ tap area round each bar (qcheck TAP: 28px on phones, 34px on tablets), no visual change */
 .f3-r{position:absolute;right:var(--s4);top:50%;font-size:var(--t28);line-height:1;text-shadow:2px 2px 0 var(--f3-bar-shade);transform:translateY(-50%) skewX(14deg)}
-.f3-art{position:absolute;left:calc(100% + 8px);bottom:-20px;width:auto;height:80px;max-width:100px;object-fit:contain;transform:skewX(14deg);
+.f3-art{position:absolute;left:calc(100% + 8px);bottom:-20px;width:auto;height:80px;max-width:88px;object-fit:contain;transform:skewX(14deg);
   filter:drop-shadow(3px 0 0 var(--f3-sticker)) drop-shadow(-3px 0 0 var(--f3-sticker)) drop-shadow(0 3px 0 var(--f3-sticker)) drop-shadow(0 -3px 0 var(--f3-sticker)) drop-shadow(0 0 14px var(--c))}
 .f3-ft{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;width:330px;padding:var(--s3) var(--s5) 44px;color:var(--f3-ink)}
 .f3-band{margin:0;font-size:var(--t17);line-height:1.2}
@@ -55,7 +55,13 @@
 .f3-big{margin:0;font-size:var(--d-fbig);line-height:.85;color:var(--f3-nasty)}
 .f3-big small{font-size:var(--t22);color:var(--f3-ink)}
 .f3-stamp{position:absolute;right:-260px;bottom:52px;margin:0;padding:var(--s1) var(--s3);border:4px solid var(--f3-nasty);background:var(--f3-panel);color:var(--f3-nasty);font-size:var(--t20);transform:rotate(-12deg)}
-.f3-scale{position:absolute;left:348px;right:0;bottom:6px;display:flex;justify-content:space-between;margin:0;font-size:var(--t13);font-weight:700;color:var(--f3-scale)}
+/* one track for bars and ruler (outside review + HH measured, Nov 28: at 1280 every bar was the same 141px; the ruler was just spread across the
+   column): the track = the bar column minus the sprite's room (--f3-room); a bar is its rating's share of it (60 = start, 100 = end), the
+   ruler marks sit at the same 60/80/100 points. 64px floor so the number fits (ratings under ~62 reach it) */
+.f3-pr{--f3-room:96px}
+.f3-scale{position:absolute;left:calc(330px + var(--s4));right:var(--f3-room);bottom:6px;height:20px;margin:0;font-size:var(--t13);font-weight:700;color:var(--f3-scale)}
+.f3-scale span{position:absolute;top:0;white-space:nowrap}.f3-scale i{font-style:normal}@media (max-width:1599.98px){.f3-scale i{display:none}} /* "Rating" only where the track is wide enough for it not to crowd the 70 */.f3-scale [data-at="60"]{left:0}.f3-scale [data-at="80"]{left:50%;transform:translateX(-50%)}.f3-scale [data-at="100"]{left:100%;transform:translateX(-50%)}
+@media (min-width:1280px) and (max-width:1439.98px){.f3-pr{--f3-room:68px}.f3-art{max-width:60px;height:56px;bottom:-8px}.f3-r{font-size:var(--t22)}.f3-bar{min-width:48px;width:max(48px,calc(var(--len) * (100% - var(--s4) - var(--f3-room)) / 100))}}
 .f3-empty{max-width:330px}
 .f3-empty .f3-hd{padding-bottom:var(--s5)} /* audit Nov 29: the empty receipt's last line sat 4-8px above the paper's end, inside its 12px zigzag (cut through at 320); 20px clears it at every width */
 @media (prefers-reduced-motion:no-preference){

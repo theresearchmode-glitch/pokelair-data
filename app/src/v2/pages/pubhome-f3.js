@@ -47,7 +47,7 @@ V2.f3Words = D => { const E = V2.esc, now = Date.now(), mdAt = Date.parse(V2.REG
 V2.f3Page = () => { const E = V2.esc, D = V2.f3Data(), W = V2.f3Words(D);
   let pr = ''; if (D && D.rows.length) { const s = D.G ? Math.round(D.G.s) : null, when = V2.f3Date(D.ev.date);
     const lab = D.old ? `The last Reg ${E(D.evReg)} winning team` : 'Winning team';
-    const rows = D.rows.map((x, i) => { const r = x.r != null ? x.r : 40, len = Math.max(0, Math.min(100, (r - 40) / 60 * 100));
+    const rows = D.rows.map((x, i) => { const r = x.r != null ? x.r : 60, len = Math.max(0, Math.min(100, (r - 60) / 40 * 100)); /* ruler 60-100 (Sim, Nov 28: "why does 92 look longer than 94": on 40-100, 2 points were ~5px); under 60 sits at the number floor */
       const sid = typeof SPRITE_ID === 'object' ? SPRITE_ID[x.n] : null, sm = V2.art(sid, false), bg = V2.art(sid, true);
       return `<li class="f3-pl${x.t2 ? ' f3-dual' : ''}" style="--c:var(--f3-${x.t});--num:var(--f3-num-${x.t});--on:var(--f3-on-${x.t});${x.t2 ? `--c2:var(--f3-${x.t2});--num2:var(--f3-num-${x.t2});` : ''}--r:${r};--len:${len.toFixed(1)};--d:${(i * .1).toFixed(1)}s">
         <div class="f3-lab"><span class="f3-sp" aria-hidden="true">${V2.mon(x.n, {bare: true, iw: 36})}</span><span class="f3-n"><b>${E(x.d)}</b>${x.item ? `<small>${V2.keepForm ? V2.keepForm(E(x.item)) : E(x.item)}</small>` : ''}</span><span class="f3-ts"><span class="f3-t">${E(x.t)}</span>${x.t2 ? `<span class="f3-t" style="--c:var(--f3-${x.t2});--on:var(--f3-on-${x.t2})">${E(x.t2)}</span>` : ''}</span></div>
@@ -58,7 +58,7 @@ V2.f3Page = () => { const E = V2.esc, D = V2.f3Data(), W = V2.f3Words(D);
       <ol class="f3-rows">${rows}</ol>
       <div class="f3-ft">${s != null ? `<p class="u f3-band">Strength Score<br><span>${E(CH.wordOf(D.G.s))}</span></p><p class="u f3-big" aria-label="Strength Score ${s} out of 100">${s}<small>/100</small></p>` : ''}
       ${stamp ? `<p class="u f3-stamp" aria-hidden="true">${stamp}</p>` : ''}</div>
-      <p class="f3-scale" aria-hidden="true"><span>Rating 40</span><span>70</span><span>100</span></p></figure>`; }
+      <p class="f3-scale" aria-hidden="true"><span data-at="60"><i>Rating </i>60</span><span data-at="80">80</span><span data-at="100">100</span></p></figure>`; }
   else pr = `<figure class="f3-pr f3-empty"><div class="f3-paper" aria-hidden="true"></div><div class="f3-hd"><p class="f3-top"><span class="u">NastyPlot</span><span>Receipt</span></p><p class="f3-meta">No winning team in today's data yet. The receipt prints after the next event.</p></div></figure>`;
   return `<div class="f3-home"><section class="f3-hero f3-anim" aria-labelledby="f3-h1"><div class="f3-panel" aria-hidden="true"><i class="f3-rays"></i><i class="f3-dots"></i></div>${W.html}${pr}</section></div>`; };
 /* Home (Job DD, Nov 26; Sim: Final 3 is the FIRST SCREEN, nothing else removed, rule 18): F3's hero replaces only the Stampede's hero; the
