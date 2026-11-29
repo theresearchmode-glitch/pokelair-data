@@ -968,3 +968,12 @@ Claude app split screen (about 700-860px wide) and on iPhone: page, where to loo
 before. Plain words, Sim's reading level, one line each, max 25 lines, most visible first. No claims you have not checked; mark
 anything you could not confirm from code as (not checked).
 Report: docs/rebuild/test-runs/kip-job188-audit-clicklist.md on alt/gemini-job188; status line as usual.
+
+## Job 189 (HH; posted time: 11:16 AM (11:16:09)  date: Sun Nov 29, 2026) — test-limit trace, no design, report only
+GitHub run 46278880265 (batch 9, b2a75247) failed three page-length checks at 390: v2-minors groups 'HQ Tools' (Home 8.2 screens,
+cap 8.05), main2 'Sim, Nov 18 (C)' and 'MT390-1' (My Team 4.79 / 4.38 screens), v2-q59 'light/dark 390' (4043 px > 4035).
+HH narrowed two batch 9 phone rules from <420 / <400 to <380 (ratings.css .sd-top one column; team-frame.css .mtf-score band line).
+Trace, from code only: (1) every other batch 9 rule (git diff origin/claude/design6...origin/alt/hh-homescreen -- app/src/v2/css)
+whose @media or @container range includes 390px or 760px and could change page height on Home, My Team, Battle, Meta or This Week;
+(2) the exact limit and how each of those 4 tests measures (file:line). Report: docs/rebuild/test-runs/kip-job189-height-trace.md on
+alt/gemini-job189; status line as usual.
