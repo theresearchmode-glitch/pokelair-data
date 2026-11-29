@@ -150,3 +150,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 113 | done | alt/gemini-job113 5ed81fe9 | 0/25 STALE on origin/main (c4195282), 1 WARN (post.json checked 11.1d), history.json closest at 41.8h/48h; full public-site run needs browser check | Sun Nov 29, 12:49 AM
 114 | started | alt/gemini-job114 - | drafting Rule 21 independent check plan for Strength Score + running once on origin/main data | Sun Nov 29, 12:49 AM
 114 | done | alt/gemini-job114 5e403ae9 | Rule 21 check plan + dry run on origin/main (aea648c1 frozen models vs 1,163 unseen games -> UNKNOWN; combo dLL +0.00218 vs live) | Sun Nov 29, 12:58 AM
+115 | started | alt/gemini-job115 - | writing plain-language audit changelog (origin/main..origin/alt/hh-launch6) for Sim | Sun Nov 29,  1:02 AM
