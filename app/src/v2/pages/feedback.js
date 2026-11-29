@@ -3,14 +3,14 @@
 // document feedback/<anonymous id>, one entry {t: the text after fbScrub (emails, phone numbers, @handles removed), k: kind,
 // v: the page they came from, w: phone or desktop, d: the date only}. No contact field. The Preview only pretends to save
 // (its stand-in database keeps nothing), so there it says so instead of thanking anyone.
-V2.FB = {ref: null, ok: false, kind: 'idea', busy: false, from: ''};
+V2.FB = {ref: null, ok: false, kind: 'idea', busy: false, from: (V2.FB && V2.FB.from) || ''};
 if (window.__NP_PUBLIC) { window.__npTurnstileCb = tok => { window.__npTurnstileToken = typeof tok === 'string' ? tok : ''; }; }
 (async () => { try { if (window.__NP_PUBLIC) { V2.FB.ok = true; if (V2.redraw) V2.redraw(); return; }
   const c = window.__NP_CLAUDE || window.claude; if (!c || !c.use) return; const [d, u] = await Promise.all([c.use('db'), c.use('user')]); if (!d || !u) return;
   const own = !!(u.isOwner && u.isOwner()); if (typeof u.can === 'function' && u.can('data.write') === false && !own) return;
   const id = await u.id(); if (!id) return; V2.FB.ref = d.doc('feedback/' + id); V2.FB.ok = true; if (V2.redraw) V2.redraw(); } catch (e) {} })(); /* feedback links show only where feedback can be saved (Nov 15, SHELL-20c) */
-// the page they came from: the last page opened before Send Feedback (first read once every page has registered)
-{ const note = () => { const r = V2.route(); if (r && r !== 'feedback') V2.FB.from = r === 'pokemon' ? ((location.hash || '').slice(1) || 'pokemon=' + location.pathname.replace(/^\/pokemon\/|\/+$/g, '')).slice(0, 60) : r; }; /* a clean /pokemon/<name> address says which one too (Kip job 36 C #4) */ /* a Pokémon page says which Pokémon (Nov 15) */ setTimeout(note, 0); addEventListener('hashchange', note); }
+// the page they came from: the last page opened before Send Feedback (normalised route or pokemon=<slug>, M18)
+{ const note = () => { const t = V2.fbPageTag ? V2.fbPageTag() : ''; if (t) V2.FB.from = t; }; setTimeout(note, 0); addEventListener('hashchange', note); }
 // Send Feedback on the kit (Sim approved Nov 22, 12:37 PM; mock docs/rebuild/mocks/reskin-nov22/feedback-mock = his PC mock as drawn): the form
 // reads as one plot sentence, "It's [something broke] [confusing] [an idea] [I like this] [wrong info] and here's the note:", the box, the pink
 // SEND IT., and "Anonymous. Always." beside it on desktop. Hooks kept: data-fbk2 (FB_KINDS), #fbText2, data-fbsend2, data-fbmsg2, data-fbctxoff, #abtMail.
@@ -34,6 +34,13 @@ V2.pages.feedback.after = () => { if (!window.__NP_PUBLIC) return; const el = do
       callback: window.__npTurnstileCb, 'before-interactive-callback': () => el.classList.add('on'), 'after-interactive-callback': () => el.classList.remove('on'), 'expired-callback': () => { window.__npTurnstileToken = ''; }, 'error-callback': () => { window.__npTurnstileToken = ''; }}); }).catch(() => {}); };
 // typed text survives a redraw (code review A6: the box was drawn empty, e.g. when saving access arrived after load)
 document.addEventListener('input', e => { if (e.target && e.target.id === 'fbText2') { V2.FB.draft = e.target.value; if (e.target.value.trim().length >= 3) V2.fieldOk(e.target); } }); /* the mark goes once it's long enough to send (#6) */
+V2.FB_MAX = 50; /* M26: cap feedback/<id> at newest 50 entries so it never hits the artifact store's 262,144-byte doc cap */
+V2.fbCap = (cur, k, entry, max = V2.FB_MAX) => {
+  const rows = Object.entries(cur && typeof cur === 'object' ? cur : {}).filter(([ek]) => ek !== k);
+  rows.sort((a, b) => String((a[1] && a[1].d) || '').localeCompare(String((b[1] && b[1].d) || '')));
+  const keep = rows.slice(-(max - 1));
+  const out = {}; for (const [ek, ev] of keep) out[ek] = ev; out[k] = entry; return out;
+};
 V2.fbSend = async () => { const F = V2.FB, ta = document.getElementById('fbText2'), msg = document.querySelector('[data-fbmsg2]'), btn = document.querySelector('[data-fbsend2]'); if (!ta || F.busy) return;
   const t = ta.value.trim(); if (t.length < 3) { msg.textContent = 'Write a few words first.'; V2.fieldErr(ta, msg); return; } /* review Nov 19 #6: the box is marked and gets the focus */
   if (window.__NP_PREVIEW) { msg.textContent = "This is the preview: it can't save messages. Send Feedback works on the real site."; return; }
@@ -41,8 +48,10 @@ V2.fbSend = async () => { const F = V2.FB, ta = document.getElementById('fbText2
   if (window.__NP_PUBLIC && !window.__npTurnstileToken && !(document.querySelector('[name="cf-turnstile-response"]') || {}).value) { msg.textContent = "One moment: we're checking you're a person, not a bot. Try again in a few seconds."; return; }
   F.busy = true; btn.disabled = true; msg.textContent = 'Sending…'; const k = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6), sc = fbScrub(t.slice(0, 1000));
   const entry = {t: sc.t, k: F.kind, v: F.from || 'home', w: innerWidth < 760 ? 'phone' : 'desktop', d: new Date().toISOString().slice(0, 10)}; if (F.ctx) entry.c = fbScrub((F.ctx.slice(0, 300) + (F.ctxNums ? '\n' + F.ctxNums : '')).slice(0, 1200)).t; /* Report a Mistake: what was on screen (Nov 15, CALC-08), plus a Pokémon's numbers (Nov 18, OL-i39) */
-  try { if (window.__NP_PUBLIC) { const tok = window.__npTurnstileToken || (document.querySelector('[name="cf-turnstile-response"]') || {}).value || ''; const res = await fetch(window.NP_FEEDBACK_URL || '/api/feedback', {method: 'POST', headers: {'Content-Type': 'application/json', 'CF-Turnstile-Response': tok}, body: JSON.stringify({text: (sc.t + (entry.c ? '\n\n' + entry.c : '')).slice(0, 2000) /* Report a Mistake: what was on screen goes with it, as the form says (Kip job 36 C #4) */, page: String(F.from || 'home').slice(0, 40), kind: String(F.kind).slice(0, 20)})}); V2.tsReset(); /* a token works once */ if (!res.ok) throw new Error('HTTP ' + res.status); }
-    else { const s = await F.ref.get(); if (s.exists) await F.ref.update({m: {[k]: entry}}); else await F.ref.set({m: {[k]: entry}}); }
+  try { if (window.__NP_PUBLIC) { const tok = window.__npTurnstileToken || (document.querySelector('[name="cf-turnstile-response"]') || {}).value || ''; const res = await fetch(window.NP_FEEDBACK_URL || '/api/feedback', {method: 'POST', headers: {'Content-Type': 'application/json', 'CF-Turnstile-Response': tok}, body: JSON.stringify({text: (sc.t + (entry.c ? '\n\n' + entry.c : '')).slice(0, 2000) /* Report a Mistake: what was on screen goes with it, as the form says (Kip job 36 C #4) */, page: String(F.from || 'home').slice(0, 48), kind: String(F.kind).slice(0, 20)})}); V2.tsReset(); /* a token works once */ if (!res.ok) throw new Error('HTTP ' + res.status); }
+    else { const s = await F.ref.get(); const cur = s.exists && typeof s.data === 'function' && s.data() && s.data().m && typeof s.data().m === 'object' ? s.data().m : null;
+      if (s.exists && (!cur || Object.keys(cur).length < V2.FB_MAX)) await F.ref.update({m: {[k]: entry}});
+      else await F.ref.set({m: V2.fbCap(cur, k, entry)}); }
     ta.value = ''; F.draft = ''; F.ctx = ''; F.ctxNums = ''; const cx = document.querySelector('.inf-ctx'); if (cx) cx.remove(); msg.textContent = 'Thanks! Feedback sent.' + (sc.n ? ' Personal details were removed.' : ''); V2.toast('Thanks! Feedback sent.' + (sc.n ? ' Personal details were removed.' : '')); }
   catch (e) { msg.textContent = "Couldn't send. Try again in a moment."; }
   finally { F.busy = false; btn.disabled = false; } };

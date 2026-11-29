@@ -72,18 +72,39 @@ export function turnstileOk(j, env = {}) {
     ? env.TURNSTILE_HOSTNAMES.split(',').map(s => s.trim()).filter(Boolean) : DEFAULT_TS_HOSTS;
   return !!(j && j.success === true && hosts.includes(j.hostname) && j.action === TS_ACTION);
 }
-export async function verifyTurnstile(token, secret, fetchImpl = fetch, env = {}) {
+export async function verifyTurnstile(token, secret, fetchImpl = fetch, env = {}, remoteip = '') {
   if (!token || typeof token !== 'string' || token.length > 2048 || !secret) return false;
   try { /* Kip job 34 #5: a network error or a non-JSON answer from Cloudflare counts as "not verified" (403), never a crash */
+  const params = {secret, response: token};
+  if (remoteip && typeof remoteip === 'string') params.remoteip = remoteip.trim();
   const r = await fetchImpl('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
     headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-    body: new URLSearchParams({secret, response: token}).toString(),
+    body: new URLSearchParams(params).toString(),
   });
   if (!r.ok) return false;
   const j = await r.json();
   return turnstileOk(j, env);
   } catch (e) { return false; }
+}
+// M24 (audit L-4): rate-limit key for /api/count — /64 prefix for IPv6 (so rotating host bits in one household/ISP block can't
+// bypass the limit), full address for IPv4. Held only in memory for Cloudflare's rate limiter; never stored or logged.
+export function rateKey(ip) {
+  if (!ip || typeof ip !== 'string') return 'unknown';
+  const s = ip.trim();
+  if (!s) return 'unknown';
+  const v4m = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(s);
+  if (v4m) return v4m[1];
+  if (!s.includes(':')) return s;
+  const halves = s.split('::');
+  if (halves.length > 2) return s;
+  const left = halves[0] ? halves[0].split(':') : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(':') : [];
+  const fill = halves.length === 2 ? 8 - (left.length + right.length) : 0;
+  if (fill < 0 || left.length + fill + right.length !== 8) return s;
+  const groups = [...left, ...Array(fill).fill('0'), ...right];
+  if (groups.some(g => !/^[0-9a-f]{1,4}$/i.test(g))) return s;
+  return groups.slice(0, 4).map(g => g.toLowerCase().padStart(4, '0')).join(':') + '/64';
 }
 
 export function validateFeedback(body) {
@@ -94,10 +115,10 @@ export function validateFeedback(body) {
   const page = typeof body.page === 'string' ? body.page.trim() : '';
   const kind = typeof body.kind === 'string' ? body.kind.trim() : '';
   if (text.length < 3 || text.length > 2000) return {error: 'text must be 3..2000 chars'};
-  /* the page you came from: a route or a Pokémon name ("meta", "pokemon=Mr.%20Mime"), so no email, phone or @handle fits in it (Kip job 36 A #4) */
-  if (!/^[A-Za-z0-9=._%\/-]{1,40}$/.test(page)) return {error: 'invalid page'};
+  /* the page you came from: a normalised route or pokemon=<slug>; anything else (or anything with contact info) becomes "other" so a player's note is never lost (M18, outside audit M-1) */
+  const cleanPage = /^(?:[a-z0-9-]{1,30}|pokemon=[a-z0-9-]{1,40})$/.test(page) && scrubContact(page).text === page ? page : 'other';
   if (!kind || kind.length > 20 || !ALLOWED_KINDS.has(kind)) return {error: 'invalid kind'};
-  return {ok: {text, page, kind}};
+  return {ok: {text, page: cleanPage, kind}};
 }
 
 

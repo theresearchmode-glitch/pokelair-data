@@ -9,6 +9,9 @@
 import {pid, hasKey} from './pid.mjs';
 import {updateModes, roundMode, eventMode} from './tour-modes.mjs';
 import fs from 'node:fs';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {topcut} from './topcut.mjs';
 import {offFormat, oddEvents, activeReg, sameReg, REG_END, nextRegIds} from './formats.mjs';
 import {stampReg} from './reg-stamp.mjs';
@@ -18,8 +21,8 @@ import {primaryStatus, fetchBackupEvents} from './sources/fallback.mjs';
 import {victoryRoadAdapter} from './sources/victoryroad.mjs';
 import {showdownOtsAdapter} from './sources/showdown-ots.mjs';
 // the regulation every number is built from (out/reg.json from reg.mjs; Reg M-C until a newer one has enough data)
-const RG = activeReg();
-const API = 'https://play.limitlesstcg.com/api', FORMAT = RG.id, MAX_FETCH = +(process.env.MAX_FETCH || 40), GAP_MS = +(process.env.GAP||6500), USE_BACKUPS = process.env.BACKUP_SOURCES === '1';
+const RG = activeReg(), SKIP_SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'skip.mjs');
+const API = process.env.LIMITLESS_API || 'https://play.limitlesstcg.com/api', FORMAT = RG.id, MAX_FETCH = +(process.env.MAX_FETCH || 40), GAP_MS = process.env.GAP != null ? +process.env.GAP : 6500, USE_BACKUPS = process.env.BACKUP_SOURCES === '1';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 fs.mkdirSync('data/t', {recursive: true}); fs.mkdirSync('data/t2', {recursive: true}); fs.mkdirSync('data/p', {recursive: true}); fs.mkdirSync('out', {recursive: true});
@@ -67,13 +70,13 @@ const has2 = id => { const T = readJSON(`data/t2/${id}.json`, null); return !!(T
 const safeId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(id);
 const todo = list.filter(t => safeId(t && t.id) && (!index.tournaments[t.id] || !has2(t.id) || (now - new Date(t.date)) < 3 * 864e5))
   .sort((a, b) => (index.tournaments[a.id] ? 1 : 0) - (index.tournaments[b.id] ? 1 : 0) || new Date(b.date) - new Date(a.date)).slice(0, MAX_FETCH);
-let fetched = 0, logged = false;
+let fetched = 0, logged = false, standingsFailed = 0, pairingsFailed = 0, freshPairings = 0, backupAdded = 0;
 const mv = m => ({n: m.name || '', i: /^[mfMF]$/.test(m.item || '') ? '' : (m.item || ''), /* data audit Nov 8: one sheet had genders in the item field */ a: m.ability || '', mv: Array.isArray(m.attacks) ? m.attacks.map(String) : Array.isArray(m.moves) ? m.moves.map(String) : [], t: m.tera || '', nt: m.nature || ''});
 for (const t of todo) {
   try { const s = await get(`/tournaments/${t.id}/standings`);
     // never replace standings we already have with an empty or much shorter list (a half-outage answers [] for a while)
     { const old = readJSON(`data/t/${t.id}.json`, null), n0 = old && Array.isArray(old.e) ? old.e.length : 0;
-      if (!Array.isArray(s) || (n0 >= 4 && s.length < n0 * .5)) { console.log(`kept ${t.id}: standings came back with ${Array.isArray(s) ? s.length : 'no'} players (had ${n0})`); continue; } }
+      if (!Array.isArray(s) || (n0 >= 4 && s.length < n0 * .5)) { standingsFailed++; console.log(`kept ${t.id}: standings came back with ${Array.isArray(s) ? s.length : 'no'} players (had ${n0})`); continue; } }
     if (!logged && s[0]) { console.log('sample standing fields:', Object.keys(s[0]).join(', ')); }  /* field names only: the Actions log is public */
     // player names become ID numbers here, before anything is saved (pid.mjs; Sim, Nov 10)
     const e = s.map(x => [pid(x.player || x.name || ''), x.record ? x.record.wins : 0, x.record ? x.record.losses : 0, (x.decklist || []).map(key)]);
@@ -86,12 +89,12 @@ for (const t of todo) {
       if (!logged && P[0]) console.log('sample pairing fields:', Object.keys(P[0]).join(', '));
       // winner is an account (becomes its ID; accounts can be short numbers) or a result code ('0' a draw, '-1' no result), kept as is
       const W = w => w == null ? null : String(w) === '0' || String(w) === '-1' ? String(w) : pid(w);
-      pr = (Array.isArray(P) ? P : []).map(x => x.phase != null ? [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner), +x.phase || null] : [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner)]); } catch (err) { console.log('no pairings', t.id, err.message); }
+      pr = (Array.isArray(P) ? P : []).map(x => x.phase != null ? [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner), +x.phase || null] : [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner)]); freshPairings++; } catch (err) { pairingsFailed++; console.log('no pairings', t.id, err.message); }
     // a failed or shorter pairings fetch never overwrites the pairings already saved
     { const old = readJSON(`data/p/${t.id}.json`, null); if (!(Array.isArray(old) && old.length > pr.length)) fs.writeFileSync(`data/p/${t.id}.json`, JSON.stringify(pr)); }
     logged = true;
     index.tournaments[t.id] = {d: t.date, p: t.players, name: t.name, f: t.format || FORMAT}; fetched++;
-  } catch (err) { console.log('skip', t.id, err.message); }
+  } catch (err) { standingsFailed++; console.log('skip', t.id, err.message); }
 }
 if (USE_BACKUPS) {
   const st = primaryStatus({list: primaryFailed ? null : list, index, format: FORMAT});
@@ -109,7 +112,7 @@ if (USE_BACKUPS) {
       fs.writeFileSync(`data/t2/${t.id}.json`, JSON.stringify({v: 3, d: t.date, p: t.players, name: t.name, f: t.format || FORMAT, e: e2}));
       const pr = P.map(x => [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner)]);
       fs.writeFileSync(`data/p/${t.id}.json`, JSON.stringify(pr));
-      index.tournaments[t.id] = {d: t.date, p: t.players, name: t.name, f: t.format || FORMAT}; fetched++;
+      index.tournaments[t.id] = {d: t.date, p: t.players, name: t.name, f: t.format || FORMAT}; fetched++; backupAdded++;
     }
     if (bk.used.length) console.log(`backup sources added: ${bk.used.join(', ')}`);
   }
@@ -173,13 +176,27 @@ for (const e of E) { const m = [...new Set(e.ix.map(j => nm[j]).filter(Boolean))
 const day = d => new Date(d).toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
 const span = first ? `${day(first)} – ${day(last)}` : 'no events yet', nTeams = E.length || 1;
 const src = `${E.length.toLocaleString('en-US')} ${RG.name} tournament teams, ${G.toLocaleString('en-US')} games (Limitless, ${KEEP.length} events, ${span})`;
-const out = {updated: new Date().toISOString(), apiOk: true, reg: FORMAT, tournaments: KEEP.length, teams: E.length, games: G, base: Math.round(base * 1e4) / 1e4,
+// Job 102: never stamp cached data with today's date when Limitless downloads failed or BACKUP_SOURCES=1 returned nothing new
+const staleData = (primaryFailed && backupAdded === 0) || (todo.length > 0 && fetched === 0 && (standingsFailed > 0 || pairingsFailed > 0));
+const staleMatches = staleData || (pairingsFailed > 0 && freshPairings === 0);
+const newestDataIso = last ? new Date(last).toISOString() : new Date().toISOString();
+const keepIso = (prev, stale) => stale ? ((prev && (prev.reg || 'M-C') === FORMAT && prev.updated) || newestDataIso) : new Date().toISOString();
+const prevLim = readJSON('out/limitless.json', null), limUpdated = keepIso(prevLim, staleData);
+const tourUpdated = staleData ? ((prevLim && (prevLim.reg || 'M-C') === FORMAT && prevLim.tour && prevLim.tour.updated) || limUpdated.slice(0, 10)) : new Date().toISOString().slice(0, 10);
+if (staleData || staleMatches) {
+  const why = primaryFailed ? 'Limitless list failed (cached data kept)'
+    : standingsFailed ? `Limitless standings failed (${standingsFailed}/${todo.length})`
+    : `Limitless pairings failed (${pairingsFailed}/${todo.length})`;
+  console.log(`::warning::update: ${why}; kept previous updated timestamps`);
+  try { execFileSync('node', [SKIP_SCRIPT, `update download failed (${why})`], {stdio: 'inherit'}); } catch (e) {}
+}
+const out = {updated: limUpdated, apiOk: true, reg: FORMAT, tournaments: KEEP.length, teams: E.length, games: G, base: Math.round(base * 1e4) / 1e4,
   adj: {label: `Limitless · ${KEEP.length} ${RG.name} tournaments (${span}), ${E.length.toLocaleString('en-US')} teams, ${G.toLocaleString('en-US')} games · each Pokémon's own share of the win (teammates accounted for)`,
     rows: [...mon].map(([n, o]) => [n, Math.round(1000 * o.bs / (o.g || 1)) / 1000, o.g, o.t, Math.round(1000 * o.w / (o.g || 1)) / 10])},
   // the ratings' tournament input, rebuilt every day from these same teams (it used to be a hand-made Pokémon Zone snapshot):
   // [name, % of teams, game win %, games]. Megas are already their own rows (split: the page doesn't subtract them again).
   tour: {label: `Limitless · ${KEEP.length} ${RG.name} tournaments (${span}), ${E.length.toLocaleString('en-US')} teams · usage and game win rate`, split: true,
-    updated: new Date().toISOString().slice(0, 10),
+    updated: tourUpdated,
     rows: [...mon].filter(([n]) => !/-Mega/.test(n)).map(([n, o]) => [n, Math.round(1000 * o.t / nTeams) / 10, Math.round(1000 * o.w / (o.g || 1)) / 10, o.g]).sort((x, y) => y[1] - x[1]),
     megas: [...mon].filter(([n]) => /-Mega/.test(n)).map(([n, o]) => [n, Math.round(1000 * o.t / nTeams) / 10, Math.round(1000 * o.w / (o.g || 1)) / 10, o.g]).sort((x, y) => y[1] - x[1])},
   results: {source: src, teams: E.length, base: Math.round(base * 1e4) / 1e4, minCore: 40, megaN: MG,
@@ -223,8 +240,9 @@ const DAY = 864e5, lastD = V2.length ? new Date(V2[V2.length - 1].d).getTime() :
     mv: pct(o.mv, o.t, 12), it: pct(o.it, o.t, 6), ab: pct(o.ab, o.t, 4), na: pct(o.na, o.t, 4), tm: pct(o.tm, o.t, 10),
     cs: (() => { const b = [...o.cs].sort((x, y) => y[1] - x[1])[0]; if (!b) return undefined; const [it, ab, mv] = JSON.parse(b[0]); return {it, ab, mv, pct: Math.round(1000 * b[1] / o.t) / 10}; })()}));
   const recent = V2.filter(T => lastD - new Date(T.d) <= 28 * DAY);
+  const prevMeta = readJSON('out/meta_tour.json', null);
   fs.writeFileSync('out/meta_tour.json', JSON.stringify(stampReg({format: 'doubles', kind: 'tour', source: `Limitless team sheets · ${nT.toLocaleString('en-US')} teams from ${recent.length} ${RG.name} tournaments`,
-    period: recent.length ? `${day(recent[0].d)} – ${day(recent[recent.length - 1].d)}` : '', updated: new Date().toISOString(), note: 'Moves, items, abilities and natures as players registered them.',
+    period: recent.length ? `${day(recent[0].d)} – ${day(recent[recent.length - 1].d)}` : '', updated: keepIso(prevMeta, staleData), note: 'Moves, items, abilities and natures as players registered them.',
     top: rows.slice(0, 60), more: rows.slice(60, 100)}, FORMAT)));
   console.log(`meta_tour: ${nT} teams, ${rows.length} Pokémon`); }
 // 1b) info sheets (Sim approved the design Nov 22, 11:29 AM; docs/rebuild/info-sheets/HANDOFF.md): for every move, item and Ability, how many
@@ -255,7 +273,7 @@ const DAY = 864e5, lastD = V2.length ? new Date(V2[V2.length - 1].d).getTime() :
     if (out.length >= 60) break; }
   // keep yesterday's official-event teams (official.mjs refreshes them next; if its sources are down they'd otherwise vanish)
   const prevT = readJSON('out/teams.json', null), off = prevT && (prevT.reg || 'M-C') === FORMAT && Array.isArray(prevT.teams) ? prevT.teams.filter(t => t && t.section === 'Official events') : [];
-  fs.writeFileSync('out/teams.json', JSON.stringify({reg: FORMAT, source: `Limitless · top 4 of ${RG.name} events with 32+ players` + (off.length ? ' + ' + ((prevT.source || '').match(/\+ ((?:RK9|Victory Road) official events.*)$/) || [, 'Victory Road official events (top 8)'])[1] : ''), updated: new Date().toISOString(), teams: [...off, ...out.slice(0, 60)].slice(0, 90)}));
+  fs.writeFileSync('out/teams.json', JSON.stringify({reg: FORMAT, source: `Limitless · top 4 of ${RG.name} events with 32+ players` + (off.length ? ' + ' + ((prevT.source || '').match(/\+ ((?:RK9|Victory Road) official events.*)$/) || [, 'Victory Road official events (top 8)'])[1] : ''), updated: keepIso(prevT, staleData), teams: [...off, ...out.slice(0, 60)].slice(0, 90)}));
   console.log(`teams: ${out.length}`); }
 // 3) usage-rank history for trends: one entry per day for the last 21 days, each from the 14 days before it
 { const days = [];
@@ -279,7 +297,8 @@ const DAY = 864e5, lastD = V2.length ? new Date(V2[V2.length - 1].d).getTime() :
     for (const p of T.e) { if (p.dk.length !== 6) continue; const ns = p.dk.map(nameOf); if (ns.some(n => !n) || new Set(ns).size !== 6) continue; /* data audit Nov 8: a sheet listed a Pokémon twice */ by.set(p.id, {t: tix(ns), pl: pix(p.id ? 'id:' + String(p.id).toLowerCase() : p.nm.toLowerCase().trim()) /* the Limitless account, not the display name (sweep, Oct 31: 517 accounts showed under 2+ names) */, d: dix(ns, p.dk)}); }
     const seenG = new Set(); /* data audit Nov 8: skip repeated pairings (same round, same two players) and self-pairings */
     for (const row of P) { const [r, a, b, win, phase = null] = row; const A = by.get(a), B = by.get(b); if (!A || !B || a === b || A.pl === B.pl) continue; const gk = r + ':' + [a, b].sort().join(':'); if (seenG.has(gk)) continue; seenG.add(gk); const res = win === a ? 1 : win === b ? 0 : .5; M.push([A.t, B.t, res, ti, A.pl, B.pl, r, A.d, B.d, roundMode(ph, r, phase)]); } });
-  fs.writeFileSync('out/matches.json', JSON.stringify(stampReg({updated: new Date().toISOString(), events: V2T.map(T => [T.id, T.d.slice(0, 10), T.p, eventMode(MODES[T.id])]), teams, players: plist.length, feats, decks, m: M}, FORMAT)));
+  const prevM = readJSON('out/matches.json', null);
+  fs.writeFileSync('out/matches.json', JSON.stringify(stampReg({updated: keepIso(prevM, staleMatches), events: V2T.map(T => [T.id, T.d.slice(0, 10), T.p, eventMode(MODES[T.id])]), teams, players: plist.length, feats, decks, m: M}, FORMAT)));
   console.log(`matches: ${M.length} games, ${teams.length} distinct teams, ${plist.length} players`); }
 // 5) top-cut evidence for the ratings (top-cut share, conversion, win rate, rating-weighted usage, bring/lead rates
 // from replays), into results.tc of out/limitless.json. Runs last so it reads today's matches.json.

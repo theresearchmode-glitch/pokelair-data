@@ -13,7 +13,7 @@ import {stampReg} from './reg-stamp.mjs';
 const BO3 = process.env.REPLAY_FMT === 'bo3';
 export const FMT = activeReg().sd + (BO3 ? 'bo3' : '');
 const FILE = process.env.REPLAY_FILE || (BO3 ? 'out/replays_bo3.json' : 'out/replays.json');
-const BASE = 'https://replay.pokemonshowdown.com', KEEP = +(process.env.REPLAY_KEEP || 20000), MAX_NEW = +(process.env.MAX_REPLAYS || 600), PAUSE = 350;
+const BASE = process.env.REPLAY_BASE || 'https://replay.pokemonshowdown.com' /* REPLAY_BASE: tests only */, KEEP = +(process.env.REPLAY_KEEP || 20000), MAX_NEW = +(process.env.MAX_REPLAYS || 600), PAUSE = 350;
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 const ROSTER = new Set(readJSON('roster.json', []));
 // Showdown species -> roster name (the roster mostly uses Showdown's own spelling)
@@ -58,7 +58,7 @@ async function get(url) { const c = new AbortController(), to = setTimeout(() =>
   try { const r = await politeFetch(url, {signal: c.signal}); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(to); } }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // the replay server is sometimes slow or briefly down: try a list page up to 5 times, waiting longer each time
-async function getRetry(url) { for (let k = 0; ; k++) { try { return await get(url); } catch (e) { if (k >= 4) throw e; await sleep(5000 * (k + 1)); } } }
+async function getRetry(url) { for (let k = 0; ; k++) { try { return await get(url); } catch (e) { if (k >= 4) throw e; await sleep(+(process.env.REPLAY_RETRY_MS || 5000) * (k + 1)); } } }
 // BACKFILL=1 walks all the way back through the search pages, skipping games we already have (a one-off catch-up
 // run; list pages are cheap, only new games are downloaded). The daily run stops when it reaches games it already has.
 const BACKFILL = process.env.BACKFILL === '1', MAX_PAGES = BACKFILL ? 100000 : 60;
@@ -75,7 +75,11 @@ async function main() {
   let before = '', pages = 0, skipped = 0;
   // newest first; stop at replays we already have, or the per-run cap
   outer: while (fresh.length < MAX_NEW && pages < MAX_PAGES) {
-    let list; try { list = await getRetry(`${BASE}/search.json?format=${FMT}${before ? '&before=' + before : ''}`); } catch (e) { console.log('replays: list page failed (' + e.message + '), saving what we have'); break; } pages++;
+    let list; try { list = await getRetry(`${BASE}/search.json?format=${FMT}${before ? '&before=' + before : ''}`); } catch (e) {
+      /* Gemini H-4 (Nov 28): the very first page failing = the server is down: keep the file exactly as it is (its old "updated" stays
+         honest) and exit 1 so the daily job's `|| node skip.mjs` records it. A later page failing still saves the games we got. */
+      if (pages === 0) { console.log('replays: the replay server did not answer (' + e.message + '); file left as it was'); process.exit(1); }
+      console.log('replays: list page failed (' + e.message + '), saving what we have'); break; } pages++;
     if (!Array.isArray(list) || !list.length) break;
     for (const s of list) { if (!/^[a-z0-9-]{1,100}$/i.test(String(s && s.id || ''))) { skipped++; continue; } /* the id becomes a URL part (Kip job 36 A #8) */ if (seen.has(s.id)) { if (pages > 1 && !BACKFILL) break outer; continue; }
       await sleep(PAUSE); let j; try { j = await get(`${BASE}/${s.id}.json`); } catch (e) { skipped++; continue; }
@@ -85,4 +89,4 @@ async function main() {
     before = list[list.length - 1].uploadtime; if (list.length < 51) break; await sleep(PAUSE); }
   const kept = save(prev, fresh);
   console.log(`replays: ${fresh.length} new, ${skipped} skipped (not usable), ${kept} kept`); }
-if (process.argv[1] && process.argv[1].endsWith('replays.mjs')) main().catch(e => { console.log('replays: stopped (' + e.message + '); kept the existing file'); process.exit(0); });
+if (process.argv[1] && process.argv[1].endsWith('replays.mjs')) main().catch(e => { console.log('replays: stopped (' + e.message + '); kept the existing file'); process.exit(1); }); /* exit 1 (was 0): skip.mjs logs it (Gemini H-4) */

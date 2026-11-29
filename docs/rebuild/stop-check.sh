@@ -2,6 +2,9 @@
 # Stop hook (Sim, Nov 20; text fixed Nov 24): before a turn ends, check that the helpers Sim allows are really working. If not, block the stop once and say why.
 # Escape hatch ONLY when there is no approved work at all: touch docs/rebuild/.no-approved-work (and log why with log-decision.sh).
 in=$(cat)
+# Gemini review L-1 (Nov 28): this check is for HH's cloud session only (its paths are /home/user/pokelair-data). On Sim's PC (Dos) or any
+# other checkout the paths don't exist and it used to block every turn once with a false "WORK CHECK": there it does nothing.
+[ -d /home/user/pokelair-data/docs/rebuild ] || exit 0
 [ "$(echo "$in" | jq -r '.stop_hook_active // false')" = "true" ] && exit 0
 [ -f /home/user/pokelair-data/docs/rebuild/.no-approved-work ] && exit 0
 # Sim's own pause (Sim, Nov 24: "do what you think is best"): docs/rebuild/.sim-paused holds the resume time (epoch seconds).

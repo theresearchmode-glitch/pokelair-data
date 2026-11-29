@@ -79,10 +79,10 @@ export async function staticPages({dir, h, ph, ownHead, esc, pages, lastmod}) {
   const unData = html => html.replace(/data:image\/svg\+xml,([^"'\s]+)/g, (m, enc) => { const svg = decodeURIComponent(enc), f = `brand/${H(svg)}.svg`; if (!fs.existsSync(dist + f)) fs.writeFileSync(dist + f, svg); return '/' + f; });
   const frame = main => unData(`<a class="vh np-skip" href="#main">Skip to the page</a>${got.head}<main class="np-main" id="main">${main}</main>${got.foot}${got.bar}`);
 
-  /* the kit's name fitting (V2.kFit) for the static pages, from kit.js as it is */
-  const kit = fs.readFileSync(dir + 'src/v2/kit.js', 'utf8'), km = kit.match(/^V2\.kFit = root => \{[\s\S]*?\n {2}for \(const \[e, m\] of writes\) e\.dataset\.kf = m; \};$/m);
-  if (!km) throw new Error('public build: V2.kFit not found in kit.js');
-  const fit = `/* NastyPlot static pages: the kit's name fitting (kit.js V2.kFit), nothing else */\n(function(){var V2={};${km[0]}\nvar go=function(){V2.kFit(document)};go();addEventListener('resize',go);try{document.fonts.ready.then(go)}catch(e){}})();\n`;
+  /* the kit's name fitting (V2.kFit) for the static pages, from the shared module app/shared/kfit.js */
+  const kfitSrc = fs.readFileSync(dir + 'shared/kfit.js', 'utf8').trim();
+  if (!kfitSrc.startsWith('V2.kFit =')) throw new Error('public build: V2.kFit not found in shared/kfit.js');
+  const fit = `/* NastyPlot static pages: the kit's name fitting (kit.js V2.kFit), nothing else */\n(function(){var V2={};${kfitSrc}\nvar go=function(){V2.kFit(document)};go();addEventListener('resize',go);try{document.fonts.ready.then(go)}catch(e){}})();\n`;
   const fitF = `/fit.js?v=${H(fit)}`; fs.writeFileSync(dist + 'fit.js', fit);
 
   /* the head: the Pokémon pages' head (shared /v2.css, fonts, icons, link-preview tags) without the app's scripts; the theme script stays

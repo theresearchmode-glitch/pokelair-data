@@ -138,5 +138,23 @@ const good = JSON.stringify({text: 'Great site, email me kid@gmail.com or call 5
   const named = src.split('\n').filter(l => /^export\s+(?!default\b)/.test(l));
   ok(!named.length, `G9 worker/feedback.mjs has only \`export default\` (named exports: ${named.map(l => l.slice(0, 40)).join(' | ') || 'none'})`); }
 
+// G10 (M18, Nov 28, outside audit M-1): page tag rejects encoded emails / phones / raw non-slugs by storing 'other' (201, never 400)
+{
+  for (const [page, want] of [
+    ['john%40gmail.com', 'other'],
+    ['212-555-0199', 'other'],
+    ['pokemon=Flabébé', 'other'],
+    ['pokemon=Farfetch’d', 'other'],
+    ['pokemon=flabebe', 'pokemon=flabebe'],
+    ['pokemon=farfetchd', 'pokemon=farfetchd'],
+    ['team', 'team'],
+  ]) {
+    const m = mockEnv();
+    const res = await worker.fetch(post(JSON.stringify({text: 'Great site!', page, kind: 'like'})), m.env);
+    const storedPage = m.calls[0] && m.calls[0].a[1];
+    ok(res.status === 201 && storedPage === want, `G10 page ${JSON.stringify(page)} -> 201 stored as ${JSON.stringify(want)} (got ${res.status} ${JSON.stringify(storedPage)})`);
+  }
+}
+
 console.log(fails ? `${fails} of ${n} FAILED` : `ALL PASSED (${n})`);
 process.exit(fails ? 1 : 0);
