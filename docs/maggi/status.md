@@ -40,3 +40,4 @@ M13 | done | alt/maggi-m13-chain 13db26aa | All 369 pages match (0 SEO/link/cons
 M14 | started | alt/maggi-m14-overlap - | Starting M14: investigate v2-overlap flake on 5d111577 and 978d8213 + under CPU load | Fri Nov 27 11:34:09 AM EST 2026
 M14 | done | alt/maggi-m14-overlap f60b1f3e | Reproduced exact 32%/44% Privacy/Contact vs img.np-lg flake (async p.decode() between T and P while #team Suggestions grew +306px); fixed atomicity + settle wait in v2-overlap.mjs (0 hits on repro, full 27x4x2 pass) | Fri Nov 27 12:34:31 PM EST 2026
 - | idle | - - | stopped for the week. Done: M1-M14 all complete, pushed with [skip ci], and reported (M14 on alt/maggi-m14-overlap f60b1f3e). Not done: none. Continue: read origin/alt/maggi-jobs:docs/maggi/queue.md next week | Fri Nov 27 12:34:31 PM EST 2026
+M15 | started | alt/maggi-m15-fixeditem - | Starting M15: fix fixedItem(D) Mega Stone holder matching in 39-damage-calc-speed.js | Sat Nov 28 08:23:28 PM EST 2026
