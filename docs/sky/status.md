@@ -16,3 +16,4 @@ S3 | started | alt/sky-ci-review - | starting S3: reviewing Kip89 test.yml split
 S3 | done | alt/sky-ci-review 6aa1d8f6b | 0 missing/extra/dup across 99 split steps, 8 untouched jobs identical, setup+builds+needs clean (note: keep design6 3 newer test steps on merge) | Sun Nov 29 02:11:17 AM EST 2026
 S4 | started | alt/sky-roundtrip - | starting S4: team round-trip tests and code bug fixes (#team=, Showdown paste, My Box) | Sun Nov 29 02:11:38 AM EST 2026
 S4 | working | alt/sky-roundtrip - | probed all 346 ROSTER mons across #team=, paste, and box; found paste bugs on pnorm accents, (F)/(m) gender+form names, and internal spaces; testing public build + malformed edge cases | Sun Nov 29 02:23:32 AM EST 2026
+S4 | working | alt/sky-roundtrip - | fixed 7 round-trip bugs; team-roundtrip-test (53/53), v2-paste, items, rules-fixes, syntax-check, v2-guard pass; running UI round-trips + v2-saved + copy-roundtrip + stress-paste | Sun Nov 29 02:38:45 AM EST 2026
