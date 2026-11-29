@@ -159,3 +159,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 118 | started | alt/gemini-job118 - | checking HH hand-resolved main merge (b658d45c) file-by-file + running test suite & shadow model | Sun Nov 29,  1:19 AM
 118 | done | alt/gemini-job118 01f80039 | CLEAN (0 findings) on b658d45c: all 8 conflict files preserve main+batch5 cleanly, 9/9 tests PASS (incl shadow-model-test), MODEL_SHADOW=1 runs end-to-end on frozen out/ | Sun Nov 29,  1:28 AM
 119 | started | alt/gemini-job119 - | dry-run merge of origin/alt/hh-launch6 into origin/alt/main-launch-folded (b658d45c) | Sun Nov 29,  1:30 AM
+119 | done | alt/gemini-job119 9a1194a5 | dry-run merge (b658d45c + e24da78b): 35 files auto-merge clean, ONLY .github/workflows/test.yml conflicts (2 hunks: union 6 new paths + keep 4 new test steps above reg-profile-test) | Sun Nov 29,  1:31 AM
