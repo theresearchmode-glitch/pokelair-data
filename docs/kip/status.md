@@ -294,3 +294,4 @@ idle | idle | - - | waiting on queue.md after job 172 | Sun Nov 29,  8:33 AM
 175 | started | alt/gemini-job175 - | fix postroom.js V2.prSet empty <dl> + unknown move plain text + fail-first node test | Sun Nov 29,  8:48 AM
 175 | done | alt/gemini-job175 1d0d73e02 | postroom.js V2.prSet: omit empty <dl class=pr-setdl>; unknown move detected via V2.kMoveFacts(m) returning {type:'',what:''} -> escaped plain text <li> instead of dead button; experiments/gift-set-sheet-test.mjs failed 2/5 on old code, now 5/5 PASS (gift-set-sheet-test: all passed; syntax-check: all 481 scripts parse) | Sun Nov 29,  8:51 AM
 idle | idle | - - | waiting on queue.md after job 175 | Sun Nov 29,  9:01 AM
+176 | started | alt/gemini-job176 - | bug review of origin/alt/hh-batch8...origin/alt/hh-homescreen (Get the App /install page) | Sun Nov 29,  9:02 AM
