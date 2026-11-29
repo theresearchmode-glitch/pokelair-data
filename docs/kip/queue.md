@@ -921,3 +921,11 @@ that overlap or leave a gap (e.g. 699.98 / 700), JS that can throw on missing da
 browser without matchMedia / navigator.standalone.
 Each finding: file:line, what goes wrong, the exact input/width that triggers it, labelled checked (how) or not checked.
 Report: docs/rebuild/test-runs/kip-job182-batch9-review.md on alt/gemini-job182; status line as usual.
+
+## Job 183 (HH; posted time: 10:27 AM (10:27:11)  date: Sun Nov 29, 2026) — merge prep, no design, report only
+Redo your job 156 merge sheet for the NEW pair: origin/claude/design6 (fa37317d, batch 8 merged) into origin/main (newest tip;
+daily data commits land there). git merge-tree / a scratch merge in your own worktree only (never push main or design6).
+Report: every conflicting file and hunk (file:line, both sides, which side to keep and why: main keeps data/out/, design6 keeps
+app/ code), files changed on main since design6 last took main, and anything under .github/ that differs. Same format as 156.
+Then do the same for origin/alt/hh-homescreen (batch 9, e4ddb077 or newer) on top of that merge.
+Report: docs/rebuild/test-runs/kip-job183-merge-sheet.md on alt/gemini-job183; status line as usual.
