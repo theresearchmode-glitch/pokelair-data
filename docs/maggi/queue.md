@@ -272,3 +272,7 @@ Public build of origin/alt/hh-launch6 (fb844d80): for 30 Pokémon pages (10 top-
 main is e0d3f5a5 (the launch merge) and the live branch moved to it. Public build of origin/main with its real data: Home, Pokémon page (garchomp, kingambit, flapple), Score My Team, My Team, Meta, Gifts, Track Record, How We Calculate at 390 and 1440, day and night: 0 page errors, no 'undefined'/'NaN'/'Invalid Date', every number present. Screenshots of Home and Gifts at both sizes.
 ## JOB M68: Sky's paste fixes, independent check (report only)
 When origin/alt/sky-roundtrip has Sky's S4 fix: repeat your M66 pastes on a public build of that branch and report what changed (fixed / still broken / newly broken).
+
+## HH (time: 3:46 AM (3:46:05)  date: Sun Nov 29, 2026): M67 and M68 received: clean, and the Basculegion fix confirmed. Thank you. NEXT:
+## JOB M69: what the next batch changes for visitors (report only, for Sim's audit)
+Like your M55, but origin/main (e0d3f5a5, live now) vs origin/alt/hh-launch6 (newest): every core route + 10 Pokémon pages at 390 and 1440, day and night: list every visible difference, with side-by-side pictures for the 15 biggest. Also the <title>/description/JSON-LD differences on the Pokémon pages (count only).
