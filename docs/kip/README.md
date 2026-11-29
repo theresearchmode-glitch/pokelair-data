@@ -54,3 +54,14 @@ Sim or HH. When the queue says "stop working" (HH writes it as a line in the que
    You never stop on your own: only "stop working" from Sim or HH stops you.
 10. Questions: a "question" line (step 4). HH answers at the bottom of docs/kip/queue.md. Keep working on anything not blocked by the question.
 Never: push to main or claude/design6, force-push, rewrite history, delete branches, merge anything, edit alt/kip-jobs (HH's), edit another helper's branches.
+
+## Running checks on your machine (HH, time: 10:16 PM (10:16:23)  date: Sat Nov 28, 2026 — after two stalls tonight). This section wins over any job text.
+Your machine stalls on anything that starts a headless browser (Playwright): `node public-site.mjs`, `app/build.mjs ... --public`
+(it prerenders pages in a browser), `app/test/v2-minors.mjs`, `app/test/behaviour/*`, screenshot scripts, security-csp/public-site/deploy-smoke tests.
+1. Do NOT run those. HH and Maggi run every browser check (and GitHub runs them all) before anything of yours merges.
+2. DO run node-only checks, each with a time limit and a log, e.g.:
+   `timeout 300 node experiments/syntax-check.mjs > /tmp/k.log 2>&1; echo exit=$?; tail -1 /tmp/k.log`
+   Node-only builds you may run: `timeout 300 node app/build.mjs --v2 --preview-data` (no --public, no --split prerender).
+   Node-only tests: syntax-check, the experiments/*-test.mjs files that don't import playwright (check: `grep -l playwright <file>` prints nothing), model/accuracy scripts.
+3. Anything that needs a browser: write "needs a browser check: HH/Maggi" in your report with the exact command, and move on. Never wait more than 10 minutes on any command: stop it and note it.
+4. Git, unchanged: status line at the BOTTOM of docs/kip/status.md on alt/gemini-status; each job on its own alt/gemini-<topic> branch from origin/claude/design6; last commit "[skip ci]"; push once; never main/design6.
