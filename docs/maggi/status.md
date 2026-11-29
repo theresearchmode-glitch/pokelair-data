@@ -95,3 +95,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 2026-11-28 11:33:05 PM EST | M42 | done | alt/maggi-m42-ci-split 5f323c7b | run 46222585880 finished in 32m59s (vs run #1898 65m; slowest 32m56s vs 41-42m); 12/17 pass, all 5 failures are pre-33d85e0d/d261b9f2 issues already fixed on hh-followup
 2026-11-28 11:34:22 PM EST | M43 | done | alt/maggi-m43-devices 928778fc | 6 devices (4 WebKit + 2 Chromium) x 26 routes: 0 errors, 0 h-scroll, 0 clipped text, 0 bottom-bar cover (31px clear); 4 overlap items + tap-target list with 5 shots for HH
 2026-11-28 11:34:22 PM EST | M44 | started | alt/maggi-m44-speed | phone load speed (Fast 3G + 4x CPU) on hh-followup 9ea32c93
+2026-11-28 11:48:20 PM EST | M44 | done | alt/maggi-m44-speed bc9c9c22 | Fast 3G + 4x CPU measured on 6 phone pages: h1 353-424ms, LCP 444-1579ms, CLS <= 0.036; top 3 wins: v2.js (433KB gz), v2.css (147KB gz), Search-open hydration (2.55s JS)
+2026-11-28 11:48:20 PM EST | M45 | started | alt/maggi-m45-errors | error paths sweep on hh-followup 9ea32c93 public build
