@@ -41,9 +41,9 @@ Expected unmerged files (from Job 153 dry run): **2 files, 3 conflict hunks** (0
     paths: ['app/**', 'app/test/seo-check.mjs', 'out/**', 'model.mjs', 'model-settings.json', 'experiments/score-ebfix-lock-test.mjs', 'pilot.mjs', 'replays.mjs', 'official.mjs', 'experiments/replays-test.mjs', 'experiments/no-rk9-test.mjs', 'scrub-names.mjs', 'weekly.mjs', 'perf.mjs', 'experiments/static-pages-test.mjs', 'experiments/post-data-test.mjs', 'experiments/post-news-test.mjs', 'post-news.mjs', 'experiments/plan-cache-test.mjs', 'experiments/*-check.mjs', 'experiments/suggest-audit.mjs', 'experiments/lead-logic.mjs', 'experiments/sync-logic.mjs', 'experiments/typing-sync.mjs', 'experiments/sync-quiet.mjs', 'experiments/build-logic.mjs', 'experiments/fields-audit.mjs', 'experiments/suggest-gaps.mjs', 'experiments/gen-move-meta.mjs', 'experiments/golden.mjs', 'experiments/accuracy-gate.mjs', 'experiments/accuracy-baseline.json', 'experiments/walk-forward.mjs', 'experiments/board.mjs', 'experiments/same-grade.mjs', 'experiments/rules-fixes-test.mjs', 'experiments/apply-dec2-patch.mjs', 'experiments/apply-dec2-patch-test.mjs', 'experiments/host-wrapper-test.mjs', 'experiments/podium-cover-test.mjs', 'experiments/mega-calc-crosscheck.mjs', 'experiments/public-build-test.mjs', 'experiments/pokemon-pages-test.mjs', 'experiments/feedback-worker-test.mjs', 'experiments/feedback-guard-test.mjs', 'worker/**', 'wrangler.toml', 'experiments/security-csp-test.mjs', '.github/workflows/test.yml', 'package.json', 'package-lock.json', 'experiments/strength-invariants.mjs', 'experiments/a11y-code.mjs', 'regulation.json', 'formats.mjs', 'reg.mjs', 'reg-guard.mjs', 'reg-stamp.mjs', 'regstate.mjs', 'sources.mjs', 'names.mjs', 'practice.mjs', 'crosscheck.mjs', 'update.mjs', 'health.mjs', 'experiments/reg-*.mjs', 'experiments/date-switch-test.mjs', 'experiments/md-day-one-test.mjs', 'experiments/freshness-test.mjs', 'experiments/bo3-tagging-test.mjs', 'experiments/shadow-model-test.mjs', 'experiments/dec2-landing-fixes-test.mjs', 'ratings-snapshot.mjs', 'experiments/md-switch-data-gaps-test.mjs', 'experiments/news-freshness-test.mjs', 'experiments/quiet-launch-alarms-test.mjs', 'md-watch.mjs', 'experiments/backup-sources-test.mjs', 'public-site.mjs', 'split-docs.mjs', 'experiments/public-site-test.mjs', 'sources/**', 'experiments/count-worker-test.mjs', 'experiments/teamcheck-count-test.mjs', 'experiments/privacy-public-test.mjs', 'experiments/turnstile-page-test.mjs', 'experiments/pub-links-test.mjs', '*.mjs', 'experiments/syntax-check.mjs', 'experiments/post-news-ran-test.mjs', 'experiments/merge-gate-test.mjs', 'docs/rebuild/merge-check.sh', 'docs/rebuild/pre-push-hook.sh', 'experiments/replays-outage-test.mjs', 'experiments/fetch-limits-test.mjs', 'experiments/health-md-switch-test.mjs', 'experiments/stale-date-test.mjs', 'calendar.mjs', 'experiments/fields-audit-dec2-test.mjs', 'experiments/text-on-decor-test.mjs', 'experiments/box-dl-a11y-test.mjs', 'experiments/receipt-scale-test.mjs', 'experiments/md-countdown-test.mjs', 'experiments/health-official-empty-test.mjs', 'experiments/model-fixes-test.mjs', 'experiments/model-leak-test.mjs', 'experiments/launch-preflight.mjs', 'experiments/launch-preflight-test.mjs', 'experiments/reg-strings-test.mjs', 'experiments/fetch-ps-raw.mjs', 'experiments/fetch-ps-raw-test.mjs', 'experiments/day-one-pages-test.mjs', 'experiments/public-link-asset-test.mjs', 'experiments/sitemap-seo-test.mjs', 'experiments/md-dayone-pages-test.mjs', 'experiments/helper-modules-test.mjs', 'experiments/team-roundtrip-test.mjs', 'experiments/jsonld-test.mjs', 'experiments/pokemon-desc-test.mjs', 'experiments/m19-privacy-test.mjs', 'experiments/canon-test.mjs', 'experiments/watchdog-test.mjs', 'experiments/events-smoke-test.mjs', 'experiments/weekly-smoke-test.mjs', 'experiments/practice-smoke-test.mjs']
 ```
 
-### Hunk 2 — `.github/workflows/test.yml` lines ~140–160 (code-test steps)
+### Hunk 2 — `.github/workflows/test.yml` lines 147–166 (code-test steps)
 
-**Rule:** Keep BOTH sides — all 14 new `design6 + batch7` steps AND `main`'s `# Dec 2 switch` comment + `reg-profile-test.mjs` / `no-rk9-test.mjs` / `date-switch-test.mjs` / `md-switch-data-gaps-test.mjs`. Replace the conflict block with this exact text:
+**Rule:** Keep BOTH sides — all 14 new `design6 + batch7` steps AND `main`'s `# Dec 2 switch` comment + `reg-profile-test.mjs`. (`reg-switch-test.mjs`, `no-rk9-test.mjs`, and `date-switch-test.mjs` are already immediately below the `>>>>>>>` marker — do **not** duplicate them.) Replace the conflict block with this exact text:
 
 ```yaml
       - run: node experiments/launch-preflight-test.mjs
@@ -62,9 +62,6 @@ Expected unmerged files (from Job 153 dry run): **2 files, 3 conflict hunks** (0
       - run: node experiments/practice-smoke-test.mjs
       # Dec 2 switch (Nov 24): regulation profile, date-based switch, never mixed (formats), the switch-day guard, and M-D day one
       - run: node experiments/reg-profile-test.mjs
-      - run: node experiments/reg-switch-test.mjs
-      - run: node experiments/no-rk9-test.mjs
-      - run: node experiments/date-switch-test.mjs
 ```
 
 ### Hunk 3 — `app/test/v2-minors.mjs` line 669
@@ -79,9 +76,9 @@ Expected unmerged files (from Job 153 dry run): **2 files, 3 conflict hunks** (0
 
 ```bash
 git add .github/workflows/test.yml app/test/v2-minors.mjs
-git diff --name-only --diff-filter=U                                          # expect empty
-git grep -l -E '^(<<<<<<< |=======|>>>>>>> )' -- ':!*.png' ':!*.jpg' ':!*.webp'  # expect empty
-git diff --cached --name-only -- out/                                         # expect empty
+git diff --name-only --diff-filter=U                                    # expect empty
+git grep -l -E '^(<<<<<<< |>>>>>>> )' -- ':!*.png' ':!*.jpg' ':!*.webp'  # expect empty (same regex as merge-check.sh)
+git diff --cached --name-only -- out/                                    # expect empty
 git commit -m "merge claude/design6 (launch6 + batch 7) into main"
 ```
 
