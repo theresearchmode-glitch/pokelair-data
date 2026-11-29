@@ -158,3 +158,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 117 | done | alt/gemini-job117 c990eb3c | fixed 2 HIGH (track.js, method.js) + 4 MEDIUM (events/practice/thisweek/24-sheet-data) guards; day-one-pages-test 0/10 -> 10/10 PASS; v2-guard & syntax-check PASS (run.mjs needs browser check) | Sun Nov 29,  1:14 AM
 118 | started | alt/gemini-job118 - | checking HH hand-resolved main merge (b658d45c) file-by-file + running test suite & shadow model | Sun Nov 29,  1:19 AM
 118 | done | alt/gemini-job118 01f80039 | CLEAN (0 findings) on b658d45c: all 8 conflict files preserve main+batch5 cleanly, 9/9 tests PASS (incl shadow-model-test), MODEL_SHADOW=1 runs end-to-end on frozen out/ | Sun Nov 29,  1:28 AM
+119 | started | alt/gemini-job119 - | dry-run merge of origin/alt/hh-launch6 into origin/alt/main-launch-folded (b658d45c) | Sun Nov 29,  1:30 AM
