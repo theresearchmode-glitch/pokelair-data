@@ -250,10 +250,11 @@ if (process.argv.includes('--v2')) {
         seoRows.push({key, path: addr, title, desc});
       }
     }
-    const {websiteJsonLd, jsonLdScriptTag, pokemonPageGraphJsonLd} = await import('./public-jsonld.mjs'); pokemonLd = (s, name) => jsonLdScriptTag(pokemonPageGraphJsonLd(s, name, seoMap.home || null));
+    const {websiteJsonLd, homePageGraphJsonLd, jsonLdScriptTag, pokemonPageGraphJsonLd} = await import('./public-jsonld.mjs'); pokemonLd = (s, name, opts) => jsonLdScriptTag(pokemonPageGraphJsonLd(s, name, seoMap.home || null, opts));
     const wsLd = websiteJsonLd(seoMap.home || null);
+    const homeLd = homePageGraphJsonLd(seoMap.home || null);
     const ldRuntime = `(function(){var base=${JSON.stringify(wsLd).replace(/</g, '\\u003c')};function syncLd(){var el=document.getElementById('np-jsonld');if(!el)return;var p=String(location.pathname||'/').replace(/\\/+$/,'')||'/';if(p.indexOf('/pokemon/')===0){var slug='';try{slug=decodeURIComponent(p.slice(9)).replace(/\\.html$/,'')}catch(e){el.textContent=JSON.stringify(base);return}if(el.textContent.indexOf('"item":"https://nastyplot.org/pokemon/'+encodeURIComponent(slug)+'"')>=0)return;var label=null;try{var m=typeof byName==='object'&&byName&&byName.get(slug);if(m&&m.d)label=m.d;else if(typeof ROSTER==='object'&&window.V2&&V2.pubSlug){for(var i=0;i<ROSTER.length;i++)if(V2.pubSlug(ROSTER[i].n)===slug){label=typeof disp==='function'?disp(ROSTER[i].n):ROSTER[i].n;break}}}catch(e){}if(!label||document.querySelector('meta[name="robots"][content*="noindex"]')){el.textContent=JSON.stringify(base);return}var ws=Object.assign({},base);delete ws['@context'];el.textContent=JSON.stringify({'@context':'https://schema.org','@graph':[ws,{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'NastyPlot',item:'https://nastyplot.org/'},{'@type':'ListItem',position:2,name:'Pokémon A to Z',item:'https://nastyplot.org/pokemon'},{'@type':'ListItem',position:3,name:label,item:'https://nastyplot.org/pokemon/'+encodeURIComponent(slug)}]}]})}else{el.textContent=JSON.stringify(base)}}window.__npSyncJsonLd=syncLd;addEventListener('popstate',syncLd);addEventListener('hashchange',syncLd);var ps=history.pushState,rs=history.replaceState;if(ps)history.pushState=function(){var r=ps.apply(this,arguments);syncLd();return r};if(rs)history.replaceState=function(){var r=rs.apply(this,arguments);syncLd();return r};syncLd()})();`;
-    pubTag = jsonLdScriptTag(wsLd) + '\n' + `<script>window.__NP_PUBLIC=1;window.__NP_SEO=${JSON.stringify(seoMap).replace(/</g, '\\u003c')};${SPLIT_ROUTES ? `window.__NP_ROUTES=${JSON.stringify(routeManifest).replace(/</g, '\\u003c')};window.__NP_RDEPS=${JSON.stringify(routeDeps).replace(/</g, '\\u003c')};` : ''}${ldRuntime}</script>\n`;
+    pubTag = jsonLdScriptTag(homeLd) + '\n' + `<script>window.__NP_PUBLIC=1;window.__NP_SEO=${JSON.stringify(seoMap).replace(/</g, '\\u003c')};${SPLIT_ROUTES ? `window.__NP_ROUTES=${JSON.stringify(routeManifest).replace(/</g, '\\u003c')};window.__NP_RDEPS=${JSON.stringify(routeDeps).replace(/</g, '\\u003c')};` : ''}${ldRuntime}</script>\n`;
   }
   /* review Nov 18 (C6): if v2.js can't be fetched, the loading line gives way to the site's page error notice (V2.safeDraw's words).
      Security (Kip job 24, Nov 25): moved from an inline onerror attribute into a separate inline <script> right after it, which the
@@ -421,13 +422,20 @@ if (process.argv.includes('--v2')) {
     }
     const pkCrit = SPLIT && pruneCss && v2CssRaw && Object.keys(PK_SCR).length ? pruneCss(v2CssRaw, ph + '\n' + ['Garchomp', 'Incineroar', 'Absol-Mega', 'Charizard-Mega-Y', 'Pikachu'].map(n => PK_SCR[n] || '').join('\n')) : '';
     const spriteIds = JSON.parse(sprite), artBase = (b => /^[a-z]/i.test(b) ? '/' + b : b)(artArg || 'art/');
+    const dataDate = (() => {
+      for (const [f, k] of [['limitless.json', 'updated'], ['reg.json', 'checked']]) {
+        try { const v = JSON.parse(fs.readFileSync(dir + '../out/' + f, 'utf8'))[k]; if (v) return String(v).slice(0, 10); } catch {}
+      }
+      return new Date().toISOString().slice(0, 10);
+    })();
     const seen = new Map(); fs.rmSync(dir + 'dist/pokemon', {recursive: true, force: true}); fs.mkdirSync(dir + 'dist/pokemon', {recursive: true}); /* only this build's pages (Kip job 33 F4) */
     for (const p of roster) {
       const s = slug(p.n); if (!s) throw new Error('public build: empty address for ' + p.n);
       if (seen.has(s)) throw new Error(`public build: ${p.n} and ${seen.get(s)} share the address /pokemon/${s}`); seen.set(s, p.n);
       const name = disp(p.n), title = (t => t.length <= 60 ? t : `${name}: Champions set, rating & partners`)(`${name} in Pokémon Champions: best set, rating & partners`) /* same as V2.pubTitle (pokemon.js) */, desc = `${name} in Pokémon Champions doubles: its best tournament set, its rating and its best partners, from real tournament results. Free, no account.`;
       const sid = spriteIds[p.n], pre = (SPLIT_ROUTES && routeManifest.pokemon ? `<link rel="preload" as="script" href="${routeManifest.pokemon}">` : '') + (sid == null || sid === '' ? '' : `<link rel="preload" as="image" href="${esc(artBase + sid + '.webp')}">`);
-      let page = ownHead(ph, title, desc, `https://nastyplot.org/pokemon/${s}`).replace(/<script type="application\/ld\+json" id="np-jsonld">[\s\S]*?<\/script>/, () => pokemonLd(s, name)).replace('</head>', () => pre + '</head>');
+      const imageUrl = sid == null || sid === '' ? null : `https://nastyplot.org/art/${encodeURIComponent(String(sid))}.webp`;
+      let page = ownHead(ph, title, desc, `https://nastyplot.org/pokemon/${s}`).replace(/<script type="application\/ld\+json" id="np-jsonld">[\s\S]*?<\/script>/, () => pokemonLd(s, name, {title, desc, dateModified: dataDate, imageUrl})).replace('</head>', () => pre + '</head>');
       if (SPLIT && PK_SCR[p.n]) page = applyCritCss(putScreen(page, PK_SCR[p.n], false), pkCrit);
       fs.writeFileSync(dir + `dist/pokemon/${s}.html`, page);
     }
