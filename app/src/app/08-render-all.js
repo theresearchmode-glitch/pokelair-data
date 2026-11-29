@@ -1,5 +1,5 @@
 // ---------- render: everything ----------
-let renderQueued=false,planCache={key:null,plans:[]},metaVersion=0;
+let renderQueued=false,planCache={key:null,plans:[]},recCache={key:null,val:null},metaVersion=0;
 // While the page is opening, the data arrives in up to 11 pieces; a short wait lets pieces that land close together share
 // one redraw instead of one each. Nov 1 (load speed): the wait restarts with each new piece (up to 0.7 s after the first one
 // waiting), so pieces that trickle in ~150 ms apart share one redraw instead of one each (a full redraw is ~0.3-0.7 s on a phone).
