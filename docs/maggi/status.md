@@ -239,3 +239,4 @@ M83 | done | 2026-11-29 06:04 EST | alt/maggi-m83-list-check (0c9c1ecf0) | fact-
 M84 | started | 2026-11-29 06:07 EST | alt/maggi-m84-batch7-bugs | bug review of git diff origin/claude/design6...origin/alt/hh-batch7 (f5aafcd5)
 M84 | done | 2026-11-29 06:10 EST | alt/maggi-m84-batch7-bugs (c2f6b3a5e) | reviewed 17-file batch7 diff (f5aafcd5): 0 launch-blocking bugs; 4 minor edge cases (md-night-rehearsal leaked worktree on early exit(2), public-site scanV2 regex returns [], public-link-asset meowImgOk !complete pass, apply-dec2-patch const NAME= spacing); sitemap/JSON-LD, CI order, SPRITE_ID filter (only 10326.webp dropped) all clean
 M84 | idle | 2026-11-29 06:19 EST | waiting for M81 (claude/design6 <- hh-batch7) or next HH job
+M85 | started | 2026-11-29 06:21 EST | alt/maggi-m85-minor-fixes | fix M84 #1 (md-night-rehearsal early dist check) and #3 (public-link-asset meowImgOk wait+complete) + fail-first proof
