@@ -32,3 +32,5 @@ S8 | started | alt/sky-s8-launch6-rehearsal - | building newest origin/alt/hh-la
 S8 | done | alt/sky-s8-launch6-rehearsal ebd8326bd | confirmed Kip 130 on hh-launch6 (e820f4763): /usage & /winning-teams underdog, 0 M-C threats on /speed /calc /pokemon, /sets clean, 0 errs across 66 views + 12 shots (noted 2 tiny 0-of-0 copy items) | Sun Nov 29 04:03:12 AM EST 2026
 S6b | started | alt/sky-link-asset-check - | reading Kip 132 review and fixing file-count & ITEM_IMG checks + mutation tests on alt/sky-link-asset-check | Sun Nov 29 04:06:15 AM EST 2026
 S6b | working | alt/sky-link-asset-check - | running 3 target-breaking mutations + clean build on updated public-link-asset-test.mjs | Sun Nov 29 04:17:41 AM EST 2026
+S6b | done | alt/sky-link-asset-check ca0917a30 | fixed manifest & ITEM_IMG checks + 3 Kip-132 LOWs; exit codes: delete-sprite=1, add-dup=1, delete-item=1 -> real-build=0 (8/8 pass) | Sun Nov 29 04:19:54 AM EST 2026
+S9 | started | alt/sky-s9-safari-rehearsal - | building origin/alt/hh-launch6 (0f625bc86) and running WebKit iPhone 13 & iPad gen 7 day-1 rehearsal | Sun Nov 29 04:19:54 AM EST 2026
