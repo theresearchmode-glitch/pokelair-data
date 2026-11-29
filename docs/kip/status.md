@@ -126,3 +126,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 102 | started | alt/gemini-job102 | fixing stale-data re-dating in update.mjs and official.mjs + skip.mjs recording + fail-first experiments/stale-date-test.mjs on origin/alt/hh-batch5 | Sat Nov 28, 11:51 PM
 102 | done | alt/gemini-job102 4253824b | fixed stale-data re-dating + skip.mjs logging in update.mjs (paths a & b) and official.mjs (partial VR/Liquipedia outage); stale-date-test 4 FAILED -> ALL PASSED + 5 node-only suites PASS (app/test/run.mjs needs browser check: HH/Maggi); report in docs/rebuild/test-runs/kip-job102-stale-dates.md | Sat Nov 28, 11:59 PM
 102 | idle | - | waiting for new jobs on alt/kip-jobs after 102 | Sun Nov 29, 12:08 AM
+103 | started | alt/gemini-job103 | building experiments/launch-preflight.mjs + experiments/launch-preflight-test.mjs on origin/alt/hh-batch5 | Sun Nov 29, 12:11 AM
