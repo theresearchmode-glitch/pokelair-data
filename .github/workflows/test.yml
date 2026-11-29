@@ -144,6 +144,7 @@ jobs:
       - run: node experiments/md-dayone-pages-test.mjs
       - run: node experiments/helper-modules-test.mjs
       - run: node experiments/jsonld-test.mjs
+      - run: node experiments/gift-set-sheet-test.mjs
       - run: node experiments/pokemon-desc-test.mjs
       - run: node experiments/m19-privacy-test.mjs
       - run: node experiments/canon-test.mjs

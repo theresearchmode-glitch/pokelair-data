@@ -8,19 +8,19 @@
 
 | Role | Responsibilities on Launch Day |
 |---|---|
-| **Sim** | Gives the 10:00 AM ET go; stays with Dos during GitHub variable flip (`dos-github-launch-prompt.md`); approves any manual rollback or DNS step; verifies Google Search Console ownership (`dos-github-launch-prompt.md`). |
-| **Dos** | Sets `DEPLOY_ENABLED = true` in GitHub Actions Variables (`dos-github-launch-prompt.md`); adds the Cloudflare DNS TXT verification record for Google Search Console (`dos-github-launch-prompt.md`, "What happens after"). |
+| **Sim** | Gives the 10:00 AM ET go; stays with Dos during GitHub variable flip (`dos-github-launch-prompt.md`); approves any manual rollback or DNS step; submits `sitemap.xml` in Google Search Console as nastyplotgaming (ownership already verified Sun Nov 29; keep the DNS TXT record). |
+| **Dos** | Sets `DEPLOY_ENABLED = true` in GitHub Actions Variables (`dos-github-launch-prompt.md`); no DNS step on Tuesday (the Search Console TXT record was added Sun Nov 29; leave it in place). |
 | **HH** | Confirms `main` / `live` green before 10 AM; watches `Promote to live` → `Deploy nastyplot.org`; runs `experiments/deploy-smoke.mjs https://nastyplot.org`; checks pages on phone & desktop; walks Sim/Dos through GSC + `sitemap.xml` (`dos-github-launch-prompt.md`); leads rollback if anything fails. |
 
 ---
 
 ## 10:00 AM ET Steps — In Exact Order
 
-### Step 1 — Sim gives the go (Sim's switch); Dos flips `DEPLOY_ENABLED = true` in Claude in Chrome
+### Step 1 — Sim gives the go (Sim's switch); Dos flips `DEPLOY_ENABLED = true` in Claude in Chrome (never Claude's built-in browser)
 1. Open GitHub `theresearchmode-glitch/pokelair-data` → **Settings → Secrets and variables → Actions** (`dos-github-launch-prompt.md`).
 2. **Secrets tab:** Confirm `CLOUDFLARE_API_TOKEN` and `NP_PID_KEY` (or `THE_NP_PID_KEY`) exist — **names only, never print/screenshot values** (`dos-github-launch-prompt.md`; deploy.yml uses only `CLOUDFLARE_API_TOKEN`, the PID key is for other workflows).
 3. **Variables tab:** Confirm `CLOUDFLARE_ACCOUNT_ID` and `CF_ANALYTICS_TOKEN` are present (`dos-github-launch-prompt.md`; `deploy.yml:7`).
-4. Create/edit repository variable **`DEPLOY_ENABLED`** to exact value **`true`** (lowercase, no spaces/quotes; was missing as of Nov 28, so use **New repository variable**; `dos-github-launch-prompt.md`; `deploy.yml:4,27`).
+4. Create/edit repository variable **`DEPLOY_ENABLED`** to exact value **`true`** (lowercase, no spaces/quotes; was missing as of Sun Nov 29 (Dos's rehearsal), so use **New repository variable**; `dos-github-launch-prompt.md`; `deploy.yml:4,27`).
 5. **Do NOT change `FAST_DATA`** at 10 AM. It goes on only on the Reg M-D night, after the Dec 2 patch is on main (`md-start-night-plan.md`, THE NIGHT ORDER step 5).
 6. Dos reports exact save time + timezone to HH (`dos-github-launch-prompt.md`).
 
