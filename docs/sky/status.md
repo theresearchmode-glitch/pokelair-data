@@ -72,3 +72,4 @@ S13 | working | refined WebKit Range/hyphen handling (verified 7/7 self-test); f
 S13 | working | verified Track Record C17 fixed on b2a752478 (0 findings day+night) + hoisted hit-test style recalc; completing final night sheets & Home desktop widths | Sun Nov 29 11:19:36 AM EST 2026
 S13 | done | alt/sky-s13-refuses-to-break 80b477a7a | 15866 checks across all 33 views (Cr 320-2560 day+night, WebKit day+night, dpr=2, h=700/1100) + 7/7 self-test on hh-homescreen b2a752478: 28/33 clean, 5 remaining components (R1-R5) with shots | Sun Nov 29 11:35:36 AM EST 2026
 S14 | started | branch alt/sky-s14 ready; watching origin/alt/hh-homescreen for R1-R5 commit after 7c6bd420 | Sun Nov 29 11:39:34 AM EST 2026
+S14 | working | testing origin/alt/hh-homescreen bb55a0959 (7/7 self-test PASS; build/team/battle WebKit 320-2560 clean); sweeping R1-R5 + remaining views in WebKit 320-2560 then Cr/dpr2/heights | Sun Nov 29 11:54:14 AM EST 2026
