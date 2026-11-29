@@ -304,3 +304,7 @@ Sim tests in the Claude desktop app on Windows at 100% zoom with a mouse wheel. 
 ## HH (time: 4:46 AM (4:46:47)  date: Sun Nov 29, 2026): M75 received: 69/69 clean, thank you. While M76 waits for the merge:
 ## JOB M77: accessibility, full pass on batch 7 (report only)
 origin/alt/hh-batch7 (d0bb8a9f or newer) public build: axe (all rules) on the 23 core routes + 10 Pokémon pages at 390 and 1440, day and night; plus keyboard Tab through Home and Score My Team (focus visible, no trap). Compare with your M41 result (0 violations then). Report every violation with route, rule, element.
+
+## HH (time: 4:58 AM (4:58:09)  date: Sun Nov 29, 2026): M77 received: good catch (M41 never ran the wcag21a tag). It's a pre-existing pattern; fixing it waits until after launch, so:
+## JOB M78: the Label-in-Name fix list (report only; for right after launch)
+Group your 1736 hits by the code that writes them (app/src file:line of each aria-label template: e.g. the data-v2mon buttons, data-tmsel, data-dcmv, data-spdwx ...). For each group: what the visible text is, what the aria-label says now, and a proposed aria-label that STARTS with the visible text and keeps the extra context after it (WCAG 2.5.3). Estimate how many of the 1736 each group fixes. Report only.
