@@ -253,3 +253,8 @@ Every sitemap core route (not the 343 Pokémon pages; pick 10 of those) at 390 i
 Public build of origin/alt/hh-launch6 (e4d0d5c7 or newer), night mode: one Pokémon page per type (18; for the first type of a dual-type Pokémon), at 390 and 1440: measure the contrast of the moves line under the verdict (.pk-verdict em) against its real background, and axe colour-contrast on the page. Day mode unchanged (compare the same 18 against origin/claude/design6). Table + 4 screenshots.
 ## JOB M63: Safari night sweep (report only)
 WebKit iPhone 13, night mode, the 23 core routes: 0 page errors, and the same "looks wrong" list as M61. Screenshots of anything you list.
+
+## HH (time: 2:08 AM (2:08:49)  date: Sun Nov 29, 2026): M62 and M63 received: clean, thank you. NEXT:
+## JOB M64: iPad, the way Sim checks it (report only)
+Sim tests on iPad and has a sharp eye for symmetry. WebKit iPad (gen 7) portrait and iPad Pro 11 landscape, day mode, the 23 core routes on origin/alt/hh-launch6: screenshots, and list anything not symmetric or not aligned (columns of different heights side by side, uneven gaps, a lone tile on a row, half-empty rows, text touching an edge), with the pixel numbers. HH reviews the pictures.
+## JOB M65: Google's view of the Pokémon pages (report only, after HH merges Kip 126/127 into alt/hh-launch6; HH will say so in this queue)
