@@ -108,5 +108,29 @@ for (const [h, want, name] of [
 { const src = fs.readFileSync('worker/feedback.mjs', 'utf8'), named = src.split('\n').filter(l => /^export\s+(?!default\b)/.test(l));
   ok(!named.length, `C8 worker/feedback.mjs has only \`export default\` (${named.length} named)`); }
 
+// C9 (M24, audit L-4): /api/count rate limit keys on the /64 prefix for IPv6 and full address for IPv4; no IP ever reaches D1 or logs
+{
+  const keys = [], logs = [];
+  const rl = {limit: async o => { keys.push(o.key); return {success: true}; }};
+  const m = fakeEnv({COUNT_RL: rl});
+  const origLog = console.log, origErr = console.error, origWarn = console.warn;
+  try {
+    const cap = (...a) => logs.push(a.join(' '));
+    console.log = cap; console.error = cap; console.warn = cap;
+    await worker.fetch(post(GOOD, {'CF-Connecting-IP': '2001:db8:85a3::8a2e:370:7334'}), m.env);
+    await worker.fetch(post(GOOD, {'CF-Connecting-IP': '2001:0DB8:85a3:0:ffff::1'}), m.env);
+    await worker.fetch(post(GOOD, {'CF-Connecting-IP': '2001:db8:85a3:1::1'}), m.env);
+    await worker.fetch(post(GOOD, {'CF-Connecting-IP': '203.0.113.9'}), m.env);
+    await worker.fetch(post(GOOD, {'CF-Connecting-IP': '::ffff:203.0.113.9'}), m.env);
+    console.log = origLog; console.error = origErr; console.warn = origWarn;
+  } finally {
+    console.log = origLog; console.error = origErr; console.warn = origWarn;
+  }
+  ok(keys[0] === 'cnt:2001:0db8:85a3:0000/64' && keys[0] === keys[1], `C9a two IPv6 addresses in same /64 share one key (${keys[0]} vs ${keys[1]})`);
+  ok(keys[2] === 'cnt:2001:0db8:85a3:0001/64' && keys[2] !== keys[0], `C9b different IPv6 /64 gets a different key (${keys[2]})`);
+  ok(keys[3] === 'cnt:203.0.113.9' && keys[4] === 'cnt:203.0.113.9', `C9c IPv4 and IPv4-mapped IPv6 keep full IPv4 key (${keys[3]}, ${keys[4]})`);
+  ok(!JSON.stringify(m.calls).includes('2001') && !JSON.stringify(m.calls).includes('203.0.113') && !logs.join('\n').includes('2001'), 'C9d no IP reaches D1 or logs');
+}
+
 console.log(fails ? `${fails} of ${n} FAILED` : `ALL PASSED (${n})`);
 process.exit(fails ? 1 : 0);
