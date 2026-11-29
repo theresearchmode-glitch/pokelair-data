@@ -1,8 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 2:14 PM (2:14:31)  date: Sun Nov 29, 2026
+Updated: time: 3:22 PM (3:22:09)  date: Sun Nov 29, 2026
 DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
-NOW: main candidate alt/main-launch5 979e9522 (main a203ae8f + design6 + batches 9, 10 + 3 smoke-test fixes) GitHub run; pre-building the live NastyPlot artifact from it (pid in .main-running) so the republish is fast after the merge. Sim's target 4 PM: at risk, best case about 3:45.
-NEXT: candidate green -> merge-check into main -> push main -> republish NastyPlot (v2.html, v2.js, fonts) -> Game Plan -> send Sim the ready message with Kip 195 click-list; batch 10 run -> gate into design6 -> Preview; 4 PM: Sky stops.
+NOW: merge-check on main merge 8a1c4900 (origin/main a203ae8f + alt/main-launch5 979e9522, GitHub run 46299726805 success) running (pid in .main-running). Live NastyPlot files pre-built in scratchpad/liveready. Sim's target 6 PM (aim about 4:00-4:30).
+NEXT: ALL PASSED -> push main -> watch main's post-push run -> republish NastyPlot (v2.html, v2.js, fonts; v2art stays) -> Game Plan -> ready message to Sim with Kip 195 click-list; batch 10 run (queued) -> gate into design6 -> Preview; Gifts 480px sliver (Sky S14) after launch-critical work.
 NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip's morning summary (123/135), audit guide (138), audit status (137); tell Sim 'ready for your audit'.
 NEXT: after launch: keepNames on the prerendered public first screen (Kip 181: static pages skip it; first paint only, left for after launch to keep SEO tests untouched); Usage Natures box gap 1100-1270 (designed layout, detector flags it); Kip 136 speed split (M72 clean); Kip 89/90 CI split (S3 clean); words guard in merge-check (Kip 144); Label-in-Name fixes (M78 list, Kip 148 branch); design6 takes main's 46 newer files (Kip 121).
 NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, afternoon md-night-rehearsal (expect 15/16), 9 PM THE NIGHT ORDER.
