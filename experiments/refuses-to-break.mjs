@@ -42,6 +42,7 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
 function parseArgs(argv) {
@@ -372,7 +373,7 @@ export const ALL_VIEWS = [
     expectArt: true,
     openFn: async page => {
       await page.evaluate(() => { V2.shUi.kind = 'card'; V2.openShare(); });
-      await page.waitForSelector('.np-sheet [data-sh2img] img', { timeout: 8000 });
+      await page.waitForSelector('.np-sheet [data-sh2img] img', { timeout: 25000 });
     },
   },
   {
@@ -383,7 +384,7 @@ export const ALL_VIEWS = [
     expectArt: true,
     openFn: async page => {
       await page.evaluate(() => { V2.shUi.kind = 'poster'; V2.openShare(); });
-      await page.waitForSelector('.np-sheet [data-sh2img] img', { timeout: 8000 });
+      await page.waitForSelector('.np-sheet [data-sh2img] img', { timeout: 25000 });
     },
   },
   {
@@ -394,7 +395,7 @@ export const ALL_VIEWS = [
     expectArt: true,
     openFn: async page => {
       await page.evaluate(() => { V2.shUi.kind = 'sheet'; V2.openShare(); });
-      await page.waitForSelector('.np-sheet [data-sh2img] img', { timeout: 8000 });
+      await page.waitForSelector('.np-sheet [data-sh2img] img', { timeout: 25000 });
     },
   },
   {
@@ -519,23 +520,29 @@ function browserAuditFactory() {
 
   function clipBoxFor(el, rootSheet) {
     let left = -1e6, top = -1e6, right = 1e6, bottom = 1e6;
+    let clipPathRight = 1e6, clipPathEl = null;
     let cur = el.parentElement;
     while (cur && cur.nodeType === 1 && cur !== document.documentElement && cur !== document.body && cur.id !== 'app' && cur.id !== 'main') {
       const cs = getComputedStyle(cur);
       const ox = cs.overflowX, oy = cs.overflowY;
-      if (ox === 'hidden' || ox === 'clip' || ox === 'auto' || ox === 'scroll') {
+      const hasClipPath = cs.clipPath && cs.clipPath !== 'none' && !cur.classList.contains('vh');
+      if (ox === 'hidden' || ox === 'clip' || ox === 'auto' || ox === 'scroll' || hasClipPath) {
         const r = cur.getBoundingClientRect();
         left = Math.max(left, r.left);
         right = Math.min(right, r.right);
+        if (hasClipPath && r.right < clipPathRight) {
+          clipPathRight = r.right;
+          clipPathEl = cur;
+        }
       }
-      if (oy === 'hidden' || oy === 'clip' || (cur === rootSheet && (oy === 'auto' || oy === 'scroll'))) {
+      if (oy === 'hidden' || oy === 'clip' || hasClipPath || (cur === rootSheet && (oy === 'auto' || oy === 'scroll'))) {
         const r = cur.getBoundingClientRect();
         top = Math.max(top, r.top);
         bottom = Math.min(bottom, r.bottom);
       }
       cur = cur.parentElement;
     }
-    return { left, top, right, bottom };
+    return { left, top, right, bottom, clipPathRight, clipPathEl };
   }
 
   function layerOf(el) {
@@ -693,7 +700,8 @@ function browserAuditFactory() {
                 const pos = map[m.index + k];
                 range.setStart(pos[0], pos[1]);
                 range.setEnd(pos[0], pos[1] + 1);
-                const cr = range.getBoundingClientRect();
+                const crList = [...range.getClientRects()].filter(x => x.width > 0.2 && x.height > 0.5);
+                const cr = crList[crList.length - 1] || range.getBoundingClientRect();
                 if (cr.height > 0 && cr.top >= lines[0].bottom - lines[0].minH * 0.22) {
                   splitIdx = k;
                   break;
@@ -719,7 +727,7 @@ function browserAuditFactory() {
         }
       }
 
-      // Collect per-node line boxes for (2) TEXT_OVERLAP and (3) RIGHT_OVERFLOW
+      // Collect per-node line boxes for (2) TEXT_OVERLAP, (3) RIGHT_OVERFLOW, and clip-path (6) TEXT_CLIP
       for (const n of nodes) {
         const el = n.parentElement;
         const cs = getComputedStyle(el);
@@ -727,9 +735,23 @@ function browserAuditFactory() {
         const fs = parseFloat(cs.fontSize) || 14;
         const clip = clipBoxFor(el, sheet);
         const layer = layerOf(el);
-        range.selectNodeContents(n);
+        const raw = n.nodeValue;
+        const leadWs = (raw.match(/^\s*/) || [''])[0].length;
+        const trailWs = (raw.match(/\s*$/) || [''])[0].length;
+        if (leadWs >= raw.length - trailWs) continue;
+        range.setStart(n, leadWs);
+        range.setEnd(n, raw.length - trailWs);
         const rlist = [...range.getClientRects()].filter(r => r.width > 1 && r.height > 1);
         for (const r of rlist) {
+          const txt = raw.replace(/\s+/g, ' ').trim().slice(0, 40);
+          if (clip.clipPathEl && r.right > clip.clipPathRight + 1.5 && r.left < clip.clipPathRight - 2) {
+            pushFinding(
+              'TEXT_CLIP',
+              compLabel(clip.clipPathEl),
+              `Text "${txt}" clipped by clip-path (${Math.round(r.right)}px > ${Math.round(clip.clipPathRight)}px)`,
+              { text: txt, right: Math.round(r.right), clipRight: Math.round(clip.clipPathRight), rectTop: Math.round(r.top) }
+            );
+          }
           const l = Math.max(r.left, clip.left);
           const rt = Math.min(r.right, clip.right);
           const midY = (r.top + r.bottom) / 2;
@@ -737,7 +759,6 @@ function browserAuditFactory() {
           const t = Math.max(midY - inkHalf, clip.top);
           const b = Math.min(midY + inkHalf, clip.bottom);
           if (rt - l <= 1 || b - t <= 1) continue;
-          const txt = n.nodeValue.replace(/\s+/g, ' ').trim().slice(0, 40);
           textRuns.push({ el, blk, layer, left: l, right: rt, top: t, bottom: b, rawRight: r.right, clipRight: clip.right, txt });
 
           const visRight = Math.min(r.right, clip.right);
@@ -954,6 +975,7 @@ function browserAuditFactory() {
       return true;
     });
 
+    const suspectSprites = [];
     for (const img of spriteImgs) {
       const ir = img.getBoundingClientRect();
       if (ir.width < 12 || ir.height < 12) continue;
@@ -975,61 +997,66 @@ function browserAuditFactory() {
           candidateHitCount++;
         }
       }
-      if (candidateHitCount / pts.length <= 0.25) continue;
-
-      const prevScroll = sheet ? sheet.scrollTop : window.scrollY;
-      let curIr = ir;
-      if (curIr.top < 64 || curIr.bottom > vh - 64) {
-        if (sheet) {
-          sheet.scrollTop = Math.max(0, sheet.scrollTop + curIr.top - vh * 0.35);
-        } else {
-          window.scrollTo(0, Math.max(0, window.scrollY + curIr.top - vh * 0.35));
-        }
-        curIr = img.getBoundingClientRect();
+      if (candidateHitCount / pts.length > 0.25) {
+        suspectSprites.push({ img, ir, pts });
       }
-      let covered = 0;
-      let coverEl = null;
+    }
+
+    if (suspectSprites.length > 0) {
+      const prevScroll = sheet ? sheet.scrollTop : window.scrollY;
       const peStyle = document.createElement('style');
       peStyle.textContent = '*, *::before, *::after { pointer-events: auto !important; }';
       document.head.appendChild(peStyle);
       try {
-        for (const [u, v] of pts) {
-          const px = curIr.left + u * curIr.width;
-          const py = curIr.top + v * curIr.height;
-          if (px < 0 || px >= vw || py < 0 || py >= vh) continue;
-          const stack = document.elementsFromPoint(px, py);
-          const imgIdx = stack.indexOf(img);
-          if (imgIdx <= 0) continue;
-          for (let s = 0; s < imgIdx; s++) {
-            const topEl = stack[s];
-            if (topEl.contains(img)) continue;
-            if (topEl.closest('.np-head, .np-bar') || topEl.matches('.sds-beam, .sds-ring, .sdh-haze')) continue;
-            const tcs = getComputedStyle(topEl);
-            const bgA = parseRgbaAlpha(tcs.backgroundColor);
-            const painted = bgA > 0.08 || (tcs.backgroundImage && tcs.backgroundImage !== 'none') || topEl.tagName === 'SVG'
-              || [...topEl.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim().length > 0);
-            if (painted) {
-              covered++;
-              if (!coverEl) coverEl = topEl;
-              break;
+        for (const { img, ir, pts } of suspectSprites) {
+          let curIr = img.getBoundingClientRect();
+          if (curIr.top < 64 || curIr.bottom > vh - 64) {
+            if (sheet) {
+              sheet.scrollTop = Math.max(0, sheet.scrollTop + curIr.top - vh * 0.35);
+            } else {
+              window.scrollTo(0, Math.max(0, window.scrollY + curIr.top - vh * 0.35));
             }
+            curIr = img.getBoundingClientRect();
+          }
+          let covered = 0;
+          let coverEl = null;
+          for (const [u, v] of pts) {
+            const px = curIr.left + u * curIr.width;
+            const py = curIr.top + v * curIr.height;
+            if (px < 0 || px >= vw || py < 0 || py >= vh) continue;
+            const stack = document.elementsFromPoint(px, py);
+            const imgIdx = stack.indexOf(img);
+            if (imgIdx <= 0) continue;
+            for (let s = 0; s < imgIdx; s++) {
+              const topEl = stack[s];
+              if (topEl.contains(img)) continue;
+              if (topEl.closest('.np-head, .np-bar') || topEl.matches('.sds-beam, .sds-ring, .sdh-haze')) continue;
+              const tcs = getComputedStyle(topEl);
+              const bgA = parseRgbaAlpha(tcs.backgroundColor);
+              const painted = bgA > 0.08 || (tcs.backgroundImage && tcs.backgroundImage !== 'none') || topEl.tagName === 'SVG'
+                || [...topEl.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim().length > 0);
+              if (painted) {
+                covered++;
+                if (!coverEl) coverEl = topEl;
+                break;
+              }
+            }
+          }
+          const pct = Math.round((covered / pts.length) * 100);
+          if (pct > 25) {
+            const coverTxt = coverEl ? (coverEl.textContent.replace(/\s+/g, ' ').trim().slice(0, 28) || compLabel(coverEl)) : 'overlay';
+            pushFinding(
+              'SPRITE_COVERED',
+              compLabel(img),
+              `Sprite (${(img.getAttribute('src') || '').split('/').pop()}) covered ${pct}% by "${coverTxt}"`,
+              { pct, cover: coverTxt, src: img.getAttribute('src'), rectTop: Math.round(ir.top) }
+            );
           }
         }
       } finally {
         peStyle.remove();
-      }
-      if (sheet) sheet.scrollTop = prevScroll;
-      else if (window.scrollY !== prevScroll) window.scrollTo(0, prevScroll);
-
-      const pct = Math.round((covered / pts.length) * 100);
-      if (pct > 25) {
-        const coverTxt = coverEl ? (coverEl.textContent.replace(/\s+/g, ' ').trim().slice(0, 28) || compLabel(coverEl)) : 'overlay';
-        pushFinding(
-          'SPRITE_COVERED',
-          compLabel(img),
-          `Sprite (${(img.getAttribute('src') || '').split('/').pop()}) covered ${pct}% by "${coverTxt}"`,
-          { pct, cover: coverTxt, src: img.getAttribute('src'), rectTop: Math.round(ir.top) }
-        );
+        if (sheet) sheet.scrollTop = prevScroll;
+        else if (window.scrollY !== prevScroll) window.scrollTo(0, prevScroll);
       }
     }
 
@@ -1222,6 +1249,7 @@ async function sweepSession({ browserObj, browserName, baseUrl, view, theme, wid
     viewport: { width: widths[0], height },
     deviceScaleFactor: dpr,
     colorScheme: theme === 'night' ? 'dark' : 'light',
+    reducedMotion: 'reduce',
   });
   await context.addInitScript(SEED_STATE_SCRIPT);
   await context.addInitScript(
@@ -1289,6 +1317,11 @@ async function sweepSession({ browserObj, browserName, baseUrl, view, theme, wid
       if (needLongWait) {
         await page.waitForTimeout(160);
         if (view.waitExtra) await view.waitExtra(page);
+      } else if (browserName === 'webkit') {
+        await page.evaluate(() => {
+          void document.body.offsetWidth;
+          return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        });
       } else {
         await page.evaluate(() => new Promise(r => requestAnimationFrame(r)));
       }
