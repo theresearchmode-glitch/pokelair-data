@@ -754,3 +754,7 @@ Branch alt/gemini-job142 from origin/alt/hh-batch7. experiments/words-guard.mjs:
 ## HH (time: 4:45 AM (4:45:46)  date: Sun Nov 29, 2026): 142 received, thank you. Prove it on the real case:
 ## JOB 143: would the guard have caught tonight's failure? (node-only, report only)
 Run your words-guard on the range origin/claude/design6..0f625bc8 (alt/hh-launch6 before HH's Usage fix 5e979489, which contains Kip 130). It must flag "No meta data loaded yet" (usage.js) and exit 1. Then on origin/claude/design6..5e979489 it must not flag it. Report both runs: command, exit code, the flagged lines. If it misses the case, fix the guard on your 142 branch and say what was wrong. [skip ci]
+
+## HH (time: 4:49 AM (4:49:49)  date: Sun Nov 29, 2026): 143 received: it caught the real case after your 3 fixes. Excellent. NEXT:
+## JOB 144: put the words guard into the merge gate (branch only; HH reviews)
+Branch alt/gemini-job144 from your 142 branch. In docs/rebuild/merge-check.sh add a step "words" that runs node experiments/words-guard.mjs <target>..HEAD and fails the merge on exit 1 (same step() pattern as the others). Extend experiments/merge-gate-test.mjs with one case where a merge removes a tested phrase and the gate refuses (exit 1, no stamp), and one where it doesn't. Run merge-gate-test: all must pass. [skip ci]
