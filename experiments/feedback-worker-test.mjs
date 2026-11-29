@@ -184,5 +184,44 @@ check('W5-accept-valid', !!validateFeedback({text: 'Calc off on Mega Sol', page:
   const yml = fs.readFileSync(new URL('../.github/workflows/practice-deploy.yml', import.meta.url), 'utf8');
   check('M21-practice-yml-sets-var-and-strips-d1', yml.includes('PRACTICE') && yml.includes('d1_databases'), 'practice-deploy.yml sets PRACTICE=1 and strips d1_databases');
 }
+
+// M24 (audit L-4): Turnstile siteverify receives remoteip (CF-Connecting-IP) in memory only; never stored in D1 or logged
+{
+  const bound24 = [], calls24 = [], logs24 = [];
+  const env24 = {
+    TURNSTILE_SECRET: 'test-secret',
+    DB: {prepare: sql => ({bind: (...args) => ({run: async () => { bound24.push({sql, args}); }})})},
+    ASSETS: {fetch: async () => new Response('Not Found', {status: 404})},
+  };
+  const origFetch = globalThis.fetch, origLog = console.log, origErr = console.error, origWarn = console.warn;
+  try {
+    globalThis.fetch = async (url, init) => {
+      calls24.push({url: String(url), body: String(init && init.body || '')});
+      return new Response(JSON.stringify({success: true, hostname: 'nastyplot.org', action: 'feedback'}), {status: 200});
+    };
+    const capture = (...a) => logs24.push(a.join(' '));
+    console.log = capture; console.error = capture; console.warn = capture;
+    const res = await worker.fetch(new Request('https://nastyplot.org/api/feedback', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'CF-Turnstile-Response': 'tok-24', 'CF-Connecting-IP': '2001:db8:85a3::8a2e:370:7334'},
+      body: JSON.stringify({text: 'Calc test message', page: 'calc', kind: 'bug'}),
+    }), env24);
+    const resNoIp = await worker.fetch(new Request('https://nastyplot.org/api/feedback', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'CF-Turnstile-Response': 'tok-24b'},
+      body: JSON.stringify({text: 'Calc test no ip', page: 'calc', kind: 'bug'}),
+    }), env24);
+    console.log = origLog; console.error = origErr; console.warn = origWarn;
+    const p1 = new URLSearchParams(calls24[0] ? calls24[0].body : '');
+    const p2 = new URLSearchParams(calls24[1] ? calls24[1].body : '');
+    check('M24-turnstile-remoteip-sent', res.status === 201 && p1.get('remoteip') === '2001:db8:85a3::8a2e:370:7334', `remoteip=${p1.get('remoteip')}`);
+    check('M24-turnstile-no-remoteip-when-missing', resNoIp.status === 201 && !p2.has('remoteip'), `has=${p2.has('remoteip')}`);
+    check('M24-no-ip-in-d1-or-logs',
+      bound24.length === 2 && !JSON.stringify(bound24).includes('2001:db8') && !logs24.join('\n').includes('2001:db8'),
+      `bound=${bound24.length} logs=${logs24.length}`);
+  } finally {
+    globalThis.fetch = origFetch; console.log = origLog; console.error = origErr; console.warn = origWarn;
+  }
+}
 console.log(failed ? `${failed} FAILED` : 'ALL PASSED');
 if (failed) process.exit(1);

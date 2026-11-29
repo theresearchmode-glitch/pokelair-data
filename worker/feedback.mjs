@@ -3,7 +3,7 @@
 // Accepts ONLY POST JSON {text <= 2000, page <= 40, kind <= 20} + Turnstile token in header `CF-Turnstile-Response` (or `X-Turnstile-Token`).
 // Stores ONLY (at, page, kind, text) in D1 — NEVER IP, user-agent, headers, cookies, or viewer IDs.
 // Only `export default` here: the helpers live in feedback-lib.mjs (Cloudflare accepts only entry points as named exports).
-import {PURGE_SQL, purgeCutoff, originAllowed, readCapped, scrubContact, verifyTurnstile, validateFeedback, validateCount, COUNT_MAX_BYTES, COUNT_SQL} from './feedback-lib.mjs';
+import {PURGE_SQL, purgeCutoff, originAllowed, readCapped, scrubContact, verifyTurnstile, rateKey, validateFeedback, validateCount, COUNT_MAX_BYTES, COUNT_SQL} from './feedback-lib.mjs';
 
 /* Kip job 34 #5: anything unexpected on an /api/ address (a body cut off mid-way, D1 or the rate limiter failing) answers a plain
    503 with no details, instead of an uncaught error. Pages and data files go straight to the assets. */
@@ -38,13 +38,13 @@ async function api(request, env, url) {
       if (v.error) return Response.json({error: v.error}, {status: 400});
       /* Workers rate limit (Nov 25: the free plan's one WAF rule is Cloudflare's leaked-credential check, so the limit lives here).
          The key is the sender's IP, held only by Cloudflare's limiter for its 60 s window; we never store or log it. No binding = no limit. */
+      const ip = request.headers.get('CF-Connecting-IP') || '';
       if (env.FEEDBACK_RL && typeof env.FEEDBACK_RL.limit === 'function') {
-        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-        const {success} = await env.FEEDBACK_RL.limit({key: 'fb:' + ip});
+        const {success} = await env.FEEDBACK_RL.limit({key: 'fb:' + (ip || 'unknown')});
         if (!success) return Response.json({error: 'Too many messages; try again in a minute'}, {status: 429});
       }
       const token = request.headers.get('CF-Turnstile-Response') || request.headers.get('X-Turnstile-Token') || '';
-      const human = await verifyTurnstile(token, env.TURNSTILE_SECRET, fetch, env);
+      const human = await verifyTurnstile(token, env.TURNSTILE_SECRET, fetch, env, ip);
       if (!human) return Response.json({error: 'Verification failed'}, {status: 403});
       const at = new Date().toISOString().slice(0, 10);
       await env.DB.prepare('INSERT INTO feedback (at, page, kind, text) VALUES (?, ?, ?, ?)')
@@ -62,9 +62,9 @@ async function api(request, env, url) {
       try { body = JSON.parse(raw.text); } catch (e) { return Response.json({error: 'Invalid JSON'}, {status: 400}); }
       const v = validateCount(body);
       if (v.error) return Response.json({error: v.error}, {status: 400});
-      /* Kip job 34 #4: counts get a Workers rate limit too (30 a minute per sender; the key is held only by Cloudflare's limiter) */
+      /* Kip job 34 #4 + M24: counts get a Workers rate limit too (30 a minute per sender; /64 for IPv6, full address for IPv4; held only in memory by Cloudflare's limiter) */
       if (env.COUNT_RL && typeof env.COUNT_RL.limit === 'function') {
-        const {success} = await env.COUNT_RL.limit({key: 'cnt:' + (request.headers.get('CF-Connecting-IP') || 'unknown')});
+        const {success} = await env.COUNT_RL.limit({key: 'cnt:' + rateKey(request.headers.get('CF-Connecting-IP'))});
         if (!success) return new Response(null, {status: 429});
       }
       const day = new Date().toISOString().slice(0, 10);
