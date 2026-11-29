@@ -64,7 +64,7 @@ export async function staticPages({dir, h, ph, ownHead, esc, pages, lastmod}) {
       const names = [...groups.keys()].sort((a, c) => fold(a).localeCompare(fold(c)));
       const letters = new Map(); for (const nm of names) { const L = /^[a-z]/.test(fold(nm)) ? fold(nm)[0].toUpperCase() : '#'; if (!letters.has(L)) letters.set(L, []); letters.get(L).push(nm); }
       const line = nm => { const g = groups.get(nm).sort((a, c) => (a.form ? 1 : 0) - (c.form ? 1 : 0) || a.form.localeCompare(c.form)), base = g.find(x => !x.form);
-        const forms = g.filter(x => x.form).map(x => `<a class="pd-form" href="/pokemon/${x.s}" aria-label="${V2.esc(V2.disp(x.n))}"><span>${V2.esc(x.form)}</span></a>`).join('');
+        const forms = g.filter(x => x.form).map(x => `<a class="pd-form" href="/pokemon/${x.s}" aria-label="${V2.esc(x.form)} — ${V2.esc(V2.disp(x.n))}"><span>${V2.esc(x.form)}</span></a>`).join('');
         return `<li>${base ? `<a class="pd-nm" href="/pokemon/${base.s}">${V2.esc(nm)}</a>` : `<span class="pd-nm">${V2.esc(nm)}</span>`}${forms}</li>`; };
       const jn = letters.size, jump = `<nav class="pd-jump" style="--jc2:${Math.ceil(jn / 2)};--jc4:${Math.ceil(jn / 4)}" aria-label="Jump to a letter">${[...letters.keys()].map(L => `<a href="#pd-${L === '#' ? 'num' : L.toLowerCase()}" class="u">${L}</a>`).join('')}</nav>`;
       const board = `<div class="pd-board">${[...letters].map(([L, ns]) => `<section class="pd-l" id="pd-${L === '#' ? 'num' : L.toLowerCase()}" aria-label="${L === '#' ? 'Other' : L}"><h2 class="pd-letter u">${L}</h2><ul class="pd-list">${ns.map(line).join('')}</ul></section>`).join('')}</div>`;

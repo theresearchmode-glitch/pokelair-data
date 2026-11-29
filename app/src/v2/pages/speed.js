@@ -45,9 +45,11 @@ V2.spLadder = D => { const E = V2.esc, rows = D.rows, {mx, ticks} = V2.spScale(r
   const solo = new Set(); { let run = []; for (const r of [...rows, null]) { if (!r || r.me) { if (run.length % 2) solo.add(run[run.length - 1]); run = []; } else run.push(r); } }
   const row = r => { const t = (r.p.t || [])[0], tie = V2.spTie(rows, r), d = V2.disp(r.p.n), k = d.startsWith('Mega ') ? {form: 'Mega', name: d.slice(5).replace(/ (\S)$/, '\u00a0$1')} : {form: '', name: d};
     const cs = r.me ? V2.spCutParts(D, V2.spSum(D, r)) : null;
-    const lab = `${r.v} ${E(V2.disp(r.p.n))}: Speed${r.me ? ', yours' : ''}${tie ? ', a tie' : ''}${cs ? E(`; ${cs.head}${cs.tip ? '; ' + cs.tip : ''}`) : ''}; open its info`;
-    const nm = r.me ? `<span class="nm"><small class="sp2-form">${k.form ? E(k.form) : ''}</small><b class="u">${E(k.name)}</b>${V2.kMine('Yours')}${tie ? V2.kTag('neutral', 'Tie') : ''}</span>` : `<span class="nm">${V2.spName(r)}${tie ? V2.kTag('neutral', 'Tie') : ''}</span>`;
-    const btn = `<button type="button" class="sp2-m${r.me ? ' me' : ''}" data-v2mon="${E(r.p.n)}" aria-label="${lab}"><b class="v u">${r.v}</b>${nm}${cs ? cs.html : ''}<span class="sp2-tr" aria-hidden="true"><span class="sp2-bar" style="--w:${pct(r.v)}%${V2.TYPES.includes(t) ? `;--c:var(--tyn-${t})` : ''}"><i></i>${V2.mon(r.p.n, {iw: r.me ? 104 : 48, bare: true})}</span></span></button>`;
+    const lab = r.me
+      ? `${r.v} ${E(V2.disp(r.p.n))}, Yours${tie ? ', Tie' : ''}${cs ? E(` ${cs.head}${cs.tip ? ' ' + cs.tip : ''}`) : ''}: Speed; open its info`
+      : `${r.v} ${E(V2.disp(r.p.n))}${tie ? ', Tie' : ''}: Speed; open its info`;
+    const nm = r.me ? `<span class="nm"><small class="sp2-form">${k.form ? E(k.form) : ''}</small> <b class="u">${E(k.name)}</b> ${V2.kMine('Yours')}${tie ? ' ' + V2.kTag('neutral', 'Tie') : ''}</span>` : `<span class="nm">${V2.spName(r)}${tie ? ' ' + V2.kTag('neutral', 'Tie') : ''}</span>`;
+    const btn = `<button type="button" class="sp2-m${r.me ? ' me' : ''}" data-v2mon="${E(r.p.n)}" aria-label="${lab}"><b class="v u">${r.v}</b> ${nm}${cs ? ' ' + cs.html : ''}<span class="sp2-tr" aria-hidden="true"><span class="sp2-bar" style="--w:${pct(r.v)}%${V2.TYPES.includes(t) ? `;--c:var(--tyn-${t})` : ''}"><i></i>${V2.mon(r.p.n, {iw: r.me ? 104 : 48, bare: true})}</span></span></button>`;
     return `<li class="${r.me ? 'sp2-cut' : 'sp2-fr'}${solo.has(r) ? ' solo' : ''}">${btn}</li>`; };
   const scale = `<div class="sp2-sc" aria-hidden="true"><span class="sp2-sc-l">Speed</span><span></span><span class="sp2-tr">${ticks.map(t => `<i style="--x:${pct(t)}%">${t}</i>`).join('')}</span></div>`;
   return `<div class="sp2-track${D.mine.length ? ' mine' : ''}" style="--tick:${pct(ticks[0] || mx)}%">${scale}<ol class="sp2-lad" aria-label="Turn order, ${spdUi.tr ? 'slowest' : 'fastest'} first${D.mine.length ? ': your six are the blue bands; everything above a band moves before it' : ''}">${rows.map(row).join('')}</ol>

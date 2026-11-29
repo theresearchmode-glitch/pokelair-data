@@ -17,7 +17,7 @@ V2.wkSide2 = (L, up, nA, nB, top) => { const E = V2.esc, a = up ? '▲' : '▼',
 // our rating moves (HOME-05/05b; Sim Q4b B, Nov 18): every Pokémon whose NastyPlot rating moved since last week (V2.homeWeek: up to 12), each a button to its page
 V2.wkRates2 = () => { const E = V2.esc, HW = V2.homeWeek(12); if (!HW.length) return '';
   return `<section class="wk2-rm"><h3 class="u">Our ratings moved too.</h3><ul>${HW.map(w => { const up = w.d > 0, n = Math.abs(w.d);
-    return `<li class="${up ? 'wk2-up' : 'wk2-dn'}"><button type="button" class="wk2-rc" data-v2mon="${E(w.n)}" aria-label="${E(V2.disp(w.n))} ${up ? 'up' : 'down'} ${n} ${n === 1 ? 'point' : 'points'} this week, rating ${w.r}">${V2.mon(w.n, {iw: 40, bare: true})}<span><b>${E(V2.disp(w.n))}</b><small>Rating ${w.r}</small></span><b class="u">${up ? '▲' : '▼'}${n}</b></button></li>`; }).join('')}</ul></section>`; };
+    return `<li class="${up ? 'wk2-up' : 'wk2-dn'}"><button type="button" class="wk2-rc" data-v2mon="${E(w.n)}" aria-label="${E(V2.disp(w.n))} Rating ${w.r} ${up ? '▲' : '▼'}${n} — ${up ? 'up' : 'down'} ${n} ${n === 1 ? 'point' : 'points'} this week, rating ${w.r}">${V2.mon(w.n, {iw: 40, bare: true})}<span><b>${E(V2.disp(w.n))}</b> <small>Rating ${w.r}</small></span> <b class="u">${up ? '▲' : '▼'}${n}</b></button></li>`; }).join('')}</ul></section>`; };
 // Q32 (Sim chose A, Nov 19): a shorter page on phones (under 700 wide). Winners This Week shows its first ticket and links to Events for
 // the rest; New Tech shows its top 2 rows and "Show all N" opens the rest in place (N = the rows the page holds, from the data). Both are
 // CSS-only cuts, so tablet and desktop keep every ticket and row and never see the link or the button. The toggle changes the list's

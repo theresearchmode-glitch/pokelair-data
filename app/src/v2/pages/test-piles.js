@@ -27,10 +27,10 @@ V2.drThru = (theirs, lv) => { const E = V2.esc, w = theirs.map((o, j) => ({d: V2
 // a top team's row (a button: tap to flip it open). The six stand on your answers; the two counts say it in numbers.
 V2.tpCard = (x, first) => { const E = V2.esc, P = V2.tpPile(x.e), pr = x.pr, on = V2.tpOn === x.ix, word = {p: "they're better prepared", c: 'about even', g: "you're better prepared"}[P];
   const lv = j => pr && pr.you[j] ? pr.you[j].level : (x.un.includes(j) ? 0 : 2);
-  return `<button type="button" class="tp-card dr-row ${P}${first ? ' first' : ''}${on ? ' on' : ''}" data-tpflip="${x.ix}" aria-expanded="${on}" aria-label="${E(V2.tpPlace(x.t.who))}, ${E(V2.tpEv(x.t.ev))}, ${word}.${pr ? ` You answer ${pr.yN} of their ${pr.n}; they answer ${pr.tN} of your six.` : ''} ${on ? 'Open below.' : 'Tap to see what to bring.'}">
-    <span class="dr-id" aria-hidden="true">${first ? '<span class="tp-start u">Start here</span>' : ''}<b class="u">${E(V2.tpPlace(x.t.who))}</b><small>${E(V2.tpEv(x.t.ev)).replace(/ · ([\d,]+ players)$/, '<span class="dr-pl"> · $1</span>')}</small></span>
-    <span class="dr-thru" aria-hidden="true">${V2.drThru(x.theirs, lv)}</span>
-    ${pr ? `<span class="dr-sc" aria-hidden="true"><span class="y"><b class="u">${pr.yN}<small>/${pr.n}</small></b><small>you answer</small></span><span class="t"><b class="u">${pr.tN}<small>/6</small></b><small>they answer</small></span></span>` : ''}</button>`; };
+  return `<button type="button" class="tp-card dr-row ${P}${first ? ' first' : ''}${on ? ' on' : ''}" data-tpflip="${x.ix}" aria-expanded="${on}">
+    <span class="dr-id">${first ? '<span class="tp-start u">Start here</span> ' : ''}<b class="u">${E(V2.tpPlace(x.t.who))}</b> <small>${E(V2.tpEv(x.t.ev)).replace(/ · ([\d,]+ players)$/, '<span class="dr-pl"> · $1</span>')}</small></span>
+    <span class="dr-thru">${V2.drThru(x.theirs, lv)}</span>
+    ${pr ? `<span class="dr-sc"><span class="y"><b class="u">${pr.yN}<small>/${pr.n}</small></b> <small>you answer</small></span> <span class="t"><b class="u">${pr.tN}<small>/6</small></b> <small>they answer</small></span></span>` : ''}<span class="vh"> — ${word}.${pr ? ` You answer ${pr.yN} of their ${pr.n}; they answer ${pr.tN} of your six.` : ''} ${on ? 'Open below.' : 'Tap to see what to bring.'}</span></button>`; };
 // the open team: both ways (your answers to their six, theirs to your six), the four to bring, the one pink move, the prep
 V2.tpOpen = (x, ms, top) => { const E = V2.esc, pr = x.pr, P = V2.tpPile(x.e), nm = i => V2.keepForm(E(ms[i].d)), /* Nov 23 (hL): a Mega's letter stays with its name ("Charizard Y") */ all = (k, n) => k === n ? `all ${n}` : `${k} of ${n}`;
   const verdict = {p: "They're better prepared", c: 'About even', g: "You're better prepared"}[P];
