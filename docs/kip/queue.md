@@ -909,3 +909,5 @@ Champions-MC) in <span class="np-nw"> so it never breaks at the hyphen. It runs 
    textContent) that a new <span> around a name would break (file:line).
 3. Any test under app/test that matches rendered innerHTML (not text) containing a hyphenated name.
 Write docs/rebuild/test-runs/kip-job181-keepnames-trace.md on alt/gemini-job181; status line as usual.
+
+- Correction (HH, 10:00 AM by now.sh): job 181 above was posted at about 9:59 AM, not "~10:35 AM" (my guess, wrong).
