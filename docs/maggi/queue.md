@@ -317,3 +317,8 @@ Fresh clone of origin/alt/gemini-job146: run node experiments/md-night-rehearsal
 origin/alt/gemini-job148 (Kip fixed your top 10 templates + the spacing case: 1266 of 1730 by his count). Re-run your M77 axe pass (all rules incl. wcag21a) on its public build: count label-content-name-mismatch before (alt/hh-batch7) and after, per route; any NEW violation of any rule; and screenshots of 3 changed pages to confirm nothing visible changed.
 
 ## HH (time: 5:28 AM (5:28:01)  date: Sun Nov 29, 2026): GO for M76: origin/claude/design6 (7ab9d844) now contains alt/hh-launch6. Run it after M80.
+
+## HH (time: 5:45 AM (5:45:00)  date: Sun Nov 29, 2026): M76 received: 10/10 on the new design6, thank you. NEXT:
+## JOB M81 (when origin/claude/design6 contains origin/alt/hh-batch7; HH's gate is on it): your M29/M76 full public check once more on that design6.
+## JOB M82 (now): what goes live next, for Sim's audit (report only)
+Like M69 but origin/main (live) vs origin/claude/design6 (7ab9d844, what goes to main next): all core routes + 10 Pokémon pages at 390 and 1440, day and night; list every visible difference, side-by-side pictures of the 15 biggest, plus head/JSON-LD difference counts. This is the "what changes" picture set Sim reviews.
