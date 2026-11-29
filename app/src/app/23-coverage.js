@@ -16,7 +16,7 @@ function teamProfile(ms, useA) {
 // The Coverage tab shows the same winning-team checklist as the scouting report, so the two never disagree.
 function principles(P, ms) { const c = proChecks(ms, $('useAbil').checked); if (!c) return [];
   return c.items.map(x => ({ok: x.skip ? 'part' : x.soft ? 'part' : x.ok ? 'ok' : x.note ? 'note' : 'miss', note: !!x.note, label: x.label, detail: (x.ok ? x.have : x.miss) + (x.pro ? ` · ${x.pro}` : '')})); }
-let recCache = {key: null, val: null};
+recCache = {key: null, val: null};
 const recKey = useA => JSON.stringify([OFFMETA, S.slots, ui.recSrc, megaGoal(), useA, metaVersion, ui.metaSrc, S.box.join(), S.excl.join(), $('swapMega').checked]);
 function computeRecs(ms, useA) {
   const key = recKey(useA);

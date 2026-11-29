@@ -105,18 +105,18 @@ if (process.argv.includes('--v2')) {
   ]) : null;
   const ROUTE_CHUNKS = {
     calc: ['src/v2/pages/calc.js', 'src/v2/pages/calc-plot.js'],
-    battle: ['src/app/46-battle-data.js', 'src/v2/pages/battle.js', 'src/v2/pages/battle-pbp.js', 'src/v2/pages/battle-target.js'],
+    battle: ['src/app/41-replay-data.js', 'src/app/46-battle-data.js', 'src/v2/pages/battle.js', 'src/v2/pages/battle-pbp.js', 'src/v2/pages/battle-target.js'],
     gauntlet: ['src/app/38-gauntlet-data.js', 'src/v2/pages/gauntlet.js', 'src/v2/pages/test-piles.js'],
     practice: ['src/app/63-practice-data.js', 'src/v2/pages/practice.js'],
     compare: ['src/app/62-compare-data.js', 'src/v2/pages/compare.js', 'src/v2/pages/compare-faceoff.js'],
     build: ['src/app/22-auto-build.js', 'src/v2/pages/build.js', 'src/v2/pages/build-sheet.js', 'src/v2/pages/build-plot.js'],
-    team: ['src/v2/pages/team-frame.js', 'src/v2/pages/matchups.js', 'src/v2/pages/sugs.js', 'src/v2/pages/record.js', 'src/v2/pages/share-slab.js', 'src/v2/pages/share-tape.js'],
-    box: ['src/v2/pages/box.js'],
+    team: ['src/app/23-coverage.js', 'src/app/44-share-images.js', 'src/app/59-matchup-data.js', 'src/v2/pages/team-frame.js', 'src/v2/pages/matchups.js', 'src/v2/pages/sugs.js', 'src/v2/pages/record.js', 'src/v2/pages/share-slab.js', 'src/v2/pages/share-tape.js'],
+    box: ['src/app/31-box-data.js', 'src/v2/pages/box.js'],
     events: ['src/v2/pages/events.js'],
     tournaments: ['src/v2/pages/winning.js'],
     archetypes: ['src/v2/pages/archetypes.js'],
     weekly: ['src/v2/pages/thisweek.js'],
-    track: ['src/v2/pages/track.js'],
+    track: ['src/app/64-track-data.js', 'src/v2/pages/track.js'],
     natures: ['src/v2/pages/natures.js'],
     speed: ['src/v2/pages/speed.js'],
     types: ['src/app/20-types-data.js', 'src/v2/pages/types.js'],
@@ -226,7 +226,8 @@ if (process.argv.includes('--v2')) {
       for (const n of defs(s)) if (!mainDefs.has(n)) (owner[n] = owner[n] || new Set()).add(rk);
       for (const n of fnDefs(routeRaw[rk])) if (!mainFnDefs.has(n)) (fnOwner[n] = fnOwner[n] || new Set()).add(rk);
     }
-    for (const [rk, s] of Object.entries(chunkSrc)) { const own = defs(s), ownFn = fnDefs(routeRaw[rk]), need = new Set();
+    for (const [rk, s] of Object.entries(chunkSrc)) { if ((ROUTE_CHUNKS[rk] || []).every(f => /^src\/data\//.test(f))) continue; /* pure data chunks carry prose strings, never call route helpers */
+      const own = defs(s), ownFn = fnDefs(routeRaw[rk]), need = new Set();
       const soft = n => s.includes('V2.' + n + '&&') || s.includes('V2.' + n + '?'); /* only checked for (V2.FB && …, V2.buildHits ? …): optional, not a reason to load another page's file first */
       for (const n of uses(s)) if (!mainDefs.has(n) && !own.has(n) && owner[n] && !soft(n)) for (const o of owner[n]) if (o !== rk) need.add(o);
       for (const [n, owners] of Object.entries(fnOwner)) if (!ownFn.has(n) && new RegExp(`(?<!\\.)\\b${n}\\s*\\(`).test(routeRaw[rk])) {

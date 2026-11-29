@@ -65,7 +65,7 @@ document.addEventListener('click', async e => { if (!e.target.closest('[data-wks
   V2.wkDraw(); });
 /* Nov 15: today's This Week share offers Light / Dark (openShareCard); the new sheet had lost that choice. V2.wkDraw draws in the picked style */
 V2.wkDraw = () => { const t = V2.wkTok = (V2.wkTok || 0) + 1; V2.wkQ = (V2.wkQ || Promise.resolve()).then(() => t === V2.wkTok ? V2.wkDraw0(t) : null).catch(() => {}); return V2.wkQ; };
-V2.wkDraw0 = async (tok) => { const sv0 = document.querySelector('[data-wksave]'); if (sv0) sv0.disabled = true;
+V2.wkDraw0 = async (tok) => { const sv0 = document.querySelector('[data-wksave]'); if (sv0) sv0.disabled = true; await new Promise(r => V2.needRoute('team', r));
   const was = CH.shareMode; CH.shareMode = V2.wkMode; let c = null; try { c = await buildWeeklyCard(); } catch (er) { c = null; } finally { CH.shareMode = was; }
   const box = document.querySelector('[data-wkimg]'), sv = document.querySelector('[data-wksave]'); let blob = null; if (c) try { blob = await new Promise(r => c.toBlob(r, 'image/png')); } catch (er) {}
   if (!box || tok !== V2.wkTok) return; if (V2._wkUrl) try { URL.revokeObjectURL(V2._wkUrl); } catch (e) {} const url = blob ? URL.createObjectURL(blob) : null; V2._wkUrl = url; /* code review C8: the previous image is released */ box.innerHTML = url ? `<img src="${url}" alt="This week in ${V2.esc(regName())} as a NastyPlot share card">` : '<p class="fine">Nothing to share yet.</p>';

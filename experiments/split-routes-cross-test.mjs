@@ -55,13 +55,46 @@ const CASES = [
      appear once top teams load." for good (its static HTML too) and Search lost its Team style results. Both fail on 80c0d935. */
   ['Team Styles (cold): the playbooks draw from real counts', '/archetypes', async q => { const n = await q.evaluate(() => document.querySelectorAll('#main [data-argo]').length); if (n < 6) throw new Error('playbooks drawn: ' + n); }],
   ['Search (cold): "trick" finds the Trick Room team style', '/', async q => { await q.click('[data-v2search]'); await q.waitForTimeout(400); await q.keyboard.type('trick'); await q.waitForTimeout(800); const t = await q.evaluate(() => document.body.innerText); if (!/Team style\s+Trick Room/.test(t)) throw new Error('no Team style result'); }],
+  ['Home (cold + static HTML): hero receipt shows Strength Score out of 100', '/', async q => {
+    const idx = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+    if (!/<p class="u f3-big"[^>]*>\d+<small>\/100<\/small><\/p>/.test(idx)) throw new Error('static index.html missing .f3-big Strength Score');
+    const r = await q.evaluate(() => ({big: document.querySelector('#main .f3-big')?.textContent || '', band: document.querySelector('#main .f3-band')?.textContent || '', dark: typeof TC === 'object' && TC ? TC.Dark : ''}));
+    if (!/^\d+\/100$/.test(r.big) || !r.band.includes('Strength Score')) throw new Error(`hydrated Home missing Strength Score (big=${JSON.stringify(r.big)}, band=${JSON.stringify(r.band)})`);
+    if (r.dark !== '#5E5068') throw new Error('TC.Dark not applied in core bundle: ' + r.dark); }],
+  ['Home -> My Team: loading routes/team.js keeps RES intact', '/', async q => {
+    const before = await q.evaluate(() => typeof RES === 'object' && RES ? RES.teams : null);
+    if (!(before > 0)) throw new Error('RES missing on Home: ' + before);
+    await q.click('a[data-h="#team"], a[href="/team"]'); await q.waitForTimeout(1500);
+    const after = await q.evaluate(() => typeof RES === 'object' && RES ? RES.teams : null);
+    if (after !== before) throw new Error(`RES wiped after opening /team (${before} -> ${after})`); }],
+  ['Home -> Track Record: bands from /data/track.json apply when routes/track.js loads later', '/', async () => {}, async q => {
+    await q.route(/\/data\/track\.json/, rt => rt.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(Object.assign({}, docs.track, {bands: [80, 70, 60]}))}));
+  }, async q => {
+    await q.evaluate(() => { location.hash = '#track'; });
+    await q.waitForFunction(() => (document.querySelector('#main')?.innerText || '').includes('Rated 90+'), null, {timeout: 8000});
+    const r = await q.evaluate(() => ({bands: typeof TR_BANDS !== 'undefined' ? TR_BANDS : null, txt: document.querySelector('#main')?.innerText || ''}));
+    if (!r.bands || r.bands.join('|') !== '90+|80\u201389|70\u201379|Under 70' || !r.txt.includes('Rated 80\u201389')) throw new Error('wrong Track Record bands: ' + JSON.stringify(r.bands)); }],
+  ['Info sheet (cold): ability tap does not pull in routes/team.js or wipe RES', '/pokemon/garchomp', async () => {}, async (q, st) => {
+    st.teamReqs = 0; q.on('request', req => { if (/\/routes\/team\b/.test(req.url())) st.teamReqs++; });
+  }, async (q, st) => {
+    const dep = await q.evaluate(() => (window.__NP_RDEPS && window.__NP_RDEPS['info-text']) || []);
+    if (dep.includes('team')) throw new Error('__NP_RDEPS["info-text"] falsely depends on team: ' + JSON.stringify(dep));
+    await q.click('[data-v2info="ab"]'); await q.waitForSelector('.np-sheet .is2 .is-lead', {timeout: 8000});
+    const resTeams = await q.evaluate(() => typeof RES === 'object' && RES ? RES.teams : null);
+    if (st.teamReqs > 0) throw new Error('routes/team.js fetched on info sheet tap: ' + st.teamReqs);
+    if (!(resTeams > 0)) throw new Error('RES wiped after info sheet tap: ' + resTeams); }],
+  ['This Week (cold): Share This Week lazy-loads share helpers and draws image', '/this-week', async q => {
+    const hasBtn = await q.evaluate(() => !!document.querySelector('[data-wkshare]'));
+    if (!hasBtn) return;
+    await q.click('[data-wkshare]'); await q.waitForSelector('[data-wkimg] img', {timeout: 8000}); }],
   ['7 pages by the menu, no reload', '/', async q => { for (const h of ['#build', '#meta', '#battle', '#team', '#gifts', '#events', '#calc']) { await q.evaluate(h => { location.hash = h; }, h); await q.waitForTimeout(1500); } }]];
 const b = await chromium.launch({args: ['--disable-dev-shm-usage']}); let fails = 0;
-for (const [name, pth, act] of CASES) {
-  const c = await b.newContext({viewport: {width: 1440, height: 900}}), q = await c.newPage(), errs = []; q.setDefaultTimeout(8000);
+for (const [name, pth, act, pre, post] of CASES) {
+  const c = await b.newContext({viewport: {width: 1440, height: 900}}), q = await c.newPage(), errs = [], st = {}; q.setDefaultTimeout(8000);
   q.on('pageerror', e => errs.push(e.message)); q.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text().split('\n')[0]); });
+  if (pre) await pre(q, st);
   await q.goto(base + pth, {waitUntil: 'networkidle'}); await q.waitForTimeout(2500);
-  let step = ''; try { await act(q); await q.waitForTimeout(1500); } catch (e) { step = String(e.message).split('\n')[0].slice(0, 90); }
+  let step = ''; try { await act(q); if (post) await post(q, st); await q.waitForTimeout(1500); } catch (e) { step = String(e.message).split('\n')[0].slice(0, 120); }
   const r = await q.evaluate(() => ({at: location.pathname + location.hash.slice(0, 16), broken: /didn.t load/.test(document.body.innerText)}));
   const ok = !errs.length && !r.broken && !step; if (!ok) fails++;
   console.log(`  ${ok ? 'pass' : 'FAIL'}  ${name} (cold on ${pth}) -> ${r.at}${step ? ' | step failed: ' + step : ''}${errs.length ? ' | ' + [...new Set(errs)].slice(0, 2).join(' || ').slice(0, 160) : ''}${r.broken ? ' | "This page didn\'t load"' : ''}`);

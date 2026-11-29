@@ -8,7 +8,7 @@
    under 70, a tier each); data without it keeps the old 80 / 60 / 40, so the labels always match the numbers (trSetCut, called by cleanTrack) */
 var TR_CUT = [80, 60, 40], TR_BANDS = [];
 function trSetCut(c) { TR_CUT = c; TR_BANDS = [`${RS(c[0])}+`, `${RS(c[1])}–${RS(c[0]) - 1}`, `${RS(c[2])}–${RS(c[1]) - 1}`, `Under ${RS(c[2])}`]; }
-trSetCut(TR_CUT);
+trSetCut(typeof META === 'object' && META && META.track && Array.isArray(META.track.bands) ? META.track.bands : TR_CUT);
 const TR_MIN = {verdict: 10, misses: 5, weeks: 3};
 // cleanTrack: moved to 05-data-clean.js (R4, Nov 11; shared with the rebuild)
 const trPct = x => pctFmt(100 * x);

@@ -74,7 +74,8 @@ function cleanCalendar(v) { try {
 function cleanTrack(v) { try {
   if (!v || typeof v !== 'object' || !Array.isArray(v.ev) || !/^\d{4}-\d{2}-\d{2}$/.test(String(v.since || ''))) return null;
   /* 3h (Nov 17): the groups' cut-offs, when the data names them (three falling numbers); otherwise the old 80 / 60 / 40 */
-  if (typeof trSetCut === 'function') { const b = v.bands; trSetCut(Array.isArray(b) && b.length === 3 && b.every(x => isFinite(+x)) && +b[0] > +b[1] && +b[1] > +b[2] ? b.map(Number) : [80, 60, 40]); }
+  const b = v.bands, bands = Array.isArray(b) && b.length === 3 && b.every(x => isFinite(+x)) && +b[0] > +b[1] && +b[1] > +b[2] ? b.map(Number) : [80, 60, 40];
+  if (typeof trSetCut === 'function') trSetCut(bands);
   const n4 = a => Array.isArray(a) && a.length === 4 && a.every(x => isFinite(+x) && +x >= 0) ? a.map(Number) : null;
   const ev = v.ev.slice(-2000).map(e => { if (!Array.isArray(e)) return null; const bs = n4(e[7]), ap = n4(e[8]), teams = +e[6];
     if (!bs || !ap || !(teams > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(e[1]))) return null;
@@ -85,4 +86,4 @@ function cleanTrack(v) { try {
   const fw = (Array.isArray(v.fw) ? v.fw : []).filter(x => Array.isArray(x) && isFinite(+x[1]) && +x[2] > 0).map(x => ({d: str(x[0], 10), acc: +x[1], games: +x[2]}));
   const mv = Array.isArray(v.mv) && /^\d{4}-\d{2}-\d{2}$/.test(String(v.mv[1])) && Array.isArray(v.mv[2]) ? {from: str(v.mv[0], 10), to: str(v.mv[1], 10),
     list: v.mv[2].filter(m => Array.isArray(m) && byName.has(m[0]) && isFinite(+m[2]) && +m[2] !== 0).slice(0, 12).map(m => ({n: m[0], r: +m[1] || 0, d: +m[2]}))} : null;
-  return {since: v.since, snaps: +v.snaps || 0, last: str(v.last, 10), top: +v.top || 8, updated: str(v.updated, 40), ev, mons, mb, fw, mv}; } catch (e) { return null; } }
+  return {since: v.since, snaps: +v.snaps || 0, last: str(v.last, 10), top: +v.top || 8, updated: str(v.updated, 40), bands, ev, mons, mb, fw, mv}; } catch (e) { return null; } }
