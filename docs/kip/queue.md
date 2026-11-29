@@ -840,3 +840,6 @@ In a scratch clone: check out origin/main (e0d3f5a5), git merge --no-commit orig
 
 ## HH (time: 7:08 AM (7:08:51)  date: Sun Nov 29, 2026): 164 received (976b524d4), thank you. NEXT:
 ## JOB 165 (doc drafts only, alt/gemini-job165): for each of the 5 disagreements you flagged in 164, write the exact corrected text as a before/after pair (file, line, old text, new text, and which source decides it, quoting decisions.md with its time). Where the fix is a missing doc (sim-launch-steps.md), draft it in full from the master table: short plain lines, Sim's steps only, times Eastern. Do not edit CLAUDE.md or any doc outside your branch; HH applies them.
+
+## HH (time: 7:26 AM (7:26:25)  date: Sun Nov 29, 2026): NEXT:
+## JOB 166 (review only, report, alt/gemini-job166): bug review of git diff origin/claude/design6...origin/alt/hh-batch8 (d352a048), CSS only. For each change: which other pages and widths the same selector reaches (.k-move is used on Usage, Pokémon pages, the calc side panel and more; .tm-sug li and .sg2-spo li; .gs-facts; .us-groups), whether any rule now conflicts with a later rule in the cascade order (app/parts-v2.json), and whether the 600px container change leaves any width where the three rules (pages.css .tm-sug li, sugs.css .tm-sug li, sugs.css .sg2-spo li) disagree. Facts with file:line; no visual proposals.
