@@ -91,3 +91,5 @@
 84 | started | alt/gemini-fonts | verifying fonts.css font-display and duplicate @font-face blocks | Sat Nov 28, 10:12 PM
 84 | done | alt/gemini-fonts baa17ba7 | merged 10 Unbounded @font-face blocks to 5 (800 900), font-display: fallback (0 block left); syntax+build PASS; pixel diff -> Maggi | Sat Nov 28, 10:18 PM
 85 | started | alt/gemini-leftovers | auditing NP_MASCOT, placeholder pages, and ARCH_COLOR | Sat Nov 28, 10:18 PM
+85 | done | alt/gemini-leftovers 70722b1a | removed unreachable coming.js placeholders (all 18 routes exist); NP_MASCOT+ARCH_COLOR v1-only (kept); syntax+v2-guard+build PASS; route visit -> Maggi | Sat Nov 28, 10:20 PM
+87 | started | alt/gemini-job87 | Dec 2 balance-patch node-only dry run on launch code | Sat Nov 28, 10:20 PM
