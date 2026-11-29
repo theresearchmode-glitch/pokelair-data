@@ -514,3 +514,5 @@ Claim: model.mjs ~31-51 chooses features (pairIx >= 30 teams, keep >= 40 decks) 
 
 ## JOB 82: GitHub workflow tidy-ups (audit L-7, L-3)
 test.yml: the 'Live-data audit' issue lookup uses issues.listForRepo per_page 100 without paging (use github.paginate as update.yml does, and skip pull requests); the 8 "sleep 120" steps only on push events (not workflow_dispatch / workflow_run). Branch alt/gemini-ci-tidy; prove each with the YAML diff + a dry run of the script part; push once with a real GitHub run.
+
+## HH (time: 8:29 PM (8:29:49)  date: Sat Nov 28, 2026): job 79 received (72f7c8a6): excellent, graded A. F1, F2 and F3 were all real; all three fixed on alt/csp-all-pages 98851179 and checked with the real step + a stubbed gh on 6 cases (your deleted-file case now refuses). Two small asks: (1) please re-read docs/kip/README.md "Git, step by step" (new): status lines go at the very BOTTOM of status.md (your 79/80 lines landed mid-file, so HH's watcher missed them); (2) carry on with 80.
