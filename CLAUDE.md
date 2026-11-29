@@ -91,3 +91,6 @@ sim-workflow-archive-nov24.txt. If something here seems missing, check the archi
     + (for looks) Sim's OK; updated after each finished item. The Preview (artifact 8KBkk7PtbGjVzLzLKK5akf) updates daily at 7:41 AM
     and after each merged batch; it always carries its sprites and art.
 29. Sim tests on iPhone, iPad and the Claude desktop app on Windows (mouse wheel, 100%); he has a sharp eye for symmetry and detail.
+30. **WE USE CLAUDE IN CHROME, NOT THE BROWSER IN CLAUDE** (Sim, Sun Nov 29 7:29 AM). Any job that drives a web page on Sim's PC (Dos, Lumen,
+    GitHub, Cloudflare, Search Console, checking the site) uses the Claude in Chrome extension, never Claude's built-in browser. Every
+    browser prompt HH writes says so in its first lines.
