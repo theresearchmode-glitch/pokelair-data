@@ -171,8 +171,8 @@
 /* Nov 23 (hJ, HH's design authority): on phones the three stamp chips share one row. With "Show" beside them they need 434px even at 17px,
    so "items · 4" fell alone onto a second row under 480. As the Ratings tier bar on phones: "Show" is spoken, not shown (the group is
    "Which stamps"), and the three chips grow to fill the row edge to edge at 15px with 8px sides (331px at 375). Under 360 the three can't share a row at 15px (13 would fit, but Unbounded stays 15+), so 320-359 keeps today's sentence */
-@media (min-width:360px) and (max-width:479.98px){.gr2-stamps .k-sent{font-size:var(--t15)}.gr2-stamps .k-sent > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (min-width:360px) and (max-width:489.98px){.gr2-stamps .k-sent{font-size:var(--t15)}.gr2-stamps .k-sent > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .gr2-stamps .k-w{flex:1 1 auto;padding:0 var(--s2)}}
 /* S13 (Sky's test): at 700-720 the four parts of 'Show all · 8  Pokémon · 4  items · 4' wrapped 3 + 1 in the 527px step; a size smaller there */
 @media (min-width:550px) and (max-width:559.98px),(min-width:730px) and (max-width:759.98px){.gr2-stamps .k-sent{font-size:var(--t20);column-gap:var(--s2)}}
-@media (min-width:480px) and (max-width:549.98px),(min-width:700px) and (max-width:729.98px){.gr2-stamps .k-sent{font-size:var(--t17);column-gap:var(--s2)}} /* Sky R4: 480-540 and exactly 700 still wrapped 3 + 1 */
+@media (min-width:490px) and (max-width:549.98px),(min-width:700px) and (max-width:729.98px){.gr2-stamps .k-sent{font-size:var(--t17);column-gap:var(--s2)}} /* Sky R4: 480-540 and exactly 700 still wrapped 3 + 1; Sky S14: at exactly 480 still 3 + 1, so the phone form (no 'Show', chips fill the row) runs to 489 */
