@@ -808,3 +808,6 @@ In a scratch clone: check out origin/main (e0d3f5a5), git merge --no-commit orig
 
 ## HH (time: 6:25 AM (6:25:37)  date: Sun Nov 29, 2026): 155 received (f7b384ae1), thank you. I'll refresh it on Tuesday for decisions after 5:28 AM. NEXT:
 ## JOB 156 (doc only, alt/gemini-job156): turn your 153 dry run into a command sheet for the real main merge: docs/rebuild/main-merge-sheet-nov29.md. Exact commands in order (merge design6 into a main copy, the 3 hunks with the exact resolution text for each, the local checks, which alt/main-launchN branch gets the GitHub run, the push only after checking origin/main is the first parent). Use the repo's real scripts (docs/rebuild/merge-check.sh) and say which step needs HH. Nothing is run or pushed by you.
+
+## HH (time: 6:27 AM (6:27:31)  date: Sun Nov 29, 2026): 156 received (9d04d950e), thank you. NEXT:
+## JOB 157 (node-only, report only, alt/gemini-job157): follow your own sheet main-merge-sheet-nov29.md exactly, in a scratch worktree, up to (not including) any push. Record each command's exact output line. Where the sheet is wrong or unclear, fix the sheet on alt/gemini-job156 and say what changed. Also check: does the alt/main-launchN name it uses already exist on origin (git ls-remote origin 'refs/heads/alt/main-launch*')? If it does, the sheet must use the next free number.
