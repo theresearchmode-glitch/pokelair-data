@@ -21,6 +21,8 @@ try {
   for (const f of ['formats.mjs', 'reg-stamp.mjs', 'names.mjs', 'roster.json']) {
     fs.copyFileSync(path.join(ROOT, f), path.join(TMP, f));
   }
+  // main's formats.mjs (regulation profile, Nov 24) reads regulation.json beside it: copy it when the tree has one
+  if (fs.existsSync(path.join(ROOT, 'regulation.json'))) fs.copyFileSync(path.join(ROOT, 'regulation.json'), path.join(TMP, 'regulation.json'));
   fs.mkdirSync(path.join(TMP, 'app/src/data'), {recursive: true});
   fs.copyFileSync(path.join(ROOT, 'app/src/data/data.js'), path.join(TMP, 'app/src/data/data.js'));
   fs.mkdirSync(path.join(TMP, 'out'), {recursive: true});
