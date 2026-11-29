@@ -1,8 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 10:34 AM (10:34:37)  date: Sun Nov 29, 2026
+Updated: time: 11:24 AM (11:24:29)  date: Sun Nov 29, 2026
 DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
-NOW: waiting on batch 9 GitHub run 46278880265 (b2a75247) (runwait pid in .main-running). Sky's test: all sheets/share views 0; main pages day+night clean except detector false positives (herd silhouettes, row flow, hidden h3); Track 'top-8' fixed. Maggi M91 suites running; Kip 183 merge sheet done (design6->main 2 files/3 hunks; batch 9 on top 0).
-NEXT: batch 9 green -> gate into design6; design6 -> main (alt/main-launch4, merge-check); republish NastyPlot from main; Preview update; Game Plan tick; Sky S13 WebKit/dpr2 results.
+NOW: batch 9 GitHub run failed 3 page-length checks at 390 (My Team +8px, Home +0.15 screen): two phone rules narrowed to <380 (heights now equal design6's, checked). Local v2-q59 + v2-minors groups/main2 running (pid in .main-running), then push batch 9 (with chip padding + launch-doc fixes) for a new GitHub run. Sim's target: ready for audit by 4 PM, quality first.
+NEXT: batch 9 green -> gate into design6; Sky's full S13 + Maggi M91 results, fix anything; design6 -> main (Kip 183 sheet); republish NastyPlot; Preview; Game Plan; send Sim Kip 188's click-list.
 NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip's morning summary (123/135), audit guide (138), audit status (137); tell Sim 'ready for your audit'.
 NEXT: after launch: keepNames on the prerendered public first screen (Kip 181: static pages skip it; first paint only, left for after launch to keep SEO tests untouched); Usage Natures box gap 1100-1270 (designed layout, detector flags it); Kip 136 speed split (M72 clean); Kip 89/90 CI split (S3 clean); words guard in merge-check (Kip 144); Label-in-Name fixes (M78 list, Kip 148 branch); design6 takes main's 46 newer files (Kip 121).
 NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, afternoon md-night-rehearsal (expect 15/16), 9 PM THE NIGHT ORDER.
