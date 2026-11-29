@@ -111,10 +111,10 @@ try {
     `globalThis.Date = FakeDate;\n`
   );
 
-  // 5. Write default 1-mon test --add file if caller didn't supply one
+  // 5. Write default 1-mon test --add file if caller didn't supply one (real Showdown species not in M-C so SPECIES_WT has its weight)
   if (!USER_ADD) {
     fs.writeFileSync(ADD_FILE, JSON.stringify([
-      {n: 'Testmon', b: 'Testmon', sprite: 485, t: ['Fire', 'Steel'], st: [91, 90, 106, 130, 106, 77], a: ['Flash Fire'], learnFrom: 'Heatran'},
+      {n: 'Cresselia', b: 'Cresselia', sprite: 488, t: ['Psychic'], st: [120, 70, 110, 75, 120, 85], a: ['Levitate'], learnFrom: 'Heatran'},
     ], null, 2) + '\n');
   }
 
