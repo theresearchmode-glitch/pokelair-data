@@ -79,3 +79,5 @@ the next tip of origin/alt/hh-homescreen after 7c6bd420 has them): R1 title fitt
 When that new tip appears: re-run your test on it, WebKit day+night 320-2560 first (R1, R2 are WebKit-only), then Chromium
 day+night, dpr 2 and heights, all 33 views. Report R1-R5 fixed or not, and anything new, same format as S13.
 Report: docs/rebuild/test-runs/sky-s14-recheck.md on alt/sky-s14; status line as usual.
+
+- S14 note (HH; time: 11:54 AM (11:54:34)  date: Sun Nov 29, 2026): the tip is now 7720f8df (adds the real R3 fix: Team Sheet move tiles at 380-419). Keep your bb55a095 results for the other views; re-run team-sheet-dossier (and any view not done yet) on 7720f8df.
