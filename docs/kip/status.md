@@ -325,3 +325,4 @@ idle | idle | - - | waiting on queue.md after job 175 | Sun Nov 29,  9:01 AM
 - | idle | - - | waiting on queue.md after job 187 | Sun Nov 29, 11:10 AM
 188 | started | alt/gemini-job188 - | Sim's audit click list for batches 8 & 9 on origin/alt/hh-homescreen b2a752478 | Sun Nov 29, 11:12 AM
 188 | done | alt/gemini-job188 7831eb373 | docs/rebuild/test-runs/kip-job188-audit-clicklist.md: 16-item click list for Sim (Claude split screen ~700-860px & iPhone) covering all visible batch 8 & batch 9 changes on b2a752478, most visible first, plain words, public-only note for /install | Sun Nov 29, 11:12 AM
+189 | started | alt/gemini-job189 - | batch 9 height-rule trace at 390/760px + exact limits/measurement for HQ Tools, Sim Nov 18 (C), MT390-1, v2-q59 | Sun Nov 29, 11:17 AM
