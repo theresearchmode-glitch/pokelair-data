@@ -35,6 +35,7 @@ jobs:
         group: [A-team, B-build, C-battle, D-meta-shell]
     steps:
       - name: Wait for the rest of a multi-commit change
+        if: github.event_name == 'push'
         run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -64,6 +65,7 @@ jobs:
     continue-on-error: true
     steps:
       - name: Wait for the rest of a multi-commit change
+        if: github.event_name == 'push'
         run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -92,6 +94,7 @@ jobs:
     timeout-minutes: 55   # every view added Nov 17: measured 1,693 s here
     steps:
       - name: Wait for the rest of a multi-commit change
+        if: github.event_name == 'push'
         run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
@@ -118,6 +121,7 @@ jobs:
     timeout-minutes: 35
     steps:
       - name: Wait for the rest of a multi-commit change
+        if: github.event_name == 'push'
         run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
@@ -236,6 +240,7 @@ jobs:
     timeout-minutes: 120  # Nov 20: run 44804692099 ran past 53 minutes at step 48 of 84 (the day added many tests); Nov 19: run 44667948297 was cut off at 35 minutes after every test up to v2-split passed (more Q tests keep coming)
     steps:
       - name: Wait for the rest of a multi-commit change
+        if: github.event_name == 'push'
         run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
@@ -351,6 +356,7 @@ jobs:
     timeout-minutes: 120  # Nov 20: run 44804692099 ran past 53 minutes at step 48 of 84 (the day added many tests); Nov 19: run 44667948297 was cut off at 35 minutes after every test up to v2-split passed (more Q tests keep coming)
     steps:
       - name: Wait for the rest of a multi-commit change
+        if: github.event_name == 'push'
         run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
@@ -529,6 +535,7 @@ jobs:
         part: [main1, main2, groups]
     steps:
       - name: Wait for the rest of a multi-commit change
+        if: github.event_name == 'push'
         run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
@@ -551,6 +558,7 @@ jobs:
     timeout-minutes: 35
     steps:
       - name: Wait for the rest of a multi-commit change
+        if: github.event_name == 'push'
         run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -617,7 +625,7 @@ jobs:
             const fs = require('fs'), title = 'Live-data audit';
             let report = ''; try { report = fs.readFileSync(process.env.REPORT, 'utf8'); } catch (e) {}
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const open = (await github.rest.issues.listForRepo({...context.repo, state: 'open', per_page: 100})).data.find(i => i.title === title && !i.pull_request);
+            const open = (await github.paginate(github.rest.issues.listForRepo, {...context.repo, state: 'open', per_page: 100})).find(i => !i.pull_request && i.title === title);
             if (process.env.BAD === '1') {
               const body = `Today's data shows rule or logic gaps the frozen-data tests can't see. The live site is NOT held back by this.\n\nRun: ${run}\n\n${report}`;
               if (open) await github.rest.issues.update({...context.repo, issue_number: open.number, body});
@@ -634,6 +642,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Wait for the rest of a multi-commit change
+        if: github.event_name == 'push'
         run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
