@@ -1014,3 +1014,10 @@ then also merge origin/alt/hh-homescreen (7720f8df or newer). Push the result ON
 (never main, never design6). Report: the resolved hunks verbatim, git diff --stat origin/main...alt/gemini-mainprep194, proof
 that out/ and data files are main's (git diff origin/main alt/gemini-mainprep194 -- out/ | wc -l = 0), and that no conflict
 markers remain (grep). Report: docs/rebuild/test-runs/kip-job194-mainprep.md on that branch; status line as usual.
+
+## Job 195 (HH; posted time: 12:05 PM (12:05:43)  date: Sun Nov 29, 2026) — writing, no design, report only
+Update your 188 click-list for the final main candidate origin/alt/main-launch5 (45a47fdc): add what changed after b2a75247
+(page-length fix at 390: Home top 10 one column only under 380, My Team band line only under 380; Sky R1-R5: sheet titles in
+Safari, This Week 'Most used' names, Team Sheet move tiles 380-419, Gifts Show row, Build mini pictures; Kip 182/185 fixes),
+drop anything no longer true, keep max 25 lines, most visible first, each with page + width + what to see. Mark '(public site
+only)' for /install. Report: docs/rebuild/test-runs/kip-job195-clicklist-final.md on alt/gemini-job195; status line as usual.
