@@ -151,5 +151,38 @@ check('W5-accept-valid', !!validateFeedback({text: 'Calc off on Mega Sol', page:
   check('M18-shell-tracks-fb-from', sh.includes('V2.fbPageTag') && sh.includes('V2.FB.from'), 'shell.js tracks normalised V2.FB.from before feedback.js lazy-loads');
   check('M18-feedback-preserves-from', fb.includes('V2.FB && V2.FB.from'), 'feedback.js preserves V2.FB.from set by shell.js');
 }
+// M21 (Nov 28, audit M-7): practice deploy sets PRACTICE=1 so /api/feedback and /api/count answer 200 {"practice":true} without touching D1
+{
+  let dbTouched = 0;
+  const pEnv = {
+    PRACTICE: '1', REQUIRE_ORIGIN: '1',
+    DB: {prepare: () => { dbTouched++; throw new Error('practice must never touch D1'); }},
+    ASSETS: {fetch: async () => new Response('ok')},
+  };
+  const fbRes = await worker.fetch(new Request('https://nastyplot-practice.example.workers.dev/api/feedback', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Origin: 'https://nastyplot-practice.example.workers.dev'},
+    body: JSON.stringify({text: 'Practice click', page: 'home', kind: 'idea'}),
+  }), pEnv);
+  const fbJson = await fbRes.json().catch(() => null);
+  check('M21-practice-feedback-200-no-d1', fbRes.status === 200 && fbJson && fbJson.practice === true && dbTouched === 0, `status=${fbRes.status} body=${JSON.stringify(fbJson)} db=${dbTouched}`);
+
+  const cntRes = await worker.fetch(new Request('https://nastyplot-practice.example.workers.dev/api/count', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Origin: 'https://nastyplot-practice.example.workers.dev'},
+    body: JSON.stringify({k: 'teamcheck'}),
+  }), pEnv);
+  const cntJson = await cntRes.json().catch(() => null);
+  check('M21-practice-count-200-no-d1', cntRes.status === 200 && cntJson && cntJson.practice === true && dbTouched === 0, `status=${cntRes.status} body=${JSON.stringify(cntJson)} db=${dbTouched}`);
+
+  const getRes = await worker.fetch(new Request('https://nastyplot-practice.example.workers.dev/api/feedback', {method: 'GET'}), pEnv);
+  check('M21-practice-get-still-405', getRes.status === 405 && dbTouched === 0, `status=${getRes.status}`);
+
+  await worker.scheduled({scheduledTime: Date.now()}, pEnv).catch(() => { dbTouched++; });
+  check('M21-practice-scheduled-no-d1', dbTouched === 0, `db=${dbTouched}`);
+
+  const yml = fs.readFileSync(new URL('../.github/workflows/practice-deploy.yml', import.meta.url), 'utf8');
+  check('M21-practice-yml-sets-var-and-strips-d1', yml.includes('PRACTICE') && yml.includes('d1_databases'), 'practice-deploy.yml sets PRACTICE=1 and strips d1_databases');
+}
 console.log(failed ? `${failed} FAILED` : 'ALL PASSED');
 if (failed) process.exit(1);
