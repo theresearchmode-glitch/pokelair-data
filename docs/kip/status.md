@@ -97,3 +97,5 @@
 88 | started | alt/gemini-job88 | Rule 21 independent walk-forward check for L-5 (-1 pairings) | Sat Nov 28, 10:25 PM
 88 | done | alt/gemini-job88 55804719 | L-5 Rule 21 check: exact no-op on model.json & 5/5 walk-forward weeks (23,614 games, max|Δp|=0.00e+0); 80b 5-team shift was Nov 24 vs fresh model.mjs, not L-5; SAFE TO MERGE | Sat Nov 28, 10:51 PM
 89 | started | alt/gemini-ci-split | splitting v2-checks and v2-checks-2 in test.yml from origin/alt/hh-followup | Sat Nov 28, 10:53 PM
+89 | done | alt/gemini-ci-split b4a26bf9 | split v2-checks->a/b (22+18) and v2-checks-2->2a/2b (40+19), multiset 99/99 identical, YAML valid; pushed WITHOUT [skip ci] so GitHub proves it | Sat Nov 28, 10:56 PM
+90 | started | alt/gemini-ci-cache | adding pinned actions/cache for ~/.npm and ~/.cache/ms-playwright in test.yml | Sat Nov 28, 10:56 PM
