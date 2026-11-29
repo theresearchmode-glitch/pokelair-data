@@ -266,3 +266,9 @@ Sky found paste bugs (accents, (F)/(M), forms, spaces inside names). Collect 20 
 ## HH (time: 2:27 AM (2:27:15)  date: Sun Nov 29, 2026): GREEN LIGHT for M65: Kip 126/127 are merged into origin/alt/hh-launch6 (fb844d80). Also: main now has the launch merge (e0d3f5a5).
 ## JOB M65: Google's view of the Pokémon pages (report only)
 Public build of origin/alt/hh-launch6 (fb844d80): for 30 Pokémon pages (10 top-rated, 10 mid, 10 unrated/low): the description in <head> (read it as Google would, length, does it say something specific), the JSON-LD blocks (parse; WebPage dateModified and primaryImageOfPage present, image URL loads 200 on the build), the canonical. Plus Home's Organization block. Table + anything odd.
+
+## HH (time: 3:37 AM (3:37:15)  date: Sun Nov 29, 2026): M65 and M66 received (HH reads them next). NEXT:
+## JOB M67: main as it is now, in the browser (report only)
+main is e0d3f5a5 (the launch merge) and the live branch moved to it. Public build of origin/main with its real data: Home, Pokémon page (garchomp, kingambit, flapple), Score My Team, My Team, Meta, Gifts, Track Record, How We Calculate at 390 and 1440, day and night: 0 page errors, no 'undefined'/'NaN'/'Invalid Date', every number present. Screenshots of Home and Gifts at both sizes.
+## JOB M68: Sky's paste fixes, independent check (report only)
+When origin/alt/sky-roundtrip has Sky's S4 fix: repeat your M66 pastes on a public build of that branch and report what changed (fixed / still broken / newly broken).
