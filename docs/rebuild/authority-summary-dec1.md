@@ -3,6 +3,7 @@
 - **Drafted:** Sun Nov 29, 2026, 6:23 AM EST (Kip, Job 155)
 - **Source:** `origin/alt/t3-pending:docs/rebuild/decisions.md` (`16178ee6d`), every entry from **Sat Nov 28, 8:11 PM** (line 3103, when Sim gave HH full authority until launch) through **Sun Nov 29, 5:28 AM** (line 3162).
 - **Note on picture files:** No specific picture filenames are named in `decisions.md` for this window; entries record only whether pictures were sent to Sim (noted below).
+- **Schedule note:** The scheduled authority-summary task fires at **Tue Dec 1, 8:30 AM ET** (it was moved after the `8:37 PM` log line below that says 3 PM).
 
 ---
 
@@ -10,13 +11,12 @@
 
 - **9:01 PM:** DESIGN (HH full authority; Sim's OK to fix decoration behind text): (1) Home `'New here?'` box on a solid band-ink plate with a slanted right edge (herd no longer shows through its words; layout identical at 7 widths); (2) My Team band stripes flipped from light 7% to dark 8% (white text `4.24 -> 5.44:1`); (3) `'(sample)'` sky blue -> white (`2.06 -> 4.73+`); (4) `'Blue words are buttons. Jump to:'` grey -> white on the band (`2.78 -> 4.73+`). Added `experiments/text-on-decor-test.mjs`. Picture file: not named (`"Pictures sent to Sim"`).
 - **9:28 PM:** DESIGN (HH authority): Ratings `#1` rank badge changed from `--k-nasty` to `--k-go` (white 15px text `4.14 -> 4.74:1`, the only white-on-pink AA fail in Maggi M30), checked in `text-on-decor-test`, on `alt/hh-batch6`. Picture file: not named (`"Picture sent"`).
-- **9:31 PM:** Sim (`9:30 PM`) gave full permission to change colours anywhere on the site where needed (`"just do it"`), with HH still logging each change and sending before/after pictures.
 - **9:32 PM:** COLOUR (Sim's site-wide colour OK, `9:30 PM`, from Maggi M31 night sweep): My Team white set card word buttons switched to `--pty-card-link` (`2.05 -> 5.86:1` at night); `--f3-Fighting` `#D0582A -> #D65F30` (`4.38 -> 4.75`); on `alt/hh-batch6` (`aacd1af9`), checked in `text-on-decor-test`. Picture file: not named (`"pictures sent"`).
 - **9:51 PM:** DESIGN (Sim asked: both types, keep it gorgeous): Home receipt shows both types — two chips per row (stacked on desktop, own line on phone), bar split in both type colours with a 4px shade seam + two-colour glow, number in the second type's ink, legend lists all types; on `alt/hh-batch6` (`51eec676`). Picture file: not named (`"Pictures sent"`).
 - **9:54 PM:** DESIGN (Sim: make the two type colours look better together, be creative): tried 5 versions on the real page and chose the thinning-stripe hand-off (numbers always on solid second-type colour); on `alt/hh-batch6` (`76275c03`). Picture file: not named (`"Pictures sent"`).
 - **10:00 PM:** DESIGN (Sim: `"why does 92 look longer than 94"`): Home receipt bars and ruler put on one track, ruler `60-100` (`1 point >= 3px` at every desktop width), marks at true points, `'Rating'` word only `>= 1600`; `receipt-scale-test` wired into CI; on `alt/hh-batch6` (`c6a1cb6b`). Picture file: not named (`"Picture sent"`).
-- **10:12 PM:** COLOUR (Sim's site-wide colour OK, from Maggi M36 axe sweep): Reg M-D stamp words given own token `--f3-stamp-ink` (`#EB4058` day `4.74:1`, `#F0708A` night `5.48:1`); My Box band word uses `--band-top-text` `#0068AD` (`5.16:1`); plus Maggi's `box.js` `dl` fix + test on `alt/hh-followup`. Picture file: not named.
-- **12:17 AM:** Legend lone-chip fix added on `alt/hh-launch6` (`eec4cee5`). Picture file: not named.
+- **10:12 PM:** COLOUR (Sim's site-wide colour OK, from Maggi M36 axe sweep): Reg M-D stamp words given own token `--f3-stamp-ink` (`#EB4058` day `4.74:1`, `#F0708A` night `5.48:1`); My Box band word uses `--band-top-text` `#0068AD` (`5.16:1`); plus Maggi's `box.js` `dl` fix + test on `alt/hh-followup`. No pictures recorded.
+- **12:17 AM:** Legend lone-chip fix added on `alt/hh-launch6` (`eec4cee5`). No pictures recorded.
 - **1:01 AM:** Design (HH authority): footer link gap `16px` at `700-799` and receipt score `28px + 12px` padding under `360`, fixing Maggi M57's two overflows; on `alt/hh-launch6`. Picture file: not named (`"pictures sent to Sim"`).
 - **1:34 AM:** Design (HH authority): phone Home news lead `20px` for long headlines; phone Home cap `7.95 -> 8.05` screens (main's real data `8.04` failed CI; `8.00` after); folded into main merge `e0d3f5a5` and `alt/hh-launch6`. Picture file: not named (`"Pictures to Sim"`).
 - **1:55 AM:** Colour (HH, Sim's colour permission): Pokémon page verdict moves line in night mode `60%` type + `40%` ink (all 18 types `5.3:1+`, was `2.3-4.4`); on `alt/hh-launch6`. Picture file: not named (`"pictures to Sim"`).
@@ -33,17 +33,18 @@
 - **8:49 PM:** Batch 3 `alt/hh-batch3` (`991abced`) assembled and gate-chained after batch 2: Maggi M19 (`pk` out of `official.json`), M21 (practice deploy `wrangler.toml`), M22 (search ranking + aliases).
 - **8:50 PM:** Sim: independent audit runs only after everything is done. HH schedule set: all launch work merged + on `main` + NastyPlot republished by Sun Nov 29 ~10 PM Eastern (estimate); Sim audits Mon Nov 30; only audit fixes after that; launch Tue Dec 1 10 AM.
 - **8:53 PM:** Sim approved the schedule plan; before launch, visual work limited to spots where decoration sits behind text (with before/after pictures).
-- **9:04 PM:** Reviewed `alt/helper-a11y` (`7e1a78dd`, 7 real fixes with red->green AUD checks; Home H1 kept per Sim Nov 26). Caught and fixed forward a mistake where `43f6d663` on `alt/hh-text-bg` carried frozen `out/` (`07d144e5`). Assembled Batch 4 `alt/hh-batch4` (`38e20463` = `helper-a11y` + `hh-text-bg` + Maggi M23), gate-chained after batch 3.
+- **9:04 PM:** Reviewed `alt/helper-a11y` (`7e1a78dd`, 7 real fixes with red->green AUD checks; Home H1 kept per Sim Nov 26). Caught and fixed forward an HH mistake where `43f6d663` on `alt/hh-text-bg` carried frozen `out/` (`07d144e5`). Assembled Batch 4 `alt/hh-batch4` (`38e20463` = `helper-a11y` + `hh-text-bg` + Maggi M23), gate-chained after batch 3.
 - **9:07 PM:** Dos cancelled 8 duplicate GitHub runs; new rule set: every feeder branch gets `[skip ci]` on its last commit so GitHub runs once per merge batch.
 - **9:13 PM:** Decided (Rule 21) after Kip 80b: model fixes `H-3 + M-10 + 81 + 82` go live; Kip job 80c queued to split `L-5` out.
 - **9:16 PM:** Maggi M28 go-live review (0 critical/high); fixed her medium (promote guard queries GitHub for push/manual runs by event) on `alt/csp-all-pages` (`cd58fb6b`); rebuilt batch 4 on batch 1 as `alt/hh-batch4b` (`a3e115cf`); gate order set to `batch 2 -> 3 -> 1 -> 4b`.
 - **9:23 PM:** Sim: Kip and Maggi must do heavy lifting, HH stays on top of it, and for Dos just give prompts (no asking). Queued Kip 80c-first + 86–88 and Maggi M32–M34; watcher alarm tightened to 25 min without a status line.
 - **9:23 PM:** Helper M-D readiness found a launch/Dec 2 blocker (`fields-audit` fails after Dec 2 patch because Showdown PR `#12475` is still draft); fix `alt/helper-md-ready` (`2b4eae6f`) accepted for batch 5; queued `alt/helper-md-countdown` for UTC/relative-day countdown and `02:00Z` flip. (Note: `"Patch hour (news 877) not stated: 02:00Z is an assumption."`)
 - **9:25 PM:** Dos confirmed `DEPLOY_ENABLED` and `FAST_DATA` are both missing (deploy stays off until launch); launch prompt updated for Tue Dec 1 10 AM.
+- **9:31 PM:** Sim (`9:30 PM`) gave full permission to change colours anywhere on the site where needed (`"just do it"`), with HH still logging each change and sending before/after pictures.
 - **9:32 PM:** Kip 80c completed (`alt/gemini-model-fixes-golive` `ca8c2467`, `H-3 + M-10` only); Batch 2 GitHub green, gate running.
 - **9:36 PM:** Hourly check: freed disk (`3.7 GB -> 7.1 GB`) by removing finished worktrees `a11y` and `csp`; Game Plan v153.
 - **10:00 PM:** Maggi M33 completed (M-D day-one dry run: 0 M-C leaks, 0 page errors).
-- **10:08 PM:** Combined batches 3–6 + Kip 80c + countdown fix + night plan into one branch `alt/hh-golive` (`be299eb4`) and started gate; caught empty `test.yml` merge before push and rebuilt cleanly; started `alt/hh-followup`; told Kip to stop waiting on stalled `v2-minors`; Dos cancelling `#1896`/`#1897`.
+- **10:08 PM:** Combined batches 3–6 + Kip 80c + countdown fix + night plan into one branch `alt/hh-golive` (`be299eb4`) and started gate; HH mistake caught before push (a `test.yml` merge step wrote an empty file; rebuilt cleanly); started `alt/hh-followup`; told Kip to stop waiting on stalled `v2-minors`; Dos cancelling `#1896`/`#1897`.
 - **10:12 PM:** Maggi M37/M38 queued.
 - **10:19 PM:** Verified Maggi M25 (0 of 1,484 public files differ) and merged into `alt/hh-followup`. Switched Kip's README + queue to node-only checks (machine stalls on headless browsers) and moved job 86 to Maggi (`M39`).
 - **10:29 PM:** Kip 87 found a 2nd Dec 2 night blocker (`fields-audit-dec2-test` failed 2/6 once patch is committed); fixed on `alt/hh-followup` with post-patch mode + full commit ID baseline fetch; runbook steps 4–5 updated.
@@ -85,6 +86,6 @@
 - **8:53 PM:** My Team header (pictures + Sim's yes, early Dec) and design-system cleanup (over Dec) held until after launch.
 - **9:13 PM:** Model fix `L-5` (drop `'-1'` no-result pairings) held until after launch for an independent Rule-21 check (full refit moved 5/20 top teams' Strength Scores by up to 3, `#2 95->92`, with identical gate log-loss `0.68048`).
 - **10:51 PM:** `L-5` kept held until after launch even after Kip 88 showed it is an exact no-op on model + 5 walk-forward weeks (`23,614` games).
-- **11:44 PM & 11:55 PM:** Maggi M43 overlaps (Garchomp item link + `/gifts`, `/build`, `/battle`) left for after launch — follow-up confirmed all 4 are touching invisible `44px` tap padding on wrapped lines (text does not overlap).
+- **11:44 PM:** Garchomp tap-box overlap left for after launch. **11:55 PM:** follow-up found all 4 overlaps are invisible tap padding.
 - **3:37 AM:** NastyPlot republish held for the morning (`"never-overnight-without-Sim rule; Sim's answer to the question did not arrive before the restart"`).
 - **4:57 AM:** Maggi M77 WCAG 2.1 A `label-content-name-mismatch` (SC 2.5.3 Label in Name: `26/33` routes, `1,736` element hits; pre-existing, not from tonight) held until after launch and listed for Sim's audit (`"needs a careful pass over every aria-label; the six-audit accessibility fixes stand"`).
