@@ -55,7 +55,7 @@
      Measured: text on each plate 4.94:1+ (white; Defense dark ink, as yellow with white was 2.2:1), each streak 3.24:1+ on the page */
   --x4:#8E1B1B;--pk-main:var(--plate);--on-pk-main:var(--on-plate);--on-x4:#FFFFFF;--st-hp:#21804A;--st-atk:#C2470F;--st-def:#B58300;--st-spa:#2B66D6;--st-spd:#7E45D1;--st-spe:#C8346A;--on-st:#FFFFFF;--on-st-def:#17161A;
   --band-top:#0078BF;--band-ready:#7B4BD6;--band-solid:#6B6570;--band-work:#E9A800;--band-miss:var(--bad-text); /* Sim, Nov 13 (My Team Q3 B): "Missing a basic" in the site's red, now that red is allowed */
-  --band-work-text:var(--mid-text); /* Nov 16 (a11y): "Needs work" as text; the bright amber is for fills */
+  --band-top-text:#0068AD /* Top tier as text on the wash: 5.16:1 (the #0078BF fill read 4.16, Maggi M36) */;--band-work-text:var(--mid-text); /* Nov 16 (a11y): "Needs work" as text; the bright amber is for fills */
   --plot-text-deep:#035C97; /* Nov 16 audit: blue text on tinted Team Cards / panels (4.2-4.47:1 with --plot-text); 5.07:1+ on every measured tint */
   --contact:rgba(30,20,50,.42);--shadow-lift:0 1px 2px rgba(30,20,50,.10),0 8px 16px -6px rgba(30,20,50,.18),0 24px 40px -18px rgba(30,20,50,.30);
   --lit-edge:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.08);
@@ -164,7 +164,7 @@
      each type's bar colour as Sim saw it, the ink for its small chip word (white or ink, whichever has more contrast) and for the big
      Rating on the bar (white where it keeps 3:1, the large-text minimum; ink on the light bars) */
   --f3-panel:#14131C;--f3-ray-b:rgba(98,190,247,.35);--f3-ray-p:rgba(232,54,79,.30);--f3-dot:rgba(255,255,255,.16);--f3-paper:#FFFFFF;--f3-ink:#17161A;--f3-ink2:#48454F;--f3-rule:#CFCAC0;
-  --f3-edge:rgba(255,255,255,.08);--f3-shadow:rgba(0,0,0,.45);--f3-bar-shade:rgba(0,0,0,.4);--f3-scale:rgba(255,255,255,.55);--f3-sticker:#FFFFFF;--f3-nasty:#E8364F;--f3-plot:#0068AD;
+  --f3-edge:rgba(255,255,255,.08);--f3-shadow:rgba(0,0,0,.45);--f3-bar-shade:rgba(0,0,0,.4);--f3-scale:rgba(255,255,255,.55);--f3-sticker:#FFFFFF;--f3-nasty:#E8364F;--f3-stamp-ink:#EB4058 /* the Reg M-D stamp's words on the dark panel: 4.74:1 (#E8364F was 4.45 at phone size; Maggi M36) */;--f3-plot:#0068AD;
   --f3-Fire:#F06428;--f3-Rock:#C6A53A;--f3-Dragon:#6A3CEE;--f3-Psychic:#F24F80;--f3-Fairy:#F28CC0;--f3-Dark:#5F4536;--f3-Flying:#8B8AF2;--f3-Ground:#E2B14A;--f3-Normal:#ABA88A;--f3-Steel:#9DB0CC;--f3-Water:#3E86E0;--f3-Grass:#3FB84F;--f3-Electric:#F2C21F;--f3-Ice:#3DC0E1;--f3-Fighting:#D65F30 /* Maggi M31 (Nov 28): was #D0582A, ink chip text 4.38:1; now 4.75 */;--f3-Poison:#9B3EE0;--f3-Bug:#9CBF2A;--f3-Ghost:#6C4BD0;
   --f3-on-Fire:#17161A;--f3-on-Rock:#17161A;--f3-on-Dragon:#FFFFFF;--f3-on-Psychic:#17161A;--f3-on-Fairy:#17161A;--f3-on-Dark:#FFFFFF;--f3-on-Flying:#17161A;--f3-on-Ground:#17161A;--f3-on-Normal:#17161A;--f3-on-Steel:#17161A;--f3-on-Water:#17161A;--f3-on-Grass:#17161A;--f3-on-Electric:#17161A;--f3-on-Ice:#17161A;--f3-on-Fighting:#17161A;--f3-on-Poison:#FFFFFF;--f3-on-Bug:#17161A;--f3-on-Ghost:#FFFFFF;
   --f3-num-Fire:#FFFFFF;--f3-num-Rock:#17161A;--f3-num-Dragon:#FFFFFF;--f3-num-Psychic:#FFFFFF;--f3-num-Fairy:#17161A;--f3-num-Dark:#FFFFFF;--f3-num-Flying:#17161A;--f3-num-Ground:#17161A;--f3-num-Normal:#17161A;--f3-num-Steel:#17161A;--f3-num-Water:#FFFFFF;--f3-num-Grass:#17161A;--f3-num-Electric:#17161A;--f3-num-Ice:#17161A;--f3-num-Fighting:#FFFFFF;--f3-num-Poison:#FFFFFF;--f3-num-Bug:#17161A;--f3-num-Ghost:#FFFFFF;
@@ -227,7 +227,7 @@
   --x4:#B71C1C;--pk-main:var(--plot);--on-pk-main:var(--on-mark);--on-x4:#FFFFFF;--st-hp:#2E9E5B;--st-atk:#E0601F;--st-def:#D9A21A;--st-spa:#5B8DF0;--st-spd:#A27BEA;--st-spe:#E5578A;--on-st:#12121B;--on-st-def:#12121B;
   --ntp-atk:var(--st-atk);--ntp-def:var(--st-def);--ntp-spa:var(--st-spa);--ntp-spd:var(--st-spd);--ntp-spe:var(--st-spe);--on-ntp:#12121B; /* Natures page at night: the brighter stat colours, dark words on the filled ones */
   --band-top:#62BEF7;--band-ready:#C9B0FF;--band-solid:#B0AAB8;--band-work:#F0C768;--band-miss:var(--bad-text);
-  --band-work-text:var(--band-work); /* Nov 16 (a11y): "Needs work" as text; the bright amber is for fills */
+  --band-top-text:var(--band-top);--band-work-text:var(--band-work); /* Nov 16 (a11y): "Needs work" as text; the bright amber is for fills */
   --plot-text-deep:#81CBF9; /* night (Nov 16 audit): the light blue was 4.45:1 on the tinted Team Cards; 20% lighter, 5.15:1 */
   --contact:transparent;--shadow-lift:0 1px 2px rgba(0,0,0,.35),0 8px 16px -6px rgba(0,0,0,.45),0 24px 40px -16px rgba(0,0,0,.6);
   --lit-edge:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.35);

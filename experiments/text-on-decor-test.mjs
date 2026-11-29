@@ -35,7 +35,9 @@ try {
     { const pair = async (fgCss, bgCss) => p.evaluate(([f, b]) => { const d = document.createElement('i'); d.style.cssText = `color:${f};background:${b}`; document.body.append(d);
         const cs = getComputedStyle(d), rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number), L = c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }, lum = a => .2126 * L(a[0]) + .7152 * L(a[1]) + .0722 * L(a[2]);
         const x = lum(rgb(cs.color)), y = lum(rgb(cs.backgroundColor)); d.remove(); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }, [fgCss, bgCss]);
-      const fi = await pair('var(--f3-on-Fighting)', 'var(--f3-Fighting)'); ok(fi >= 4.5, `${w} ${th}: ink on the Fighting chip colour reads at 4.5:1+ (${fi.toFixed(2)}:1)`);
+      const fi = await pair('var(--f3-on-Fighting)', 'var(--f3-Fighting)');
+      const st = await pair('var(--f3-stamp-ink)', 'var(--f3-panel)'); ok(st >= 4.5, `${w} ${th}: the Reg M-D stamp's words read at 4.5:1+ (${st.toFixed(2)}:1; Maggi M36)`);
+      const bt = await pair('var(--band-top-text)', 'var(--wash)'); ok(bt >= 4.5, `${w} ${th}: 'Top tier' as text on the wash reads at 4.5:1+ (${bt.toFixed(2)}:1; Maggi M36)`); ok(fi >= 4.5, `${w} ${th}: ink on the Fighting chip colour reads at 4.5:1+ (${fi.toFixed(2)}:1)`);
       await p.goto('file://' + PAGE + '#team'); await p.waitForSelector('.pty2 .mtf-sum .is-w', {timeout: 15000}).catch(() => {});
       const wb = await p.evaluate(() => { const el = document.querySelector('.pty2 .mtf-sum .is-w'); if (!el) return null; let a = el, bg = null; while (a) { const c = getComputedStyle(a).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(c)) { bg = c; break; } a = a.parentElement; }
         const rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number), L = c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }, lum = q => .2126 * L(q[0]) + .7152 * L(q[1]) + .0722 * L(q[2]);

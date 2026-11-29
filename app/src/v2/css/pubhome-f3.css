@@ -54,7 +54,7 @@
 .f3-band span{color:var(--f3-plot)}
 .f3-big{margin:0;font-size:var(--d-fbig);line-height:.85;color:var(--f3-nasty)}
 .f3-big small{font-size:var(--t22);color:var(--f3-ink)}
-.f3-stamp{position:absolute;right:-260px;bottom:52px;margin:0;padding:var(--s1) var(--s3);border:4px solid var(--f3-nasty);background:var(--f3-panel);color:var(--f3-nasty);font-size:var(--t20);transform:rotate(-12deg)}
+.f3-stamp{position:absolute;right:-260px;bottom:52px;margin:0;padding:var(--s1) var(--s3);border:4px solid var(--f3-stamp-ink);background:var(--f3-panel);color:var(--f3-stamp-ink);font-size:var(--t20);transform:rotate(-12deg)}
 /* one track for bars and ruler (outside review + HH measured, Nov 28: at 1280 every bar was the same 141px; the ruler was just spread across the
    column): the track = the bar column minus the sprite's room (--f3-room); a bar is its rating's share of it (60 = start, 100 = end), the
    ruler marks sit at the same 60/80/100 points. 64px floor so the number fits (ratings under ~62 reach it) */
