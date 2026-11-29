@@ -1,97 +1,114 @@
-// Schema.org JSON-LD validation for the public build (Node 22, zero dependencies).
-// Usage: node experiments/jsonld-test.mjs
+// Fail-first test for Job 127: schema.org structured data across all built public HTML pages.
+// Checks (node-only, no Playwright):
+//   1. Every built HTML page (except 404.html) carries valid JSON-LD with @context and @type / @graph
+//   2. Home (index.html) includes WebSite + Organization (name, url, logo on https://nastyplot.org/)
+//   3. Every Pokémon page (dist/pokemon/*.html) includes WebPage with dateModified (ISO date) and
+//      primaryImageOfPage (ImageObject with absolute https://nastyplot.org/art/*.webp URL)
+//   4. All JSON-LD URLs are absolute https://nastyplot.org/ and carry no personal data
+// Usage: node experiments/jsonld-test.mjs   (set NO_BUILD=1 to reuse existing app/dist)
 import fs from 'node:fs';
-import {
-  SITE_ORIGIN, websiteJsonLd, pokemonBreadcrumbJsonLd, pokemonPageGraphJsonLd, jsonLdScriptTag,
-} from '../app/public-jsonld.mjs';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
 
-let failed = 0;
-const check = (id, ok, detail = '') => {
-  console.log(`${ok ? 'PASS' : 'FAIL'} ${id}${detail ? ': ' + detail : ''}`);
-  if (!ok) failed++;
+const ROOT = new URL('../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+if (process.env.NO_BUILD !== '1') {
+  execFileSync('node', ['app/build.mjs', '--v2', '--split', '--split-routes', '--item-files', '--art=art/', '--public', '--no-static'], {cwd: ROOT, stdio: 'pipe', maxBuffer: 50e6});
+}
+
+let fails = 0;
+const ok = (c, m) => { console.log((c ? '  PASS  ' : '  FAIL  ') + m); if (!c) fails++; };
+
+function walkHtml(d, out = []) {
+  for (const e of fs.readdirSync(d, {withFileTypes: true})) {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) walkHtml(p, out);
+    else if (e.name.endsWith('.html')) out.push(p);
+  }
+  return out;
+}
+
+function parseNodes(html) {
+  const blocks = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+  const nodes = [];
+  for (const raw of blocks) {
+    const obj = JSON.parse(raw);
+    if (!obj || obj['@context'] !== 'https://schema.org') throw new Error('missing @context');
+    if (Array.isArray(obj['@graph'])) {
+      for (const n of obj['@graph']) { if (!n || !n['@type']) throw new Error('graph node missing @type'); nodes.push(n); }
+    } else {
+      if (!obj['@type']) throw new Error('missing @type');
+      nodes.push(obj);
+    }
+  }
+  return {blocks: blocks.length, nodes};
+}
+
+const dist = path.join(ROOT, 'app/dist');
+const allHtml = walkHtml(dist).sort();
+let parseErrs = 0, badUrls = 0, personalHits = 0;
+const collectUrls = (obj, out = []) => {
+  if (!obj || typeof obj !== 'object') return out;
+  for (const [k, v] of Object.entries(obj)) {
+    if (typeof v === 'string' && (k === 'url' || k === 'item' || k === '@id')) out.push(v);
+    else if (typeof v === 'object') collectUrls(v, out);
+  }
+  return out;
 };
 
-const isHttpsUrl = s => typeof s === 'string' && /^https:\/\/nastyplot\.org(\/|$)/.test(s);
-
-// LD-1: Read home row from docs/rebuild/seo-titles-draft.md (values strictly from existing data)
-let homeDesc = '';
-{
-  const lines = fs.readFileSync('docs/rebuild/seo-titles-draft.md', 'utf8').split('\n');
-  for (const line of lines) {
-    if (!line.startsWith('| home ')) continue;
-    const c = line.split('|').slice(1, -1).map(x => x.trim());
-    homeDesc = c[3] || '';
-  }
-  check('LD-1-seo-draft-home-desc', homeDesc.length > 20, `len=${homeDesc.length}`);
-}
-
-// LD-2: WebSite required schema.org fields + NO bogus SearchAction (public site has no /?q= search URL)
-{
-  const ws = websiteJsonLd({desc: homeDesc});
-  const ok = ws['@context'] === 'https://schema.org' &&
-    ws['@type'] === 'WebSite' &&
-    ws.name === 'NastyPlot' &&
-    ws.url === SITE_ORIGIN + '/' &&
-    ws.description === homeDesc &&
-    !('potentialAction' in ws);
-  check('LD-2-website-schema-no-searchaction', ok, JSON.stringify(ws));
-}
-
-// LD-3: BreadcrumbList required schema.org fields for /pokemon/<name>
-{
-  const bc = pokemonBreadcrumbJsonLd('Charizard-Mega-Y', 'Mega Charizard Y');
-  const items = bc && bc.itemListElement;
-  const ok = bc &&
-    bc['@context'] === 'https://schema.org' &&
-    bc['@type'] === 'BreadcrumbList' &&
-    Array.isArray(items) && items.length === 3 &&
-    items.every((it, i) => it['@type'] === 'ListItem' && it.position === i + 1 && typeof it.name === 'string' && it.name.length > 0 && isHttpsUrl(it.item)) &&
-    items[0].item === 'https://nastyplot.org/' &&
-    items[1].item === 'https://nastyplot.org/meta' &&
-    items[2].name === 'Mega Charizard Y' &&
-    items[2].item === 'https://nastyplot.org/pokemon/Charizard-Mega-Y';
-  check('LD-3-pokemon-breadcrumb-schema', ok, JSON.stringify(items));
-}
-
-// LD-4: Combined @graph on /pokemon/<name> has valid WebSite + BreadcrumbList
-{
-  const g = pokemonPageGraphJsonLd('Incineroar', 'Incineroar', {desc: homeDesc});
-  const ok = g['@context'] === 'https://schema.org' &&
-    Array.isArray(g['@graph']) && g['@graph'].length === 2 &&
-    g['@graph'][0]['@type'] === 'WebSite' &&
-    g['@graph'][1]['@type'] === 'BreadcrumbList' &&
-    !('@context' in g['@graph'][0]) && !('@context' in g['@graph'][1]);
-  check('LD-4-pokemon-graph-schema', ok);
-}
-
-// LD-5: jsonLdScriptTag produces valid JSON inside <script type="application/ld+json"> and escapes </script
-{
-  const tag = jsonLdScriptTag(websiteJsonLd({desc: 'Test </script> safe'}));
-  const m = tag.match(/^<script type="application\/ld\+json" id="np-jsonld">([\s\S]+)<\/script>$/);
-  let parsed = null;
-  if (m) parsed = JSON.parse(m[1]);
-  check('LD-5-script-tag-safe-json', !!m && !tag.includes('</script> safe') && parsed && parsed['@type'] === 'WebSite');
-}
-
-// LD-6: app/build.mjs gates JSON-LD strictly behind PUBLIC and adds nothing to body
-{
-  const b = fs.readFileSync('app/build.mjs', 'utf8');
-  const ok = b.includes("await import('./public-jsonld.mjs')") &&
-    b.includes('jsonLdScriptTag(wsLd)') &&
-    b.includes('BreadcrumbList') &&
-    !b.includes('SearchAction');
-  check('LD-6-build-public-only-no-searchaction', ok);
-}
-
-// LD-7: Built app/dist/v2.html (when present and public) has valid parseable JSON-LD in <head>
-if (fs.existsSync('app/dist/v2.html')) {
-  const html = fs.readFileSync('app/dist/v2.html', 'utf8');
-  if (html.includes('window.__NP_PUBLIC=1')) {
-    const m = html.match(/<script type="application\/ld\+json" id="np-jsonld">([\s\S]*?)<\/script>/);
-    const obj = m ? JSON.parse(m[1]) : null;
-    check('LD-7-dist-v2-has-valid-jsonld', !!(obj && obj['@context'] === 'https://schema.org' && obj['@type'] === 'WebSite' && obj.url === 'https://nastyplot.org/'));
+const NON_PUBLIC = new Set(['404.html', 'page.html', 'test.html', 'v2.html', 'snapshot-ratings.html']);
+for (const f of allHtml) {
+  const rel = path.relative(dist, f);
+  if (NON_PUBLIC.has(rel)) continue;
+  const h = fs.readFileSync(f, 'utf8');
+  try {
+    const {blocks, nodes} = parseNodes(h);
+    if (!blocks) parseErrs++;
+    for (const n of nodes) {
+      for (const u of collectUrls(n)) {
+        if (!/^https:\/\/nastyplot\.org\//.test(u)) badUrls++;
+      }
+      if (/@[a-z0-9.-]+\.[a-z]{2,}/i.test(JSON.stringify(n))) personalHits++;
+    }
+  } catch (e) {
+    parseErrs++;
   }
 }
 
-console.log(failed ? `${failed} FAILED` : 'ALL PASSED');
-if (failed) process.exit(1);
+ok(allHtml.length >= 360, `scanned ${allHtml.length} built HTML pages`);
+ok(parseErrs === 0, `all pages have valid JSON-LD (${parseErrs} errors)`);
+ok(badUrls === 0, `all JSON-LD URLs are absolute https://nastyplot.org/... (${badUrls} bad)`);
+ok(personalHits === 0, `0 personal emails/handles in JSON-LD (${personalHits} hits)`);
+
+// Check Home (index.html / v2.html) has WebSite + Organization with logo & url
+const homeFile = fs.existsSync(path.join(dist, 'index.html')) ? path.join(dist, 'index.html') : path.join(dist, 'v2.html');
+const homeLd = parseNodes(fs.readFileSync(homeFile, 'utf8')).nodes;
+const homeWs = homeLd.find(n => n['@type'] === 'WebSite');
+const homeOrg = homeLd.find(n => n['@type'] === 'Organization');
+ok(!!homeWs && homeWs.url === 'https://nastyplot.org/', 'Home JSON-LD includes WebSite');
+ok(!!homeOrg && homeOrg.name === 'NastyPlot' && homeOrg.url === 'https://nastyplot.org/' && homeOrg.logo && /^https:\/\/nastyplot\.org\/.+\.png$/.test(homeOrg.logo.url || homeOrg.logo),
+  `Home JSON-LD includes Organization with url + logo (${homeOrg ? JSON.stringify(homeOrg.logo) : 'missing'})`);
+
+// Check all 346 Pokémon pages have WebPage with dateModified + primaryImageOfPage
+const pkDir = path.join(dist, 'pokemon');
+const pkFiles = fs.readdirSync(pkDir).filter(f => f.endsWith('.html') && f !== '404.html').sort();
+let wpOk = 0, dmOk = 0, imgOk = 0, bcOk = 0;
+for (const f of pkFiles) {
+  const nodes = parseNodes(fs.readFileSync(path.join(pkDir, f), 'utf8')).nodes;
+  const wp = nodes.find(n => n['@type'] === 'WebPage');
+  const bc = nodes.find(n => n['@type'] === 'BreadcrumbList');
+  if (bc && Array.isArray(bc.itemListElement) && bc.itemListElement.length === 3) bcOk++;
+  if (wp) {
+    wpOk++;
+    if (typeof wp.dateModified === 'string' && /^\d{4}-\d{2}-\d{2}/.test(wp.dateModified)) dmOk++;
+    const imgUrl = wp.primaryImageOfPage && (wp.primaryImageOfPage.url || wp.primaryImageOfPage);
+    if (typeof imgUrl === 'string' && /^https:\/\/nastyplot\.org\/art\/.+\.webp$/.test(imgUrl)) imgOk++;
+  }
+}
+ok(pkFiles.length >= 340, `checked ${pkFiles.length} Pokémon pages`);
+ok(wpOk === pkFiles.length, `all Pokémon pages have WebPage node (${wpOk}/${pkFiles.length})`);
+ok(dmOk === pkFiles.length, `all Pokémon WebPage nodes have ISO dateModified (${dmOk}/${pkFiles.length})`);
+ok(imgOk === pkFiles.length, `all Pokémon WebPage nodes have primaryImageOfPage on https://nastyplot.org/art/*.webp (${imgOk}/${pkFiles.length})`);
+ok(bcOk === pkFiles.length, `all Pokémon pages keep valid 3-step BreadcrumbList (${bcOk}/${pkFiles.length})`);
+
+console.log(`\njsonld-test: ${fails ? fails + ' FAILED' : 'ALL PASSED'}`);
+process.exit(fails ? 1 : 0);

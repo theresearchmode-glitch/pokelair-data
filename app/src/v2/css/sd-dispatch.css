@@ -179,6 +179,7 @@ a.dp-fr:hover .dp-fn{text-decoration:underline}
 .dp-small .dp-lead{padding:var(--s3) 0;border-top:1px solid var(--dp-rule);border-bottom:1px solid var(--dp-rule)}
 .dp-small .dp-lh{margin:var(--s1) 0 0;font-size:var(--d-brief)}
 .dp-small .dp-long .dp-lh{font-size:var(--t24)}
+@container dp (max-width:437.98px){.sdp .dp-small .dp-long .dp-lh{font-size:var(--t20)}} /* Home on phones (HH, Nov 29): a long lead headline (86 characters, the Pokémon GO campaign) ran 7 lines at 24px; 5 at 20px */
 .dp-small .dp-stamp{font-size:var(--t20);margin:0 0 var(--s2) var(--s3)}
 .dp-more{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s6)}
 .dp-more li{padding:var(--s3) 0;border-bottom:1px solid var(--dp-rule)}

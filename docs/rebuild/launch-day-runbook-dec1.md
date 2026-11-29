@@ -2,7 +2,7 @@
 
 - **Target:** `https://nastyplot.org` (Cloudflare Workers static assets + feedback/count Worker; `.github/workflows/deploy.yml:2-3`).
 - **Pre-launch hold:** Do **not** set `DEPLOY_ENABLED=true` before Tue Dec 1, 10:00 AM ET (`docs/rebuild/dos-github-launch-prompt.md:1-2`).
-- *(Source note: `docs/rebuild/sim-launch-steps.md` was not present on `origin/claude/design6` `0b283883` or `origin/main`; Google Search Console step 5 is cited from `dos-github-launch-prompt.md:28-29`.)*
+- *(Google Search Console steps: `dos-github-launch-prompt.md` (this folder) and step 5 below.)*
 
 ## Who Does What
 
@@ -21,7 +21,7 @@
 2. **Secrets tab:** Confirm `CLOUDFLARE_API_TOKEN` and `NP_PID_KEY` (or `THE_NP_PID_KEY`) exist — **names only, never print/screenshot values** (`dos-github-launch-prompt.md:8,11`; `deploy.yml:6`).
 3. **Variables tab:** Confirm `CLOUDFLARE_ACCOUNT_ID` and `CF_ANALYTICS_TOKEN` are present (`dos-github-launch-prompt.md:12-13`; `deploy.yml:7`).
 4. Create/edit repository variable **`DEPLOY_ENABLED`** to exact value **`true`** (lowercase, no spaces/quotes; was missing as of Nov 28, so use **New repository variable**; `dos-github-launch-prompt.md:3,15-16`; `deploy.yml:4,27`).
-5. **Do NOT change `FAST_DATA`** at 10 AM (that's for Dec 1 night before Reg M-D; `dos-github-launch-prompt.md:17`; `docs/rebuild/runbook-dec2.md:13`).
+5. **Do NOT change `FAST_DATA`** at 10 AM. It goes on only on the Reg M-D night, after the Dec 2 patch is on main (`md-start-night-plan.md`, THE NIGHT ORDER step 5).
 6. Dos reports exact save time + timezone to HH (`dos-github-launch-prompt.md:18,28`).
 
 ### Step 2 — Watch `Promote to live` → `Deploy nastyplot.org` (HH)

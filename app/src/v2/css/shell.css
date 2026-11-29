@@ -108,6 +108,7 @@ html,body{overflow-x:clip}
 .np-foot img.np-lg{margin-bottom:var(--s4)}
 @media (min-width:700px){.np-foot{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"lg" "tx" "nav";row-gap:0;align-items:center}
   .np-foot>.np-lg{grid-area:lg}.np-foot>.np-ftxt{grid-area:tx}.np-foot>nav{grid-area:nav;margin:var(--s3) 0 0;justify-self:start}.np-foot>.np-fsrc{grid-column:1/-1}}
+@media (min-width:700px) and (max-width:799.98px){.np-foot>nav{column-gap:var(--s4)}} /* 700-775: the six links (with Send Feedback) ran past the edge at 32px gaps (Maggi M57, Nov 29: 'Sources and Credits' cut at 720); 16px fits from 700 */
 @media (min-width:1100px){.np-foot{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"lg nav" "tx nav";column-gap:var(--s10)}.np-foot>nav{margin:0;justify-self:end}}
 /* Nov 23 (hP, polish): phone footer links in two even-looking rows, 2 then 3 (How We Calculate, About / Privacy, Contact, Sources and Credits), in reading
    order, instead of 4 + a lone one (or 3 + 2 at 320). A zero-height break sits after the second link; the links only change order around it,

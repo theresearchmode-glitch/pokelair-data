@@ -37,7 +37,7 @@ function setSources(st, fmt, p) {
   return esc(txt);
 }
 // One line naming where the moves came from, for the card subtitle.
-function mainSource(st) { const s = st.src.mv; return s === 'sd' ? (st.src.it === 'mega' ? 'Showdown ladder, 1630+ rating (this Mega)' : 'Showdown ladder') : s === 'tour' ? 'Tournament teams' : s === 'ladder' ? 'Showdown ladder' : 'Official in-game ranked battles, paused since Nov 17 (op.gg)'; }
+function mainSource(st) { const s = st.src.mv; return s === 'sd' ? (st.src.it === 'mega' ? 'Showdown ladder, 1630+ rating (this Mega)' : 'Showdown ladder') : s === 'tour' ? 'Tournament teams' : s === 'ladder' ? 'Showdown ladder' : s ? 'Official in-game ranked battles, paused since Nov 17 (op.gg)' : `Set data appears after the first ${typeof regName === 'function' ? regName() : 'new regulation'} data refresh.`; }
 function rankLine(d, t) {
   if (!d || !t) return '';
   const bits = ['#' + t.r];

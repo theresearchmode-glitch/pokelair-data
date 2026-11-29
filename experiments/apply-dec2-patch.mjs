@@ -188,4 +188,3 @@ if (NOW < PATCH_TIME && !FORCE) {
 }
 for (const f of changed) fs.writeFileSync(path.join(ROOT, f), files.get(f));
 console.log(`apply-dec2-patch: WROTE ${changed.size} file(s): ${[...changed].join(', ')}`);
-if ([...changed].some(f => GENERATED.has(f))) console.log('apply-dec2-patch: note: generated files were patched on top; fields-audit.mjs disagrees until the Showdown pin has the patch (GG-2).');
