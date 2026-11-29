@@ -221,3 +221,4 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 04:41 AM EST | M75 | started | Windows PC Chromium sweep (1349x768, 1519x864, 1903x1080 w/ 17px scrollbar + mouse wheel) across 23 core routes on origin/alt/hh-batch7 |
 
 | 2026-11-29 04:46 AM EST | M75 | done | alt/maggi-m75-windows-pc (c8538258): ALL 69/69 runs clean on hh-batch7 (d0bb8a9f) across 23 core routes x 1349x768/1519x864/1903x1080 (17px Windows scrollbar + mouse.wheel(0,100) scroll) — 0 errors, 0 h-scroll, 0 right-edge cuts, 0 jumps/sticking, 0 sticky overlaps, 19 shots |
+M77 | started | 2026-11-29 04:49 EST | alt/maggi-m77-a11y-batch7 | axe full pass (all rules) + keyboard Tab on hh-batch7 d0bb8a9f
