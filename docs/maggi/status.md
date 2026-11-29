@@ -260,3 +260,4 @@ M90 | done | 2026-11-29 09:55 EST | alt/maggi-m90-minors-compare (c490bce4f) | B
 idle | waiting | 2026-11-29 10:03 EST | M90 done (c490bce4f); waiting for next job
 M91 | started | 2026-11-29 10:06 EST | testing origin/alt/hh-homescreen (308274281) with origin/main out/ (12280722d): v2-minors, A/B/C/D behaviour suites, full quality check
 M91 | working | 2026-11-29 10:33 EST | A-team running on origin/alt/hh-homescreen (308274281) — 104 lines so far, 0 FAIL; next: B-build, C-battle, D-meta-shell, qcheck-all, v2-minors
+M91 | working | 2026-11-29 10:58 EST | origin/alt/hh-homescreen (308274281): A-team 139/0 FAIL, B-build 77/0 FAIL; C-battle running now; next: D-meta-shell, qcheck-all, v2-minors
