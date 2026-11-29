@@ -112,3 +112,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 2026-11-29 12:16:26 AM EST | M51 | started | alt/maggi-m51-safari | WebKit iPhone 13 & iPad (gen 7) E2E flows on hh-batch5
 2026-11-29 12:22:10 AM EST | M51 | done | alt/maggi-m51-safari 23840080 | 12/12 WebKit steps PASS on iPhone 13 & iPad (gen 7), 0 pageerrors + 12 shots
 2026-11-29 12:22:10 AM EST | M52 | started | alt/maggi-m52-night | night theme axe color-contrast + <=1.5:1 scan across 26 routes x 390/1440
+2026-11-29 12:24:42 AM EST | M52 | done | alt/maggi-m52-night 83f41ab7 | 52/52 night sweeps PASS on hh-batch5 e9417e9c: 0 axe color-contrast violations, 0 real <=1.5:1 bugs
+2026-11-29 12:24:42 AM EST | M53 | started | alt/maggi-m53-privacy | privacy sweep across 27 routes (fresh contexts) + feedback form on hh-batch5 e9417e9c
