@@ -1,5 +1,6 @@
-# Dos prompt: switch the nastyplot.org deploy on (Sim, Sat Nov 28: launch tonight 7 PM Eastern)
-**ON HOLD until Sun Nov 29 (Sim, Sat 7:33 AM: "live is still tomorrow"). Do not flip DEPLOY_ENABLED before then.**
+# Dos prompt: switch the nastyplot.org deploy on — LAUNCH Tue Dec 1, 10:00 AM Eastern (Sim, Sat Nov 28 8:40 PM)
+**ON HOLD until Tue Dec 1, 10:00 AM Eastern (Sim moved the launch, Sat Nov 28 8:11 PM; time set 8:40 PM). Do not flip DEPLOY_ENABLED before then.**
+Checked by Dos, Sat Nov 28 9:24 PM: DEPLOY_ENABLED and FAST_DATA are both MISSING (no environments either), so step 4 is "New repository variable".
 Paste the box into Dos. Written by HH.
 
 ```
