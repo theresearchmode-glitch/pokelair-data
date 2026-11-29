@@ -262,3 +262,4 @@ M91 | started | 2026-11-29 10:06 EST | testing origin/alt/hh-homescreen (3082742
 M91 | working | 2026-11-29 10:33 EST | A-team running on origin/alt/hh-homescreen (308274281) — 104 lines so far, 0 FAIL; next: B-build, C-battle, D-meta-shell, qcheck-all, v2-minors
 M91 | working | 2026-11-29 10:58 EST | origin/alt/hh-homescreen (308274281): A-team 139/0 FAIL, B-build 77/0 FAIL; C-battle running now; next: D-meta-shell, qcheck-all, v2-minors
 M91 | working | 2026-11-29 11:25 EST | origin/alt/hh-homescreen (308274281): A-team 139/0, B-build 77/0, C-battle 83/0, D-meta-shell 118/0 (all 4 PASS, 0 FAIL); qcheck-all stopped at 15m cap; running v2-minors (main2/PS-1, main1, groups) now
+M91 | working | 2026-11-29 11:51 EST | origin/alt/hh-homescreen (308274281): A-D 417/0 FAIL; v2-minors PS-1 PASS, main2 129/3 FAIL, groups done, main1 running; preparing design6 compare for FAILs
