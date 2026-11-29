@@ -1,11 +1,11 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 12:26 AM (12:26:17)  date: Sun Nov 29, 2026
-NOW: alt/hh-batch5 e9417e9c (hh-followup + Kip 93/94/96/102 + gift list + CSP test fix) in GitHub run 46228067133; gate2.sh (pid 11360, .main-running) merges it into design6 by itself when green and every local test passes.
-NOW: alt/hh-launch6 (on batch 5): Home legend balanced lines, the 3 night/launch docs reconciled (THE NIGHT ORDER, exact step-6 commands), Kip 103 launch-preflight. Goes to GitHub after batch 5 lands.
-NEXT: main-merge (main-merge.sh into mm3), main's own GitHub run, push main (~2:20 AM est.), PING SIM; republish NastyPlot from main (drop fire_trigger/sample), host-wrapper + WebKit checks, Preview, launch checks, Maggi M29; then 'ready for your audit'.
-NEXT: after launch: Kip 83 + Sky S1 speed split (Maggi M54 re-check first); Kip 89/90 CI split (proof run first).
-NEXT: Mon Nov 30 Sim's audit (fixes only from it); 9 AM Reg M-D before-list check. Tue Dec 1: 8:30 AM authority summary, 10 AM launch (Dos prompt), 9 PM THE NIGHT ORDER.
-HELPERS: Kip 106 running, 107 queued (+ post.json date fix); Maggi M53 running, M54 queued, M29 after merge; Sky S2-S6. Watch: monitor b0ysr862w.
+Updated: time: 1:14 AM (1:14:44)  date: Sun Nov 29, 2026
+NOW: main merge b658d45c in $S/mm3 (parents main c4195282 + alt/hh-batch5 e9417e9c; 15 conflict hunks resolved by hand keeping main's Nov 25-26 work; sources switch-day fix folded in). Local merge-check running (pid in .main-running); GitHub run 46232519694 on alt/main-launch2 fc343e76 (same tree). Push b658d45c to main when both pass (~2:30 AM), PING SIM.
+NOW: design6 = 8bb163d7 (batch 5 merged). alt/hh-launch6 on top: legend, footer/band overflows, night docs (THE NIGHT ORDER), Kip 103, 106, 107, 112. Kip 117 (day-1 crash fixes, PRIORITY) joins it; then launch6 -> GitHub -> gate -> design6 -> main before Dec 1 9 PM.
+NEXT: after main: republish NastyPlot from main (drop fire_trigger/sample), host-wrapper + WebKit checks, Preview, launch checks, Maggi M29 (running on design6); 'ready for your audit'.
+NEXT: after launch: Kip 83 + Sky S1 speed split (M54 + Kip 111 clean); Kip 89/90 CI split.
+NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, 9 PM THE NIGHT ORDER.
+HELPERS: Kip 117 running; Maggi M29 running; Sky S2 running. Watch: monitor b0oairet0.
 (Older NEXT/DONE lines from before Sat 11 PM were removed here: all done or replaced by the launch-date move; history stays in decisions.md and git.)
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
 - NOW: GitHub run 1516 on main c565e865 (threat-check fix) -> Promote to live.
