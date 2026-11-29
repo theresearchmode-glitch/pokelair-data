@@ -31,3 +31,4 @@
 - **Batch 7 minor #2 (`public-site.mjs:43`, note only):** `scanV2` only matches unquoted `V2.art(<digits>)` (returns `[]` today; `491.webp` is kept by line 45 hardcode; 0 sprites lost on `batch7`) [Maggi M84].
 - **Batch 7 minor #3 (`experiments/public-link-asset-test.mjs:331`, being fixed by Maggi on `alt/maggi-m85-minor-fixes`):** `meowImgOk` passes if an `<img>` has not finished loading (`!im.complete`) without proving `naturalWidth > 0` [Maggi M84].
 - **Batch 7 minor #4 (`experiments/apply-dec2-patch.mjs:103`, note only):** `editConstJson` assumes `const NAME=` with no spaces around `=` (safe on `batch7`, where all generators emit no spaces) [Maggi M84].
+- **Batch 8 dead CSS tidy-up (`app/src/v2/css/kit.css:188`, harmless):** Remove shadowed `.k-mp{padding:0 var(--s1)}` at `@container (max-width:159.98px)` (overridden by `kit.css:191`'s `@container (max-width:189.98px)` rule) [Kip 166/168, HH 7:40 AM].
