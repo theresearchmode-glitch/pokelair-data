@@ -162,3 +162,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 119 | done | alt/gemini-job119 9a1194a5 | dry-run merge (b658d45c + e24da78b): 35 files auto-merge clean, ONLY .github/workflows/test.yml conflicts (2 hunks: union 6 new paths + keep 4 new test steps above reg-profile-test) | Sun Nov 29,  1:31 AM
 120 | started | alt/gemini-job120 - | comparing code-only diffs between origin/alt/main-launch3 (e0d3f5a5) and origin/alt/hh-launch6 (38d74980) | Sun Nov 29,  1:36 AM
 120 | done | alt/gemini-job120 e1e9ebc7 | 74 code files differ (e0d3f5a5 vs 38d74980): 46 newer on main-launch3 (design6 takes main), 27 newer on hh-launch6 (land tomorrow), 1 both (.github/workflows/test.yml union) | Sun Nov 29,  1:37 AM
+121 | started | alt/gemini-job121 - | trial convergence branch taking 46 newer main-launch3 files onto hh-launch6 + running all node-only tests | Sun Nov 29,  1:39 AM
