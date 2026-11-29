@@ -79,3 +79,7 @@
 77 | done | alt/gemini-patchtest-post eb08591a | added automatic post-patch mode (git show 978d8213 baseline + check 0) & half-patched fail guard to apply-dec2-patch-test.mjs; clean tree ALL 30 PASS, patched scratch ALL 31 PASS (was 12 FAIL), half-patched FAIL (exit 1); report docs/rebuild/test-runs/kip-job77-patchtest-post.md | Fri Nov 27, 11:50 AM
 - | idle | alt/gemini-patchtest-post eb08591a | stopped for the week (all jobs through 77 finished, pushed, and reported; clean tree) | Fri Nov 27, 11:55 AM
 78 | started | alt/gemini-launch-review fa15f917 | pre-launch security & code review of origin/main + alt/home-herd | Sat Nov 28, 4:39 AM
+
+- 2026-11-28 20:54 EST | 81 | done | alt/gemini-model-leak e0cca3aa | H-5 fixed+tested (4/4), honest held-out calib_ll 0.67993->0.68008 (+0.00015), acc 56.28%->56.18%, calib 0.914->0.915
+- 2026-11-28 20:54 EST | 82 | done | alt/gemini-ci-tidy da780069 | L-7 paginate Live-data audit + L-3 all 9 sleep 120 push-only; dry run ALL PASSED
+- 2026-11-28 20:54 EST | 80b | started | alt/gemini-model-fixes | measuring L-5 offline matches.json rebuild + model refit + gate + 20-team table
