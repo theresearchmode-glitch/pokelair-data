@@ -48,7 +48,7 @@ V2.isCredit = w => `<p class="is-credit">${w} text adapted from Pokémon Showdow
    space and the two letters before it are one unbreakable piece (the title wraps anywhere when a word is wider than the tag, so a plain
    no-break space alone still left "Raichunite / Y" at 390). A hyphenated word with a one-letter part (U-turn, X-Scissor, Will-O-Wisp) is
    one piece too, so no line is "U-" or "X-". The size is set on phones by V2.isFit (below), never by letter count */
-V2.isTitle = (kind, n) => { const E = V2.esc, m = kind === 'item' && /^(.*\S)(\S{2}) ([XYZ])$/.exec(n);
+V2.isTitle = (kind, n) => { const E = V2.esc, m = kind === 'item' && /^(.*?)(\S+) ([XYZ])$/.exec(n); /* Sky S14 R1: the whole last word stays in the span ('Charizardite Y'): a span starting inside a word let Safari break there ('Charizardi' / 'te Y') */
   return m ? `<h2 class="u">${E(m[1])}<span class="is-nw">${E(m[2])} ${m[3]}</span></h2>`
     : `<h2 class="u">${n.split(' ').map(w => /^\S+$/.test(w) && w.includes('-') && w.split('-').some(x => x.length === 1) ? `<span class="is-nw">${E(w)}</span>` : E(w)).join(' ')}</h2>`; };
 /* phones (hL, Nov 24): a sheet's name never breaks inside a word. Names break only at spaces and hyphens; when the widest piece (a word, or a
