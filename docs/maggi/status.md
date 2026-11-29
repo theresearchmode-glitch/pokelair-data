@@ -61,3 +61,5 @@ M23 | done | alt/maggi-m23-counts 176fda04 | audited all page counts on both bui
 M24 | started | alt/maggi-m24-worker | Turnstile remoteip + IPv6 /64 rate key in worker/feedback.mjs | 2026-11-28 21:02 EST
 M24 | done | alt/maggi-m24-worker e3d093e0 | Turnstile remoteip + IPv6 /64 rateKey in worker/feedback-lib.mjs & feedback.mjs, feedback-worker ALL PASSED, count-worker 40/40, feedback-guard 44/44 | 2026-11-28 21:04 EST
 M25 | started | alt/maggi-m25-shared-consts | replacing fragile build-script regexes over page code with shared constants / loud checks | 2026-11-28 21:04 EST
+M25 | done | alt/maggi-m25-shared-consts 3745cdbc | shared meta-keys/pub-paths/kfit/disp/mega-stones in app/shared/, zero new Function in build.mjs, diff -rq 0 diffs across 1650 public files, 14/14 shared-consts-test + post-news + public-build | 2026-11-28 21:09 EST
+M26 | started | alt/maggi-m26-feedback-cap | cap Claude-build feedback document at newest 50 entries in app/src/v2/pages/feedback.js | 2026-11-28 21:09 EST
