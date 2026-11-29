@@ -3179,3 +3179,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 11:29 AM: HH miss: the Preview was not updated after batch 8 merged into design6 (~10:20 AM), against rule 28; caught when Sim asked at 11:27. Rebuilding from design6 fa37317d with today's main data now; again after batch 9 merges.
 - 11:30 AM: Preview (Redesign) republished v278 from design6 fa37317d (batch 8) with today's main data (2026-11-29 13:11 UTC); privacy check: 2198 player fields, 0 not an ID or stand-in.
 - 11:41 AM: Pushed batch 9 tip bb55a095 (Sky R1-R5 fixes, Preview kit doc) on top of 7c6bd420 without waiting for run 46284693655: the gate needs green on the final tip anyway, so one run instead of two (saves about 45 min toward Sim's 4 PM).
+- 11:47 AM: Batch 9 tip 7720f8df: Team Sheet move tiles at 380-419 (Kip 192 caught that the R3 rule was a no-op; measured and fixed, 2px+ spare at 370-420). Pushed over run 46285438437 (one run on the final tip).
