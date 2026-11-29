@@ -21,7 +21,7 @@ V2.spHead = D => { const E = V2.esc, tr = spdUi.tr, cond = [spdUi.tw ? 'your Tai
   /* the controls (Sim, Nov 23: the sentence of loose blue words wrapped ragged at every width): three labelled groups of the kit's chips,
      your side, their side and the field, with the weather as one strip of six (one choice). Each chip shows a short word; its full name
      (the old blue word) is the button's aria-label and sits in the vh span, so "Tailwind" under You is still "Your Tailwind" */
-  const nm = (full, vis) => full === vis ? E(vis) : `<span class="vh">${E(full)}</span>${E(vis)}`, al = (full, vis) => full === vis ? {} : {'aria-label': full};
+  const nm = (full, vis) => full === vis ? E(vis) : `<span class="vh">${E(full)} </span>${E(vis)}`, al = (full, vis) => full === vis ? {} : {'aria-label': `${vis} — ${full}`};
   const tog = (k, full, vis) => V2.kChip('', {html: nm(full, vis), on: !!spdUi[k], attrs: {'data-spd': k, ...al(full, vis)}}), wxb = (k, full, vis) => V2.kChip('', {html: nm(full, vis), on: spdUi.wx === k, attrs: {'data-spdwx': k, ...al(full, vis)}});
   const grp = (c, label, gl, chips) => `<div class="sp2-g sp2-g${c}" role="group" aria-label="${label}"><span class="sp2-gl" aria-hidden="true">${gl}</span><span class="sp2-chs">${chips}</span></div>`;
   const h1 = `<span>Who moves <em>first.</em></span> <span class="pl">${D.thr.length ? (D.mine.length ? `Your six vs the top ${D.thr.length}.` : `The top ${D.thr.length}.`) : (D.mine.length ? 'Your six.' : 'Speed tiers.')}</span>`;
@@ -45,9 +45,11 @@ V2.spLadder = D => { const E = V2.esc, rows = D.rows, {mx, ticks} = V2.spScale(r
   const solo = new Set(); { let run = []; for (const r of [...rows, null]) { if (!r || r.me) { if (run.length % 2) solo.add(run[run.length - 1]); run = []; } else run.push(r); } }
   const row = r => { const t = (r.p.t || [])[0], tie = V2.spTie(rows, r), d = V2.disp(r.p.n), k = d.startsWith('Mega ') ? {form: 'Mega', name: d.slice(5).replace(/ (\S)$/, '\u00a0$1')} : {form: '', name: d};
     const cs = r.me ? V2.spCutParts(D, V2.spSum(D, r)) : null;
-    const lab = `${r.v} ${E(V2.disp(r.p.n))}: Speed${r.me ? ', yours' : ''}${tie ? ', a tie' : ''}${cs ? E(`; ${cs.head}${cs.tip ? '; ' + cs.tip : ''}`) : ''}; open its info`;
-    const nm = r.me ? `<span class="nm"><small class="sp2-form">${k.form ? E(k.form) : ''}</small><b class="u">${E(k.name)}</b>${V2.kMine('Yours')}${tie ? V2.kTag('neutral', 'Tie') : ''}</span>` : `<span class="nm">${V2.spName(r)}${tie ? V2.kTag('neutral', 'Tie') : ''}</span>`;
-    const btn = `<button type="button" class="sp2-m${r.me ? ' me' : ''}" data-v2mon="${E(r.p.n)}" aria-label="${lab}"><b class="v u">${r.v}</b>${nm}${cs ? cs.html : ''}<span class="sp2-tr" aria-hidden="true"><span class="sp2-bar" style="--w:${pct(r.v)}%${V2.TYPES.includes(t) ? `;--c:var(--tyn-${t})` : ''}"><i></i>${V2.mon(r.p.n, {iw: r.me ? 104 : 48, bare: true})}</span></span></button>`;
+    const lab = r.me
+      ? `${r.v} ${E(V2.disp(r.p.n))}, Yours${tie ? ', Tie' : ''}${cs ? E(` ${cs.head}${cs.tip ? ' ' + cs.tip : ''}`) : ''}: Speed; open its info`
+      : `${r.v} ${E(V2.disp(r.p.n))}${tie ? ', Tie' : ''}: Speed; open its info`;
+    const nm = r.me ? `<span class="nm"><small class="sp2-form">${k.form ? E(k.form) : ''}</small> <b class="u">${E(k.name)}</b> ${V2.kMine('Yours')}${tie ? ' ' + V2.kTag('neutral', 'Tie') : ''}</span>` : `<span class="nm">${V2.spName(r)}${tie ? ' ' + V2.kTag('neutral', 'Tie') : ''}</span>`;
+    const btn = `<button type="button" class="sp2-m${r.me ? ' me' : ''}" data-v2mon="${E(r.p.n)}" aria-label="${lab}"><b class="v u">${r.v}</b> ${nm}${cs ? ' ' + cs.html : ''}<span class="sp2-tr" aria-hidden="true"><span class="sp2-bar" style="--w:${pct(r.v)}%${V2.TYPES.includes(t) ? `;--c:var(--tyn-${t})` : ''}"><i></i>${V2.mon(r.p.n, {iw: r.me ? 104 : 48, bare: true})}</span></span></button>`;
     return `<li class="${r.me ? 'sp2-cut' : 'sp2-fr'}${solo.has(r) ? ' solo' : ''}">${btn}</li>`; };
   const scale = `<div class="sp2-sc" aria-hidden="true"><span class="sp2-sc-l">Speed</span><span></span><span class="sp2-tr">${ticks.map(t => `<i style="--x:${pct(t)}%">${t}</i>`).join('')}</span></div>`;
   return `<div class="sp2-track${D.mine.length ? ' mine' : ''}" style="--tick:${pct(ticks[0] || mx)}%">${scale}<ol class="sp2-lad" aria-label="Turn order, ${spdUi.tr ? 'slowest' : 'fastest'} first${D.mine.length ? ': your six are the blue bands; everything above a band moves before it' : ''}">${rows.map(row).join('')}</ol>
