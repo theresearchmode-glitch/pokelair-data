@@ -42,7 +42,10 @@ jobs:
             [ -n "$PATHS" ] || { echo "::error::could not read test.yml push paths"; exit 1; }
             # Kip job 79 F1: git (not bash) matches the patterns, against both commits; :(glob) so * stays inside one folder, as in GitHub's paths filter
             ARGS=(); while IFS= read -r p; do [ -n "$p" ] && ARGS+=(":(glob)$p"); done <<< "$PATHS"
-            for C in $(gh run list -R "$GITHUB_REPOSITORY" --workflow "Test NastyPlot page" --branch main --status success --limit 60 --json headSha,event -q '.[] | select(.event == "push" or .event == "workflow_dispatch") | .headSha'); do
+            # Maggi M28: GitHub filters by event (data runs never push the full runs out of the list, however long since the last code push)
+            CANDS=$( { gh run list -R "$GITHUB_REPOSITORY" --workflow "Test NastyPlot page" --branch main --status success --event push --limit 30 --json headSha -q '.[].headSha'
+                       gh run list -R "$GITHUB_REPOSITORY" --workflow "Test NastyPlot page" --branch main --status success --event workflow_dispatch --limit 10 --json headSha -q '.[].headSha'; } )
+            for C in $CANDS; do
               git cat-file -e "$C^{commit}" 2>/dev/null || continue
               git merge-base --is-ancestor "$C" "$SHA" || continue
               if git diff --quiet "$C" "$SHA" -- "${ARGS[@]}" ':(exclude)out/**' ':(exclude)app/src/data/post.js'; then OK="$C"; break; fi
