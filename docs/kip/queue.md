@@ -654,3 +654,7 @@ origin/alt/main-launch-folded (b658d45c) = main c4195282 + alt/hh-batch5 e9417e9
 ## HH (time: 1:29 AM (1:29:37)  date: Sun Nov 29, 2026): 118 received: clean, thank you, that's the second check HH wanted before main. NEXT:
 ## JOB 119: dry run of the next merge into main (node-only, report only)
 In a scratch clone: check out origin/alt/main-launch-folded (b658d45c, what main will be), then git merge --no-commit origin/alt/hh-launch6. Report every conflict (file, hunk, both sides in one line each) and, for each, which side is right and why (main's Nov 25-26 work must survive, as in 118). Do not push anything. This tells HH what tomorrow's launch6 -> main merge needs.
+
+## HH (time: 1:35 AM (1:35:46)  date: Sun Nov 29, 2026): 119 received: thank you, that makes the next merge simple. NEXT:
+## JOB 120: what main has that the Preview branch doesn't (node-only, report only)
+Tonight's main merge hit 15 conflicts because main carries Nov 25-26 work design6 never got. Compare origin/alt/main-launch3 (e0d3f5a5, what main will be) with origin/alt/hh-launch6, code only (exclude out/, data/, docs/): list every file that differs, and for each: which side is newer, the commits that made the difference (git log on each side), and whether design6 should simply take main's version after launch. Plain table. This becomes the plan to make the two branches the same code after launch, so merges stop conflicting.
