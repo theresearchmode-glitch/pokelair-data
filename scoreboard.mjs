@@ -13,19 +13,11 @@ const M = rd('out/model.json'), E = rd('out/events.json'), R = rd('out/replays.j
 if (M && M.eval && same(M)) { const e = M.eval;
   row.model = {heldOutAcc: e.model_teams_only.acc, calibratedLogloss: e.calibrated_logloss && (e.calibrated_logloss.with_sets ?? e.calibrated_logloss.species_only),
     eventsBeatCoinFlip: e.events_beating_coin_flip ? `${e.events_beating_coin_flip.beat_coin_flip}/${e.events_beating_coin_flip.events}` : null, rawWinRateAcc: e.raw_win_rates.acc, games: M.games}; }
-// team strength x the way the page computes it (species + pairs + clamped set effects, two strongest Megas, untried-mix cut)
-if (M && M.ships && same(M) && E && E.events && same(E)) { const D = E.dict, sets = M.sets || {}, fq = M.setFreq || {}, tested = new Set(M.tested || []), spF = new Map();
-  for (const k of Object.keys(sets)) { const sp = k.split(/[@:]/)[0]; if (!spF.has(sp)) spF.set(sp, []); spF.get(sp).push(k); }
-  const setOne = (n, item, moves) => { if (!M.center) return 0; let u = 0; const mv = new Set(moves);
-    for (const k of spF.get(n) || []) { const it = k.indexOf('@') === n.length, has = it ? k.slice(n.length + 1) === item : mv.has(k.slice(n.length + 1)); u += sets[k] * ((has ? 1 : 0) - (fq[k] || 0)); }
-    const r = M.setRange && M.setRange[n]; return r ? Math.max(r[0], Math.min(r[1], u)) : u; };
-  const x = mons => { const names = mons.map(m => m.n); let v = 0;
-    const val = m => (M.mons[m.n] || 0) + setOne(m.n, m.it, m.mv), megas = mons.filter(m => /-Mega/.test(m.n)).sort((a, b) => val(b) - val(a)), drop = new Set(megas.slice(2).map(m => m.n));
-    for (const m of mons) v += drop.has(m.n) ? 0 : val(m);
-    let k = 0; for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) { const a = names[i] < names[j] ? names[i] + '|' + names[j] : names[j] + '|' + names[i]; v += (M.pairs || {})[a] || 0; if (tested.has(a)) k++; }
-    const mx = M.meanX || 0, d = v - mx; return d > 0 ? mx + d * (.5 + .5 * Math.min(1, k / (M.supK || 6))) : v; };
+// team strength x the way the page computes it (species + pairs + clamped set effects incl. #Ability + MD.team, two strongest Megas, untried-mix cut)
+if (M && M.ships && same(M) && E && Array.isArray(E.events) && E.events.length && same(E)) { const {makeTeamX, monsToFeats} = await import('./team-x.mjs'); const D = E.dict, evalX = makeTeamX(M);
+  const x = mons => evalX(mons.map(m => m.n), monsToFeats(mons), {capMegas: true, mixCredit: true, requireCenter: true});
   let right = 0, pairs = 0, evs = 0;
-  for (const ev of E.events) { const ts = (ev.top || []).map(t => ({place: t[1], mons: (t[3] || []).map(m => ({n: D[m[0]], it: D[m[1]], mv: (m[4] || []).map(i => D[i])}))})).filter(t => t.mons.length === 6 && t.mons.every(m => m.n));
+  for (const ev of E.events) { const ts = (ev.top || []).map(t => ({place: t[1], mons: (t[3] || []).map(m => ({n: D[m[0]], it: D[m[1]], ab: D[m[2]], mv: (m[4] || []).map(i => D[i])}))})).filter(t => t.mons.length === 6 && t.mons.every(m => m.n));
     if (ts.length < 2) continue; evs++; const xs = ts.map(t => ({p: t.place, x: x(t.mons)}));
     for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) { if (xs[i].p === xs[j].p || xs[i].x === xs[j].x) continue; pairs++; if ((xs[i].x > xs[j].x) === (xs[i].p < xs[j].p)) right++; } }
   row.teamStrengthOnEvents = {acc: pairs ? +(right / pairs).toFixed(4) : null, pairs, events: evs}; }

@@ -13,14 +13,11 @@ const M = JSON.parse(fs.readFileSync(process.env.MATCHES || 'out/matches.json', 
 const curReg = activeReg().id, mReg = M.reg || SITE_REG.id, mdReg = MD.reg || SITE_REG.id;
 if (mReg !== mdReg || mReg !== curReg) { console.log(`six: reg mismatch (matches ${mReg}, model ${mdReg}, active ${curReg}), skipped`); process.exit(0); }
 if (!MD.ships || !MD.mons) { console.log('six: model not shipped, nothing added'); process.exit(0); }
+const {makeTeamX} = await import('./team-x.mjs');
 const TAU = .1, SIG_S = .6, ITERS = 300, MIN_G = 10, calib = MD.calib; // 10+ games: keeps meta/model under the 256 KB the page database takes per write
 const teams = M.teams.map(k => k.split('|'));
-const spF = new Map(); for (const f of Object.keys(MD.sets || {})) { const sp = f.split(/[@:#]/)[0]; if (!spF.has(sp)) spF.set(sp, []); spF.get(sp).push(f); }
-const xOf = (t, d) => { const m = teams[t]; let v = 0; for (const n of m) v += MD.mons[n] || 0;
-  for (let i = 0; i < m.length; i++) for (let j = i + 1; j < m.length; j++) { const k = m[i] < m[j] ? m[i] + '|' + m[j] : m[j] + '|' + m[i]; v += (MD.pairs || {})[k] || 0; }
-  if (d == null || !M.decks || !M.decks[d]) return v; const has = new Set(M.decks[d].map(f => M.feats[f]));
-  for (const n of m) { let u = 0; for (const f of spF.get(n) || []) u += MD.sets[f] * ((has.has(f) ? 1 : 0) - ((MD.setFreq || {})[f] || 0)); const r = (MD.setRange || {})[n]; v += r ? Math.max(r[0], Math.min(r[1], u)) : u; }
-  return v; };
+const evalX = makeTeamX(MD);
+const xOf = (t, d) => evalX(teams[t], d != null && M.decks && M.decks[d] ? M.decks[d].map(f => M.feats[f]) : null);
 const G = M.m.filter(g => g[2] !== .5 && g[0] !== g[1] && teams[g[0]].length === 6 && teams[g[1]].length === 6), X = G.map(g => [xOf(g[0], g[7]), xOf(g[1], g[8])]);
 const s = new Float64Array(M.players), dl = new Float64Array(M.teams.length), ms = new Float64Array(M.players), vs = new Float64Array(M.players), md = new Float64Array(M.teams.length), vd = new Float64Array(M.teams.length), gs = new Float64Array(M.players), gd = new Float64Array(M.teams.length);
 const lr = .05, b1 = .9, b2 = .999;

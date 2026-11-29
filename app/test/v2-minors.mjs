@@ -19,6 +19,7 @@
 //   MT390-1 (Nov 26): My Team at 390 with no optional swap is at most 4.35 screens, its links in one row (ONLY=MT390 runs it alone)
 //   MD-1, MD-2 (Nov 26): documents with no producer (singles, status) never hold the numbers back; a real one still does (ONLY=MD)
 //   SP-1..6 (Nov 26): Spicy picks, an extra on top: off = the normal suggestions as before; on = a labelled group, Apply graded as shown, Search finds it (ONLY=SP)
+//   AUD-1..10 (Nov 29): an outside audit of the live site: heading words and levels, chip contrast, Their Six names and count, section numbers, the receipt's last line, Search's list (ONLY=AUD)
 //   SDE (Nov 28): Home's tool slips never show an empty picture spot; Events' long next event name and its dates fit (ONLY=SDE runs it alone)
 //   BR-C1..C7 (Nov 18): behaviour review: the Apply and Remove holds end on any scroll they didn't make and on leaving My Team,
 //              redraws at 1100-1439 don't move My Team, keyboard Apply keeps the focus (ONLY=BR runs these alone)
@@ -419,6 +420,56 @@ const SDE = async () => { const q = await b.newPage({viewport: {width: 768, heig
   ok(!lng.length, `Stampede tools (HH, Nov 28): Events' next event name, 60 characters long, stays within two lines inside its picture, cut only between whole words, 13px or more, row heights even, and its dates across two months stay inside it, at 1380, 1440 and 2560${lng.length ? ': ' + lng.join(' | ') : ''}`);
   await q.close(); }; /* SDE */
 if (process.env.ONLY === 'SDE') { await SDE(); await b.close(); console.log(`v2-minors:${fails.length ? fails.length + ' failed' : 'all passed'}`); process.exit(fails.length ? 1 : 0); }
+/* AUD (Nov 29): an outside audit of the live site (accessibility and words), one check per finding fixed; each failed on design6 ca97d056.
+   AUD-1a/b/c heading words and levels, AUD-2 chip small text contrast, AUD-3/4 Battle's Their Six sheet (row names, team count),
+   AUD-7 Pokémon page section numbers, AUD-8 Home receipt's last line clear of the zigzag, AUD-10 Search box names its results. ONLY=AUD runs them alone. */
+const AUD = async () => { const ctx = await b.newContext({viewport: {width: 1440, height: 900}}), q = await ctx.newPage(); await q.addInitScript(() => { window.__PL_TEST = 1; });
+  const go = async (h, w = 1440, hh = 900) => { await q.setViewportSize({width: w, height: hh}); await q.goto('file://' + PAGE + '#home'); await q.goto('file://' + PAGE + h); await q.reload(); await q.waitForTimeout(2500); };
+  // AUD-1a: Battle's headline has a real space between its two lines (it read "Who are you facing?Plan the match." to screen readers that join text)
+  await go('#battle'); const bh = await q.evaluate(() => { const h = document.querySelector('#main .bt-head h1'); return h ? [h.textContent, h.getBoundingClientRect().height] : null; });
+  ok(bh && /\? Plan the match\.$/.test(bh[0]), `AUD-1a: Battle's headline reads with a space between its lines ("${bh && bh[0]}")`);
+  // AUD-1b: Home's tool family headings: the label chip and its caption are separate words ("PlayPlan your games" before)
+  await go('#home'); const fh = await q.evaluate(() => [...document.querySelectorAll('#main .sdt-fh')].map(h => [h.textContent, h.querySelector('span').textContent + ' ' + h.querySelector('small').textContent]));
+  ok(fh.length === 2 && fh.every(([t, want]) => t === want), `AUD-1b: Home's tool family headings read as words (${fh.map(x => '"' + x[0] + '"').join(', ')})`);
+  // AUD-1c: Home's news headline sits under "Champions News" (h3) as an h4, not at the level of the section titles (h2)
+  const nh = await q.evaluate(() => { const l = document.querySelector('#main .sdp-news .dp-lh'); return {tag: l ? l.tagName : null, h2: [...document.querySelectorAll('#main .sdp h2')].map(h => h.textContent.slice(0, 30))}; });
+  ok(nh.tag === 'H4' && nh.h2.length === 1, `AUD-1c: Home's news headline is an h4 under Champions News (${nh.tag}; h2s in the post band: ${nh.h2.join(' | ')})`);
+  // AUD-2: a filter chip's small count text is 4.5:1 on the paper, day and night (it was #0068AD at 85% opacity, 4.2:1)
+  for (const night of [false, true]) { await q.emulateMedia({colorScheme: night ? 'dark' : 'light'}); await go('#meta');
+    const c = await q.evaluate(() => { const rgb = s => (s.match(/[\d.]+/g) || []).map(Number), L = c => { const [R, G, B] = c.slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * R + .7152 * G + .0722 * B; };
+      const cr = (a, b) => { const x = L(a), y = L(b); return +((Math.max(x, y) + .05) / (Math.min(x, y) + .05)).toFixed(2); };
+      const bgOf = e => { for (let a = e; a; a = a.parentElement) { const c = rgb(getComputedStyle(a).backgroundColor); if (c.length >= 3 && (c.length === 3 || c[3] > .5)) return c; } return [255, 255, 255]; };
+      const sm = [...document.querySelectorAll('#main button.k-chip small')].filter(e => e.getClientRects().length && e.closest('.k-chip').getAttribute('aria-pressed') !== 'true'); if (!sm.length) return {n: 0};
+      return {n: sm.length, min: Math.min(...sm.map(e => { let op = 1; for (let a = e; a; a = a.parentElement) op *= +getComputedStyle(a).opacity; const f = rgb(getComputedStyle(e).color), bg = bgOf(e), a = (f.length > 3 ? f[3] : 1) * op; return cr(f.slice(0, 3).map((x, i) => x * a + bg[i] * (1 - a)), bg); }))}; });
+    ok(c.n > 0 && c.min >= 4.5, `AUD-2 (${night ? 'night' : 'day'}): Meta's filter chips' small text is 4.5:1 or more (${c.n} chips, least ${c.min}:1)`); }
+  await q.emulateMedia({colorScheme: 'light'});
+  // AUD-3: in Their Six, each top tournament team row names its six Pokémon (the sprites are decoration, so it read only the player and event)
+  const sheet = async () => { await go('#battle'); await q.locator('[data-btopp]').first().click(); await q.waitForTimeout(800); };
+  await sheet(); const rows = await q.evaluate(() => [...document.querySelectorAll('.bt-osheet [data-btteam]')].map(b => ({t: b.textContent.replace(/\s+/g, ' ').trim(), n: b.querySelectorAll('.bt-osix .np-mon').length})));
+  ok(rows.length > 0 && rows.every(r => r.n === 6 && r.t.split(',').length >= 6), `AUD-3: Their Six's top tournament team rows name their six Pokémon (${rows.length} rows; first reads "${rows[0] && rows[0].t.slice(0, 90)}")`);
+  // AUD-4: the count above the list matches it; with no tournament list (only the proven teams, as on the live site) it gives no number ("pick one of 0" before)
+  const sub = () => q.evaluate(() => [document.querySelector('.bt-osheet .bt-sub').textContent, document.querySelectorAll('.bt-osheet [data-btteam]').length]);
+  const [s1] = await sub(), n1 = await q.evaluate(() => window.__ev('((META.teams && META.teams.teams) || []).length'));
+  await q.evaluate(() => window.__ev('(() => { if (META.teams) META.teams.teams = []; })()')); await q.evaluate(() => { V2.closeSheet && V2.closeSheet(true); }); await q.waitForTimeout(300); await q.locator('[data-btopp]').first().click(); await q.waitForTimeout(800);
+  const [s0, l0] = await sub();
+  ok(s1.includes(`of ${n1} top tournament teams`) && l0 > 0 && !/\b0 top/.test(s0) && /top tournament team/.test(s0), `AUD-4: Their Six's count matches its list (with teams: "${s1.slice(0, 80)}"; with only the proven list, ${l0} rows: "${s0.slice(0, 80)}")`);
+  // AUD-7: a Pokémon page numbers the sections it shows (1, 3 when Known associates had nothing to show)
+  await go('#pokemon=Sneasler'); await q.evaluate(() => window.__ev('(() => { if (RES.tc) RES.tc.bw = {}; if (META.events) META.events.events = []; V2.redraw(); })()')); await q.waitForTimeout(800);
+  const nums = await q.evaluate(() => [...document.querySelectorAll('#main .k-step .k-n')].map(e => e.textContent));
+  ok(nums.length >= 2 && nums.every((n, i) => n === String(i + 1)), `AUD-7: the Pokémon page numbers the sections it shows in order (${nums.join(', ')})`);
+  // AUD-8: Home's receipt: its last line ends at least the zigzag's depth (12px) above the paper's bottom, with a winning team and empty, 320-1920
+  const cut = []; for (const st of ['team', 'empty']) for (const w of [320, 360, 390, 768, 1024, 1280, 1440, 1920]) { await go('#home', w); if (st === 'empty') { await q.evaluate(() => window.__ev('(() => { V2.f3Data = () => null; V2.redraw(); })()')); await q.waitForTimeout(600); }
+    const r = await q.evaluate(() => { const pr = document.querySelector('#main .f3-pr'), pa = pr && pr.querySelector('.f3-paper'); if (!pa) return {none: 1}; const P = pa.getBoundingClientRect(); let low = -1e9;
+      for (const e of pr.querySelectorAll('.f3-hd *, .f3-rows *, .f3-ft *')) { if (e.closest('.f3-stamp') && getComputedStyle(e.closest('.f3-stamp')).position === 'absolute') continue; for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { const rg = document.createRange(); rg.selectNodeContents(n); for (const x of rg.getClientRects()) if (x.width > 1 && x.left < P.right && x.right > P.left) low = Math.max(low, x.bottom); } }
+      return {gap: Math.round(P.bottom - low), empty: pr.classList.contains('f3-empty')}; });
+    if (r.none || r.gap < 12 || r.empty !== (st === 'empty')) cut.push(`${st} ${w}: ${JSON.stringify(r)}`); }
+  ok(!cut.length, `AUD-8: Home's receipt keeps its last line clear of the zigzag bottom (12px) at 320-1920, with a team and empty (${cut.join(' | ') || 'all clear'})`);
+  // AUD-10: the Search box says which list it controls (aria-controls on the box, the results' id)
+  await go('#home'); await q.locator('[data-v2search]').first().click(); await q.waitForTimeout(600);
+  const sc = await q.evaluate(() => { const i = document.querySelector('.np-sheet [data-v2q]'), id = i && i.getAttribute('aria-controls'), o = id && document.getElementById(id); return {id, ok: !!o && o.matches('[data-v2hits]')}; });
+  ok(sc.ok, `AUD-10: the Search box's aria-controls names its results list (${sc.id || 'none'})`);
+  await ctx.close(); }; /* AUD */
+if (process.env.ONLY === 'AUD') { await AUD(); await b.close(); console.log(`v2-minors:${fails.length ? fails.length + ' failed' : 'all passed'}`); process.exit(fails.length ? 1 : 0); }
 
 const TP3 = async () => { /* TP3-1 (small touches pass 3, Nov 26): a long event name is cut at a whole word. evShort cut every name over 28 letters at
   letter 27, so Test Run's rows read "Buenos Aires Special Champi…" (and 13 more names mid-word, in the rows' screen-reader labels too, and in
@@ -886,7 +937,7 @@ ok(dd.app === 'none' && dd.arrow, `Sim Q1 (Nov 17): Edit Set dropdowns draw our 
   ok(/3 Reg M-D events so far, switches at 20\./.test(rn), `Known-bug SHELL-05 (Nov 17): the new-regulation note says how far along it is (${String(rn).slice(0, 200)})`); }
 { const cd = await p.evaluate(() => window.__ev(`(() => { const R = {id: 'M-C', since: '2026-09-01', now: null}, R2 = {id: 'M-C', since: '2026-09-01', now: {id: 'M-D', since: '2026-12-02'}}, P = META.perf, o1 = META.reg, o2 = P && P.reg; META.reg = R; if (P) P.reg = R;
     try { const a = V2.mdCountdown(Date.parse('2026-11-25T12:00:00Z')), b = V2.mdCountdown(Date.parse(V2.REG_END_MC)), c = V2.mdCountdown(Date.parse(V2.REG_END_MC) - 6e4), z = V2.mdCountdown(NaN), st = Date.parse(V2.REG_START_MD), g1 = V2.mdCountdown(st + 36e5), g2 = V2.mdCountdown(st + 36e5, true), g3 = V2.mdCountdown(st + 3 * 864e5); META.reg = R2; if (P) P.reg = R2; return [a, b, c, z, V2.mdCountdown(Date.parse('2026-11-25T12:00:00Z')), g1, g2, g3, V2.mdCountdown(st + 36e5)]; } finally { META.reg = o1; if (P) P.reg = o2; } })()`));
-  ok(/Reg M-D is coming: M-C ends .* \(in [67] days\), with the Dec 2 balance patch\./.test(cd[0]) && cd[1] === '' && /\((today|tomorrow)\)/.test(cd[2]) && cd[3] === '' && cd[4] === '' && /^Reg M-D has started: our numbers switch/.test(cd[5]) && cd[6] === 'Reg M-D has started.' && cd[7] === '' && cd[8] === '', `M-D countdown (Nov 24): counts down before M-C ends, says today/tomorrow on the last day, hides at the end, on bad input and once the data knows M-D; in the gap after 02:00 UTC while the data still says M-C, 'Reg M-D has started' for up to 2 days (Nov 25) (${JSON.stringify(cd).slice(0, 200)})`); }
+  ok(/Reg M-D is coming: M-C ends .* \(in [67] days\), with the Dec 2 balance patch\./.test(cd[0]) && /\(today\)/.test(cd[1]) && /\((today|tomorrow)\)/.test(cd[2]) && cd[3] === '' && cd[4] === '' && /^Reg M-D has started: our numbers switch/.test(cd[5]) && cd[6] === 'Reg M-D has started.' && cd[7] === '' && cd[8] === '', `M-D countdown (Nov 24): counts down before M-C ends, says today/tomorrow on the last day, still shows in M-C's last minute 01:59-02:00 UTC (readiness check, Nov 29: that minute had no line), hides on bad input and once the data knows M-D; in the gap after 02:00 UTC while the data still says M-C, 'Reg M-D has started' for up to 2 days (Nov 25) (${JSON.stringify(cd).slice(0, 200)})`); }
 { const rd = await p.evaluate(() => window.__ev(`(() => { const R = {id: 'M-D', since: '2026-12-02', now: null}, P = META.perf, o1 = META.reg, o2 = P && P.reg, oe = META.events;
     META.reg = R; if (P) P.reg = R; META.events = {events: [{date: '2026-11-30'}, {date: '2026-12-02'}, {date: '2026-12-03'}, {date: '2026-12-04'}]};
     try { const at = s => V2.regDay(Date.parse(s)); const out = [at('2026-12-02T02:00:00Z'), at('2026-12-04T12:00:00Z'), at('2026-12-29T23:00:00Z'), at('2026-12-30T00:30:00Z'), at('2026-12-01T23:00:00Z'), V2.regDay(NaN)];
@@ -2396,6 +2447,7 @@ if (part('groups')) { const bad = [];
       return {end: li ? Math.round(li.getBoundingClientRect().bottom) : null, scrollY: Math.round(scrollY), chips: ch.length, lab}; });
     if (r.end == null || r.end > h || r.scrollY !== 0 || r.chips !== 12 || !r.lab) bad.push(`${w}x${h}: ${JSON.stringify(r)}`); await ctx.close(); }
   ok(!bad.length, `Speed Tiers on short laptop windows (Nov 26): the track's first row is on the first screen at 1280x720, 1366x768 and 1440x900, all 12 condition chips kept (${bad.join(' | ') || 'all three'})`); }
+if (part('main2')) await AUD(); /* the outside audit's fixes (Nov 29), defined above; ONLY=AUD runs them alone */
 if (part('main2')) await TP3(); /* small touches pass 3 (Nov 26), defined above; ONLY=TP3 runs it alone */
 if (part('main2')) await MD(); /* Job U (Nov 26): no wait for documents with no producer; ONLY=MD runs it alone */
 if (part('groups')) { await HQ(); await wkPair(b, 'file://' + PAGE, ok); }
