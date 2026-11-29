@@ -1,22 +1,13 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 11:00 PM (11:00:32)  date: Sat Nov 28, 2026
-NOW: go-live run #1899 failed on HH bugs (public build RangeError from joining all pages; tokens-doc; dual-bar background-color for F3-8; phone Home 7.98 > 7.95; receipt-scale floor case): all fixed on alt/hh-followup 33d85e0d+ (uncommitted CSS/test fixes in tbg), frozen-data reruns running (pid in .main-running). Next: commit, push alt/hh-followup WITHOUT [skip ci] (it includes golive), gate2.sh on it. Helpers: Kip 89 CI split; Maggi M40; Sky S1-S3 (new, mailbox alt/sky-jobs).
-NEXT: after the follow-up gate: main merge + NastyPlot republish (drop fire_trigger/sample) + launch checks + Preview; Kip 83 only after Sky S1 fixes + Maggi re-check; tell Sim 'ready for audit'.
-NEXT: launch Tue Dec 1 10 AM (Dos launch prompt); M-D night per updated md-start-night-plan.md; authority summary trigger Dec 1 8:30 AM.
-NEXT: launch Tue Dec 1: DEPLOY_ENABLED via Dos prompt, deploy watch, Search Console; authority summary at launch.
-NEXT: Kip job 78 fixes (alt/kip78-fixes e465a57a) through the gate (queued, chain-k78.sh).
-NEXT: Sim picks the tools section (A receipts / B plot board / C two colours two jobs; pictures sent). If C: fix empty tile tops, rewrite the old-markup tests, gate.
-HELPER: tools redesign done (3 branches alt/helper-tools-a/b/c); none running.
-DONE: practice deploy #4 passed; rehearsal 7/7; phone sweep clean; Safari A-team 139/0.
-DONE: main fa15f917 = deploy fix; live branch cc21cf94 (has the nastyplot.org route). Practice #3 passed end to end.
-NEXT: Sim reviews the site until the design cutoff Sun Nov 29 12 PM Eastern; fix what he flags (pictures first).
-NEXT: Sat morning: Preview daily 7:41 AM; summary for Sim (Build page live, practice deploy, launch checklist).
-NEXT: launch Sun Nov 29 evening (Sim 7:33 AM Sat: "live is still tomorrow"; today he tests and audits). Today: finish tools D (tests, gate, Preview), merge design6 into main, then update the live NastyPlot artifact (5VBfLTR5sM4JU5NswJYyGk) to exactly what goes live; tell Sim 'all done' so he can run his full independent audit (Sim 7:35 AM). Dos launch-switch prompt written (docs/rebuild/dos-github-launch-prompt.md): ON HOLD until Sunday.
-NEXT: Mon Dec 1 evening FAST_DATA=1; patch night after 9 PM Eastern per runbook-dec2.md.
-DONE (2:40 AM): design-authority summary draft checked: has every design-authority entry through 8:09 PM Fri (grep of decisions.md).
-NEXT: Sun 10 PM: design-authority summary for Sim (every visual decision since Nov 24, from decisions.md).
-DONE (HH): draft the Limitless API key application text (docs/rebuild/test-runs/limitless-terms-nov27.md) for Sim to send before the announcement.
-
+Updated: time: 11:38 PM (11:38:04)  date: Sat Nov 28, 2026
+NOW: launch branch alt/hh-followup 9ea32c93 in its GitHub run 46224269937; gate2.sh (pid 32175) merges it into design6 by itself when green.
+NOW: reviewing helper jobs as they land. Batch 5 (alt/hh-batch5 d45c4c3c) = Kip 94; next: Kip 96 runbook, Kip 95 report (after launch reading).
+NEXT: after the gate: main merge (main-merge.sh, push by hand after main's own green run) + NastyPlot republish (drop fire_trigger/sample) + host-wrapper/WebKit checks + Preview + launch checks + Maggi M29; then tell Sim 'ready for your audit' (aim Sun late morning).
+NEXT: batch 5 (Kip 94 + later helper fixes) to GitHub once hh-followup has landed; Kip 89/90 job split after Kip 97 updates it and a clean proof run; Kip 83 only after Sky S1 + Maggi re-check.
+NEXT: Mon Nov 30: Sim's audit; fixes only from it. 9 AM Reg M-D before-list check (scheduled).
+NEXT: Tue Dec 1: 8:30 AM authority summary (scheduled); 10 AM launch (Dos DEPLOY_ENABLED prompt, deploy watch, Search Console); 9 PM ET Reg M-D night per md-start-night-plan.md; FAST_DATA=1 once the patch is on main.
+HELPERS: Kip 97-100 queued; Maggi M43 + M44 running, M45-M47 + M29 queued; Sky S1 running, S2-S6 queued. Watch: monitor ba8fqeewk (25-min quiet alarm).
+(Older NEXT/DONE lines from before Sat 11 PM were removed here: all done or replaced by the launch-date move; history stays in decisions.md and git.)
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
 - NOW: GitHub run 1516 on main c565e865 (threat-check fix) -> Promote to live.
 - NEXT: test daily-data.sh on the live branch; daily scheduled Preview refresh; ask Sim to fire the data refresh once live moves.
