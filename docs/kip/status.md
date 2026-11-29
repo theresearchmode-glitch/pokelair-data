@@ -183,3 +183,4 @@ queue | idle | - | 126b & 127 done; watching alt/kip-jobs for next job | Sun Nov
 128 | done | alt/gemini-job128 f522dd90 | audited 52 v2/pages + 47 root/sources scripts vs 166 test.yml tests: 0/27 public routes untested (8 helper sub-modules untested), 17/47 data scripts NO TEST (11 daily in update.yml; 4 have unwired tests on disk) + top 10 launch-week gaps | Sun Nov 29,  2:30 AM
 129 | started | alt/gemini-job129 | wiring passing unwired tests into test.yml + writing fail-first node smoke tests for top 3 daily scripts | Sun Nov 29,  2:32 AM
 129 | done | alt/gemini-job129 29a37458 | wired 3 passing tests (m19-privacy, canon, watchdog; practice-check uses playwright -> not wired) + added & wired 3 offline smoke tests (events, weekly, practice; all pass & fail on mutation); syntax-check pass | Sun Nov 29,  2:36 AM
+queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  2:46 AM
