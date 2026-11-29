@@ -1,6 +1,7 @@
 # Preview kit: how the "NastyPlot Full Redesign" artifact is built and published
 
 Artifact: https://claude.ai/artifact/8KBkk7PtbGjVzLzLKK5akf (last published: version 53, Nov 12 ~8:40 AM Eastern, commit 20d0404; 394 files incl. 7 fonts; 400 since v111 on Nov 13: + 6 real-page thumbs for Home, Build, Battle).
+Now (Sun Nov 29, 11:30 AM ET): version 278, from claude/design6 fa37317d with today's main data (OUT=origin/main out/, which now holds post.json and info.json). Built with `S=... PREVIEW=1 OUT=$S/freshout/out bash docs/rebuild/preview-kit/rebuild-preview.sh`; published as index.html + foundation.html + v2.js + preview.json + 7 fonts (v2art stays on the artifact). Daily data refresh 7:41 AM (daily-data.sh). Update after EVERY merge into design6 (rule 28). The line above is history.
 
 ## Files here
 - `index.html`: the artifact's page. It forwards straight to `foundation.html#team` (Sim, Nov 11).

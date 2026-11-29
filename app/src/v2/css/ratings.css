@@ -19,6 +19,9 @@
 .ra-kk{display:table;width:max-content}
 .ra-h .ra-kk{margin-bottom:0} /* the Meta head is a grid with a 12px row gap (Review Nov 17 #4); the kit kicker adds no extra */
 @media (max-width:1099.98px){.rs-st{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:var(--s6)}}
+/* S13 (Sky's test): at 1100-1319 fourteen columns left ~70px a name, and Basculegion, Kingambit, Incineroar ran into their neighbours:
+   two rows of seven there, the same stairs the 700-1099 view already uses */
+@media (min-width:1100px) and (max-width:1319.98px){.rs-st{grid-template-columns:repeat(7,minmax(0,1fr));row-gap:var(--s6)}}
 @media (max-width:699.98px){
   .rs-st{display:flex;gap:var(--s2);margin:0 calc(var(--s4) * -1);padding:var(--s6) var(--s4) var(--s1);overflow-x:auto;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,var(--k-mask) 86%,transparent);mask-image:linear-gradient(90deg,var(--k-mask) 86%,transparent)}
   .rs-st li{flex:0 0 76px;scroll-snap-align:start}
@@ -50,6 +53,10 @@
 .sd-top .k-go{margin:0}
 @media (max-width:1099.98px){.sd-top{grid-template-columns:minmax(0,1fr);padding-block:var(--s6)}.sd-top li button{min-height:48px}.sd-top ol{grid-template-columns:repeat(2,minmax(0,1fr))}.sd-top .k-go{grid-row:3;justify-self:start}}
 @media (max-width:699.98px){.sd-top{padding:var(--s6) var(--s4)}.sd-top h2{font-size:var(--t26)}.sd-top ol{column-gap:var(--s3)}.sd-top li button{grid-template-columns:20px 32px minmax(0,1fr) auto;gap:var(--s1)}.sd-top .np-mon{--iw:32px}.sd-top .r,.sd-top .s{font-size:var(--t17)}.sd-top .n{font-size:var(--t13)}}
+/* S13 (Sky's test): two columns of names had 50px each under 420px, so 'Basculegion' and 'Mega Charizard Y' ran under the score.
+   One column under 380 (each row the full width); at 1100-1279 five columns, so the rank and picture take less room */
+@media (max-width:379.98px){.sd-top ol{grid-template-columns:minmax(0,1fr)}.sd-top li button{min-height:44px}} /* overlaps were at 320-370; at 390 two columns fit and Home stays in its phone length (CI HQ Tools) */
+@media (min-width:1100px) and (max-width:1279.98px){.sd-top li button{grid-template-columns:20px 32px minmax(0,1fr) auto;gap:var(--s1)}.sd-top .np-mon{--iw:32px}.sd-top .n{font-size:var(--t13)}}
 /* ===== Page not found on the kit (Sim approved Nov 22, 12:40 PM): the headline and GO TO HOME beside today's underdog as a hero card,
    its one line a margin scribble; phones: a 140px card beside the line, so the page stays about one screen */
 .nf2.nf-pg{display:block;max-width:none;width:auto}

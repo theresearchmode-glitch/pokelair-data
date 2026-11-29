@@ -121,11 +121,14 @@ V2.prStamp = gift => { const g = gift && gift.raw ? gift : V2.prG(gift), E = V2.
 // the set a Pokémon gift came with (only when POST has it, from a cited source)
 V2.prSet = id => { const P = V2.postNow(), g = [...P.live, ...P.past].map(V2.prG).find(x => x.id === id), E = V2.esc; if (!g) return;
   const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${E(v)}</dd></div>` : '';
+  const rows = row('Nature', g.nature) + row('Ability', g.ability) + row('Held item', g.held) + row('Also inside', g.extras.join(', '));
+  /* Kip job 175: V2.kMoveFacts(m) returns {type: '', what: ''} when m is not in mvByName; render unknown moves as plain text instead of a dead button */
+  const moveLi = m => { const f = V2.kMoveFacts && V2.kMoveFacts(m); return `<li>${f && (f.type || f.what) ? V2.kMove(m) : E(m)}</li>`; };
   /* Sim, Nov 29 ("looks actually horrible ... some sort of formatting"): the sheet on the kit: padded like the info sheets, the Pokémon beside
      its name, the set as receipt rows, the moves as the kit's move tickets (each opens its move), sources as a small line at the foot */
   V2.sheet(`<div class="pr-setsh"><div class="pr-sethd">${V2.mon(g.mon, {bare: true, iw: 120})}<div><p class="np-eyebrow"><span>Mystery Gift · ${V2.PR_HOW[g.how]}</span></p><h2 class="u">${E(g.name)}</h2></div></div>
-    <dl class="pr-setdl">${row('Nature', g.nature)}${row('Ability', g.ability)}${row('Held item', g.held)}${row('Also inside', g.extras.join(', '))}</dl>
-    ${g.moves.length ? `<div class="pr-setmv"><p class="pr-setk">Moves</p><ul class="k-moves">${g.moves.map(m => `<li>${V2.kMove(m)}</li>`).join('')}</ul></div>` : ''}
+    ${rows ? `<dl class="pr-setdl">${rows}</dl>` : ''}
+    ${g.moves.length ? `<div class="pr-setmv"><p class="pr-setk">Moves</p><ul class="k-moves">${g.moves.map(moveLi).join('')}</ul></div>` : ''}
     <button type="button" class="np-btn2 k-btn" data-v2mon="${E(g.mon)}"><span>Open ${E(V2.disp(g.mon))}'s Page</span></button>
     ${g.src.length ? `<p class="pr-src">Source: ${g.src.map(x => `<a href="${E(x.url)}" target="_blank" rel="noopener noreferrer">${E(x.name || 'Source')}</a>`).join(', ')}</p>` : ''}</div>`, {label: g.name, small: true}); };
 // the empty counter: an empty parcel shelf and one line (Sim decides the final words)

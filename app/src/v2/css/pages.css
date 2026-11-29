@@ -122,6 +122,8 @@
 .sh-st.best b{color:var(--k-plot-text)}.sh-st.best .sh-bar i{background:var(--k-plot)}
 @media (prefers-reduced-motion:reduce){.sh-file .k-card:hover .k-art{translate:none}}
 @media (max-width:999.98px){.sh-dossier{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Kip 180: at 2 columns (970-990) the 118% art reached 2px past the sheet; never more than 30px past a card, inside the 32px padding */
+.sh-dossier .k-art{width:min(118%,calc(100% + 60px))}
 /* phones (phone length: no longer than today's Tale of the Tape, 2269px at 390): the card with its stats under it on the left, the set
    (the moves, then Item / Ability / Nature one line each) on the right; the moves' "what it does" line is left to the move tickets elsewhere */
 @media (max-width:699.98px){
@@ -175,6 +177,14 @@
 .svt2-foot .np-score .w span{font-size:var(--t20)}
 .svt2-part{color:var(--ink-2)}
 /* Rename and Delete in the card's header, after the name and "Open now" (Sim, Nov 29: they sat alone on a second action row) */
+/* Sky S13 (Nov 29): sized by the card, not the window: under 560px of card the six sit 3 + 3 (names had 53-77px and ran into each
+   other at 480-510 and 900-1050 wide), and under 620px the four actions sit 2 + 2 (Team Poster sat alone on a second line); names never
+   break inside a word or at a hyphen (Kommo-o) */
+.svt2-card{container:svc / inline-size}
+.svt2-six .np-mon b{overflow-wrap:normal;hyphens:none}
+@container svc (max-width:559.98px){.svt2-six{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:var(--s3)}}
+@container svc (max-width:619.98px){.svt2-card .svt2-acts{display:grid;grid-template-columns:repeat(2,max-content);justify-content:start}}
+@container svc (max-width:299.98px){.svt2-foot .np-score{flex-wrap:wrap}.svt2-card>header{row-gap:0}}
 .svt2-card>header{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}.svt2-card>header h3{margin-right:auto}
 .svt2-hacts{display:flex;gap:var(--s2)}.svt2-hacts .np-link{min-height:var(--tap);padding:0 var(--s1);font-size:var(--t15)}
 .svt2-acts,.svt2-del{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}.svt2-acts .np-link,.svt2-del .np-link{min-height:var(--tap);padding:0 var(--s1)}
@@ -2142,6 +2152,13 @@ a.ra-row,a.gs-mon{color:inherit;text-decoration:none} /* the public site's links
 .us-ax{grid-area:b;position:relative;height:20px}
 .us-ax i{position:absolute;bottom:0;transform:translateX(-50%);font:600 var(--t13)/1.3 var(--b);font-style:normal;color:var(--k-ink2);white-space:nowrap}
 .us-ax i:first-child{transform:none}.us-ax i:last-child{transform:translateX(-100%)}
+/* S13 (Sky's test): the % ticks follow the width of the bar column, not the screen: from 700 to 880 and 1280 to 1520 the column is
+   narrow and '0 10% 20% ... 50%' printed on top of each other. Every other tick under 320px of column, only the ends under 160px,
+   none under 80px (the bars still carry each row's own % beside them) */
+.us-ax{container:usax / inline-size}
+@container usax (max-width:319.98px){.us-ax i.us-odd:not(:last-child),.us-ax i:nth-last-child(2){display:none}} /* the end tick (e.g. 50%) sits only half a step after the one before it */
+@container usax (max-width:159.98px){.us-ax i:not(:first-child):not(:last-child){display:none}}
+@container usax (max-width:79.98px){.us-ax i{display:none}}
 .us-axl{grid-area:l;font:600 var(--t13)/1.3 var(--b);color:var(--k-ink2)}
 .us-ln{align-items:center;width:100%;min-height:56px;margin:0;padding:var(--s1) var(--s2);border:0;background:none;color:var(--k-ink);font:inherit;text-align:left;cursor:pointer}
 .us-ln:hover,.us-ln[aria-pressed="true"]{background:color-mix(in srgb,var(--k-plot) 8%,transparent)}
@@ -2860,6 +2877,8 @@ a.ra-row,a.gs-mon{color:inherit;text-decoration:none} /* the public site's links
 .tk-k{font:700 var(--t13)/1.5 var(--b);letter-spacing:.06em;text-transform:uppercase;opacity:.92}
 .tk-name{margin:0;font:900 var(--t17)/1.3 var(--u);font-style:italic;overflow-wrap:break-word;hyphens:auto}
 .tk-five{grid-area:f;align-self:start;display:flex;gap:var(--s1);min-width:0;padding:var(--s1) var(--s4) var(--s3) var(--s3)}.tk-five .np-mon{--iw:40px}
+/* S13 (Sky's test): at 960-1080 the five 40px pictures were wider than their space and slid under the date stub; each may now shrink */
+.tk:not(.big) .tk-five>.np-mon{flex:0 1 auto;min-width:0}
 /* the stub, behind a dashed tear line with a notch top and bottom */
 .tk-stub{grid-area:s;position:relative;align-self:stretch;display:grid;align-content:center;justify-items:center;gap:0;min-width:96px;padding:var(--s3) var(--s4) var(--s3) var(--s3);border-left:2px dashed var(--tk-tear);background:var(--tk-shade);border-radius:0 var(--r-s) var(--r-s) 0}
 .tk-stub::before,.tk-stub::after{content:"";position:absolute;left:-8px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
@@ -3257,7 +3276,9 @@ a.ra-row,a.gs-mon{color:inherit;text-decoration:none} /* the public site's links
 @media (max-width:1279.98px){.wk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .wk-chg b{white-space:nowrap}.wk-cn>span{display:inline-flex;align-items:baseline;gap:var(--s1);white-space:nowrap}
 @media (max-width:389.98px){.wk-cn{grid-template-columns:6em repeat(2,minmax(0,1fr))}.wk-cn b{font-size:var(--t17)}}
-@media (min-width:700px){.wk-tile{min-height:152px}} /* Q32: was for every width and undid the phones' 120 (line ~2897) */
+@media (min-width:700px){.wk-tile{min-height:152px}}
+/* S13 (Sky's test): at 960-970 'Tailwind' and 'Electric Terrain' were 2-4px wider than the 103px tile and clipped: a little less padding there */
+@media (min-width:900px) and (max-width:1099.98px){.wk-tile{padding:var(--s2)}} /* Q32: was for every width and undid the phones' 120 (line ~2897) */
 /* Q32 (Sim chose A, Nov 19): This Week on phones, 5.89 screens at 390 to about 4.9. Tighter gaps (sections 40 to 24, Biggest rise 40 to
    24, tickets 24 to 16, Most Used 20 to 12; the eyebrow keeps its 8 px to the masthead), the first winner's ticket plus a link to Events,
    and New Tech's top 2 rows plus "Show all N". Tablet and desktop: no link, no button, every ticket and row */
@@ -3621,7 +3642,7 @@ a.ra-row,a.gs-mon{color:inherit;text-decoration:none} /* the public site's links
 .pkf .pk-rate .tier-tag{font:inherit;color:inherit}
 .pk-trend{display:flex;align-items:center;gap:var(--s3);margin:var(--s5) 0 0;font:600 var(--t15)/1.4 var(--b);color:var(--k-ink)}.pk-trend .k-tag{flex:none}
 .pk-basics{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);margin:var(--s3) 0 0;font:600 var(--t13)/1.5 var(--b);color:var(--k-ink2)}
-@media (max-width:479.98px){.pk-basics{display:grid;grid-template-columns:repeat(2,max-content)}} /* hP4 Nov 24: 2 + 2, not "Has a Mega" alone under 3 */
+.pk-basics{display:grid;grid-template-columns:repeat(2,max-content)} /* hP4 Nov 24 on phones; Sky S13 (Nov 29): at every width, since 4 facts went 3 + 1 at 700-740 and Mega Charizard Y's card always did */
 .pk-basics span::before{content:"✓ ";color:var(--k-plot-text);font-weight:800}
 /* beside the card: the verdict line, four facts, How to build it */
 .pk-is{display:grid;gap:var(--s5);align-content:start;min-width:0}
@@ -4338,6 +4359,9 @@ button.k-link{margin:0;padding:0;border:0;background:none;font-family:var(--b);t
 .wk2 .ra-h .k-kicker{display:inline-block;width:auto;justify-self:start;align-self:start}
 .wk2-bn .k-tag{justify-self:start}
 .wk2-used .k-fact{white-space:nowrap}
+/* Sky R2: six across at about 1024, Safari drew 'Basculegion' past its slanted card ('Basculegio'): a size smaller when a card is narrow */
+.wk2-used .k-card{container:wkc / inline-size}
+@container wkc (max-width:159.98px){.wk2-used .k-name{font-size:var(--t17)}}
 .wk2-wn{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--s6) var(--s12);align-items:start}.wk2 .wk2-wn .wk2-new{grid-template-columns:minmax(0,1fr)}
 .wk2-wn .wk-tix{display:grid;gap:var(--s3)}
 .wk2-wn .wk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.wk2 .wk2-wn .wk-tile{min-height:108px}.wk2 .wk2-wn .wk2-sub{margin-top:0}.wk2 .wk2-wn .wk-wx .wk2-sub{margin-top:var(--s6)}
@@ -4355,6 +4379,11 @@ button.k-link{margin:0;padding:0;border:0;background:none;font-family:var(--b);t
 .wk2-bn b{font-size:var(--t34);line-height:1;color:var(--k-ink);white-space:nowrap}
 .wk2-bn b em{font-style:inherit;color:var(--wkc)}
 .wk2-bn>span:last-child{font-size:var(--t15);font-weight:600;color:var(--k-ink2)}
+/* S13 (Sky's test): at 960-1080 the one-line '2.2% → 5.9%' was wider than its column and ran into the other side (and off the
+   screen): sized by its own column, so it always fits */
+.wk2-bn{container:wkbn / inline-size}
+@container wkbn (max-width:259.98px){.wk2-bn b{font-size:var(--t24)}}
+@container wkbn (max-width:169.98px){.wk2-bn b{white-space:normal}}
 .wk2-rows{list-style:none;margin:0;padding:0;display:grid}
 .wk2-r{display:grid;grid-template-columns:40px minmax(0,150px) minmax(0,1fr) 72px;align-items:center;gap:var(--s3);width:100%;min-height:52px;padding:6px 0;border:0;border-top:1px solid var(--k-rule);background:none;color:var(--k-ink);font:inherit;text-align:left;cursor:pointer}
 .wk2-r .wk2-nm{display:grid;min-width:0;line-height:1.25}.wk2-r .wk2-nm b{font-size:var(--t15);font-weight:700}.wk2-r .wk2-nm small{font-size:var(--t13);color:var(--k-ink2)}
@@ -4678,3 +4707,4 @@ button.k-link{margin:0;padding:0;border:0;background:none;font-family:var(--b);t
 .pk-tyr.wk{--mk:var(--bad)}.pk-tyr.rs{--mk:var(--good)}.pk-tyr.im{--mk:var(--ink)}
 .pk-tyc{display:flex;flex-wrap:wrap;gap:var(--s2)}
 @media (max-width:429.98px){.pk-tyr{grid-template-columns:minmax(0,1fr);gap:var(--s2)}}
+@media (min-width:380px) and (max-width:419.98px){.sh-file .k-moves{column-gap:var(--s1)}} /* Sky R3: the two 88px move tiles get 4px more between them for their names (Safari draws names about 2% wider) */

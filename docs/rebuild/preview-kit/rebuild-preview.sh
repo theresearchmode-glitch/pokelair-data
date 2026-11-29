@@ -3,7 +3,7 @@
 # Usage (from anywhere):  S=/some/scratch/folder PREVIEW=1 bash docs/rebuild/preview-kit/rebuild-preview.sh
 #   S        a scratch folder (default /tmp/np-preview). The Preview page lands at $S/redesign/foundation.html
 #   OUT      (Nov 22, Sim: the Preview should show today's data) a folder holding fresh data, e.g. from origin/main:
-#            git archive origin/main out | tar x -C "$S/freshout" and OUT=$S/freshout/out (copy out/post.json in: main has none). Default: the repo's out/.
+#            git archive origin/main out | tar x -C "$S/freshout" and OUT=$S/freshout/out (main has out/post.json and out/info.json since Nov 29; Kip 190). Default: the repo's out/.
 #   PREVIEW  set to 1 to also make the Preview build (--art=v2art/ --preview-data: player names replaced by "Player N")
 #            Nov 18 (first-visit speed): built with --split, so $S/redesign/ also holds v2.js (the main script) and preview.json (the
 #            data). Publish both beside foundation.html, or the Preview shows no page / no data. The privacy check reads preview.json.

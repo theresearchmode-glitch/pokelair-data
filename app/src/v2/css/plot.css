@@ -45,6 +45,8 @@ section.pl{position:relative;padding-left:var(--s16);margin-top:var(--s4)} /* sc
 .pl-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.5em,calc(50% - var(--s1)))),1fr));gap:var(--s2);margin-top:var(--s2)}
 .pl-chip{display:inline-flex;align-items:center;gap:var(--s2);min-width:0;min-height:var(--tap);margin:0;padding:0 var(--s2);border:2px solid var(--plot-text);border-radius:0;background:transparent;color:var(--plot-text);font:700 var(--t15)/1.2 var(--b);cursor:pointer}
 .pl-chip img{width:28px;height:28px;object-fit:contain;flex:none}.pl-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* S13 (Sky's test): at 360-420 a two-up chip had 71-77px for its name and cut 'Incineroar' / 'Kingambit' to 'Incinero…': a smaller picture and gap there */
+@media (max-width:419.98px){.pl-chip,.plc .pl-chip{gap:var(--s1);padding:0 var(--s1)}.pl-chip img{width:24px;height:24px}}
 /* (polish, Nov 20: two across (never three) only where a name fits beside its sprite, else one across; at 320 and 1120-1280 two across cut "Kingambit" to "Kinga…") */
 .pl-chip[aria-pressed="true"]{background:var(--plot);border-color:var(--plot);color:var(--on-mark)}
 .pl-waits{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s6);align-items:center;margin-top:var(--s10)}
@@ -489,7 +491,7 @@ button.pl-mv{width:100%;border:0;color:inherit;cursor:pointer}button.pl-mv .pl-t
 .plc .pl-find svg,.plc .pl-find .np-ic{width:20px;height:20px}.plc .pl-x span{transform:none}
 .plc .pl-pl:focus-visible,.plc .pl-chip:focus-visible,.plc .pl-go:focus-visible{outline-color:var(--rc-ink)}
 .plc .pl-hits{position:static;max-width:none;border:2px solid var(--rc-good);box-shadow:none}.plc .pl-hits:empty{display:none} /* the name list opens inside the slip (the slip's torn-edge mask would cut a floating list) */
-.plc .pl-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);margin:0}@media (max-width:1279.98px){.plc .pl-chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plc .pl-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);margin:0}@media (max-width:1399.98px){.plc .pl-chips{grid-template-columns:repeat(2,minmax(0,1fr))}} /* S13: was 1279.98; at 1280-1399 four a row cut 'Sneasl…' */
 .plc .pl-chip{border-color:var(--rc-good);color:var(--rc-good);padding:0 var(--s2);transform:skewX(-8deg)}.plc .pl-chip > *{transform:skewX(8deg)}
 .plc .pl-chip:hover{background:var(--rc-tape)}
 .pl-tot{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:var(--s4) var(--s6);padding-top:var(--s4)}
@@ -543,3 +545,4 @@ button.pl-mv{width:100%;border:0;color:inherit;cursor:pointer}button.pl-mv .pl-t
   .pl-stage{min-height:232px}.pl-stage::before{height:40%;clip-path:polygon(var(--s4) 0,100% 0,calc(100% - var(--s4)) 100%,0 100%)}
   .pl-hn b{font-size:var(--t17)}.pl-hn small{letter-spacing:.04em}.pl-hero{min-height:112px;margin-bottom:var(--s2)}}
 @media (max-width:379.98px){.plc .pl-chips{grid-template-columns:minmax(0,1fr)}.plc .pl-grp[data-v2slide="bdsrc"]{grid-template-columns:minmax(0,1fr)}} /* after the 2-across rule under 1100, so it wins at 320 */
+@media (max-width:699.98px){.pl-wsix{margin-bottom:var(--s1)}} /* Sky R5: Kingambit's blade in the sixth mini picture reached into 'Compare ›' below */

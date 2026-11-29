@@ -1,0 +1,28 @@
+/* Get the App (Sim, Nov 29; HH design authority). On the kit: the k-head, k-plan steps and np-slide. One idea: the real NastyPlot icon
+   (brand kit, as is) on a slanted home screen, and the steps as numbered receipt rows with the browser's button names as tags. */
+.ins-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s8)}
+.ins-on{margin:var(--s3) 0 0;font:600 var(--t15)/1.5 var(--b);color:var(--k-plot-text)}
+.ins-home{margin:0;padding:var(--s4);background:var(--k-plot);border-radius:var(--r-l);transform:skewX(var(--slant))}
+.ins-grid{display:grid;grid-template-columns:repeat(4,64px);gap:var(--s4) var(--s3);transform:skewX(calc(-1 * var(--slant)))}
+.ins-grid i{display:block;width:64px;height:64px;border-radius:var(--r-l);background:color-mix(in srgb,var(--k-on-plot) 22%,transparent)}
+.ins-app{display:grid;justify-items:center;gap:var(--s1);grid-row:span 1}
+.ins-app img{display:block;width:64px;height:64px;border-radius:var(--r-l);box-shadow:0 6px 16px -6px var(--k-card-shadow)}
+.ins-app b{font:600 var(--t13)/1.2 var(--b);color:var(--k-on-plot)}
+.ins .np-slide{max-width:560px}
+.ins-steps{display:grid;gap:0;margin:0;padding:0;list-style:none;counter-reset:ins;border-top:2px solid var(--k-ink)}
+.ins-steps li{display:grid;grid-template-columns:var(--s10) minmax(0,1fr);align-items:baseline;gap:var(--s3);padding:var(--s3) 0;border-bottom:1px dashed var(--k-rule);counter-increment:ins}
+.ins-steps li::before{content:counter(ins);font:italic 900 var(--t22)/1 var(--u);font-synthesis:style;color:var(--k-plot-text)}
+.ins-steps p{margin:0;font:500 var(--t17)/1.5 var(--b);color:var(--k-ink)}
+.ins-btn{display:inline-block;padding:0 var(--s2);font:700 var(--t15)/1.6 var(--b);color:var(--k-on-plot);background:var(--k-plot);transform:skewX(var(--slant))}
+.ins-em{display:block}
+.ins-altbox{margin:var(--s5) 0 0;padding:var(--s4) var(--s5);background:var(--wash);border-radius:var(--r-l)}
+.ins-altk{margin:0 0 var(--s2);font:600 var(--t13)/1.5 var(--b);color:var(--k-ink2);text-transform:uppercase;letter-spacing:.06em}
+.ins-alt{display:grid;gap:var(--s2);margin:0}.ins-alt>div{display:grid;grid-template-columns:9em minmax(0,1fr);align-items:baseline;gap:var(--s3)}
+.ins-alt dt{font:700 var(--t15)/1.7 var(--b);color:var(--k-ink)}.ins-alt dd{margin:0;font:500 var(--t15)/1.9 var(--b);color:var(--k-ink2)}.ins-alt .ins-btn{font-size:var(--t13)}
+.ins-other,.ins-team{margin:var(--s3) 0 0;font:500 var(--t15)/1.5 var(--b);color:var(--k-ink)}
+.ins-src{margin:var(--s3) 0 0;font:400 var(--t13)/1.5 var(--b);color:var(--k-ink2)}.ins-src a{color:var(--k-plot-text)}
+.ins-team{max-width:60ch;margin:0 0 var(--s3)}.ins-team b{font-weight:700}
+@media (max-width:699.98px){.ins-alt>div{grid-template-columns:1fr;gap:0}.ins-head{grid-template-columns:1fr}.ins-home{justify-self:start}.ins-grid{grid-template-columns:repeat(4,52px)}.ins-grid i,.ins-app img{width:52px;height:52px}
+  .ins-steps li{grid-template-columns:var(--s8) minmax(0,1fr)}.ins-steps p{font-size:var(--t16)}}
+/* Kip 182: under 400 the slanted tile (4 x 52px icons + padding + the slant's overhang) reached past a 320 screen: smaller icons, centred */
+@media (max-width:399.98px){.ins-home{justify-self:center}.ins-grid{grid-template-columns:repeat(4,40px);column-gap:var(--s2)}.ins-grid i,.ins-app img{width:40px;height:40px}}

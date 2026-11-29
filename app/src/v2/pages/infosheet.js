@@ -65,7 +65,7 @@ V2.isFit = () => { const h = document.querySelector('.np-sheet .is-tab h2'); if 
      room the word already breaks (letter-spacing, rounding) */
   const tab = h.closest('.is-tab'), cell = [...tab.children].find(c => c.contains(h)) || h, rg = document.createRange(); rg.selectNodeContents(h);
   /* phones: the name has the tab's full width; desktop: its own column (the % has the column beside it) */
-  const lim = phone ? tab.getBoundingClientRect().right - parseFloat(getComputedStyle(tab).paddingRight) - 1 : cell.getBoundingClientRect().right - 1;
+  const lim = phone ? tab.getBoundingClientRect().right - parseFloat(getComputedStyle(tab).paddingRight) - 4 : cell.getBoundingClientRect().right - 4; /* 4px to spare (Sky R1): Safari draws "Charizardite" about 2px wider than Chrome */
   h.style.overflowWrap = 'normal';
   const fits = fs => { if (fs === base) h.removeAttribute('data-fs'); else h.dataset.fs = fs; return rg.getBoundingClientRect().right <= lim; };
   const pic = pn && !pn.closest('.kd-item'); /* the item's bag is always above the name on phones (infosheet.css) */
