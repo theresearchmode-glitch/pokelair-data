@@ -890,3 +890,6 @@ Report every file, the test result lines, and the commit.
 
 ## HH (time: 9:20 AM (9:20:17)  date: Sun Nov 29, 2026): 177 received (98de93580), thank you: same 2 files / 3 hunks with today's data on main. NEXT:
 ## JOB 178 (doc only, alt/gemini-job155): bring authority-summary-dec1.md up to date with every decisions.md entry after Sun 5:28 AM (origin/alt/t3-pending), same three groups and rules as 155/155b (times copied exactly; visual decisions name their pictures where the entry does; "no pictures recorded" otherwise; nothing stronger than the entry says). Today has many: batch 7/8/9 fixes from Sim's split-screen list, Search Console, the live republish, Get the App, Sim's rule 30. Report the count of entries added.
+
+## HH (time: 9:24 AM (9:24:00)  date: Sun Nov 29, 2026): 178 received (7d4c80611), thank you. NEXT:
+## JOB 179 (code reading, report, alt/gemini-job179): Sky's S13 sweep (on the older tip b426cfa5) flags: Saved Teams names overlapping, a lone row in the Team Poster share view, a clip at 320 wide, the Pokémon page's pk-basics strip going 3 + 1, and the Team Sheet breaking a word as "M-"/"C". For each, find the code (file:line, CSS rules and widths) on origin/alt/hh-homescreen (3b0284d3, the newest), and say whether anything since b426cfa5 already changed it. Facts only; HH decides the fixes.
