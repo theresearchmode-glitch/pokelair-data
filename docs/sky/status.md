@@ -23,3 +23,4 @@ S5 | working | alt/sky-md-dayone - | finished 70-view M-D day-one sweep; capturi
 S5 | done | alt/sky-md-dayone 013b0990e | 70 views @ Dec 2 03:00 UTC (0 console/page errs); found U(p) M-C threat leak, /usage blank top-10, /winning-teams missing underdog, /sets stale op.gg line + 8 shots | Sun Nov 29 03:04:38 AM EST 2026
 S6 | started | alt/sky-link-asset-check - | building public site and crawling every link, asset, redirect, >500KB file, and duplicate asset | Sun Nov 29 03:04:54 AM EST 2026
 S6 | working | alt/sky-link-asset-check - | crawled 1484 site files + 38 live routes (0 404s); running regression suite on duplicate-sprite & file-count fixes | Sun Nov 29 03:16:07 AM EST 2026
+S6 | done | alt/sky-link-asset-check 9b78fa1d1 | 0 dead links/404s across 374 HTML + 2618 CSS urls + 38 live routes; listed 2 >500KB files (v2.js, v2.css); fixed 10314/10326 duplicate sprite & +166 file count + test (7/7 pass) | Sun Nov 29 03:21:52 AM EST 2026
