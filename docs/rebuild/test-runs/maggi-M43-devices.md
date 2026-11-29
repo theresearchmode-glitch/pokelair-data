@@ -65,3 +65,27 @@ Checked across all 6 devices (excluding inline prose `<a>` links inside paragrap
 - `(cd /tmp/m43-pub && node public-site.mjs site)` — **exit 0** — `public-site: 1650 files in site (data: 15 documents, 2 empty: singles, status; left out: v2.js.map)`
 - `node .../scratch/m43-devices.mjs` — **exit 0** — `156` device-route states (`0` errors, `0` h-scroll, `0` real clipped text)
 - Bottom bar footer clearance check (`iPhone 13`, WebKit) — **exit 0** — `{"barTop": 607, "maxContentBottom": 576, "coveredByBar": false}`
+
+---
+
+## 5. M43 Follow-Up (per HH's 11:44 PM note): Exact `getBoundingClientRect` & Cropped Screenshots
+
+Re-checked on a fresh public build of `origin/alt/hh-followup` `9ea32c93` (plain first load, **nothing clicked or expanded**). **Result: 0 visible text or button overlaps on `/gifts`, `/build`, or `/battle` — all three are invisible `44px` tap-target padding boxes touching (same as Garchomp's `Choice Scarf` / `Sitrus Berry`).** (The original 5 screenshots showed the page bottom because the script scrolled to the bottom to test `.np-bar` before capturing.)
+
+1. **`/gifts` — `iPhone 13` (WebKit, plain first load, nothing clicked):**
+   - `button.k-go.u` (`COPY CODE.`): `getBoundingClientRect = {left: 36.8, top: 309, right: 345.2, bottom: 355, width: 308.5, height: 46}` (`textRect.bottom = 345`, `padding: 12px 20px`)
+   - `a` (`levelup.com`): `getBoundingClientRect = {left: 87.6, top: 336, right: 159, bottom: 380, width: 71.4, height: 44}` (`textRect = {top: 364, bottom: 380}`, **`padding: 28px 0px 0px`**)
+   - **Box overlap:** `71.4×19 px` (invisible `padding-top: 28px` reaching above the link text); **visible ink gap:** `+9 px` clear (`364 - 355`).
+   - Cropped shot: `docs/rebuild/test-runs/m43-shots/crop-gifts-iphone13.png`
+
+2. **`/build` — `iPhone SE` (WebKit, plain first load, nothing clicked):**
+   - `button.np-link` (`Copy for Showdown`): `getBoundingClientRect = {left: 56, top: 262.2, right: 178.8, bottom: 306.2, width: 122.8, height: 44}` (`textRect = {top: 276.2, bottom: 292.2}`)
+   - `button.np-link` (`Set as Opponent ›`): `getBoundingClientRect = {left: 56, top: 306.2, right: 165.3, bottom: 350.2, width: 109.3, height: 44}` (`textRect = {top: 320.2, bottom: 336.2}`)
+   - **Box overlap:** `0 px` (`bottom 306.2 === top 306.2`); **visible ink gap:** `+28 px` clear (`320.2 - 292.2`).
+   - Cropped shot: `docs/rebuild/test-runs/m43-shots/crop-build-iphonese.png`
+
+3. **`/battle` — `iPhone 13` (WebKit, plain first load, nothing clicked):**
+   - `button.bt-sx` (`Kingambit`): `getBoundingClientRect = {left: 16, top: 282, right: 130, bottom: 382, width: 114, height: 100}` (`textRect.bottom = 374`)
+   - `a.np-link` (`Change on My Team ›`): `getBoundingClientRect = {left: 16, top: 375, right: 167.5, bottom: 419, width: 151.5, height: 44}` (`textRect = {top: 387.5, bottom: 406.5}`, **`padding: 12.5px 0px`**)
+   - **Box overlap:** `114×7 px` (invisible `12.5px` top tap-padding); **visible ink gap:** `+5.5 px` clear (`387.5 - 382`).
+   - Cropped shot: `docs/rebuild/test-runs/m43-shots/crop-battle-iphone13.png`
