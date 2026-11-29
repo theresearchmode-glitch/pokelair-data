@@ -105,3 +105,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 91 | done | alt/gemini-md-roster-91 a1ff2529 | md-roster-add-template.json (5 official entries) + scratch dry run (md-roster-step + apply-dec2-patch + 31/31 test + syntax 460 PASS) + Dec 1 night checklist | Sat Nov 28, 11:11 PM
 92 | started | alt/gemini-review92 | reviewing hh-followup CSP hash loop and fields-audit/apply-dec2-patch post-patch shallow-clone mode | Sat Nov 28, 11:11 PM
 92 | done | alt/gemini-review92 f57695c3 | reviewed hh-followup 5d016876: (1) CSP hash loop matches securityHeaders identically, 0 miss/double (2 LOW notes); (2) fields-audit-dec2-test (6/6 unpatched, 7/7 patched) & apply-dec2-patch-test (30/30 unpatched, 31/31 patched) PASS on full AND --depth=1 shallow clone | Sat Nov 28, 11:15 PM
+93 | started | alt/gemini-health-md | testing health.mjs across Dec 1..17 (M-C and post-switch M-D) | Sat Nov 28, 11:24 PM
