@@ -86,31 +86,8 @@ const FF_OLD = "This Pokemon's Fire attacks do 1.5× damage if hit by one Fire m
 const FF_NEW = "Fire immunity: when hit by a Fire move, this Pokemon gains Fire Boost (its Fire attacks do 1.5× damage). Fire Boost persists even if it Mega Evolves.";
 const ST_OLD = "This Pokemon's moves cannot be redirected to a different target by any effect.";
 const ST_NEW = "This Pokemon's moves cannot be redirected to a different target by any effect, and they ignore the effects of targets' substitutes.";
-const acc = (s, n) => { const m = s.match(new RegExp(`"${n}":(\\d+)[,}]`)); return m ? +m[1] : 100; };
-
-// Text edits: [file, label, old, new, done(text) -> true when the new state is already there in another form (regenerated)]
+// Text edits (non-JSON JS files): [file, label, old, new, done(text)]
 const TEXT = [
-  ['app/src/data/data.js', 'ABIL Flash Fire', `"Flash Fire":"${FF_OLD}"`, `"Flash Fire":"${FF_NEW}"`,
-    s => { const m = s.match(/"Flash Fire":"([^"]*)"/); return !!(m && /Fire Boost/.test(m[1]) && /Mega Evol/.test(m[1])); }],
-  ['app/src/data/data.js', 'ABIL Stalwart', `"Stalwart":"${ST_OLD}"`, `"Stalwart":"${ST_NEW}"`,
-    s => /"Stalwart":"[^"]*substitute/i.test(s)],
-  ['app/src/data/info-text.js', 'INFO_TEXT ab Flash Fire', `"Flash Fire":"${FF_OLD.replace('Pokemon', 'Pokémon')}"`, `"Flash Fire":"${FF_NEW.replace('Pokemon', 'Pokémon')}"`,
-    s => /"Flash Fire":"[^"]*Mega Evol/.test(s)],
-  ['app/src/data/info-text.js', 'INFO_TEXT ab Stalwart', `"Stalwart":"${ST_OLD.replace('Pokemon', 'Pokémon')}"`, `"Stalwart":"${ST_NEW.replace('Pokemon', 'Pokémon')}"`,
-    s => /"Stalwart":"[^"]*substitute/i.test(s)],
-  ['app/src/data/info-text.js', 'INFO_TEXT mv Rock Slide flinch', '"Rock Slide":["30% chance to make the foe(s) flinch.",', '"Rock Slide":["20% chance to make the foe(s) flinch.",',
-    s => /"Rock Slide":\["20% /.test(s)],
-  ['app/src/data/move-acc.js', 'MOVE_ACC Rock Slide', '"Rock Slide":90,', '"Rock Slide":95,', s => acc(s, 'Rock Slide') === 95],
-  ['app/src/data/move-acc.js', 'MOVE_ACC Screech (100: leaves the list)', '"Screech":85,', '', s => acc(s, 'Screech') === 100],
-  ['app/src/data/move-acc.js', 'MOVE_ACC Steel Wing (100: leaves the list)', '"Steel Wing":90,', '', s => acc(s, 'Steel Wing') === 100],
-  ['app/src/data/move-acc.js', 'MOVE_ACC Metal Sound (100: leaves the list)', '"Metal Sound":85,', '', s => acc(s, 'Metal Sound') === 100],
-  ['app/src/data/move-acc.js', 'MOVE_ACC Frost Breath (100: leaves the list)', '"Frost Breath":90,', '', s => acc(s, 'Frost Breath') === 100],
-  ['app/src/data/move-meta.js', 'MOVE_META Rock Slide', '"Rock Slide":{"t":"allAdjacentFoes","a":90,"s":[[30,0,0,1]],"sf":1}', '"Rock Slide":{"t":"allAdjacentFoes","a":95,"s":[[20,0,0,1]],"sf":1}',
-    s => /"Rock Slide":\{[^{}]*"a":95,[^{}]*"s":\[\[20,/.test(s)],
-  ['app/src/data/move-meta.js', 'MOVE_META Screech', '"Screech":{"t":"normal","f":"s","a":85,', '"Screech":{"t":"normal","f":"s",', s => /"Screech":\{(?![^{}]*"a":)/.test(s)],
-  ['app/src/data/move-meta.js', 'MOVE_META Steel Wing', '"Steel Wing":{"t":"normal","f":"c","a":90,', '"Steel Wing":{"t":"normal","f":"c",', s => /"Steel Wing":\{(?![^{}]*"a":)/.test(s)],
-  ['app/src/data/move-meta.js', 'MOVE_META Metal Sound', '"Metal Sound":{"t":"normal","f":"s","a":85,', '"Metal Sound":{"t":"normal","f":"s",', s => /"Metal Sound":\{(?![^{}]*"a":)/.test(s)],
-  ['app/src/data/move-meta.js', 'MOVE_META Frost Breath', '"Frost Breath":{"t":"normal","a":90,', '"Frost Breath":{"t":"normal",', s => /"Frost Breath":\{(?![^{}]*"a":)/.test(s)],
   ['app/src/v2/pages/infosheet.js', 'IS_LEAD Rock Slide', "'Rock Slide': 'Hits both foes. Each one hit has a 30% chance to flinch.'", "'Rock Slide': 'Hits both foes. Each one hit has a 20% chance to flinch.'"],
   ['app/test/run.mjs', 'Hustle Rock Slide accuracy (95 × 0.8)', 'r.hustle === 72', 'r.hustle === 76',
     s => /r\.hustle === Math\.floor\(/.test(s)], // a run.mjs that reads Rock Slide's accuracy from MOVE_ACC needs no change
@@ -122,6 +99,139 @@ const NOTE = '// Dec 2, 2026 balance patch (official news 877) applied on top by
 const files = new Map(), changed = new Set(), log = [];
 const read = f => { if (!files.has(f)) { const p = path.join(ROOT, f); if (!fs.existsSync(p)) stop(`${f} not found under ${ROOT}`); files.set(f, fs.readFileSync(p, 'utf8')); } return files.get(f); };
 const short = s => s.length > 90 ? s.slice(0, 87) + '...' : s;
+
+// Parse a single-line `const NAME=<json>;` declaration, mutate the object in place (preserving key order),
+// and serialize back with JSON.stringify when fn(obj) returns true. Position/comma-independent.
+function editConstJson(f, name, fn) {
+  const lines = read(f).split('\n');
+  const idx = lines.findIndex(l => l.startsWith(`const ${name}=`));
+  if (idx < 0) stop(`${f}: no line starting "const ${name}="`);
+  let obj;
+  try { obj = JSON.parse(lines[idx].slice(name.length + 7).replace(/;\s*$/, '')); }
+  catch (e) { stop(`${f}: ${name} is not one line of JSON (${e.message})`); }
+  if (fn(obj)) {
+    lines[idx] = `const ${name}=${JSON.stringify(obj)};`;
+    files.set(f, lines.join('\n'));
+    changed.add(f);
+  }
+}
+
+function jsonEdits() {
+  // 1. data.js ABIL (Flash Fire, Stalwart)
+  editConstJson('app/src/data/data.js', 'ABIL', ABIL => {
+    let dirty = false;
+    const f = 'app/src/data/data.js';
+    const ff = ABIL['Flash Fire'];
+    if (typeof ff === 'string' && /Fire Boost/.test(ff) && /Mega Evol/.test(ff)) {
+      log.push(`  ${f}: ABIL Flash Fire: already done`);
+    } else if (ff === FF_OLD) {
+      ABIL['Flash Fire'] = FF_NEW; dirty = true;
+      log.push(`  ${f}: ABIL Flash Fire: ${short(FF_OLD)}  ->  ${short(FF_NEW)}`);
+    } else {
+      stop(`${f}: ABIL Flash Fire: unexpected value: ${short(String(ff))}`);
+    }
+    const st = ABIL.Stalwart;
+    if (typeof st === 'string' && /substitute/i.test(st)) {
+      log.push(`  ${f}: ABIL Stalwart: already done`);
+    } else if (st === ST_OLD) {
+      ABIL.Stalwart = ST_NEW; dirty = true;
+      log.push(`  ${f}: ABIL Stalwart: ${short(ST_OLD)}  ->  ${short(ST_NEW)}`);
+    } else {
+      stop(`${f}: ABIL Stalwart: unexpected value: ${short(String(st))}`);
+    }
+    return dirty;
+  });
+
+  // 2. info-text.js INFO_TEXT (ab Flash Fire, ab Stalwart, mv Rock Slide flinch)
+  editConstJson('app/src/data/info-text.js', 'INFO_TEXT', IT => {
+    let dirty = false;
+    const f = 'app/src/data/info-text.js';
+    const ffOld = FF_OLD.replace('Pokemon', 'Pokémon'), ffNew = FF_NEW.replace('Pokemon', 'Pokémon');
+    const stOld = ST_OLD.replace('Pokemon', 'Pokémon'), stNew = ST_NEW.replace('Pokemon', 'Pokémon');
+    const ff = IT.ab && IT.ab['Flash Fire'];
+    if (typeof ff === 'string' && /Mega Evol/.test(ff)) {
+      log.push(`  ${f}: INFO_TEXT ab Flash Fire: already done`);
+    } else if (ff === ffOld) {
+      IT.ab['Flash Fire'] = ffNew; dirty = true;
+      log.push(`  ${f}: INFO_TEXT ab Flash Fire: ${short(ffOld)}  ->  ${short(ffNew)}`);
+    } else {
+      stop(`${f}: INFO_TEXT ab Flash Fire: unexpected value: ${short(String(ff))}`);
+    }
+    const st = IT.ab && IT.ab.Stalwart;
+    if (typeof st === 'string' && /substitute/i.test(st)) {
+      log.push(`  ${f}: INFO_TEXT ab Stalwart: already done`);
+    } else if (st === stOld) {
+      IT.ab.Stalwart = stNew; dirty = true;
+      log.push(`  ${f}: INFO_TEXT ab Stalwart: ${short(stOld)}  ->  ${short(stNew)}`);
+    } else {
+      stop(`${f}: INFO_TEXT ab Stalwart: unexpected value: ${short(String(st))}`);
+    }
+    const rs = IT.mv && IT.mv['Rock Slide'];
+    if (Array.isArray(rs) && typeof rs[0] === 'string' && /^20% /.test(rs[0])) {
+      log.push(`  ${f}: INFO_TEXT mv Rock Slide flinch: already done`);
+    } else if (Array.isArray(rs) && rs[0] === '30% chance to make the foe(s) flinch.') {
+      rs[0] = '20% chance to make the foe(s) flinch.'; dirty = true;
+      log.push(`  ${f}: INFO_TEXT mv Rock Slide flinch: "Rock Slide":["30% chance to make the foe(s) flinch.",  ->  "Rock Slide":["20% chance to make the foe(s) flinch.",`);
+    } else {
+      stop(`${f}: INFO_TEXT mv Rock Slide flinch: unexpected value: ${short(JSON.stringify(rs))}`);
+    }
+    return dirty;
+  });
+
+  // 3. move-acc.js MOVE_ACC (Rock Slide 90 -> 95; Screech, Steel Wing, Metal Sound, Frost Breath removed at 100)
+  editConstJson('app/src/data/move-acc.js', 'MOVE_ACC', MA => {
+    let dirty = false;
+    const f = 'app/src/data/move-acc.js';
+    if (MA['Rock Slide'] === 95) {
+      log.push(`  ${f}: MOVE_ACC Rock Slide: already done`);
+    } else if (MA['Rock Slide'] === 90) {
+      MA['Rock Slide'] = 95; dirty = true;
+      log.push(`  ${f}: MOVE_ACC Rock Slide: "Rock Slide":90,  ->  "Rock Slide":95,`);
+    } else {
+      stop(`${f}: MOVE_ACC Rock Slide: expected 90 or 95, found ${MA['Rock Slide']}`);
+    }
+    for (const [mv, oldAcc] of [['Screech', 85], ['Steel Wing', 90], ['Metal Sound', 85], ['Frost Breath', 90]]) {
+      if (!(mv in MA)) {
+        log.push(`  ${f}: MOVE_ACC ${mv} (100: leaves the list): already done`);
+      } else if (MA[mv] === oldAcc) {
+        delete MA[mv]; dirty = true;
+        log.push(`  ${f}: MOVE_ACC ${mv} (100: leaves the list): "${mv}":${oldAcc}  ->  (removed)`);
+      } else {
+        stop(`${f}: MOVE_ACC ${mv}: expected ${oldAcc} or absent, found ${MA[mv]}`);
+      }
+    }
+    return dirty;
+  });
+
+  // 4. move-meta.js MOVE_META (Rock Slide a:90->95 + flinch 30->20; Screech/Steel Wing/Metal Sound/Frost Breath lose "a")
+  editConstJson('app/src/data/move-meta.js', 'MOVE_META', MM => {
+    let dirty = false;
+    const f = 'app/src/data/move-meta.js';
+    const rs = MM['Rock Slide'];
+    if (rs && rs.a === 95 && Array.isArray(rs.s) && Array.isArray(rs.s[0]) && rs.s[0][0] === 20) {
+      log.push(`  ${f}: MOVE_META Rock Slide: already done`);
+    } else if (rs && rs.a === 90 && Array.isArray(rs.s) && Array.isArray(rs.s[0]) && rs.s[0][0] === 30) {
+      const before = JSON.stringify(rs);
+      rs.a = 95; rs.s[0][0] = 20; dirty = true;
+      log.push(`  ${f}: MOVE_META Rock Slide: ${short(before)}  ->  ${short(JSON.stringify(rs))}`);
+    } else {
+      stop(`${f}: MOVE_META Rock Slide: unexpected value: ${short(JSON.stringify(rs))}`);
+    }
+    for (const [mv, oldAcc] of [['Screech', 85], ['Steel Wing', 90], ['Metal Sound', 85], ['Frost Breath', 90]]) {
+      const entry = MM[mv];
+      if (!entry) stop(`${f}: MOVE_META ${mv}: missing entry`);
+      if (entry.a === undefined) {
+        log.push(`  ${f}: MOVE_META ${mv}: already done`);
+      } else if (entry.a === oldAcc) {
+        delete entry.a; dirty = true;
+        log.push(`  ${f}: MOVE_META ${mv}: removed "a":${oldAcc}`);
+      } else {
+        stop(`${f}: MOVE_META ${mv}: expected a=${oldAcc} or absent, found a=${entry.a}`);
+      }
+    }
+    return dirty;
+  });
+}
 
 function textEdits() {
   for (const [f, label, from, to, done] of TEXT) {
@@ -169,6 +279,7 @@ function learnEdits() {
 
 try {
   learnEdits();
+  jsonEdits();
   textEdits();
   for (const f of changed) if (GENERATED.has(f) && !files.get(f).includes(NOTE)) files.set(f, files.get(f).replace(/\n/, '\n' + NOTE + '\n'));
 } catch (e) {

@@ -18,6 +18,7 @@ Source of truth: Pokémon HOME news 878 (in-game). pokemon.com's "Wed Dec 2 6 PM
 - **Countdown text:** fixed and in the launch branch (prerendered line in ET; an open page flips at 02:00Z by itself; md-countdown-test).
 
 ## THE NIGHT ORDER (final, Sun Nov 29, 12:20 AM, HH; after Kip job 104 found the three documents disagreeing). This wins over every other list.
+0. Tue Dec 1 afternoon (after the 10 AM launch): `node experiments/md-night-rehearsal.mjs` (Kip jobs 145-146) rehearses steps 3 and 6 on an isolated copy with frozen data and the clock at 02:30Z. Expect 15/16: the only fail is health on the old frozen data. Any other fail: fix before 9 PM. Its first run (Nov 29) caught a real bug in step 6d, fixed.
 1. 8:45 PM ET: main's last test run green, no data job running, FAST_DATA still OFF.
 2. 9:00 PM: M-D live from an official source (in-game news). If not: wait, recheck every 15 min, change nothing.
 3. 9:05 PM: PATCH FIRST. Test branch from origin/main; `node experiments/apply-dec2-patch.mjs --write`; commit; GitHub green; merge gate; push main.
