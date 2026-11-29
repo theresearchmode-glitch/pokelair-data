@@ -3187,3 +3187,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 12:34 PM: Sim, Sun Nov 29 ~12:35 PM: Kip and Maggi are stopped; Sky stays active for HH (until 4 PM per Sim's rule).
 - 12:37 PM: Batch 9 merged into design6 (4637ff0b; merge-check ALL PASSED after GitHub run 46285958338 green). Preview v279 from design6 4637ff0b with today's data (privacy: 2198 fields, 0 names).
 - 12:48 PM: Sim, Sun Nov 29 after 12:37 PM: 'preview looks great' (Preview v279: batches 8 + 9).
+- 1:12 PM: Batch 10 run 46289907365 was cancelled at 18:11 UTC when main's daily data run started (main moved to a203ae8f, data only); re-ran its cancelled jobs. Main candidate run 46290017377 still running; main merge will take main's new data commit.
