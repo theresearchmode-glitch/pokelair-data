@@ -100,3 +100,4 @@
 89 | done | alt/gemini-ci-split b4a26bf9 | split v2-checks->a/b (22+18) and v2-checks-2->2a/2b (40+19), multiset 99/99 identical, YAML valid; pushed WITHOUT [skip ci] so GitHub proves it | Sat Nov 28, 10:56 PM
 90 | started | alt/gemini-ci-cache | adding pinned actions/cache for ~/.npm and ~/.cache/ms-playwright in test.yml | Sat Nov 28, 10:56 PM
 90 | done | alt/gemini-ci-cache ed5cb398 | pinned actions/cache@0057852b (# v4) for ~/.npm + ~/.cache/ms-playwright in all 12 jobs (based on alt/gemini-ci-split); YAML valid, 180/180 run: lines unchanged | Sat Nov 28, 10:57 PM
+queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28, 11:07 PM
