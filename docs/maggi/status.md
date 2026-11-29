@@ -215,3 +215,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 04:31 AM EST | M73 | done | alt/maggi-m73-batch7-sprites (4b809ab9): ALL PASS on origin/alt/hh-batch7 (f3a1237e, 1482 files) — 350/350 routes (all 346 /pokemon/<name> + Home, Meta, My Team w/ full team, Battle) at 390, 5001/5001 rendered imgs loaded (naturalWidth > 0, 0 broken, 0 image 404s, 0 page errors; no old-app page shipped) |
 
 | 2026-11-29 04:34 AM EST | M74 | started | WebKit iPad (gen 7) portrait + iPad Pro 11 landscape night-mode sweep across 23 core routes on origin/alt/hh-batch7 |
+
+| 2026-11-29 04:39 AM EST | M74 | done | alt/maggi-m74-ipad-night (44d85b1b): 46 WebKit iPad night views (23 core routes x iPad gen 7 portrait + iPad Pro 11 landscape) on hh-batch7 (f3a1237e) — 0 errors, 0 h-scroll, 0 edge-touch, 0 night-only readability bugs, same pixel symmetry items as M64, 46 full-page night shots |
