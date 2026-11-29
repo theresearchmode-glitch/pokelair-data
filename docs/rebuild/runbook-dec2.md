@@ -19,7 +19,8 @@ Since this runbook was written, two scripts do most of it: experiments/apply-dec
 to 02:00Z Dec 2, idempotent) and experiments/md-roster-step.mjs (roster, items, sprites, regulation; its step 8 re-runs the patch).
 1. Run md-roster-step.mjs --write AFTER 02:00Z Dec 2. Before that time it rewrites data.js and skips the patch (step 8 "NOT applied").
    If it ran early: run `node experiments/apply-dec2-patch.mjs --write` again after 02:00Z.
-2. Then `node experiments/gen-move-meta.mjs` and `node experiments/gen-info-text.mjs`: md-roster-step does not run them, and new M-D
+2. Then `node experiments/gen-move-meta.mjs "$PWD" "$PWD"` and `node experiments/fetch-ps-raw.mjs --out /tmp/psraw && PSDIR=/tmp/psraw node experiments/gen-info-text.mjs`
+   (exact forms: md-start-night-plan.md, THE NIGHT ORDER step 6): md-roster-step does not run them, and new M-D
    Pokemon have no weight (SPECIES_WT) and new items/abilities no info text until they run (fields-audit fails on it).
 3. If the Showdown pin does not yet have the patch (smogon/pokemon-showdown#12475), run apply-dec2-patch.mjs --write once more: step 2
    regenerated move-acc/move-meta/info-text from the old pin. Safe to repeat (done-predicates).
@@ -37,9 +38,9 @@ to 02:00Z Dec 2, idempotent) and experiments/md-roster-step.mjs (roster, items, 
        data/mods/champions or moves.ts). If not: wait (check every 2 h); the site keeps pre-patch numbers with a note meanwhile.
 3. [ ] When it does: move the pin (gen-move-meta.mjs header, gen-info-text.mjs, test.yml's Showdown commit) to that commit.
 4. [ ] Run, in order:
-       - `node experiments/gen-move-meta.mjs <showdown>` → move-acc.js, move-meta.js (Rock Slide 95 / flinch 20; Screech, Metal
+       - `node experiments/gen-move-meta.mjs "$PWD" "$PWD"` (after npm ci + build with the new pin) → move-acc.js, move-meta.js (Rock Slide 95 / flinch 20; Screech, Metal
          Sound, Steel Wing, Frost Breath reach 100 and leave the accuracy list)
-       - `node experiments/gen-info-text.mjs <showdown>` → info-text.js (Rock Slide 20%; Flash Fire / Stalwart text)
+       - `node experiments/fetch-ps-raw.mjs --out /tmp/psraw --commit <new pin> && PSDIR=/tmp/psraw node experiments/gen-info-text.mjs` → info-text.js (Rock Slide 20%; Flash Fire / Stalwart text)
        - `node experiments/gen-roster.mjs --ps <showdown> --report $S/roster-dec2.md` (dry run) → read the change report: the new
          learnsets must show exactly the patch list (psychup.md), nothing else changed. Then `--write`.
        - infosheet.js:16 (V2.IS_LEAD) by hand: Rock Slide "30%" → "20%" (the only hand-written number).

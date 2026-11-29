@@ -27,7 +27,8 @@ Source of truth: Pokémon HOME news 878 (in-game). pokemon.com's "Wed Dec 2 6 PM
    (Kip job 105 ran these literally: the bare commands fail. Exact forms below.)
    Setup once, in the checkout: `npm ci && (cd node_modules/pokemon-showdown && node build)` (Showdown pinned in package.json).
    a. `node experiments/md-roster-step.mjs --ps node_modules/pokemon-showdown --reg M-D --add <file> --write`
-   b. `node experiments/gen-move-meta.mjs ./ ./` (dir 1 holds node_modules/pokemon-showdown, dir 2 node_modules/@smogon/calc + @pkmn/dex)
+   b. `node experiments/gen-move-meta.mjs "$PWD" "$PWD"` (full paths: `./ ./` fails, ERR_INVALID_ARG_VALUE, found by Kip job 108 and
+      re-checked by HH; dir 1 holds node_modules/pokemon-showdown, dir 2 node_modules/@smogon/calc + @pkmn/dex)
    c. `node experiments/fetch-ps-raw.mjs --out /tmp/psraw` (Kip job 107; add `--commit <id>` once the Showdown pin moves), then
       `PSDIR=/tmp/psraw node experiments/gen-info-text.mjs`
    d. `node experiments/apply-dec2-patch.mjs --write` again (safe to repeat)
