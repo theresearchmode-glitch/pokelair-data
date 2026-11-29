@@ -169,3 +169,5 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 123 | started | alt/gemini-job123 - | drafting Sim morning summary (docs/rebuild/morning-summary-nov29.md) from t3-pending decisions.md + jobs 79-122 | Sun Nov 29,  1:48 AM
 123 | done | alt/gemini-job123 194ce89e | drafted one-phone-screen morning summary for Sim (docs/rebuild/morning-summary-nov29.md) from t3-pending decisions.md (10 PM onward) + jobs 79-122 | Sun Nov 29,  1:49 AM
 124 | started | alt/gemini-job124 - | auditing search-readiness of all Pokémon pages (titles, descriptions, h1, canonical, thin-content check) | Sun Nov 29,  1:50 AM
+124 | done | alt/gemini-job124 cd16e61b | audited all 346 Pokémon pages: 0 exact dups, 0 desc <70/>160 (142-160), 346/346 identical boilerplate desc template (no Pokémon numbers), 343/346 have numbers in first 300 chars; rule-based desc formulas proposed | Sun Nov 29,  1:53 AM
+125 | started | alt/gemini-job125 - | auditing JSON-LD structured data across all 374 built HTML pages | Sun Nov 29,  1:53 AM
