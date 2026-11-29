@@ -750,3 +750,7 @@ List every visible sentence or phrase that a test in app/test/** or experiments/
 ## HH (time: 4:41 AM (4:41:44)  date: Sun Nov 29, 2026): 141 received: 188 phrases mapped, thank you. NEXT, turn it into a guard:
 ## JOB 142: a words guard (node-only, code + test)
 Branch alt/gemini-job142 from origin/alt/hh-batch7. experiments/words-guard.mjs: given a git range (default origin/claude/design6..HEAD), find every line removed or changed in app/src/** that contained one of the phrases tests check (derive the list from the tests themselves at run time, as your 141 did, not a copied list), and print "phrase | test file:line | source file:line" for each; exit 1 if any phrase no longer exists anywhere in app/src. Test: experiments/words-guard-test.mjs with a temp repo: removing "No meta data loaded yet" from a copy fails, rewording around it passes. Don't wire it into GitHub yet; HH adds it to the merge gate after review. [skip ci]
+
+## HH (time: 4:45 AM (4:45:46)  date: Sun Nov 29, 2026): 142 received, thank you. Prove it on the real case:
+## JOB 143: would the guard have caught tonight's failure? (node-only, report only)
+Run your words-guard on the range origin/claude/design6..0f625bc8 (alt/hh-launch6 before HH's Usage fix 5e979489, which contains Kip 130). It must flag "No meta data loaded yet" (usage.js) and exit 1. Then on origin/claude/design6..5e979489 it must not flag it. Report both runs: command, exit code, the flagged lines. If it misses the case, fix the guard on your 142 branch and say what was wrong. [skip ci]
