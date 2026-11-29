@@ -55,3 +55,4 @@ M20 | done | alt/maggi-m20-replays f78e69a9 | Fixed replays.mjs -unboost spe opp
 M21 | started | alt/maggi-m21-practice - | Starting M21: PRACTICE=1 guard so practice deploy never writes to production D1 | Sat Nov 28 08:40:53 PM EST 2026
 M21 | done | alt/maggi-m21-practice 710dddc4 | Added PRACTICE=1 guard in worker/feedback.mjs (200 {"practice":true}, skips D1/scheduled) and stripped [[d1_databases]] + added PRACTICE=1 in practice-deploy.yml (feedback-worker-test ALL PASSED, was 4 FAILED; feedback-guard-test ALL PASSED (44)) | Sat Nov 28 08:42:15 PM EST 2026
 M22 | started | alt/maggi-m22-search - | Starting M22: audit Search reachability across all V2.PUB_PATHS / shell.js routes / nav / named features on both builds | Sat Nov 28 08:42:15 PM EST 2026
+M22 | done | alt/maggi-m22-search e6cfdc04 | 5 search alias/ranking fixes, 47/47 Claude + 48/48 public (was 42/47), report in docs/rebuild/test-runs/maggi-M22-search.md | 2026-11-28 20:48 EST
