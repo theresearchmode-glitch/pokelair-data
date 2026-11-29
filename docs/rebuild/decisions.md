@@ -3099,3 +3099,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 7:40 PM: SEO audit (seo-audit.mjs on mm3/site, main c4195282): exit 0 ALL PASSED; pub-links-test: exit 0 all passed.
 - 7:42 PM: Local deploy smoke on launch folder (main c4195282): exit 0, ALL PASSED (369 sitemap URLs + robots.txt + 404 + pokemon + /team cold-open, 49.3s).
 - 7:47 PM: Sim: 'are you all done? stop.' Stopped the main watcher (pid 4241). All work stopped until Sim says.
+- 8:10 PM: Audit results in (6 audits). Gameplan sent to Sim: A fix before cutoff, B before Reg M-D, C score/model after launch, D design after launch. Checked: H-2 CSP real (7 tool pages), H-1 gate mechanism real but tokens-doc claim false (exit 0), M-4/M-5/H-6 real. Started A1 on alt/csp-all-pages (Sim: 'after we gameplan we fix'); no merge before Sim's go.

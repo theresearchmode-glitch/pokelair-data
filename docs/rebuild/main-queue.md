@@ -1,6 +1,6 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 7:38 PM (7:38:03)  date: Sat Nov 28, 2026
-NOW: STOPPED by Sim, Sat 7:47 PM ('are you all done? stop.'). No main-thread job on purpose until Sim says to start. NEXT (when Sim says): fix audit findings before 12 PM Sunday cutoff; Sun evening launch (DEPLOY_ENABLED via Dos prompt, deploy watch, Search Console); Sun 10 PM authority summary.
+Updated: time: 8:10 PM (8:10:42)  date: Sat Nov 28, 2026
+NOW: audit gameplan sent to Sim (4 buckets). Fix A1 (CSP hashes from every built page, Gemini H-2) on alt/csp-all-pages: red confirmed, green run going (pid in .main-running). No merge until Sim's go. WAITING: Sim's answers (git-history email, duplicate PNG pair, helper). NEXT: Bucket A2-A7 before 12 PM Sunday cutoff; Bucket B before Dec 1; C/D after launch.
 NEXT: Kip job 78 fixes (alt/kip78-fixes e465a57a) through the gate (queued, chain-k78.sh).
 NEXT: Sim picks the tools section (A receipts / B plot board / C two colours two jobs; pictures sent). If C: fix empty tile tops, rewrite the old-markup tests, gate.
 HELPER: tools redesign done (3 branches alt/helper-tools-a/b/c); none running.
