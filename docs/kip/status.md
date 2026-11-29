@@ -89,3 +89,5 @@
 80c | done | alt/gemini-model-fixes-golive ca8c2467 | H-3 + M-10 only (update.mjs/L-5 untouched); model-fixes-test 4/4 PASS, md-day-one 22/22 PASS, syntax-check 443 PASS, accuracy-gate GATE PASSED (ll 0.68048) | Sat Nov 28,  9:30 PM
 83 | done | alt/gemini-weight e43a23fb | split 7 route-only files out of v2.js (-75.1 KB raw / -29.1 KB gz / -21.6 KB br); speed-check/seo/csp/public-site PASS; v2-minors main1 timed out (logged tail) | Sat Nov 28, 10:12 PM
 84 | started | alt/gemini-fonts | verifying fonts.css font-display and duplicate @font-face blocks | Sat Nov 28, 10:12 PM
+84 | done | alt/gemini-fonts baa17ba7 | merged 10 Unbounded @font-face blocks to 5 (800 900), font-display: fallback (0 block left); syntax+build PASS; pixel diff -> Maggi | Sat Nov 28, 10:18 PM
+85 | started | alt/gemini-leftovers | auditing NP_MASCOT, placeholder pages, and ARCH_COLOR | Sat Nov 28, 10:18 PM
