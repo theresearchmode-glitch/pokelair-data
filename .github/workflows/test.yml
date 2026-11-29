@@ -141,8 +141,6 @@ jobs:
       - run: node experiments/reg-strings-test.mjs
       - run: node experiments/fetch-ps-raw-test.mjs
       - run: node experiments/day-one-pages-test.mjs
-      - run: node experiments/public-link-asset-test.mjs
-      - run: node experiments/sitemap-seo-test.mjs
       - run: node experiments/md-dayone-pages-test.mjs
       - run: node experiments/helper-modules-test.mjs
       - run: node experiments/jsonld-test.mjs
@@ -586,6 +584,11 @@ jobs:
         if: ${{ !cancelled() }}
       # the folder that goes to nastyplot.org (public-site.mjs, Nov 25): today's data, no source map, every document the page asks for
       - run: node experiments/public-site-test.mjs
+        if: ${{ !cancelled() }}
+      # public-site.mjs empties app/dist and checks real player data, so these run here, last, on today's data (batch 7 CI, Nov 29)
+      - run: node experiments/public-link-asset-test.mjs
+        if: ${{ !cancelled() }}
+      - run: node experiments/sitemap-seo-test.mjs
         if: ${{ !cancelled() }}
   # Live-data audits (Sim, Nov 18: "make sure we have holes like this in our rules and logic covered well and dont need to wait till
   # later to be uncovered"). The code tests run these audits on frozen Nov 9 data only, so holes that only today's teams show stayed
