@@ -1,0 +1,82 @@
+# Job 100 — Every Date & `updated` Stamp in `out/*.json` (Node-Only Audit)
+
+- **Date:** Sat Nov 28, 11:47 PM EST
+- **Code reviewed:** `origin/alt/hh-followup` (`9ea32c93`), with differences noted against `origin/main` (`c4195282`, where the daily `out/` snapshot lives).
+- **Method:** `checked (node script scanning all 39 out/**/*.json files on origin/main c4195282 + git grep + line-by-line inspection of every writer script in *.mjs and sources/)`. No browser checks needed or run.
+
+---
+
+## Executive Summary — Where a Failed Download Can Stamp Old Data With a New Date
+
+| # | Script (`file:line`) | Output file(s) | Can a failed download leave old data with a NEW date? | Status / Note |
+|---|---|---|---|---|
+| 1 | **`sources.mjs:30,62`** (`origin/main` `sources.mjs:36,73`) | `out/sources.json` | **YES (total outage):** `tryIt` catches both `sdt` and `pika` failures, then line 62 (73 on `main`) still writes `{updated: new Date().toISOString(), problems: [...]}` — wiping cached data and stamping today. | **Fixed in Job 94** (already merged by HH into `alt/hh-batch5`); still open on `hh-followup` (`9ea32c93`) and `origin/main` (`c4195282`). |
+| 2 | **`update.mjs:58-62,73-94,96-116,175,181,226,257,279`** | `out/limitless.json`, `out/meta_tour.json`, `out/teams.json`, `out/matches.json` | **YES (2 paths):** **(a) Partial/standings outage (default):** if the Limitless tournament list succeeds (`update.mjs:51`) but every `/standings` fetch fails (`update.mjs:73,94`), `fetched === 0`, the `E.length < prev.teams * .8` gate (`update.mjs:145`) still passes on cached `data/t/*.json`, and all 4 files are rewritten with `updated: new Date().toISOString()` (`tour.updated: today`). **(b) Total list outage with `BACKUP_SOURCES=1`:** `update.mjs:59-61` catches the list error; if backups also return 0 events (`update.mjs:100`), it still passes line 145 on cached `data/t/*.json` and stamps today's `updated`. *(Default total list outage with `BACKUP_SOURCES` unset throws at `update.mjs:59` — SAFE.)* | **New finding (report only).** |
+| 3 | **`official.mjs:124-125,129,146,160,177,189`** | `out/official.json` | **PARTIAL YES:** Total Victory Road list outage returns early at `official.mjs:125` (SAFE — keeps old file & `updated`). However, if the list succeeds and a new/edited event's detail page (`official.mjs:129,146`) or Liquipedia (`official.mjs:160`) fails, `official.mjs:177,189` still rewrites `out/official.json` from cached `data/official/*.json` with `updated: now.toISOString()`. | **New finding (narrow/partial outage).** |
+| 4 | **`replays.mjs:68,78-82,90`** (`hh-followup` vs `main`) | `out/replays.json`, `out/replays_bo3.json` | **SAFE on `hh-followup` (`9ea32c93`)** for total outage: `pages === 0` exits 1 without writing (`replays.mjs:81`, Gemini H-4 fix). **STILL VULNERABLE on `origin/main` (`c4195282`):** `replays.mjs:78,86` catches page-0 failure, breaks, and calls `save(prev, [])` stamping a new `updated`. *(Note: on both branches, if page 1 succeeds with 0 new games because all per-replay fetches fail at `replays.mjs:85`, `save(prev, [])` still stamps a new `updated`.)* | Fixed on `hh-followup`; pending merge to `main`. |
+| 5 | **`reg.mjs:32-38`** + `formats.mjs:78,94` | `out/reg.json` | **SAFE on total outage** (`reg.mjs:32` exits 0 if both Limitless and Showdown fail and `!dateDue`). On **partial outage** (Limitless fails, Showdown answers), `reg.mjs:35` keeps yesterday's `seen` while `formats.mjs:94` sets `checked: today` (honest for Showdown, though `seen` is from yesterday). | Acceptable / partial-outage nuance. |
+| 6 | **`calendar.mjs:55,62-66`** | `out/calendar.json` | **SAFE:** failed download leaves `pages = []` -> `up = 0` -> exits 0 at `calendar.mjs:62` without writing. | Safe. |
+| 7 | **`ladder.mjs:9-16,40-42`** | `out/meta_ladder.json` | **SAFE:** network errors throw before line 42; 404 on all months keeps existing file (`ladder.mjs:12-15`, except intentional reg-change clear); unchanged month exits 0 at `ladder.mjs:16`. | Safe. |
+| 8 | **`post-news.mjs:76-83,90`** | `out/post.json`, `out/post-suggest.json` | **SAFE:** on feed error (`keep()`, `post-news.mjs:78,81`), preserves `prevRan` (does NOT refresh `ran`) and exits 1. `checked` is manual and untouched. | Safe. |
+| 9 | **`opgg.mjs:28-46`** (paused in `update.yml:82`) | `out/meta_ingame.json` | **SAFE:** page/tab failure throws at `opgg.mjs:28` or `41` before `writeFileSync` at `46`. | Safe (currently paused). |
+| 10 | **Downstream local scripts** (`practice.mjs`, `events.mjs`, `weekly.mjs`, `perf.mjs`, `model.mjs`, `regstate.mjs`, `crosscheck.mjs`, `ratings-snapshot.mjs`, `scoreboard.mjs`, `track.mjs`, `split-docs.mjs`) | Their respective `out/*.json` | **No direct downloads**, so they cannot fail a download themselves — **but** if an upstream fetcher is skipped (`|| node skip.mjs` in `update.yml`), these scripts still run on yesterday's `out/*.json` and stamp their own top-level `updated` / `made` with today's clock. *(Notable: `perf.mjs:21-36` preserves upstream per-source `updated` dates for `tour`, `adj`, `ingame`, `smogon`, `ladder`, but stamps `out.updated = today` (`perf.mjs:20`), `outside.updated = today` (`perf.mjs:50`), and `outside.lists[].date = src.date || today` (`perf.mjs:48`).)* | Downstream cascade nuance. |
+
+---
+
+## Complete Inventory of All 39 `out/**/*.json` Files & Every Date / `updated` Field
+
+Line numbers below are from `origin/alt/hh-followup` (`9ea32c93`) unless explicitly tagged `(origin/main c4195282)`.
+
+### A. Network-Fetching Writers
+
+| File | Date / stamp field(s) | Writer script & `file:line` | Source of value | Stale-file-with-new-date risk on failed download |
+|---|---|---|---|---|
+| `out/calendar.json` | `updated`, `checked`, `src.modified`, `ev[].s`, `ev[].e` | `calendar.mjs:58,63-66` | `updated`/`checked`: `now`; `src.modified`/`ev[].s,e`: Victory Road API | **No** — `calendar.mjs:62` exits 0 without writing if `up === 0` or `<50%` of `prevUp`. |
+| `out/limitless.json` | `updated`, `tour.updated`, `results.tc.asOf` | `update.mjs:175,181,192,285`; `topcut.mjs:16,52,72` | `updated`/`tour.updated`: `new Date()`; `results.tc.asOf`: max event date in `data/t2` | **Yes (partial / `BACKUP_SOURCES=1`)** — see Summary #2 (`update.mjs:58-62,73-94,145,175,181`). Default total list outage throws at `update.mjs:59` (safe). |
+| `out/meta_tour.json` | `updated`, `period` (date range string) | `update.mjs:225-227` | `updated`: `new Date()`; `period`: min–max recent event dates | **Yes (same as `out/limitless.json`)** — rewritten at `update.mjs:225-227` whenever `update.mjs` passes line 145. |
+| `out/teams.json` | `updated` | `update.mjs:257`; patched (preserves `updated`) by `official.mjs:191-195` | `new Date().toISOString()` | **Yes (same as `out/limitless.json`)** — rewritten at `update.mjs:257`. `official.mjs:191-195` does not touch `T.updated`. |
+| `out/matches.json` | `updated`, `events[][1]` (event date) | `update.mjs:279` | `updated`: `new Date()`; `events[][1]`: `T.d.slice(0, 10)` | **Yes (same as `out/limitless.json`)** — rewritten at `update.mjs:279`. |
+| `out/history.json` | `days[].d` (no top-level `updated`) | `update.mjs:264-265` | Derived from `lastD` (max event date in `data/t2`), not wall clock | **No** — `days[].d` tracks `lastD` from saved events (`update.mjs:209,264`), so stale cache keeps old `days[].d`. |
+| `out/info.json` | *(no date or `updated` field; only `N`, `source`, `mv`, `it`, `ab`, `nt`)* | `update.mjs:245` | N/A | N/A (no date field). |
+| `out/meta_ingame.json` | `updated` | `opgg.mjs:44,46` *(paused in `update.yml:82`)* | `new Date().toISOString()` | **No** — throws at `opgg.mjs:28` or `41` before writing. |
+| `out/meta_ladder.json` | `updated`, `month`, `period`, `usage1760.month` | `ladder.mjs:14,38,40-42` | `updated`: `new Date()`; `month`/`period`: Smogon stats directory `YYYY-MM` | **No** — network errors throw before line 42; 404 or already-built month exits 0 (`ladder.mjs:12-16`) without refreshing `updated` (except intentional reg-change clear at line 14). |
+| `out/official.json` | `updated`, `events[].date`, `checks[].date`, `checks[].liquipedia.rev`, `checks[].liquipedia.sdate` | `official.mjs:143,158,168,171,177,179,189` | `updated`: `now`; event/liquipedia dates: Victory Road / Liquipedia | **Partial Yes** — total VR list outage returns early at `official.mjs:125` (safe), but failed event-page fetches (`official.mjs:129,146`) or failed Liquipedia fetch (`official.mjs:160`) still write `updated: now` over cached `data/official/*.json` at `official.mjs:177,189`. |
+| `out/official_compare.json` | *(no date or `updated` field)* | `official.mjs:183` | N/A | N/A (no date field). |
+| `out/post.json` | `checked`, `ran`, `gifts[].start/end`, `series[].month/entry/start/end`, `news[].date` | `post-news.mjs:69-71,76,78,90` | `ran`: `new Date()` on success, `prevRan` on failure; `checked`: manual in `app/src/data/post.js`; item dates: feed/manual | **No** — `post-news.mjs:76,78,81` keeps `prevRan` and exits 1 on feed failure. |
+| `out/post-suggest.json` | `[].date` | `post-news.mjs:91-92` | Feed item publication date | **No** — only written after feed succeeds and `p.suggest.length > 0` (`post-news.mjs:91`). |
+| `out/reg.json` | `since`, `seen.<reg>.first`, `seen.<reg>.last`, `checked`, `now.since`, `switched.on` | `reg.mjs:33-38`; `formats.mjs:78-94` | `checked`/`switched.on`: `today`; `since`/`first`/`last`: Limitless/Showdown/config | **No on total outage** (`reg.mjs:32` exits 0). On partial outage (Limitless fails, Showdown answers), `checked` advances to `today` while `seen` is preserved from yesterday (`reg.mjs:35`). |
+| `out/replays.json` | `updated` | `replays.mjs:68,78-82,90` | `new Date().toISOString()` | **No (total outage) on `hh-followup` (`9ea32c93`)** — `pages === 0` exits 1 at `replays.mjs:81`. **YES on `origin/main` (`c4195282`)** (`replays.mjs:78,86`). *Edge case on both:* if page 1 list succeeds but all replay `.json` fetches fail (`replays.mjs:85`), `save(prev, [])` at line 90 still stamps a new `updated`. |
+| `out/replays_bo3.json` | `updated` | `replays.mjs:68,78-82,90` (`REPLAY_FMT=bo3`) | `new Date().toISOString()` | Same as `out/replays.json`. |
+| `out/sources.json` | `updated`, `sdt.date`, `sdt.from`, `sdt.to`, `pika.date`, `pika.dataDate` | `sources.mjs:30,40,61-62` (`origin/main` `sources.mjs:36,48,72-73`) | `updated`/`pika.date`: `new Date()`; `sdt.*`/`pika.dataDate`: parsed from pages | **YES (unfixed on `hh-followup` `9ea32c93` & `origin/main` `c4195282`)** — total failure still writes `{updated: <today>, problems: [...]}` at `sources.mjs:62` (73 on `main`). **Fixed in Job 94** (`alt/hh-batch5`). |
+
+### B. Local / Derived Writers (No Direct Outbound Downloads)
+
+| File | Date / stamp field(s) | Writer script & `file:line` | Source of value | Behavior if upstream `out/*.json` was skipped/stale |
+|---|---|---|---|---|
+| `out/crosscheck.json` | `updated` | `crosscheck.mjs:82-83` | `new Date().toISOString()` | Recomputes from existing `out/*.json` and stamps today's `updated`. |
+| `out/events.json` | `updated`, `events[].date`, `ckwin.ev`, `ckwin.model` | `events.mjs:43,56,60,70`; `ckwin-snapshot.mjs:26-27` | `updated`: `new Date()`; `events[].date`: `data/t2` + `out/official.json`; `ckwin.ev`/`model`: copied from `E.updated`/`M.updated` | Rebuilds from cached `data/t2` + `out/official.json` and stamps today's `updated`. |
+| `out/model.json` | `updated`, `dist.since` | `model.mjs:22,232,235,254` | `updated`: `new Date()`; `dist.since`: `last - 45d` from `matches.json` | Fits on `out/matches.json` and stamps today's `updated`. |
+| `out/model_shadow.json` | `updated`, `dist.since` | `model.mjs:28,386,396` *(origin/main `c4195282`; not on `hh-followup`)* | Same as `model.json` | Same as `model.json`. |
+| `out/monthly.json` | `at`, `from` | `monthly-check.mjs:11,14,30-31` *(monthly workflow)* | `today` and `today - 30d` | Runs monthly on `out/matches.json`. |
+| `out/perf.json` | `updated`, `tour.updated`, `adj.updated`, `ingame.updated`, `smogon.updated`, `ladder.updated`, `outside.updated`, `outside.lists[].date`, `reg.since`, `reg.seen.*.first/last`, `reg.checked` | `perf.mjs:19-36,48-53` | Top-level `updated` & `outside.updated`: `today`; `tour`/`adj`/`ingame`/`smogon`/`ladder`/`reg.*`: copied from upstream files; `outside.lists[].date`: `src.date \|\| today` | Preserves upstream dates on `tour`/`adj`/`ingame`/`smogon`/`ladder`/`reg`, but stamps `out.updated = today` and `outside.updated = today` even if `sources.json` is stale. |
+| `out/practice.json` | `updated`, `from` (unix s), `to` (unix s) | `practice.mjs:61,65` | `updated`: `new Date()`; `from`/`to`: min/max `g.t` in `out/replays.json` | If `replays.mjs` was skipped, still stamps `updated: new Date()` over yesterday's replays (`from`/`to` stay old). |
+| `out/ratings_log.json` | `updated`, `byReg.<reg>[].d` | `ratings-snapshot.mjs:18,23` | `updated`: `new Date()`; `[].d`: `today` | Appends/updates today's snapshot row from current `out/limitless.json` + `out/perf.json`. |
+| `out/recheck.json` | `date` | `weekly-recheck.mjs:27,42` *(weekly workflow)* | `today` (`YYYY-MM-DD`) | Runs weekly on `out/matches.json`. |
+| `out/regstate.json` | `since`, `updated` | `regstate.mjs:21,26` | `since`: `out/reg.json`; `updated`: `new Date()` | Recomputes from `out/reg.json` + `out/limitless.json` and stamps today's `updated`. |
+| `out/scoreboard.json` | `updated`, `today.date`, `today.ratingsForward.snapshot`, `byReg.<reg>[].date`, `history[].date` | `scoreboard.mjs:12,31,46` | `updated`: `new Date()`; `today.date`: `today`; `snapshot`: from `ratings_log.json` | Runs on current `out/model.json` + `out/events.json` + `out/replays.json`. |
+| `out/shadow_scoreboard.json` | `updated`, `latest.date`, `latest.scoredAt`, `byReg.<reg>[].date/scoredAt`, `history[].date/scoredAt` | `shadow-scoreboard.mjs:88,130-131,147` *(origin/main `c4195282`; not on `hh-followup`)* | `updated`: `new Date()`; `date`: latest graded event date; `scoredAt`: `today` | Runs on `out/matches.json` + `out/model.json` + `out/model_shadow.json`. |
+| `out/skips.json` | `runs[].day` | `skip.mjs:9,11` | `today` (`YYYY-MM-DD`) | Records skipped steps; never affected by download failure. |
+| `out/track.json` | `updated`, `since`, `last` | `track.mjs:23-24,59,62` | `updated`: `new Date()`; `since`/`last`: first/last `d` in `ratings_log.json` | Recomputes from `out/ratings_log.json` + `out/events.json` and stamps today's `updated`. |
+| `out/weekly.json` | `updated`, `a.from`, `a.to`, `b.from`, `b.to` | `weekly.mjs:108-109,115` | `updated`: `new Date()`; `a`/`b` ranges: anchored to latest event date in `data/t2` | Rebuilds from `data/t2` + `out/official.json` and stamps today's `updated` (`a`/`b` stay anchored to latest event date). |
+| `out/split/index.json` | `made` | `split-docs.mjs:47,65-66` | `new Date().toISOString()` | Always rewritten with `made: new Date()`. |
+| `out/split/{events,events_2,model,model_2,results,results_2}.json` | Copies `updated`, `events[].date`, `ckwin.*`, `dist.since`, `tc.asOf` from `out/{events,model,limitless}.json` | `split-docs.mjs:61-62` | Direct slice of parent `out/*.json` | Inherits whatever parent `out/*.json` holds. |
+| *(Reg-switch guard)* | `updated` (and `tour.updated`, `perf.updated`) | `reg-guard.mjs:13-37,66` | `new Date().toISOString()` | Only writes when emptying a mismatched-regulation file on reg switch (intentional, not a failed download). |
+
+---
+
+## Commands Run (Node-Only)
+
+- `git ls-tree -r --name-only origin/main out/` + Node JSON walker across all 39 `out/**/*.json` files -> `exit=0`, `TOTAL out/**/*.json on origin/main: 39`.
+- `git grep -nE "writeFileSync|writeJson|renameSync" -- ':!experiments/' ':!app/' ':!docs/' ':!calc-options/' '*.mjs' 'sources/'` -> `exit=0`.
+- `git grep -nE "fetch\(|politeFetch|https?\.get" origin/main -- '*.mjs' 'sources/'` -> `exit=0`.
+- Line-by-line inspection (`nl -ba` / `git show`) of all 9 network fetchers (`calendar.mjs`, `ladder.mjs`, `official.mjs`, `opgg.mjs`, `post-news.mjs`, `reg.mjs`, `replays.mjs`, `sources.mjs`, `update.mjs`) and all 17 derived writers (`crosscheck.mjs`, `events.mjs`, `ckwin-snapshot.mjs`, `model.mjs`, `monthly-check.mjs`, `perf.mjs`, `practice.mjs`, `ratings-snapshot.mjs`, `weekly-recheck.mjs`, `regstate.mjs`, `scoreboard.mjs`, `shadow-scoreboard.mjs`, `skip.mjs`, `split-docs.mjs`, `topcut.mjs`, `track.mjs`, `weekly.mjs`, `reg-guard.mjs`, `formats.mjs`).
