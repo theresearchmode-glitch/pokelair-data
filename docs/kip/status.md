@@ -180,3 +180,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 126b | done | alt/gemini-job126 c60b7d43 | deleted shownRating/tierOf, hydrated site vm via 03-persistence cleaners; 346/346 hero Rating & tier match (0 mismatches; farfetchd 15, wigglytuff 21); syntax-check & v2-guard pass | Sun Nov 29,  2:15 AM
 queue | idle | - | 126b & 127 done; watching alt/kip-jobs for next job | Sun Nov 29,  2:25 AM
 128 | started | alt/gemini-job128 | auditing test coverage for app/src/v2/pages/*.js, root *.mjs, sources/*.mjs against .github/workflows/test.yml | Sun Nov 29,  2:26 AM
+128 | done | alt/gemini-job128 f522dd90 | audited 52 v2/pages + 47 root/sources scripts vs 166 test.yml tests: 0/27 public routes untested (8 helper sub-modules untested), 17/47 data scripts NO TEST (11 daily in update.yml; 4 have unwired tests on disk) + top 10 launch-week gaps | Sun Nov 29,  2:30 AM
