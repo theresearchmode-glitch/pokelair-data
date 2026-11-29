@@ -6,3 +6,4 @@
 2026-11-28 20:45 EST | 81 | started | alt/gemini-model-leak | fixing model.mjs train/test feature selection & centering leakage (H-5)
 2026-11-28 20:53 EST | 81 | done | alt/gemini-model-leak e0cca3aa | H-5 fixed+tested (4/4), honest held-out calib_ll 0.67993->0.68008 (+0.00015), acc 56.28%->56.18%, calib 0.914->0.915
 2026-11-28 20:53 EST | 82 | started | alt/gemini-ci-tidy | test.yml paginate Live-data audit (L-7) + push-only sleep 120 (L-3)
+2026-11-28 20:54 EST | 82 | done | alt/gemini-ci-tidy da780069 | L-7 paginate Live-data audit + L-3 all 9 sleep 120 push-only; dry run ALL PASSED
