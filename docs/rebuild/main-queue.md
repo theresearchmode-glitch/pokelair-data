@@ -2,7 +2,7 @@
 Updated: time: 3:40 AM (3:40:06)  date: Sun Nov 29, 2026
 DONE 2:26 AM: main = e0d3f5a5 (launch merge), main's post-push run green, Promote moved live (deploy skipped: DEPLOY_ENABLED off).
 NOW: alt/hh-launch6 ff13f11e = next batch (Kip 103/106/107/112/117/126/127/129, Sky S4, HH design/colour/doc fixes). First GitHub run 46238088963 FAILED: Kip 126b vm hydration crashes the public build on frozen data (reproduced) + 2 JSON-LD errors -> Kip 126c (priority). Then Kip 130 (Sky S5 day-1 findings: M-C threat leak, /usage, /winning-teams, /sets). Then trigger the run (workflow_dispatch), gate2 -> design6 -> main.
-MORNING (never-overnight rule): republish NastyPlot from main (drop fire_trigger/sample; artifact-capabilities skill first), Safari/host-wrapper checks, Preview, edit Kip 123's morning summary, tell Sim 'ready for your audit'.
+NEXT (morning, never-overnight rule): republish NastyPlot from main (drop fire_trigger/sample; artifact-capabilities skill first), Safari/host-wrapper checks, Preview, edit Kip 123's morning summary, tell Sim 'ready for your audit'.
 NEXT: after launch: Kip 83 + Sky S1; Kip 89/90 CI split; design6 takes main's 46 newer files (Kip 121).
 NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, 9 PM THE NIGHT ORDER.
 HELPERS: Kip 126c then 130; Maggi M67, M68; Sky S7. Watch: monitor (re-arm after restart).
