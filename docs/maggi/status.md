@@ -217,3 +217,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 04:34 AM EST | M74 | started | WebKit iPad (gen 7) portrait + iPad Pro 11 landscape night-mode sweep across 23 core routes on origin/alt/hh-batch7 |
 
 | 2026-11-29 04:39 AM EST | M74 | done | alt/maggi-m74-ipad-night (44d85b1b): 46 WebKit iPad night views (23 core routes x iPad gen 7 portrait + iPad Pro 11 landscape) on hh-batch7 (f3a1237e) — 0 errors, 0 h-scroll, 0 edge-touch, 0 night-only readability bugs, same pixel symmetry items as M64, 46 full-page night shots |
+
+| 2026-11-29 04:41 AM EST | M75 | started | Windows PC Chromium sweep (1349x768, 1519x864, 1903x1080 w/ 17px scrollbar + mouse wheel) across 23 core routes on origin/alt/hh-batch7 |
