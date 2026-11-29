@@ -25,8 +25,9 @@ to 02:00Z Dec 2, idempotent) and experiments/md-roster-step.mjs (roster, items, 
 4. (Updated Nov 28, HH, after Kip job 87.) Nothing to retire: apply-dec2-patch-test.mjs and fields-audit-dec2-test.mjs both have a
    post-patch mode (they load the pre-patch files from git, full commit id 978d82138db6d8f0d3863bdb86d51a9fe2c5e906) and pass before AND after
    the patch commit. fields-audit.mjs takes the patch accuracies as the reference from 02:00Z (alt/helper-md-ready). Check both are green.
-5. fields-audit stays red on the 5 patched moves until the Showdown pin moves to a commit with #12475 (expected; the pin bump
-   branch alt/helper-showdown-pin waits for that).
+5. (Updated Nov 28.) fields-audit is NOT red after the patch any more: from 02:00Z it takes the patch accuracies as the reference, so
+   Promote is not held. When the Showdown pin later moves to a commit with #12475, the reference and ours agree anyway (fields-audit-dec2-test
+   then reports checks 3-4 as not applicable).
 6. app/test/run.mjs needs the frozen out/ (design6); the empty M-D day-one out/ belongs on main/live only.
 
 ## Dec 2, part 1: the balance patch (all regulations)
