@@ -53,6 +53,12 @@ if (missingDoc.length) {
   process.exit(2);
 }
 
+const rootNM = path.join(ROOT, 'node_modules');
+if (!fs.existsSync(path.join(rootNM, 'pokemon-showdown/dist'))) {
+  console.error('md-night-rehearsal: node_modules/pokemon-showdown/dist missing. Run: npm ci && (cd node_modules/pokemon-showdown && node build)');
+  process.exit(2);
+}
+
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'np-md-rehearsal-'));
 const WT = path.join(TMP, 'wt');
 const PSRAW = path.join(TMP, 'psraw');
@@ -86,11 +92,6 @@ try {
   wtCreated = true;
 
   // 2. Link built node_modules into scratch worktree
-  const rootNM = path.join(ROOT, 'node_modules');
-  if (!fs.existsSync(path.join(rootNM, 'pokemon-showdown/dist'))) {
-    console.error('md-night-rehearsal: node_modules/pokemon-showdown/dist missing. Run: npm ci && (cd node_modules/pokemon-showdown && node build)');
-    process.exit(2);
-  }
   fs.symlinkSync(rootNM, path.join(WT, 'node_modules'), 'dir');
 
   // 3. Load frozen out/ into scratch worktree only

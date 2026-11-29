@@ -329,9 +329,16 @@ for (const route of ['/', '/team', '/build', '/battle', '/meta', '/pokemon', '/p
 }
 await page.goto(origin + '/pokemon/meowstic-f-mega', {waitUntil: 'networkidle', timeout: 30000});
 await page.waitForTimeout(500);
-const meowImgOk = await page.evaluate(() => {
+const meowImgOk = await page.evaluate(async () => {
   const imgs = [...document.querySelectorAll('#main img')];
-  return imgs.length > 0 && imgs.every(im => !im.complete || im.naturalWidth > 0);
+  if (!imgs.length) return false;
+  for (const im of imgs) {
+    im.scrollIntoView({block: 'center'});
+    if (!im.complete) {
+      await new Promise(r => { im.addEventListener('load', r, {once: true}); im.addEventListener('error', r, {once: true}); setTimeout(r, 5000); });
+    }
+  }
+  return imgs.every(im => im.complete && im.naturalWidth > 0);
 });
 await browser.close();
 srv.close();
