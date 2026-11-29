@@ -421,11 +421,13 @@ if (process.argv.includes('--v2')) {
     }
     const pkCrit = SPLIT && pruneCss && v2CssRaw && Object.keys(PK_SCR).length ? pruneCss(v2CssRaw, ph + '\n' + ['Garchomp', 'Incineroar', 'Absol-Mega', 'Charizard-Mega-Y', 'Pikachu'].map(n => PK_SCR[n] || '').join('\n')) : '';
     const spriteIds = JSON.parse(sprite), artBase = (b => /^[a-z]/i.test(b) ? '/' + b : b)(artArg || 'art/');
+    const {loadPokemonDescCtx, pokemonDesc} = await import('./pokemon-desc.mjs');
+    const descCtx = loadPokemonDescCtx(dir + '..');
     const seen = new Map(); fs.rmSync(dir + 'dist/pokemon', {recursive: true, force: true}); fs.mkdirSync(dir + 'dist/pokemon', {recursive: true}); /* only this build's pages (Kip job 33 F4) */
     for (const p of roster) {
       const s = slug(p.n); if (!s) throw new Error('public build: empty address for ' + p.n);
       if (seen.has(s)) throw new Error(`public build: ${p.n} and ${seen.get(s)} share the address /pokemon/${s}`); seen.set(s, p.n);
-      const name = disp(p.n), title = (t => t.length <= 60 ? t : `${name}: Champions set, rating & partners`)(`${name} in Pokémon Champions: best set, rating & partners`) /* same as V2.pubTitle (pokemon.js) */, desc = `${name} in Pokémon Champions doubles: its best tournament set, its rating and its best partners, from real tournament results. Free, no account.`;
+      const name = disp(p.n), title = (t => t.length <= 60 ? t : `${name}: Champions set, rating & partners`)(`${name} in Pokémon Champions: best set, rating & partners`) /* same as V2.pubTitle (pokemon.js) */, desc = pokemonDesc(p, descCtx);
       const sid = spriteIds[p.n], pre = (SPLIT_ROUTES && routeManifest.pokemon ? `<link rel="preload" as="script" href="${routeManifest.pokemon}">` : '') + (sid == null || sid === '' ? '' : `<link rel="preload" as="image" href="${esc(artBase + sid + '.webp')}">`);
       let page = ownHead(ph, title, desc, `https://nastyplot.org/pokemon/${s}`).replace(/<script type="application\/ld\+json" id="np-jsonld">[\s\S]*?<\/script>/, () => pokemonLd(s, name)).replace('</head>', () => pre + '</head>');
       if (SPLIT && PK_SCR[p.n]) page = applyCritCss(putScreen(page, PK_SCR[p.n], false), pkCrit);
