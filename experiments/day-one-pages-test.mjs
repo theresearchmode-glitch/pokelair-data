@@ -102,6 +102,9 @@ check('track: day-1 track.mjs shape (since:null, last:null, ev:[])', `META.track
 check('track: empty {} object', `META.track = {};`, 'track', (h, t) => {
   if (!/Collecting/.test(t)) throw new Error('expected Collecting empty state');
 });
+check('track: since set with last:null (cleanTrack -> last:"") shows 1 day, no NaN', `META.track = cleanTrack({v:1, reg:'M-D', since:'2026-12-02', snaps:1, last:null, top:8, ev:[], mons:[], mb:[[0,0],[0,0],[0,0],[0,0]], fw:[], mv:null});`, 'track', (h, t) => {
+  if (!/\b1 day of ratings saved\b/.test(t)) throw new Error('expected "1 day of ratings saved", got: ' + t.slice(0, 200));
+});
 
 // 2. method.js (HIGH): Reg M-D day-1 track.mjs output (since:null)
 check('method: day-1 track.mjs shape (no Invalid Date)', `META.track = ${TRACK_DAY1};`, 'method', (h, t) => {
