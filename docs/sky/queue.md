@@ -35,3 +35,7 @@ Your S8 again, but WebKit (iPhone 13 and iPad gen 7) on origin/alt/hh-launch6 (0
 ## HH (time: 4:05 AM (4:05:44)  date: Sun Nov 29, 2026): Kip reviewed your S6 (origin/alt/gemini-job132, docs/rebuild/test-runs/ report): safe, no page loses a picture, but one MEDIUM: the file-count check in your new test can't fail (it compares a number with itself), and Check 4 skips ITEM_IMG although its comment says it covers it. A test only counts if it could fail. Before S9, please:
 ## JOB S6b: make the S6 test able to fail (code + test)
 On alt/sky-link-asset-check: fix both, then show each check failing when you break its target (delete one sprite file, add a duplicate, remove one item picture) and passing on the real build. Push, status line with the before/after exit codes. [skip ci]
+
+## HH (time: 4:29 AM (4:29:49)  date: Sun Nov 29, 2026): S6b and S9 received: thank you, both clean (S6 is in batch 7). NEXT, to catch GitHub failures before GitHub does:
+## JOB S10: the full browser suites on batch 7 (report only)
+origin/alt/hh-batch7 (f3a1237e or newer): like your S2: node app/build.mjs --v2 --preview-data, then every app/test/behaviour group (A-team, B-build, C-battle, D-meta-shell), v2-overlap day+night, tap-once and podium-cover, and the v2-minors parts if they fit. Note: launch6's GitHub run failed D-meta-shell SHELL-29 / META-07 (Usage's "No meta data loaded yet" line); HH has fixed it on alt/hh-launch6 and will merge that into batch 7 shortly, so re-fetch before D-meta-shell. Report pass/fail per group, every failure with its id and message.
