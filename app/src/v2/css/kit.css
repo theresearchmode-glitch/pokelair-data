@@ -172,6 +172,7 @@ button.k-move{cursor:pointer}
 .k-mn{display:grid;min-width:0;line-height:1.25}
 .k-mn b{font-size:var(--t16);font-weight:700}
 .k-mn small{font-size:var(--t13);font-weight:500;color:var(--k-ink2)}
+@media (max-width:399.98px){.k-mn b{font-size:var(--t15)}} /* Sky R3: at 380 'Clangorous Soul' ran 3px past its move tile */
 .k-mp{font-size:var(--t17);color:var(--k-ink)}
 /* narrow (a phone's two columns, the calc's side panel): the type word and % become a tab on top, then the name, then what it does */
 @container (max-width:299.98px){

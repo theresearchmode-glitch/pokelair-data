@@ -545,3 +545,4 @@ button.pl-mv{width:100%;border:0;color:inherit;cursor:pointer}button.pl-mv .pl-t
   .pl-stage{min-height:232px}.pl-stage::before{height:40%;clip-path:polygon(var(--s4) 0,100% 0,calc(100% - var(--s4)) 100%,0 100%)}
   .pl-hn b{font-size:var(--t17)}.pl-hn small{letter-spacing:.04em}.pl-hero{min-height:112px;margin-bottom:var(--s2)}}
 @media (max-width:379.98px){.plc .pl-chips{grid-template-columns:minmax(0,1fr)}.plc .pl-grp[data-v2slide="bdsrc"]{grid-template-columns:minmax(0,1fr)}} /* after the 2-across rule under 1100, so it wins at 320 */
+@media (max-width:699.98px){.pl-wsix{margin-bottom:var(--s1)}} /* Sky R5: Kingambit's blade in the sixth mini picture reached into 'Compare ›' below */
