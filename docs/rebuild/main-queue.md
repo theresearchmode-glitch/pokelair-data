@@ -1,8 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 9:58 AM (9:58:19)  date: Sun Nov 29, 2026
+Updated: time: 10:05 AM (10:05:59)  date: Sun Nov 29, 2026
 DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
-NOW: Sky's refuses-to-break test, 11 views (7 nav pages + Saved Teams, Team Sheet, Kommo-o, Garchomp) 320-1920 on hs with the S13 nav fixes (keepNames site-wide, Home top 10, Team band, This Week tickets/tiles/mover, Meta podium 7+7, Usage ticks, Gifts 6-wide to 1319, Battle items) (pid in .main-running).
-NEXT: commit + push batch 9 if the findings drop; pictures to Sim; batch 8 gate -> design6; batch 9 gate; design6 -> main; republish NastyPlot; Preview.
+NOW: Sky's refuses-to-break test on EVERY view (all sheets, pages, share views) 320-1920 on hs 30827428 (pid in .main-running). Batch 9 GitHub run on 30827428; batch 8 run 46273294987: 13/15 green, 2 running.
+NEXT: fix what the all-views run finds; Usage Natures box gap at 1100-1270; Maggi M91 results; batch 8 gate -> design6; batch 9 gate; design6 -> main; republish NastyPlot; Preview.
 NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip's morning summary (123/135), audit guide (138), audit status (137); tell Sim 'ready for your audit'.
 NEXT: after launch: Kip 136 speed split (M72 clean); Kip 89/90 CI split (S3 clean); words guard in merge-check (Kip 144); Label-in-Name fixes (M78 list, Kip 148 branch); design6 takes main's 46 newer files (Kip 121).
 NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, afternoon md-night-rehearsal (expect 15/16), 9 PM THE NIGHT ORDER.
