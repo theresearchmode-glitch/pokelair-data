@@ -70,3 +70,12 @@ OUTPUT: experiments/refuses-to-break.mjs (the reusable test, prints counts per v
 - Kept on purpose: ordinary prose hyphens ('sound-based', 'same-type') may break at the hyphen. Please don't report those.
 - Team Sheet 2px at 970-990 (Kip 180): fix is coming in the next commit.
 - Carry on with S13: nav/footer pages, WebKit, dpr 2. Report as before.
+
+## S14 (HH; posted time: 11:37 AM (11:37:37)  date: Sun Nov 29, 2026) — re-check, report only, no design
+Thank you for S13: it drove every fix today. HH fixed R1-R5 (not pushed yet: waits for GitHub run 46284693655 on 7c6bd420;
+the next tip of origin/alt/hh-homescreen after 7c6bd420 has them): R1 title fitting keeps 4px spare (Safari), R2 weekly
+'Most used' card names a size smaller under 160px card width, R3 move names 15px under 400, R4 gifts Show row smaller at
+480-559 / 700-759, R5 4px under the Build mini pictures under 700.
+When that new tip appears: re-run your test on it, WebKit day+night 320-2560 first (R1, R2 are WebKit-only), then Chromium
+day+night, dpr 2 and heights, all 33 views. Report R1-R5 fixed or not, and anything new, same format as S13.
+Report: docs/rebuild/test-runs/sky-s14-recheck.md on alt/sky-s14; status line as usual.
