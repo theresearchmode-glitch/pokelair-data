@@ -19,7 +19,9 @@
 .f3-acts .k-go{margin:0}
 .f3-md{max-width:min(520px,calc(44vw - var(--gut) - 16px));margin:var(--s6) 0 0;padding-left:var(--s3);border-left:5px solid var(--k-nasty);font-size:var(--t15);font-weight:600;line-height:1.5}
 .f3-md-s{display:none}
-.f3-leg{max-width:min(520px,calc(44vw - var(--gut) - 16px));display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s4) 0 0}
+/* inline chips + balanced lines: with 7-9 types the row splits evenly (5+4), never one chip alone on a line (HH, Nov 29) */
+.f3-leg{max-width:min(520px,calc(44vw - var(--gut) - 16px));margin:var(--s4) 0 0;line-height:1;text-wrap:balance}
+.f3-leg .f3-chip{margin:0 var(--s2) var(--s2) 0}
 .f3-chip,.f3-t{display:inline-block;padding:var(--s1) var(--s2);background:var(--c);color:var(--on);font-size:var(--t13);font-weight:700;line-height:1;transform:skewX(-10deg)}
 /* the receipt and its plot */
 .f3-pr{position:relative;z-index:3;justify-self:end;width:100%;max-width:800px;margin:var(--s6) 0}
