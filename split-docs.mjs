@@ -7,7 +7,8 @@
 // out/split/index.json (which documents are split, their sizes). The source files are not changed (tests read them as they are).
 // Exits 1 (and the Data health step reports it) if a document would need more than two parts.
 import fs from 'node:fs';
-const LIMIT = 200000, HARD = 262144, B = x => Buffer.byteLength(JSON.stringify(x));
+import path from 'node:path';
+const LIMIT = +(process.env.SPLIT_LIMIT || 200000), HARD = +(process.env.SPLIT_HARD || 262144), B = x => Buffer.byteLength(JSON.stringify(x));
 const rd = f => { try { return JSON.parse(fs.readFileSync('out/' + f, 'utf8')); } catch (e) { return null; } };
 // the page document <- the file the morning refresh reads (same list as the refresh's step 3; results = limitless.json "results")
 const DOCS = {results: () => (rd('limitless.json') || {}).results, doubles_tour: () => rd('meta_tour.json'), teams: () => rd('teams.json'), history: () => rd('history.json'),
@@ -21,8 +22,13 @@ export function split(doc, limit = LIMIT) {
   while (B(a) > limit && guard++ < 200) {
     const keys = Object.keys(a).filter(k => k !== '_part').sort((x, y) => B(a[y]) - B(a[x])); const k = keys[0]; if (!k) break;
     const over = B(a) - limit, v = a[k];
-    if (Array.isArray(v) && v.length > 1 && B(v) > over) { // move the tail of this array, just enough
-      let n = Math.max(1, Math.ceil(v.length * over / B(v))); while (n < v.length && B(v.slice(0, v.length - n)) > B(v) - over - 2) n++;
+    if (Array.isArray(v) && v.length > 1 && B(v) > over) { // move the tail of this array, just enough (binary search: B(prefix) is monotonic in n)
+      const target = B(v) - over - 2;
+      let lo = Math.max(1, Math.ceil(v.length * over / B(v))), hi = v.length;
+      if (lo < hi && B(v.slice(0, v.length - lo)) > target) {
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (B(v.slice(0, v.length - mid)) > target) lo = mid + 1; else hi = mid; }
+      }
+      const n = lo;
       b[k] = v.slice(v.length - n).concat(b[k] || []); a[k] = v.slice(0, v.length - n);
     } else if (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 1 && B(v) > over) { // move some keys of this object
       const inner = Object.keys(v).sort((x, y) => B(v[y]) - B(v[x])), keep = {...v}, mv = {}; for (const ik of inner) { if (B(keep) <= B(v) - over - 2) break; mv[ik] = keep[ik]; delete keep[ik]; }
@@ -35,16 +41,30 @@ export function join(a, b) { const o = {...a}; for (const k of Object.keys(b)) {
 // same content regardless of key order (moving a key to part 2 changes where it sits in the object, not what it holds)
 export const canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(q => [q, v[q]])) : v);
 if (process.argv[1] && process.argv[1].endsWith('split-docs.mjs')) {
-  fs.rmSync('out/split', {recursive: true, force: true}); fs.mkdirSync('out/split', {recursive: true});
+  fs.mkdirSync('out/split', {recursive: true});
+  let prevIndex = null; try { prevIndex = JSON.parse(fs.readFileSync('out/split/index.json', 'utf8')); } catch (e) {}
+  const tmpDir = fs.mkdtempSync(path.join('out', '.split-tmp-'));
   const index = {limit: LIMIT, hard: HARD, made: new Date().toISOString(), split: {}, sizes: {}}; let bad = 0;
-  for (const [name, get] of Object.entries(DOCS)) { const doc = get(); if (!doc || typeof doc !== 'object') continue; const n = B(doc); index.sizes[name] = n;
-    if (n <= LIMIT) continue;
-    const {a, b} = split(doc), id = `${name}-${index.made}`; a._part = {id, n: 1}; b._part = {id, n: 2};
-    const same = canon(join(a, b)) === canon(doc), sa = B(a), sb = B(b);
-    if (!same || sa > HARD || sb > HARD) { bad++; console.log(`::error::split-docs: ${name} (${n} bytes) can't be split into two parts that fit (${sa} + ${sb}, joins back the same: ${same})`); continue; }
-    fs.writeFileSync(`out/split/${name}.json`, JSON.stringify(a)); fs.writeFileSync(`out/split/${name}_2.json`, JSON.stringify(b));
-    index.split[name] = {bytes: n, parts: [sa, sb]}; console.log(`split-docs: ${name} ${n} bytes -> ${sa} + ${sb} (joins back identical)`); }
-  fs.writeFileSync('out/split/index.json', JSON.stringify(index, null, 1));
+  try {
+    for (const [name, get] of Object.entries(DOCS)) { const doc = get(); if (!doc || typeof doc !== 'object') continue; const n = B(doc); index.sizes[name] = n;
+      if (n <= LIMIT) {
+        fs.rmSync(`out/split/${name}.json`, {force: true}); fs.rmSync(`out/split/${name}_2.json`, {force: true});
+        continue; }
+      const {a, b} = split(doc), id = `${name}-${index.made}`; a._part = {id, n: 1}; b._part = {id, n: 2};
+      const same = canon(join(a, b)) === canon(doc), sa = B(a), sb = B(b);
+      if (!same || sa > HARD || sb > HARD) {
+        bad++; console.log(`::error::split-docs: ${name} (${n} bytes) can't be split into two parts that fit (${sa} + ${sb}, joins back the same: ${same})`);
+        if (fs.existsSync(`out/split/${name}.json`) && fs.existsSync(`out/split/${name}_2.json`) && prevIndex && prevIndex.split && prevIndex.split[name]) {
+          index.split[name] = prevIndex.split[name]; }
+        continue; }
+      const p1 = path.join(tmpDir, `${name}.json`), p2 = path.join(tmpDir, `${name}_2.json`);
+      fs.writeFileSync(p1, JSON.stringify(a)); fs.writeFileSync(p2, JSON.stringify(b));
+      fs.renameSync(p1, `out/split/${name}.json`); fs.renameSync(p2, `out/split/${name}_2.json`);
+      index.split[name] = {bytes: n, parts: [sa, sb]}; console.log(`split-docs: ${name} ${n} bytes -> ${sa} + ${sb} (joins back identical)`); }
+    const idxTmp = path.join(tmpDir, 'index.json');
+    fs.writeFileSync(idxTmp, JSON.stringify(index, null, 1));
+    fs.renameSync(idxTmp, 'out/split/index.json');
+  } finally { fs.rmSync(tmpDir, {recursive: true, force: true}); }
   if (!Object.keys(index.split).length) console.log('split-docs: every document fits in one part');
   process.exit(bad ? 1 : 0);
 }
