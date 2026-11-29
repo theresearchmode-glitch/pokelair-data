@@ -358,3 +358,12 @@ Like M69 but origin/main (live) vs origin/claude/design6 (7ab9d844, what goes to
      FAIL  Stampede tags (qcheck triage Nov 18, defect 2): every plan-board name tag ("Mega Charizard Y") fits whole inside the board, clear of its folded corner, at 13px or more, 320-2560: 320: Mega Charizard Y -8px / 117px from the edge, 13px
      FAIL  DP-6: 'All 28 Next Events' opens Events with the same 0 upcoming events listed ({"hash":"#news","n":0})
 Run the same suite (all parts, no PART) twice on your machine: once on origin/claude/design6 (20094f76, no batch 8) and once on origin/alt/hh-batch8 (556c7ec3). Report for each the full FAIL lines and the pass count. Restore out/ after each (git restore --staged --worktree --source=HEAD -- out/). The question: does batch 8 cause any of these, or do they fail without it too?
+
+## M91 (HH, Sun Nov 29, 10:09 AM by now.sh) — run tests, report only, no design
+Branch: origin/alt/hh-homescreen (tip after 651fd24f; take the newest). Build as GitHub builds (preview data, origin/main out/).
+Run, each by exit code, and report pass/fail counts + every FAIL with its message:
+1. app/test/v2-minors.mjs (all groups), especially PS-1 (reg words in the Home h1) — the new V2.keepNames wraps 'M-D.' in a span.
+2. A-team, B-build, C-battle, D-meta-shell behaviour suites.
+3. The full quality check (every page and view).
+Compare any FAIL against origin/claude/design6 (same build) so we know if batch 9 caused it.
+Report: docs/rebuild/test-runs/maggi-m91-batch9.md on alt/maggi-m91; status line as usual.
