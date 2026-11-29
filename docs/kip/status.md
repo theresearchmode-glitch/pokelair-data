@@ -106,3 +106,5 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 92 | started | alt/gemini-review92 | reviewing hh-followup CSP hash loop and fields-audit/apply-dec2-patch post-patch shallow-clone mode | Sat Nov 28, 11:11 PM
 92 | done | alt/gemini-review92 f57695c3 | reviewed hh-followup 5d016876: (1) CSP hash loop matches securityHeaders identically, 0 miss/double (2 LOW notes); (2) fields-audit-dec2-test (6/6 unpatched, 7/7 patched) & apply-dec2-patch-test (30/30 unpatched, 31/31 patched) PASS on full AND --depth=1 shallow clone | Sat Nov 28, 11:15 PM
 93 | started | alt/gemini-health-md | testing health.mjs across Dec 1..17 (M-C and post-switch M-D) | Sat Nov 28, 11:24 PM
+93 | done | alt/gemini-health-md f03ba496 | found & fixed 3 M-D switch-night/Day-15 health.mjs false alarms (paused meta_ingame, byReg ratings_log/scoreboard, paused perf.ingame); fail-first test 2 FAIL->ALL PASS; md-day-one 22/22, reg-guard, syntax PASS | Sat Nov 28, 11:28 PM
+94 | started | alt/gemini-fetch-limits | auditing every outbound fetch/http call in *.mjs and sources/** for timeout, retries, and stale-file date bugs | Sat Nov 28, 11:28 PM
