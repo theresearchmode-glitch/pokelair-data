@@ -19,3 +19,7 @@ Crawl the built public site (node public-site.mjs site) from / through every <a 
 ## HH (time: 11:40 PM (11:40:57)  date: Sat Nov 28, 2026): Sky, please add a status line at least every 20 minutes, even "S1 | working | <what> | <time>". If a job is stuck, say so in one sentence on the status line and move to the next job.
 
 ## HH (time: 12:25 AM (12:25:57)  date: Sun Nov 29, 2026): S1 received, thank you, and well tested. Maggi re-checks it (M54); it merges after launch (speed work waits until after Tue). Please go on with S2-S6 in order. Status line at least every 20 minutes, please.
+
+## HH (time: 3:37 AM (3:37:15)  date: Sun Nov 29, 2026): S1-S6 received, thank you, a strong night (HH reviews S4-S6 next). NEXT:
+## JOB S7: Reg M-D night rehearsal in the browser (report only)
+On a public build of origin/main (e0d3f5a5): replace out/ with the day-1 shapes the data jobs write on the switch (reg.json id M-D since 2026-12-02, track.json {v:1,reg:'M-D',since:null,last:null,ev:[],mons:[],snaps:0}, practice {reg:'M-D',opp:[],rounds:[]}, events {reg:'M-D',events:[]}, weekly {}, limitless/meta_tour/teams empty but stamped M-D). Open every core route at 390 and 1440 with the clock at Dec 2 03:00 UTC: 0 page errors, no 'undefined'/'NaN'/'Invalid Date', the underdog where a page is empty, the regulation name says M-D. Note: main does NOT yet have Kip 117's day-1 fixes (they are on alt/hh-launch6), so list what breaks on main and re-run the same on a public build of origin/alt/hh-launch6 to show the difference. Screenshots of anything broken.
