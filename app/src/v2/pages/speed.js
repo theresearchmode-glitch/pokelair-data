@@ -33,7 +33,7 @@ V2.spHead = D => { const E = V2.esc, tr = spdUi.tr, cond = [spdUi.tw ? 'your Tai
 V2.spScale = rows => { const mx = Math.max(1, ...rows.map(r => r.v)), step = mx > 400 ? 100 : 50, ticks = []; for (let t = step; t < mx; t += step) ticks.push(t); return {mx, step, ticks}; };
 V2.spSum = (D, r) => D.sums.find(x => x.p.n === r.p.n);
 // the words on a cut: today's summary line (the outspeed share of the top 30) and its Speed-point tip, as the old ".sp2-sum" lines
-V2.spCutParts = (D, s) => { const E = V2.esc; if (!s) return null;
+V2.spCutParts = (D, s) => { const E = V2.esc; if (!s || !D.thr.length) return null;
   const head = s.os ? `${outspeedTxt(s.os, {tr: spdUi.tr})} threats${s.cond ? ` (${s.cond})` : ''}` : `moves first against ${s.beat} of the ${D.thr.length} here`;
   const tip = !s.tip ? '' : s.tip.need != null ? `${s.tip.need - s.tip.cur} more Speed points (${s.tip.need} total) outspeeds ${V2.disp(s.tip.above.p.n)}` : `Can't outspeed ${V2.disp(s.tip.above.p.n)} with this nature`;
   return {head, tip, html: `<span class="sp2-cs"><span class="sp2-cs-m"><b class="sp2-cs-n vh">${E(V2.disp(s.p.n))}</b> ${E(head).replace(/(\d+%)/, '<b class="u">$1</b>')}</span>${tip ? `<small>${E(tip)}</small>` : ''}</span>`}; };

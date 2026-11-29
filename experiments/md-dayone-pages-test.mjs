@@ -131,5 +131,22 @@ ok(!/Nov 17|op\.gg/i.test(setsText), `/sets on day 1 does not mention Nov 17 op.
 ok(!/"Best data" covers every/i.test(setsText), `/sets on day 1 does not tell user to pick "Best data" when already picked`);
 ok(/after the first Reg M-D data refresh/i.test(setsText), `/sets on day 1 says set data appears after the first Reg M-D data refresh`);
 
+// 5 & 6 (Job 133 / Sky S8): with a team loaded on Reg M-D day 1:
+//   - /speed: V2.spCutParts returns null (no "moves first against 0 of the 0 here")
+//   - /calc Step 4 (V2.pcKoStep): shows "Top threats for Reg M-D appear after the next data refresh." without "0 down in one hit" or "OPEN THE KO BOARD."
+ev(`(() => {
+  S.slots = ['Garchomp', 'Incineroar', 'Rillaboom', 'Sneasler', 'Kingambit', 'Whimsicott'].map(n => ({n, a: null, lock: false}));
+  V2._dcKB = null; V2._dcGr = null;
+})()`);
+const spdTeamText = strip(ev(`V2.pages.speed.draw()`));
+ok(!/moves first against 0 of the 0/i.test(spdTeamText), `/speed with a team on day 1 has no "moves first against 0 of the 0 here"`);
+
+const calcTeamHtml = ev(`V2.pages.calc.draw()`);
+const calcTeamText = strip(calcTeamHtml);
+ok(/Top threats for Reg M-D appear after the next data refresh\./.test(calcTeamText)
+  && !/0 down in one hit/i.test(calcTeamText)
+  && !/OPEN THE KO BOARD/i.test(calcTeamText),
+  `/calc Step 4 with a team on day 1 shows Reg M-D refresh message without 0/0/0 facts or OPEN THE KO BOARD`);
+
 console.log(`\nmd-dayone-pages-test: ${fails ? fails + ' FAILED' : 'ALL PASSED'}`);
 process.exit(fails ? 1 : 0);
