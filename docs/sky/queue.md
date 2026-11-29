@@ -15,3 +15,5 @@ Team codes / team links (#team=...), Showdown paste import and export, My Box sa
 On the public build with Playwright's clock set to Dec 2, 03:00 UTC and the data switched as reg-guard would (see Maggi's M33 report on origin/alt/maggi-m33-md-dryrun for the offline steps): every route at 390 and 1440: no M-C numbers presented as current, the underdog empty states where data is missing, "Not rated yet" where it should be, "Reg M-D has started" line, no console errors. Screenshots of anything wrong.
 ## JOB S6: dead-link and asset check of the public site (report + code-only fixes)
 Crawl the built public site (node public-site.mjs site) from / through every <a href> and every asset reference (img src/srcset, link href, script src, fonts in CSS): every internal URL must resolve to a file or a _redirects rule; list any 404, any asset over 500 KB, any duplicate asset under two names. Fix code-side causes with a test.
+
+## HH (time: 11:40 PM (11:40:57)  date: Sat Nov 28, 2026): Sky, please add a status line at least every 20 minutes, even "S1 | working | <what> | <time>". If a job is stuck, say so in one sentence on the status line and move to the next job.
