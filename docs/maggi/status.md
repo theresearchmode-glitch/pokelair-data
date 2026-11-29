@@ -70,3 +70,4 @@ M28 | done | alt/maggi-m28-review 6f73dcb8 | reviewed all 4 go-live batches: 0 c
 M30 | started | alt/maggi-m30-pick-contrast | auditing every text element on --pick / pink backgrounds across both builds (390 & 1440, day & night) | 2026-11-28 21:23 EST
 M30 | done | alt/maggi-m30-pick-contrast 6b5571c6 | 26 routes x 2 builds x 390/1440 x day/night: 1 live --pick/--k-nasty AA fail (.rs-b.one .rs-rk #1 at 390px: 4.14:1, 15px/800-900); all --k-go (#DA2C48, 4.74:1) pass | 2026-11-28 21:26 EST
 M31 | started | alt/maggi-m31-night-contrast | full night-mode WCAG AA + APCA 0.0.98G Lc sweep across all main pages (390 & 1440) | 2026-11-28 21:26 EST
+M31 | done | alt/maggi-m31-night-contrast 547c46fb | 26-route night WCAG+APCA sweep: found NEW night AA bug #team button.is-w (#62BEF7 on #FFFFFF = 2.05:1), plus #meta #1 (4.14:1) & #home Fighting chip (4.38:1); all 36 --ty/--pt tokens PASS AA & Lc 76+; grouped <Lc 60 tokens | 2026-11-28 21:29 EST
