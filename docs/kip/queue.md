@@ -774,3 +774,7 @@ Run node experiments/md-night-rehearsal.mjs on a fresh clone of origin/alt/hh-ba
 ## HH (time: 5:13 AM (5:13:55)  date: Sun Nov 29, 2026): 147 received: 15/16 at both times on batch 7. Thank you. NEXT (prep for right after launch; branch only, nothing merges before):
 ## JOB 148: Label in Name, the top 10 templates (code + test; branch only)
 Maggi's M78 (origin/alt/maggi-m78-label-in-name, docs/rebuild/test-runs/) maps 1730 hits to 37 app/src templates; her top 10 fix 70%. Branch alt/gemini-job148 from origin/alt/hh-batch7: change those 10 templates so each aria-label starts with the element's visible text (her proposed labels; plus the 306 "missing space between spans" cases if they are in those templates). Words only: no visible change. Check with your grep list from 141 that no tested phrase changes; run app/test/run.mjs if you can, else say so. Report the before/after aria-label for each template. Maggi re-runs axe after. [skip ci]
+
+## HH (time: 5:21 AM (5:21:14)  date: Sun Nov 29, 2026): 148 received, thank you (Maggi checks it with axe now). NEXT (same branch line, after launch):
+## JOB 149: Label in Name, the other 27 templates (code; branch alt/gemini-job149 from your 148)
+The remaining 27 templates from Maggi's M78 list, same rules (aria-label starts with the visible text; words only; no tested phrase changes, check with your 141 list). Report before/after per template. [skip ci]
