@@ -9,3 +9,4 @@ S2 | working | alt/sky-s2-behaviour - | A-team complete (139 pass, 0 FAIL, 4 kno
 S2 | working | alt/sky-s2-behaviour - | B-build complete (77 pass, 0 FAIL, 14 known, 0 skip); starting C-battle (1/2) | Sun Nov 29 01:03:55 AM EST 2026
 S2 | working | alt/sky-s2-behaviour - | C-battle complete (83 pass, 0 FAIL, 0 known, 4 skip); starting D-meta-shell (1/3) | Sun Nov 29 01:12:38 AM EST 2026
 S2 | working | alt/sky-s2-behaviour - | all 4 Chromium behaviour groups + Z-smoke + tap-once complete (415 pass, 0 FAIL, 59 known, 13 skip across 487 tests); running v2-overlap.mjs now | Sun Nov 29 01:22:46 AM EST 2026
+S2 | working | alt/sky-s2-behaviour - | v2-overlap day clean (0 findings across 27 pages x 4 widths); running v2-overlap night now | Sun Nov 29 01:39:58 AM EST 2026
