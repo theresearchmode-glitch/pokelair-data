@@ -330,3 +330,4 @@ idle | idle | - - | waiting on queue.md after job 175 | Sun Nov 29,  9:01 AM
 - | idle | - - | waiting on queue.md after job 189 | Sun Nov 29, 11:28 AM
 190 | started | alt/gemini-job190 - | freshness check of docs/rebuild/preview-kit/README.md and rebuild-preview.sh on origin/claude/design6 + one-line Preview age check | Sun Nov 29, 11:30 AM
 190 | done | alt/gemini-job190 248accd96 | docs/rebuild/test-runs/kip-job190-preview-kit.md (design6 fa37317d2): README.md stale (v53 vs v277, 346 vs 360 v2art, missing OUT=/daily-data.sh/7:41 AM refresh); rebuild-preview.sh:6 stale (origin/main has out/post.json and out/info.json now); tested pure git-log one-liner (shows design6 fa37317d2 +52 min newer than Preview pub) | Sun Nov 29, 11:31 AM
+191 | started | alt/gemini-job191 - | cross-check Sky S13 report (80b477a7a) vs batch 9 commits (origin/claude/design6..origin/alt/hh-homescreen 7c6bd420c) | Sun Nov 29, 11:36 AM
