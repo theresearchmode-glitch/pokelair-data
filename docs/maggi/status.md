@@ -57,3 +57,5 @@ M21 | done | alt/maggi-m21-practice 710dddc4 | Added PRACTICE=1 guard in worker/
 M22 | started | alt/maggi-m22-search - | Starting M22: audit Search reachability across all V2.PUB_PATHS / shell.js routes / nav / named features on both builds | Sat Nov 28 08:42:15 PM EST 2026
 M22 | done | alt/maggi-m22-search e6cfdc04 | 5 search alias/ranking fixes, 47/47 Claude + 48/48 public (was 42/47), report in docs/rebuild/test-runs/maggi-M22-search.md | 2026-11-28 20:48 EST
 M23 | started | alt/maggi-m23-counts | auditing team/event/Pokemon counts across all pages | 2026-11-28 20:48 EST
+M23 | done | alt/maggi-m23-counts 176fda04 | audited all page counts on both builds (all agree today; Battle 0 confirmed in battle.js:51,55, untouched), 13/13 counts-agree-test on both builds | 2026-11-28 21:02 EST
+M24 | started | alt/maggi-m24-worker | Turnstile remoteip + IPv6 /64 rate key in worker/feedback.mjs | 2026-11-28 21:02 EST
