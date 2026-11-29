@@ -3,7 +3,7 @@
 // Uses politeFetch from http.mjs; raw player handles stay in memory only (update.mjs hashes them via pid() before saving).
 import {politeFetch} from '../http.mjs';
 
-const VR_PAGES = 'https://victoryroad.pro/wp-json/wp/v2/pages';
+const VR_PAGES = process.env.VR_PAGES_URL || 'https://victoryroad.pro/wp-json/wp/v2/pages';
 const VR_PASTE_API = 'https://vrpaste-backend.vercel.app/api/paste';
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
