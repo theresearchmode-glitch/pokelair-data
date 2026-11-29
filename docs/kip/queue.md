@@ -896,3 +896,16 @@ Report every file, the test result lines, and the commit.
 
 ## HH (time: 9:36 AM (9:36:07)  date: Sun Nov 29, 2026): 179 received (e8371395a), thank you: Saved Teams (3 + 3 six, 2 + 2 actions, 320 wrap) and the gift sheet are fixed on origin/alt/hh-homescreen c3680b6d; Sky's test finds 0 there now. NEXT:
 ## JOB 180 (code reading, report, alt/gemini-job180): on c3680b6d, trace (1) the Pokémon page heading "The file on Kommo-o." (h1 em.pk-nm): where it is built, and whether V2.keepHy (shell.js, new) can wrap the name there without breaking the h1's markup or its JSON-LD/SEO text; (2) p.pk-basics (the legality line: ✓ Legal / ✓ Has a Mega / ✓ Holds Charizardite Y): its markup, CSS at 480-490 and 700-2560, and why Mega Charizard Y's card column is narrow; (3) the Team Sheet head line "Reg M-C doubles" (.ts2 .k-lead) breaking "Reg M-"/"C" at 350, and the 2px .np-sheet overflow at 970-990: which element is 2px too wide. Facts with file:line; no visual proposals.
+
+## Job 181 (HH, Sun Nov 29 ~10:35 AM) — code trace, no design, report only
+Base: origin/alt/hh-homescreen (47810438 or newer). Facts only, each labelled checked (file:line) or not checked.
+HH is adding V2.keepNames(html) in app/src/v2/shell.js: it wraps a capitalised hyphenated word (Kommo-o, Ho-Oh, Reg M-C,
+Champions-MC) in <span class="np-nw"> so it never breaks at the hyphen. It runs on V2.shell()'s returned html and on V2.sheet(html).
+1. List every OTHER place HTML that can contain a Pokémon name, item, move or event name reaches the page WITHOUT going through
+   V2.shell() or V2.sheet(): every innerHTML / insertAdjacentHTML / outerHTML / template assignment under app/src/v2 (file:line,
+   what it draws, whether names can appear). Include toasts, Search results, the public prerendered first screen (V2.preScreen /
+   build.mjs static HTML), share images (canvas/SVG text, say if keepNames would be wrong there) and the Showdown textarea.
+2. Any code that reads a rendered element's text by childNodes / firstChild / nodeValue / innerHTML string matching (not
+   textContent) that a new <span> around a name would break (file:line).
+3. Any test under app/test that matches rendered innerHTML (not text) containing a hyphenated name.
+Write docs/rebuild/test-runs/kip-job181-keepnames-trace.md on alt/gemini-job181; status line as usual.
