@@ -3189,3 +3189,5 @@ Sim's own decisions are marked "Sim". Newest first.
 - 12:48 PM: Sim, Sun Nov 29 after 12:37 PM: 'preview looks great' (Preview v279: batches 8 + 9).
 - 1:12 PM: Batch 10 run 46289907365 was cancelled at 18:11 UTC when main's daily data run started (main moved to a203ae8f, data only); re-ran its cancelled jobs. Main candidate run 46290017377 still running; main merge will take main's new data commit.
 - 2:14 PM: Main candidate 979e9522 pushed (design6 smoke tests fitted to main's regulation files; main's newest data a203ae8f). Told Sim: 4 PM is at risk; best case about 3:45 if this run passes first time.
+- 2:17 PM: Sim, Sun Nov 29 ~2:2x PM: new target 6 PM ET for NastyPlot ready for his audit (was 4 PM).
+- 2:17 PM: Correction: the line above should read 'Sim, Sun Nov 29, 2:17 PM' (I wrote '~2:2x' without the clock).
