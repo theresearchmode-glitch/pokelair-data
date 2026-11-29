@@ -6,3 +6,4 @@ S1 | done | alt/sky-weight-fix 30700515 | moved 29-fix-planner back (+37.8 KB ra
 S2 | started | alt/sky-s2-behaviour - | starting S2: full browser behaviour + overlap + WebKit suites on origin/alt/hh-followup (9ea32c93) | Sun Nov 29 12:26:28 AM EST 2026
 S2 | working | alt/sky-s2-behaviour - | A-team part 1/3 done (57 pass, 3 known, 1 skip, 0 FAIL); running A-team part 2/3 | Sun Nov 29 12:36:30 AM EST 2026
 S2 | working | alt/sky-s2-behaviour - | A-team complete (139 pass, 0 FAIL, 4 known, 2 skip) + tap-once + Z-smoke pass; starting B-build (1/2) | Sun Nov 29 12:50:32 AM EST 2026
+S2 | working | alt/sky-s2-behaviour - | B-build complete (77 pass, 0 FAIL, 14 known, 0 skip); starting C-battle (1/2) | Sun Nov 29 01:03:55 AM EST 2026
