@@ -40,7 +40,7 @@
 /* two types (Sim, Nov 28: one type on a dual-type Pokémon "looks wrong"): both chips, stacked at the row's end (phones: their own line); the bar hands off from one type colour to the
    other, and the number takes the second type's ink */
 .f3-ts{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.f3-ts .f3-t{margin:0}
-.f3-dual .f3-bar{box-shadow:-8px 0 22px color-mix(in srgb,var(--c) 60%,transparent),10px 0 22px color-mix(in srgb,var(--c2) 60%,transparent),6px 6px 0 var(--f3-bar-shade);color:var(--num2);background:linear-gradient(90deg,var(--c) 0 18%,transparent 18% 50%,var(--c2) 50%),linear-gradient(90deg,var(--c) 0 26%,var(--c2) 26% 29%,var(--c) 29% 34%,var(--c2) 34% 38%,var(--c) 38% 41%,var(--c2) 41% 46%,var(--c) 46% 48%,var(--c2) 48%)} /* Sim, Nov 28 ("make the colors look better together"): no hard split: the first type hands off to the second in slanted stripes that
+.f3-dual .f3-bar{background-color:var(--c2);box-shadow:-8px 0 22px color-mix(in srgb,var(--c) 60%,transparent),10px 0 22px color-mix(in srgb,var(--c2) 60%,transparent),6px 6px 0 var(--f3-bar-shade);color:var(--num2);background-image:linear-gradient(90deg,var(--c) 0 18%,transparent 18% 50%,var(--c2) 50%),linear-gradient(90deg,var(--c) 0 26%,var(--c2) 26% 29%,var(--c) 29% 34%,var(--c2) 34% 38%,var(--c) 38% 41%,var(--c2) 41% 46%,var(--c) 46% 48%,var(--c2) 48%)} /* Sim, Nov 28 ("make the colors look better together"): no hard split: the first type hands off to the second in slanted stripes that
    thin out (the bar's slant slants them), so the number always sits on solid second-type colour */
 .f3-bar{position:relative;display:block;height:44px;width:max(64px,calc(var(--len) * (100% - var(--s4) - var(--f3-room)) / 100));margin-left:var(--s4);background:var(--c);color:var(--num);text-decoration:none;transform:skewX(-14deg);
   box-shadow:0 0 24px color-mix(in srgb,var(--c) 70%,transparent),6px 6px 0 var(--f3-bar-shade)}
@@ -112,7 +112,7 @@
   .f3-n{display:contents}
   .f3-n b{grid-area:nm;font-size:var(--t15)}
   .f3-n small{grid-area:it}
-  .f3-ts{grid-area:ty;justify-self:start;flex-direction:row;gap:var(--s1);margin:2px 0 var(--s1)}.f3-t{padding:2px 6px} /* two types: their own line under the item */
+  .f3-ts{grid-area:ty;justify-self:start;flex-direction:row;gap:var(--s1);margin:0}.f3-t{padding:2px 6px} /* two types: their own line under the item (no extra margin: phone Home stays within its 7.95-screen cap) */
   .f3-bar{width:max(56px,calc(var(--len) * 1%));min-width:0;height:28px;margin:0 var(--s3) 0 0;box-shadow:0 0 12px color-mix(in srgb,var(--c) 60%,transparent),3px 3px 0 var(--f3-bar-shade)}
   .f3-r{right:var(--s2);font-size:var(--t17)}
   .f3-art{display:none}
