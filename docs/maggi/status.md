@@ -259,3 +259,4 @@ M90 | working | 2026-11-29 08:58 EST | full PART=all hits 10m VM cap; running sp
 M90 | done | 2026-11-29 09:55 EST | alt/maggi-m90-minors-compare (c490bce4f) | Batch 8 does NOT cause any of HH 3 FAILs: all 3 (Stampede tools, Stampede tags, DP-6) PASS on BOTH design6 (20094f760: 347 pass, 1 FAIL SUGG-09 4x CPU, 1 unknown) and hh-batch8 (556c7ec32: 347 pass, 0 FAIL, 1 unknown, 2 SUGG-09 4x CPU TimeoutError)
 idle | waiting | 2026-11-29 10:03 EST | M90 done (c490bce4f); waiting for next job
 M91 | started | 2026-11-29 10:06 EST | testing origin/alt/hh-homescreen (308274281) with origin/main out/ (12280722d): v2-minors, A/B/C/D behaviour suites, full quality check
+M91 | working | 2026-11-29 10:33 EST | A-team running on origin/alt/hh-homescreen (308274281) — 104 lines so far, 0 FAIL; next: B-build, C-battle, D-meta-shell, qcheck-all, v2-minors
