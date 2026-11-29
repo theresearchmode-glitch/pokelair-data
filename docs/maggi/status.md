@@ -81,3 +81,4 @@ M35 | started | alt/maggi-m35-review | bug review of HH's batch 6 + receipt-scal
 M35 | done | alt/maggi-m35-review 1fad8207 | reviewed hh-batch6: 0 blocking bugs, 2 low (f3Ty duplicate t2 guard, text-on-decor-test wb == null), receipt-scale-test all passed (0px off) + text-on-decor-test all passed | 2026-11-28 22:05 EST
 M36 | started | alt/maggi-m36-axe | axe-core WCAG 2.0/2.1/2.2 AA sweep across all 26 routes x 390/1440 x day/night on hh-batch6 | 2026-11-28 22:05 EST
 M36 | done | alt/maggi-m36-axe c41b6bd3 | 104-run axe-core WCAG 2.0-2.2 AA sweep on hh-batch6: 24/26 routes clean; fixed #box dl.mb-nums definition-list in box.js (0 violations); 2 colour items (.f3-stamp 4.45:1 @ 390, #box strong 4.16:1 @ 1440/l) listed for HH | 2026-11-28 22:09 EST
+M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refresh prompt vs page META_KEYS vs split-docs.mjs | 2026-11-28 22:14 EST
