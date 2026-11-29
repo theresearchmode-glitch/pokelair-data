@@ -253,7 +253,7 @@ buildShareCard = async function () { const ms = members(); if (!ms.length) retur
   const title = ((typeof teamTitleFor === 'function' ? teamTitleFor(ms) : '') || 'My team').toUpperCase(); let fz = 92;
   do { x.font = `400 ${fz}px Anton, Impact, sans-serif`; } while (x.measureText(title).width > 700 && --fz > 40); // stays clear of the readiness label on the right
   x.fillStyle = P.shadow; x.fillText(title, 62, 238); x.fillStyle = P.ink; x.fillText(title, 56, 232); // your team: ink with a blue offset (red is for opponents)
-  x.font = '700 20px "Instrument Sans", monospace'; x.fillStyle = P.mute; x.fillText('POKÉMON CHAMPIONS · VGC DOUBLES · REG M-C · BRING 6 PICK 4', 58, 274);
+  x.font = '700 20px "Instrument Sans", monospace'; x.fillStyle = P.mute; x.fillText('POKÉMON CHAMPIONS · VGC DOUBLES · ' + regName().toUpperCase() + ' · BRING 6 PICK 4', 58, 274);
   // the six on a blue halftone band
   const by = 296, bh = 316; x.fillStyle = P.blue; x.fillRect(0, by, W, bh); x.fillStyle = 'rgba(255,255,255,.22)'; for (let yy = by + 4; yy < by + bh; yy += 9) for (let xx = (yy / 9 % 2) * 4.5; xx < W; xx += 9) { x.beginPath(); x.arc(xx, yy, 1.4, 0, 7); x.fill(); }
   const src = id => (window.__SPR && window.__SPR[id]) || 'sp/' + id + '.webp';
