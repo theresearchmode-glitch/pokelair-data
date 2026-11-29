@@ -176,7 +176,7 @@ async function run() {
     checks.push(c); }
   const out = {updated: now.toISOString(), source: `Victory Road + VR Pastes · official VGC events (Masters top ${TOP}) · checked against Liquipedia`,
     attribution: 'Standings and team sheets: Victory Road (victoryroad.pro, vrpastes.com). Placement check: Liquipedia (liquipedia.net), CC-BY-SA 3.0.',
-    events: evs.map(({E}) => ({name: E.name, date: E.date, players: E.players, teams: E.teams.map(t => ({player: opid(t.player), pk: okeys(t.pk || t.player), st: t.st, mons: t.mons.map(m => ({n: m.n || m.sp, i: m.i, a: m.a, nt: m.nt, mv: m.mv}))}))})),
+    events: evs.map(({E}) => ({name: E.name, date: E.date, players: E.players, teams: E.teams.map(t => ({player: opid(t.player), st: t.st, mons: t.mons.map(m => ({n: m.n || m.sp, i: m.i, a: m.a, nt: m.nt, mv: m.mv}))}))})),
     checks};
   // 4) gate: the new file against the previous out/official.json, team by team (same event date and placement)
   const prev = readJSON('out/official.json', null), cmp = compare(prev, out);

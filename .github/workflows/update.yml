@@ -109,6 +109,8 @@ jobs:
       - name: Regulation guard
         run: node reg-guard.mjs || node skip.mjs "regulation guard failed"
       - run: node split-docs.mjs || node skip.mjs "page-size split skipped (a document too big even in two parts)"
+      - name: Verify no player names in shipped out/ files
+        run: node app/test/no-names.mjs --out
       - name: Commit
         run: |
           git config user.name "pokelair-bot"
