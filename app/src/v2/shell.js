@@ -32,12 +32,12 @@ V2.keepForm = h => String(h).replace(/([A-Za-z]) ([XYZ])(?![A-Za-z])/g, '$1\u00a
 V2.tileName = d => V2.esc(String(d).replace(/^Mega /, '')).replace(/ ([XYZ])$/, '\u00a0$1'); // a tile's name without 'Mega' (the tag says it)
 /* a hyphenated name never breaks at its hyphen (Sky S13, Nov 29: "Kommo-" / "o"): the word is kept whole on one line */
 /* S13 (Sim: "REFUSES TO BREAK"): a name never splits at its hyphen anywhere on the site (Kommo-o, Ho-Oh, Porygon-Z, Chien-Pao,
-   Reg M-C, Champions-MC): a hyphenated word that starts with a capital, or whose last part is 1-2 letters, is kept on one line.
+   Reg M-C, Champions-MC): a hyphenated word that starts with a capital, or whose last part is 1-2 letters or digits (top-8, 2-1), is kept on one line (Sky C17).
    Ordinary prose (sound-based, in-game, team-dependent) still wraps as normal. Text between tags only; never inside a tag, a
    textarea (the Showdown box), a select or option (text only), a script, a style or an SVG. Run on each page's and sheet's HTML before it is drawn. */
 V2.keepNames = h => String(h).split(/(<textarea[\s\S]*?<\/textarea>|<select[\s\S]*?<\/select>|<option[\s\S]*?<\/option>|<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>|<[^>]*>)/i)
   .map(part => part.startsWith('<') ? part : part.replace(/[A-Za-z\u00c0-\u024f0-9.'\u2019]+(?:-[A-Za-z\u00c0-\u024f0-9.'\u2019]+)+/g,
-    w => /^[A-Z\u00c0-\u00de]/.test(w) || /-[A-Za-z]{1,2}\.?$/.test(w) ? `<span class="np-nw">${w}</span>` : w)).join('');
+    w => /^[A-Z\u00c0-\u00de]/.test(w) || /-[A-Za-z0-9]{1,2}\.?$/.test(w) ? `<span class="np-nw">${w}</span>` : w)).join('');
 V2.keepHy = h => String(h).split(/(<[^>]*>)/).map(part => part.startsWith('<') ? part : part.replace(/[^\s<>]*\w-\w[^\s<>]*/g, w => `<span class="np-nw">${w}</span>`)).join(''); /* text between tags only, never inside a tag (aria-hidden) */
 V2.nameHtml = d => d.startsWith('Mega ') ? `<span class="mg">Mega</span> ${V2.esc(d.slice(5)).replace(/ ([XYZ])$/, '\u00a0$1')}` : `<span class="mg none" aria-hidden="true">&nbsp;</span>${V2.esc(d)}`;
 // a Pokémon's own colour (already normalised: hue kept, saturation 72%+, lightness 56%) as an r,g,b triplet for rgba()
