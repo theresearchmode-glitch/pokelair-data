@@ -84,3 +84,57 @@
 - `node experiments/replays-test.mjs`: exit `0`
 - `node experiments/syntax-check.mjs`: `syntax-check: all 441 scripts parse` (exit `0`)
 - `node experiments/accuracy-gate.mjs`: `GATE PASSED` (exit `0`)
+
+---
+
+## 5. Job 80b — Real L-5 Measurement (Offline `matches.json` Rebuild + Full Refit)
+
+Rebuilt `matches.json` offline from saved `data/t2/*.json` and `data/p/*.json` (no network downloads) using the updated `pairingResult(a, b, win)` from `team-x.mjs`, then refitted `model.mjs` + `six.mjs` + `ctr.mjs` and re-ran `accuracy-gate.mjs` and the 20-team Strength Score table:
+
+### A. Offline `matches.json` Comparison
+| Metric | Original `out/matches.json` | Rebuilt with L-5 (`/tmp/matches-l5.json`) | Delta |
+|---|---:|---:|---:|
+| Total match rows (`m.length`) | `50,055` | `48,520` | `-1,535` (`-1` / null dropped) |
+| Decisive games (`res !== 0.5`) | `48,419` | `48,419` | `0` (identical) |
+| Draws (`res === 0.5`) | `1,636` | `101` | `-1,535` (only real `"0"` draws kept) |
+| Distinct teams / decks | `7,471` / `12,652` | `7,470` / `12,652` | `-1` team / `0` decks |
+
+### B. `model.mjs` + `accuracy-gate.mjs` (Original `out/matches.json` vs L-5 Rebuilt `matches.json`)
+| Metric | Before (orig `out/matches.json`) | After (L-5 rebuilt `matches.json`) | Delta |
+|---|---:|---:|---:|
+| `model.mjs` held-out `calibrated_logloss` (`8,723` games) | `0.67993` | `0.67994` | `+0.00001` |
+| `model.mjs` held-out `acc` (`8,723` games) | `56.28%` | `56.25%` | `-0.03 pts` |
+| `model.mjs` `calibration slope` | `0.914` | `0.914` | `0` |
+| `model.mjs` `p50` / `p99` | `0.4259` / `0.9483` | `0.4261` / `0.9481` | `+0.0002` / `-0.0002` |
+| `accuracy-gate` week 1 (`2026-10-26`, `3,780` games) | `ll 0.6784`, `pick 56.72%`, `top-4 80/96` | `ll 0.6784`, `pick 56.72%`, `top-4 80/96` | `0` (identical) |
+| `accuracy-gate` week 2 (`2026-11-02`, `3,894` games) | `ll 0.6825`, `pick 56.03%`, `top-4 78/92` | `ll 0.6825`, `pick 56.03%`, `top-4 78/92` | `0` (identical) |
+| `accuracy-gate` combined (`7,674` games) | `ll 0.68048`, `pick 56.37%`, `calGap 0.99`, `top-4 158/188 (84.0%)` | `ll 0.68048`, `pick 56.37%`, `calGap 0.99`, `top-4 158/188 (84.0%)` | `0` (`GATE PASSED`) |
+
+*(Why identical on `accuracy-gate`? Because `model.mjs` and `board.mjs` already filter `g[2] !== .5`, so dropping the `1,535` bogus `"-1"` -> `0.5` rows cleans `out/matches.json` without losing a single decisive game.)*
+
+### C. 20 Real Top Teams Strength Score (Full L-5 + H-3 + M-10 Refit vs Committed `out/model.json`)
+- **Summary:** `19/20` exact scores shifted slightly (`max |Δexact| = 2.40`); `5/20` rounded integer scores moved (`-3` to `+1`: `#1` `88→86`, `#2` `95→92`, `#3` `84→85`, `#16` `85→84`, `#20` `86→87`).
+
+| # | Place | Committed `out/model.json` (exact) | Full L-5+H-3+M-10 Refit (exact) | Δ Score | Δ δ |
+|---|---|---|---|---:|---:|
+| 1 | #1 | 88 (88.4) | 86 (86) | -2 | +0.0282 |
+| 2 | #2 | 95 (94.8) | 92 (92.4) | -3 | +0.0235 |
+| 3 | #3 | 84 (84.4) | 85 (84.6) | +1 | -0.0088 |
+| 4 | #4 | 84 (83.9) | 84 (83.6) | 0 | -0.0059 |
+| 5 | #5 | 87 (87.1) | 87 (87.2) | 0 | -0.0009 |
+| 6 | #6 | 92 (92.4) | 92 (92.4) | 0 | -0.0018 |
+| 7 | #7 | 77 (77.2) | 77 (76.9) | 0 | 0.0000 |
+| 8 | #8 | 75 (75.4) | 75 (75.3) | 0 | -0.0022 |
+| 9 | #1 | 95 (95.3) | 95 (94.8) | 0 | -0.0019 |
+| 10 | #2 | 89 (89.1) | 89 (88.9) | 0 | -0.0059 |
+| 11 | #3 | 86 (86) | 86 (85.7) | 0 | -0.0038 |
+| 12 | #4 | 90 (90.2) | 90 (89.9) | 0 | -0.0009 |
+| 13 | #6 | 98 (97.8) | 98 (97.5) | 0 | -0.0033 |
+| 14 | #7 | 86 (85.6) | 86 (85.6) | 0 | -0.0003 |
+| 15 | #8 | 80 (80.1) | 80 (80) | 0 | -0.0021 |
+| 16 | #1 | 85 (84.7) | 84 (84.4) | -1 | -0.0003 |
+| 17 | #2 | 98 (98.1) | 98 (97.8) | 0 | -0.0004 |
+| 18 | #4 | 81 (81.2) | 81 (81.2) | 0 | -0.0043 |
+| 19 | #5 | 77 (77) | 77 (77) | 0 | -0.0007 |
+| 20 | #6 | 86 (86) | 87 (86.5) | +1 | 0.0000 |
+
