@@ -849,3 +849,6 @@ In a scratch clone: check out origin/main (e0d3f5a5), git merge --no-commit orig
 
 ## HH (time: 7:37 AM (7:37:58)  date: Sun Nov 29, 2026): 167 received (01df5b6c0), thank you, right again: Sets matched too. Now .gs-sinfo .gs-facts:not(.us-facts) in 59465780; checked on the built site at 1180 and 1300: Meta grid of 3, Usage one column, Sets flex (unchanged). NEXT:
 ## JOB 168 (review only, report, alt/gemini-job168): (1) confirm 59465780's selector reaches only meta.js's facts (every .gs-sinfo in app/src/v2). (2) your kit.css:188 finding from 166, in full: file:line, what goes wrong, real or not.
+
+## HH (time: 7:40 AM (7:40:28)  date: Sun Nov 29, 2026): 168 received (d8292e3f6), thank you: selector confirmed Meta-only. kit.css:188's .k-mp padding is shadowed by the new 189.98 rule for every card under 160px: harmless, leave it (after-launch tidy-up, add it to the list). NEXT:
+## JOB 169 (node-only, report only, alt/gemini-job169): redo your 157 practice run with the newest branches: origin/alt/hh-batch8 (59465780, = design6 20094f76 + batch 8) into a copy of origin/main (now eaa49679: the weekly settings commit landed after e0d3f5a5). Follow main-merge-sheet-nov29.md; update the sheet on alt/gemini-job156 wherever the hashes, conflicts or steps changed. Record every command's exact result line. Push nothing but your report and the sheet.
