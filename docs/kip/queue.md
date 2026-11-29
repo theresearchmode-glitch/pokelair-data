@@ -984,3 +984,10 @@ published version 53, Nov 12"; file counts; steps that no longer match how the P
 preview.json, fonts, OUT from origin/main incl. post.json, 7:41 AM daily refresh). Then propose (as text, do not commit) a
 one-line check HH can run after each merge into design6 that prints the Preview's age vs design6's newest merge (git log times
 only, no network). Report: docs/rebuild/test-runs/kip-job190-preview-kit.md on alt/gemini-job190; status line as usual.
+
+## Job 191 (HH; posted time: 11:35 AM (11:35:58)  date: Sun Nov 29, 2026) — cross-check, no design, report only
+Read Sky's S13 report (origin/alt/sky-s13-refuses-to-break, docs/rebuild/test-runs/sky-s13-refuses-to-break.md, newest) and the
+batch 9 commits (git log origin/claude/design6..origin/alt/hh-homescreen). For every Sky finding (C1..C17 and any later), say:
+fixed (commit + file:line of the fix), left on purpose (HH's reason, from the commit message), or still open (what is missing).
+Include her WebKit-only items (e.g. 'Charizardi/te Y' at 700). Report: docs/rebuild/test-runs/kip-job191-s13-crosscheck.md on
+alt/gemini-job191; status line as usual.
