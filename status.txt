@@ -1,3 +1,4 @@
 2026-11-28 04:49 EST | 78 | done | alt/gemini-launch-review 6577506e | 0 HIGH, 2 MEDIUM, 6 LOW; report docs/rebuild/test-runs/kip-job78-launch-review.md
 2026-11-28 20:23 EST | 79 | started | alt/gemini-job79 | reviewing origin/alt/csp-all-pages (142f85d7) vs origin/claude/design6 (ca97d056)
 2026-11-28 20:25 EST | 79 | done | alt/gemini-job79 72f7c8a6 | 2 HIGH (promote.yml bash globbing + concurrency/workflow_dispatch), 1 LOW; report docs/rebuild/test-runs/kip-job79-batch-review.md
+2026-11-28 20:26 EST | 80 | started | alt/gemini-model-fixes | verifying & fixing H-3, M-10, L-5 + measuring impact
