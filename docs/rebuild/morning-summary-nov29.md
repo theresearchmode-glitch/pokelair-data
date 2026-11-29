@@ -1,30 +1,27 @@
 # Morning Summary for Sim — Sun Nov 29, 2026
 
-*(Updated by Kip at 4:12 AM ET for HH to edit before sending to Sim. Live browser visuals and the in-progress `launch6` GitHub run are marked where not yet finished.)*
+*(Updated by Kip at 5:41 AM ET for HH to edit before sending to Sim. In-progress checks are marked.)*
 
 ## DONE
-- **`main` updated at 2:26 AM ET (`e0d3f5a5`):** GitHub tests passed green (`41m`), Promote moved `live` to `e0d3f5a5`, and public deploy stayed paused as planned (`DEPLOY_ENABLED` off). Launch-morning preflight says **GO** (0 stale data files).
-- **`launch6` (`0f625bc8`) is running on GitHub right now** (started 3:59 AM ET, in progress at 4:12 AM ET — completion not checked yet). It adds: unique Google descriptions on all 346 Pokémon pages matching the page's exact Rating & tier (0/346 mismatches), schema.org structured data on Home & all 346 Pokémon pages, every Reg M-D day-1 fix, 6 newly wired/added automated tests, launch-morning preflight, reconciled Dec 1/2 runbooks, and narrow-width + night-mode colour polishes.
-- **Ready right behind `launch6`:** duplicate Mega Meowstic sprite cleanup (Sky S6, reviewed clean), two small day-1 wording polishes on Speed & Calc (Sky S8 / Kip 133), and sitemap date parity with JSON-LD (Kip 134).
+- **`main` updated at 2:26 AM ET (`e0d3f5a5`):** GitHub tests green, Promote moved `live` to `e0d3f5a5`, public deploy paused (`DEPLOY_ENABLED` off). Launch-morning preflight says **GO**.
+- **`launch6` merged into `claude/design6` at 5:27–5:28 AM ET (`7ab9d844`):** GitHub run `46248366062` green + local merge gate passed. Ships 346 exact-rating Pokémon SEO descriptions, schema.org JSON-LD, all Reg M-D day-1 fixes, Sky S4 team round-trip fixes, 6 new/wired tests, and narrow-width + night-contrast polishes.
+- **`alt/hh-batch7` (`2572db5d`) is running on GitHub right now** (run `46252416432`: `in_progress` at 5:40 AM ET, checked via `gh run view`). Adds: Mega Meowstic asset cleanup (Sky S6/S6b), Speed & Calc day-1 wording polishes (Kip 133), sitemap `<lastmod>` = JSON-LD parity (Kip 134), 4 helper-module tests (Kip 140), one-command Tuesday-night rehearsal (Kip 145), and the real Tuesday-night patch-script fix (Kip 146).
 
-## FOUND AND FIXED
-- **Reg M-D day-1 crashes & leaks (Kip 116–117, Sky S5/S7/S8, fixed Kip 130/131/133):** fixed Track Record crash and `"NaN days"`, How It Works `"Invalid Date"`, Reg M-C top-20/30 threats leaking onto Speed/Calc/Pokémon pages on day 1, blank Usage & bare Winning Teams empty states (now show Today's underdog), and stale Nov 17 op.gg copy on empty Sets.
-- **Google SEO descriptions & build crash (HH, fixed Kip 126b/126c):** fixed 2/42 low-end rating mismatches (now 0/346 using the site's own rating engine), fixed a public-build crash on frozen CI data, and fixed 2 false JSON-LD test errors.
-- **Outages, stale dates & Dec 2 switch guards (Kip 87/93/94/100/102, fixed Kip/HH):** downloaders time out, retry, keep yesterday's file on failure, and never stamp today's date on old data; Dec 2 balance-patch and switch-night false alarms fixed.
-- **Narrow-width, contrast & asset catches (Maggi M36/M57, Sky S6, fixed HH/Maggi/Sky):** fixed tablet footer and narrow-phone receipt overflows, lifted Pokémon verdict moves night contrast to 5.3:1+ across all 18 types, and removed duplicate Mega Meowstic sprite files.
-- **Old RK9 folder & shadow model crash (Kip 121, HH):** removed leftover RK9 folder on Preview and fixed a shadow-model crash during the `main` merge (verified clean by Kip 118).
+## FOUND, FIXED & VERIFIED SINCE 4:12 AM
+- **Real Tuesday-night bug caught & fixed (Kip 145–147, Maggi M79):** the new one-command `md-night-rehearsal.mjs` caught that regenerating data in Step 6 put `"Steel Wing":90` last without a comma, causing `apply-dec2-patch.mjs` to abort. Rewrote it to parse JSON objects; verified **15/16 PASS** at `02:30Z` and `05:00Z` (only frozen-data age check fails) and confirmed independently by Maggi M79.
+- **Cross-device & browser checks (Maggi M74–M76, Sky S7–S10):**
+  - iPad night WebKit (M74: 46/46 clean), Windows PC 17 px scrollbar + wheel (M75: 69/69 clean), Safari iPhone/iPad day-1 rehearsal (S9: 66/66 clean, 0 M-C leaks, 13/13 underdogs).
+  - Sky S10 on `batch7` (`in_progress`): all 4 behaviour groups done (**489/489, 0 FAIL**), `tap-once` 4/4, `podium-cover` 36/36; `v2-overlap` & `v2-minors` finishing. Maggi M76 full public check on `design6` (`7ab9d844`) is `in_progress`.
+- **Accessibility & wording guard (Maggi M77–M78/M80, Kip 141–144, 148–149):**
+  - M77 found 0 M41/best-practice violations & 0 keyboard traps, plus pre-existing WCAG 2.1 A `label-content-name-mismatch` (1,730 hits across 37 templates — deferred to after launch). Kip 148–149 fixed 36/37 templates (98.2%; Maggi M80 already confirmed top 10 cut hits `1,736 → 592`, `-65.9%`, 0 new issues).
+  - Kip 141–144 built & proved `words-guard.mjs` (catches removed test-checked page copy) and wired it into `merge-check.sh` for after launch.
 
-## DESIGN DECISIONS HH MADE (pictures sent to Sim)
-- **10:12 PM (Sat):** Slight contrast tweaks for Reg M-D stamp pink and My Box band blue.
-- **12:17 AM (Sun):** Home receipt legend chips wrap in balanced rows (no lone chip).
-- **1:01 AM (Sun):** Tablet footer link gap tightened to 16 px; narrow-phone (<360 px) receipt score & padding trimmed.
-- **1:34 AM (Sun):** Phone Home long news headlines set to 20 px; phone Home length cap nudged 7.95 → 8.05 screens (measured 8.00).
-- **1:55 AM (Sun):** Pokémon page verdict moves line in night mode adjusted to 60% type + 40% ink (all 18 types 5.3:1+).
+## AFTER-LAUNCH PLAN (Kip 150 dry run: 0 conflicts, 55/55 node tests PASS)
+1. **Batch A (Tooling + CI):** `alt/gemini-job144` (words guard in gate) + `alt/gemini-ci-split` (parallel CI; all 6 new `batch7` tests survive intact).
+2. **Batch B (UI A11y + Speed):** `alt/gemini-job149` (Label in Name) + `alt/gemini-job136` (phone route split).
+3. **Batch C (Convergence):** `alt/gemini-job121` (`design6` takes `main`'s 46 newer data/workflow files).
 
 ## WAITING FOR SIM
-- **NastyPlot republish in the morning:** held overnight per your rule not to republish without you.
-- **Phone Home cap OK:** your sign-off on raising the phone Home length cap from 7.95 to 8.05 screens.
-- **Your phone audit & launch go/no-go (Tue Dec 1, 10:00 AM ET):** plain-language changelog is ready in `docs/rebuild/audit-changelog-nov29.md`.
-
-## NEXT
-- Finish `launch6`'s GitHub run, merge `launch6` + the small post-`launch6` polish batch (Sky S6, Kip 133–134) onto `main`, republish NastyPlot with your OK, and run the final browser preflight ahead of Tue 10:00 AM ET.
+- **NastyPlot republish in the morning** (held overnight per your rule).
+- **Phone Home cap OK** (`7.95 → 8.05` screens; measured `8.00`).
+- **Your Sun/Mon audit & Tue Dec 1, 10:00 AM ET launch go/no-go** (walk-through in `docs/rebuild/sim-audit-guide-nov29.md`, audit table in `docs/rebuild/audit-status-nov29.md`).
