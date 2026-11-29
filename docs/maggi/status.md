@@ -155,3 +155,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 
 | 2026-11-29 02:06 AM EST | M62 | done | alt/maggi-m62-night-types (e3dc14d2): ALL 18/18 types PASS on hh-launch6 (e4d0d5c7) — night .pk-verdict em 5.31:1 to 7.08:1 (Kingambit Dark rgb(145,134,139) 5.31:1), 0 axe color-contrast violations (36/36 runs), 18/18 day mode unchanged vs claude/design6, 4 shots |
 | 2026-11-29 02:06 AM EST | M63 | started | Safari (WebKit iPhone 13) night sweep across all 23 core sitemap routes on origin/alt/hh-launch6 (e4d0d5c7) |
+
+| 2026-11-29 02:08 AM EST | M63 | done | alt/maggi-m63-safari-night (a3e8c351): ALL 23/23 core routes PASS in WebKit iPhone 13 night mode on hh-launch6 (e4d0d5c7) — 0 page/console errors, 0 404s, 0 h-scroll, 0 empty boxes, 0 broken visible images, 5 verification shots |
