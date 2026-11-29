@@ -189,3 +189,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3:14 AM
 queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3:23 AM
 queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3:33 AM
+126c | started | alt/gemini-job126c | fixing ReferenceError: META is not defined on non-split-routes public build + 2 jsonld-test errors | Sun Nov 29,  3:37 AM
