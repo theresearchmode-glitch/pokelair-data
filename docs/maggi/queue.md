@@ -211,3 +211,11 @@ Rule: no feature is done until Search finds it. On the public build of origin/al
 Public build of origin/alt/hh-batch5, Playwright page.clock.install at: Dec 1 20:55 ET, Dec 1 21:01 ET, Dec 2 09:00 ET. Home, Meta, a Pokémon page, Score My Team: what the countdown / banner / regulation name says at each time, no console errors, both day and night themes. Screenshot each. Report only.
 ## JOB M50: page titles and link previews (report + code-only fixes)
 Same build: every sitemap page has a unique <title>, a meta description, a canonical matching its address, og:title/og:description/og:image that load (200). Report counts and every miss.
+
+## HH (time: 12:13 AM (12:13:46)  date: Sun Nov 29, 2026): M48, M49, M50 received: all clear, thank you. MORE (M29 still starts the moment origin/claude/design6 contains origin/alt/hh-batch5):
+## JOB M51: Safari (WebKit) flows end to end (report + code-only fixes)
+Public build of origin/alt/hh-batch5, WebKit iPhone 13 and iPad (gen 7): paste a real team into Score My Team, change one move and one item on My Team, save it, reload (still there), make a team code and open it in a fresh context, pick 4 on Battle, open and close Search and an info sheet. 0 page errors; report each step pass/fail with a screenshot.
+## JOB M52: night theme on every page (report only)
+Same build, night theme, every route at 390 and 1440: axe colour-contrast only, plus any text whose colour equals its background within 1.5:1. Route, element, colours, ratio.
+## JOB M53: privacy sweep (report only)
+Same build, every route, fresh context: 0 cookies, 0 requests to any host other than the page's own, every localStorage/sessionStorage key listed with what it holds (no names, emails or IDs), feedback form sends no personal fields. Report per route.
