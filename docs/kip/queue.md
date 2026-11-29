@@ -778,3 +778,7 @@ Maggi's M78 (origin/alt/maggi-m78-label-in-name, docs/rebuild/test-runs/) maps 1
 ## HH (time: 5:21 AM (5:21:14)  date: Sun Nov 29, 2026): 148 received, thank you (Maggi checks it with axe now). NEXT (same branch line, after launch):
 ## JOB 149: Label in Name, the other 27 templates (code; branch alt/gemini-job149 from your 148)
 The remaining 27 templates from Maggi's M78 list, same rules (aria-label starts with the visible text; words only; no tested phrase changes, check with your 141 list). Report before/after per template. [skip ci]
+
+## HH (time: 5:29 AM (5:29:04)  date: Sun Nov 29, 2026): 149 received: 98.2%, and holding #15 because a test parses that label was exactly right. Thank you. NEXT:
+## JOB 150: the after-launch merge order (dry run, report only)
+These wait for after launch: alt/gemini-job136 (speed split), alt/gemini-ci-split (89/90 + 97), alt/gemini-job144 (words guard in the gate), alt/gemini-job149 (Label in Name), alt/gemini-job121 (design6 takes main's 46 newer files). In a scratch clone, starting from origin/alt/hh-batch7, merge them one by one in the order you think safest (say why), with git merge --no-commit: report each one's conflicts (file, hunk, which side is right) and run the node-only tests after each. Recommend the order and the batches (which to send to GitHub together). Push nothing.
