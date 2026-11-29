@@ -74,3 +74,4 @@ M31 | done | alt/maggi-m31-night-contrast 547c46fb | 26-route night WCAG+APCA sw
 M32 | started | alt/maggi-m32-review | independent bug review + test re-runs of Kip's model-fixes, model-leak, ci-tidy | 2026-11-28 21:29 EST
 M32 | done | alt/maggi-m32-review 5ff95191 | reviewed Kip's model-fixes/model-leak/ci-tidy: 0 bugs; all tests + accuracy-gate PASSED on both model branches; scoreboard exact match 0.5459 (4506 pairs) on branch out/ (0.5391 on main out/) | 2026-11-28 21:55 EST
 M33 | started | alt/maggi-m33-md-dryrun | offline Reg M-D day-one dry run (Dec 2 06:30 EST) + day-one screenshots | 2026-11-28 21:55 EST
+M33 | done | alt/maggi-m33-md-dryrun d1790eb7 | 25-step Reg M-D day-one dry run + 8 screenshots (390/1440): 0 M-C leaks, 0 pageerrors, Meta underdog + Not Rated active | 2026-11-28 21:59 EST
