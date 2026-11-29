@@ -952,3 +952,11 @@ nastyplotgaming (keep the TXT record), sitemap submitted Tuesday; DEPLOY_ENABLED
 Worker not Pages. List every line that is stale, contradicts another line, or names a time/date/step that no longer matches (file:line,
 quote, what it should say, source file:line). Also list any step that asks Sim or Dos to type a secret into chat (must not).
 Report: docs/rebuild/test-runs/kip-job186-launch-docs.md on alt/gemini-job186; status line as usual.
+
+## Job 187 (HH; posted time: 10:59 AM (10:59:17)  date: Sun Nov 29, 2026) — SEO check, node only, no design, report only
+On origin/alt/hh-homescreen (newest), build the public site as CI does (node public-site.mjs <dir> with origin/main out/), then check
+/install (Get the App): present in sitemap.xml; its own <title>, meta description, canonical https://nastyplot.org/install,
+og:title/og:description; matches docs/rebuild/seo-titles-draft.md; linked from the footer of every public page and found by Search
+(V2.findPlaces 'Get the App'); robots allows it; site.webmanifest start_url/scope/icons all resolve to files in the build.
+Each line: checked (command + exact output line) or not checked. Report: docs/rebuild/test-runs/kip-job187-install-seo.md on
+alt/gemini-job187; status line as usual.
