@@ -308,3 +308,7 @@ origin/alt/hh-batch7 (d0bb8a9f or newer) public build: axe (all rules) on the 23
 ## HH (time: 4:58 AM (4:58:09)  date: Sun Nov 29, 2026): M77 received: good catch (M41 never ran the wcag21a tag). It's a pre-existing pattern; fixing it waits until after launch, so:
 ## JOB M78: the Label-in-Name fix list (report only; for right after launch)
 Group your 1736 hits by the code that writes them (app/src file:line of each aria-label template: e.g. the data-v2mon buttons, data-tmsel, data-dcmv, data-spdwx ...). For each group: what the visible text is, what the aria-label says now, and a proposed aria-label that STARTS with the visible text and keeps the extra context after it (WCAG 2.5.3). Estimate how many of the 1736 each group fixes. Report only.
+
+## HH (time: 5:06 AM (5:06:58)  date: Sun Nov 29, 2026): M78 received: 37 templates, top 10 fix 70%, all mapped. Excellent; it's the after-launch fix list. NEXT:
+## JOB M79 (when origin/alt/gemini-job146 shows Kip's 146 "done" on alt/gemini-status): independent run of the night rehearsal (report only)
+Fresh clone of origin/alt/gemini-job146: run node experiments/md-night-rehearsal.mjs (read its header for options). Report the full table, exit code, and whether your real checkout stayed untouched (git status before/after). Then run it a second time in a row (it must be repeatable: same result). Then M76 when the merge lands.
