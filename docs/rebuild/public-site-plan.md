@@ -1,4 +1,7 @@
 # Public site plan (January 2027) — draft for Sim, Tue Nov 24 (updated: all on Cloudflare)
+
+> **Current dates (Sim, Sat Nov 28 8:11 PM and 8:40 PM; checked against CLAUDE.md, Sun Nov 29):** nastyplot.org goes live quietly **Tue Dec 1, 10 AM Eastern** (Sim's switch: DEPLOY_ENABLED); Reg M-D starts 9 PM Eastern Dec 1; the announcement is about Dec 18. The step dates below are the original Nov plan, kept for the record.
+
 Sim (Nov 24): the domain **nastyplot.org** is already bought, through Cloudflare (checked: app/src/v2/head.html already points
 og:image at nastyplot.org). "I want as much as possible and is safe to do done through Cloudflare." HH builds it.
 Cloudflare connection here: signed in as the NastyPlot Cloudflare account (checked: whoami, nastyplotgaming@ account).
