@@ -21,21 +21,37 @@ import {opid, okeys, keyScore} from './pid.mjs';
 import {stampReg} from './reg-stamp.mjs';
 export const UA = 'NastyPlot data job (github.com/theresearchmode-glitch/pokelair-data; hello@nastyplot.org)';
 const TOP = +(process.env.OFFICIAL_TOP || 64), REG = process.env.OFFICIAL_REG || 'M-C', REG_START = '2026-09-01', CACHE = process.env.OFFICIAL_CACHE || '';
-const DIR = 'data/official', VR = 'https://victoryroad.pro/wp-json/wp/v2/pages', LQ = 'https://liquipedia.net/pokemon/api.php';
+const DIR = 'data/official', VR = process.env.OFFICIAL_VR || 'https://victoryroad.pro/wp-json/wp/v2/pages', LQ = 'https://liquipedia.net/pokemon/api.php';
+const OFFICIAL_TIMEOUT_MS = +(process.env.OFFICIAL_TIMEOUT_MS || 60000);
+const OFFICIAL_RETRY_MS = process.env.OFFICIAL_RETRY_MS != null ? +process.env.OFFICIAL_RETRY_MS : null;
 const GAP = {'victoryroad.pro': 1100, 'www.vrpastes.com': 1100, 'vrpaste-backend.vercel.app': 1100, 'liquipedia.net': 2100}, GAP0 = process.env.GAP != null ? +process.env.GAP : null;  /* GAP=0 only for the offline stress test */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const last = {}; let calls = 0;
 const key = u => crypto.createHash('sha1').update(u).digest('hex').slice(0, 24) + '.txt';
-// one request at a time per site, GAP ms apart; 429/5xx wait (Retry-After when given) and retry twice
+// one request at a time per site, GAP ms apart; timeout + retry twice on 429/5xx/network errors
 async function get(url) {
   if (CACHE) { const f = `${CACHE}/${key(url)}`; if (!fs.existsSync(f)) throw new Error('not in cache: ' + url); return fs.readFileSync(f, 'utf8'); }
   const host = new URL(url).host, wait = (last[host] || 0) + (GAP0 != null ? GAP0 : GAP[host] || 1100) - Date.now(); if (wait > 0) await sleep(wait);
+  let lastErr;
   for (let k = 0; k < 3; k++) { last[host] = Date.now(); calls++;
-    const r = await fetch(url, {headers: {'User-Agent': UA, 'Accept-Encoding': 'gzip'}, signal: AbortSignal.timeout(60000)}); // Gemini M-5 (Nov 28): 60 s like http.mjs, so a hung host can't stall the daily job
-    if (r.ok) return r.text();
-    if (r.status === 429 || r.status >= 500) { await sleep(Math.min(120, +(r.headers.get('retry-after') || 30)) * 1000); continue; }
-    throw new Error(url + ' ' + r.status); }
-  throw new Error(url + ' failed'); }
+    try {
+      const r = await fetch(url, {signal: AbortSignal.timeout(OFFICIAL_TIMEOUT_MS), headers: {'User-Agent': UA, 'Accept-Encoding': 'gzip'}});
+      if (r.ok) return r.text();
+      if (r.status === 429 || r.status >= 500) {
+        lastErr = new Error(url + ' ' + r.status);
+        const ms = OFFICIAL_RETRY_MS != null ? OFFICIAL_RETRY_MS : Math.min(120, +(r.headers.get('retry-after') || 30)) * 1000;
+        if (k < 2 && ms > 0) await sleep(ms);
+        continue;
+      }
+      throw new Error(url + ' ' + r.status);
+    } catch (e) {
+      lastErr = e;
+      if (e && / 4\d\d$/.test(e.message) && !/ 429$/.test(e.message)) throw e;
+      const ms = OFFICIAL_RETRY_MS != null ? OFFICIAL_RETRY_MS : 5000 * (k + 1);
+      if (k < 2 && ms > 0) await sleep(ms);
+    }
+  }
+  throw lastErr || new Error(url + ' failed'); }
 const strip = h => dec(String(h || '').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 // "2027 Puebla Regional Championships" -> the official name "2027 Puebla Pokémon Regional Championships"
 const offName = t => t.replace(/ (Regional|International|Special|World) Championships$/, ' Pokémon $1 Championships');
