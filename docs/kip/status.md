@@ -244,3 +244,5 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 154 | done | alt/gemini-job152 939a2a8d1 | applied Maggi M83 3 fixes to docs/rebuild/after-launch-list-nov29.md (line 7: ci-split vs batch7 test.yml:145-155 note; line 22: M27 is queued follow-up job still to do after launch, no report, only M20 f78e69a9; line 28: batch7 tip f5aafcd5 with public-link-asset + sitemap-seo moved to today's-data job); nothing else changed | Sun Nov 29,  6:10 AM
 154 | idle | - | waiting for next job in queue.md | Sun Nov 29,  6:19 AM
 154b | started | alt/gemini-job152 - | add Maggi M84 4 minor notes to after-launch-list-nov29.md group 4 | Sun Nov 29,  6:21 AM
+154b | done | alt/gemini-job152 aa9ad897c | added Maggi M84 4 minor notes to after-launch-list-nov29.md group 4 (#1/#3 Maggi alt/maggi-m85-minor-fixes, #2/#4 notes only) | Sun Nov 29,  6:22 AM
+155 | started | alt/gemini-job155 - | draft docs/rebuild/authority-summary-dec1.md from decisions.md Sat Nov 28 8:11 PM onward | Sun Nov 29,  6:22 AM
