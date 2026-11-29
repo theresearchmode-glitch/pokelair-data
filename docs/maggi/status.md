@@ -232,3 +232,4 @@ M80 | started | 2026-11-29 05:23 EST | alt/maggi-m80-a11y-job148 | axe all rules
 M80 | done | 2026-11-29 05:27 EST | alt/maggi-m80-a11y-job148 (2121b4fe) | axe all rules 132 sweeps on job148 (4192a7fc): label-in-name 1736 -> 592 (-1144, -65.9%), 0 new violations of any rule, 0 page errors, 3 shots clean; remaining gap on touched templates: pk-pc (74) + sp2-m.me (24)
 M76 | started | 2026-11-29 05:28 EST | alt/maggi-m76-pubcheck | M29 full public-site check suite on new origin/claude/design6 (7ab9d844)
 M76 | done | 2026-11-29 05:44 EST | alt/maggi-m76-pubcheck (e4008b0d) | origin/claude/design6 (7ab9d844) + origin/main out/: 10/10 completed checks PASS (public-site 1650 files, deploy-smoke 369 URLs 169.9s, seo-audit, security-csp, text-on-decor, etc.); v2-overlap passed self-test then hit 8m cap
+M82 | started | 2026-11-29 05:47 EST | alt/maggi-m82-main-vs-d6 | visual diff + head/JSON-LD diff: origin/main (e0d3f5a5) vs origin/claude/design6 (7ab9d844)
