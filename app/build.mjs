@@ -126,6 +126,7 @@ if (process.argv.includes('--v2')) {
     pokemon: ['src/v2/pages/pokemon.js'],
     method: ['src/app/63-method-data.js', 'src/v2/pages/method.js'],
     about: ['src/v2/pages/about.js'],
+    install: ['src/v2/pages/install.js'],
     feedback: ['src/app/53-feedback-data.js', 'src/v2/pages/feedback.js'],
     'info-text': ['src/data/info-text.js']
   };
