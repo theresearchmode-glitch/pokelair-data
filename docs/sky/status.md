@@ -1,1 +1,2 @@
 S1 | started | alt/sky-weight-fix - | starting S1: fixing three bugs in Kip83 page-speed split | Sat Nov 28 11:07:42 PM EST 2026
+S1 | working | alt/sky-weight-fix - | fixes verified (split-routes 36/36, public-site, CSP, seo, deploy-smoke, speed-check all pass); running v2-minors on frozen data | Sat Nov 28 11:43:27 PM EST 2026
