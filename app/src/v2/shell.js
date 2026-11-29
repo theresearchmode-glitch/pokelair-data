@@ -670,10 +670,22 @@ V2.warmRoutes = () => { if (V2._warm || !window.__NP_ROUTES) return; V2._warm = 
   const later = () => setTimeout(() => { if (typeof requestIdleCallback === 'function') requestIdleCallback(go, {timeout: 3000}); else go(); }, 4000);
   if (document.readyState === 'complete') later(); else addEventListener('load', later, {once: true}); };
 /* Send Feedback and "Report a Mistake" ask V2.FB.ok while drawing; on the public site it is always on (feedback.js), so it is known before
-   feedback.js's own file has arrived (--split-routes); feedback.js replaces this object when it runs */
-V2.FB = V2.FB || {ok: !!window.__NP_PUBLIC};
+   feedback.js's own file has arrived (--split-routes). Track the normalised previous route here too so lazy-loading feedback.js keeps it (M18). */
+V2.fbPageTag = () => {
+  const r = V2.route(); if (!r || r === 'feedback') return '';
+  if (r === 'pokemon') {
+    const h = (location.hash || '').slice(1);
+    const raw = h.startsWith('pokemon=') ? (() => { try { return decodeURIComponent(h.slice(8)); } catch (e) { return h.slice(8); } })() : location.pathname.replace(/^\/pokemon\/|\/+$/g, '');
+    const s = typeof V2.pubSlug === 'function' ? V2.pubSlug(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+    return s ? ('pokemon=' + s).slice(0, 48) : 'pokemon';
+  }
+  const tag = String(r).toLowerCase().replace(/[^a-z0-9-]+/g, '');
+  return tag ? tag.slice(0, 30) : 'other';
+};
+V2.FB = V2.FB || {ok: !!window.__NP_PUBLIC, from: ''};
 V2.draw = () => { const app = document.getElementById('app'); if (!app) return;
-  const r0 = V2.route(); if (window.__NP_ROUTES && window.__NP_ROUTES[r0] && !(V2.pages[r0] && V2.pages[r0]._failed) && (!V2.pages[r0] || V2._routeLoad[r0] || V2.routeSet(r0).some(k => window.__NP_ROUTES[k] && !(V2._routeJs[k] && V2._routeJs[k].done)))) { V2.loadRoute(r0); if (V2._routeLoad[r0]) { const m = document.getElementById('main'); if (m && !m.querySelector(`[data-np-pre="${r0}"]`)) m.innerHTML = V2.loadingHtml(); return; } }
+  const r0 = V2.route(); if (r0 && r0 !== 'feedback') { const t = V2.fbPageTag(); if (t) V2.FB.from = t; }
+  if (window.__NP_ROUTES && window.__NP_ROUTES[r0] && !(V2.pages[r0] && V2.pages[r0]._failed) && (!V2.pages[r0] || V2._routeLoad[r0] || V2.routeSet(r0).some(k => window.__NP_ROUTES[k] && !(V2._routeJs[k] && V2._routeJs[k].done)))) { V2.loadRoute(r0); if (V2._routeLoad[r0]) { const m = document.getElementById('main'); if (m && !m.querySelector(`[data-np-pre="${r0}"]`)) m.innerHTML = V2.loadingHtml(); return; } }
   if (window.__NP_ROUTES && V2._dataOk) V2.warmRoutes(); /* after the first real draw, the other page files in the background */
   V2.drawN = (V2.drawN || 0) + 1; const {P, html} = V2.shell();
   // Sim, Nov 11 (iPhone recording): a redraw rebuilt every picture, so all six Pokémon blanked for a moment on each tap. Keep the
