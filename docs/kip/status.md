@@ -178,3 +178,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 127 | done | alt/gemini-job127 f51e6dad | added Organization (logo+url) on Home and WebPage (dateModified+primaryImageOfPage) on 346 Pokemon pages via public-jsonld.mjs (0 new scripts); jsonld-test 4 FAILED -> ALL PASSED, security-csp-test --self-test PASS (seo-check needs browser check) | Sun Nov 29,  2:05 AM
 126b | started | alt/gemini-job126 - | replacing shownRating/tierOf with site own rating(p) + RS() + lTier() via Node vm; verifying 0/346 mismatches vs page hero | Sun Nov 29,  2:05 AM
 126b | done | alt/gemini-job126 c60b7d43 | deleted shownRating/tierOf, hydrated site vm via 03-persistence cleaners; 346/346 hero Rating & tier match (0 mismatches; farfetchd 15, wigglytuff 21); syntax-check & v2-guard pass | Sun Nov 29,  2:15 AM
+queue | idle | - | 126b & 127 done; watching alt/kip-jobs for next job | Sun Nov 29,  2:25 AM
