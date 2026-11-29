@@ -136,3 +136,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 01:03 AM EST | M29 | started | Full public-site check on origin/claude/design6 (8bb163d7) + origin/main out/ |
 
 | 2026-11-29 01:22 AM EST | M29 | done | alt/maggi-m29-pubcheck (142f568a): 10/10 completed public-site checks PASS on claude/design6 (8bb163d7) + main out/ (public-site, public-site-test, privacy-public, seo-audit, pub-links, deploy-smoke 369 URLs, security-csp, text-on-decor); v2-overlap passed self-test then timed out at 10m (exit -1) |
+
+| 2026-11-29 01:25 AM EST | M58 | started | Re-checking M57 43 widths + Reg M-D day-1 guards on origin/alt/hh-launch6 |
