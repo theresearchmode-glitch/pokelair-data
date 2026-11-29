@@ -184,12 +184,17 @@ V2.find = q => { q = q.trim().toLowerCase(); if (!q) return {places: [], mons: [
   // Nov 12: "é" became an empty query, which matched every name, so the most-used Pokémon showed up)
   const norm = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''), nq = norm(q);
   if (!nq) return {places: V2.findOk().filter(([, n]) => n.toLowerCase().includes(q)), mons: []};
-  const places = V2.findOk().filter(([k, n]) => n.toLowerCase().includes(q) || (V2.placeAlias[n] || []).some(a => a.includes(q)) || (q.length >= 4 && new RegExp('\\b' + q.replace(/[^a-z0-9 ]/g, '')).test((V2.placeLines[k] || '').toLowerCase()))).slice(0, 6); /* Nov 15: by a word of its line too ('damage', 'speed') */
+  const pRank = ([k, n]) => { const nl = n.toLowerCase(); if (nl === q) return 0; if (nl.startsWith(q)) return 1; if (nl.includes(q)) return 2;
+    if ((V2.placeAlias[n] || []).some(a => a.includes(q))) return 3;
+    if (q.length >= 4 && new RegExp('\\b' + q.replace(/[^a-z0-9 ]/g, '')).test((V2.placeLines[k] || '').toLowerCase())) return 4; return 9; };
+  const places = V2.findOk().map((p, i) => ({p, i, r: pRank(p)})).filter(x => x.r < 9).sort((a, b) => a.r - b.r || a.i - b.i).slice(0, 6).map(x => x.p); /* Nov 15: by a word of its line too ('damage', 'speed'); M22: rank name matches above description matches */
   const mons = [...V2.byName.values()].map(p => { const d = norm(V2.disp(p.n)), n = norm(p.n); const at = Math.min(...[d.indexOf(nq), n.indexOf(nq)].filter(i => i >= 0).concat(99));
     return {p, at: at === 99 ? null : at}; }).filter(x => x.at !== null).sort((a, b) => a.at - b.at || (b.p.u || 0) - (a.p.u || 0) || V2.disp(a.p.n).length - V2.disp(b.p.n).length).slice(0, 8).map(x => x.p);
   return {places, mons}; };
 V2.openSearch = () => { if (typeof INFO_TEXT !== 'object' && window.__NP_ROUTES && window.__NP_ROUTES['info-text']) V2.needRoute('info-text', () => { const q = document.querySelector('.np-sheet [data-v2q]'); if (q && q.value) q.dispatchEvent(new Event('input', {bubbles: true})); });
-  const sh = V2.sheet(`<div class="np-find"><h2 class="u">Search</h2><label class="np-field">${V2.ICON.search}<input type="search" data-v2q placeholder="${innerWidth < 430 ? 'Pokémon, move, item or page' : 'Find a Pokémon, move, item, team style or page'}" aria-label="Find a Pokémon, move, item, Ability, nature, team style, saved team or page" autocomplete="off">${V2.CLR}</label><p class="vh" data-v2hitsay role="status"></p><div class="hits" data-v2hits></div></div>`, {label: 'Search', small: true, focus: '[data-v2q]'});
+  const sh = V2.sheet(`<div class="np-find"><h2 class="u">Search</h2><label class="np-field">${V2.ICON.search}<input type="search" data-v2q placeholder="${innerWidth < 430 ? 'Pokémon, move, item or page' : 'Find a Pokémon, move, item, team style or page'}" aria-label="Find a Pokémon, move, item, Ability, nature, team style, saved team or page" autocomplete="off" aria-controls="np-hits">${V2.CLR}</label><p class="vh" data-v2hitsay role="status"></p><div class="hits" id="np-hits" data-v2hits></div></div>`, {label: 'Search', small: true, focus: '[data-v2q]'});
+  /* audit Nov 29: the box names the list it fills (aria-controls). Not a combobox: ↓ moves focus into the hits, which are links and buttons
+     (V2.ARROW_LISTS), not options with aria-activedescendant */
   const inp = sh.querySelector('[data-v2q]'), out = sh.querySelector('[data-v2hits]');
   // saved teams by name too (today's search does): choosing one opens it, like Open in Saved Teams
   const teams = q => { q = q.trim().toLowerCase(); return q && typeof S === 'object' ? S.teams.filter(t => t.format !== 'singles' && String(t.name).toLowerCase().includes(q)).slice(0, 4) : []; };
@@ -284,8 +289,9 @@ V2.findPlaces = [...V2.places, ['box', 'My Box'], ['compare', 'Compare Teams'], 
   /* known-bug BROKEN-10 (Nov 17): Build's two tools by name, the core section reached straight from search */
   ['build', 'Build Me a Team'], ['build', 'Build Around a Core', () => V2.needRoute('build', () => { V2.bdUi.jtab = 'cores'; V2.bdUi.toCores = true; V2.redraw(); })]]; /* the same way Home's core cards open Build at the cores (CORES-13) */
 // today's site's menu names and plurals still find the new page (returning players), shown under the new name
-V2.placeAlias = {'Damage Calculator': ['damage calc', 'calc', 'calculator'], 'Build Me a Team': ['build for me'], 'Build Around a Core': ['cores', 'winning cores'], Battle: ['battle a team'], Ratings: ['pokémon ratings', 'pokemon ratings', 'meta rankings'],
-  Natures: ['stat alignment', 'stat alignments', 'nature chart', 'all natures'] /* Pokémon Champions' own word (Natures page, Nov 23) */, 'Mystery Gifts': ['gifts', 'codes', 'gift codes', 'serial codes', 'post room'], 'Champions News': ['news', 'dispatch', 'champions dispatch'], 'Spicy Picks': ['rare picks', 'off-meta', 'off meta']};
+V2.placeAlias = {'Damage Calculator': ['damage calc', 'calc', 'calculator'], 'Build Me a Team': ['build for me'], 'Build Around a Core': ['cores', 'winning cores'], Battle: ['battle a team'], Ratings: ['pokémon ratings', 'pokemon ratings', 'meta rankings', 'tier list'],
+  Natures: ['stat alignment', 'stat alignments', 'nature chart', 'all natures'] /* Pokémon Champions' own word (Natures page, Nov 23) */, 'Mystery Gifts': ['gifts', 'codes', 'gift codes', 'serial codes', 'post room'], 'Champions News': ['news', 'dispatch', 'champions dispatch'], 'Spicy Picks': ['rare picks', 'off-meta', 'off meta'],
+  'How We Calculate': ['how it works', 'methodology', 'formula'], 'About & Legal': ['contact', 'legal', 'credits', 'privacy policy']};
 V2.findOk = () => V2.findPlaces.filter(([k]) => k !== 'feedback' || (V2.FB && V2.FB.ok)); /* Send Feedback only where it can send (function sweep, Nov 15: listed in the Preview) */
 // one line per page, shown when the search box is empty (today's search lists its tools) and searched too ("speed", "damage")
 V2.TOOLS = ['home', 'build', 'team', 'battle', 'meta', 'tournaments', 'sets', 'speed', 'calc', 'types', 'practice', 'gauntlet', 'compare', 'box']; // the empty search's list (14, Home first)
@@ -318,12 +324,32 @@ V2.REG_START_MD = '2026-12-02T02:00:00Z';
    staleness line takes over). It hides as soon as the data knows M-D (r.now or r.id M-D). */
 V2.mdCountdown = (now = Date.now(), short = false) => { try { const r = typeof regInfo === 'function' && regInfo(), endMs = Date.parse(V2.REG_END_MC), stMs = Date.parse(V2.REG_START_MD);
   if (r && !r.now && r.id === 'M-C' && now >= stMs && now < stMs + 2 * 864e5) return short ? 'Reg M-D has started.' : 'Reg M-D has started: our numbers switch to it at the next data update.';
-  if (!r || r.now || r.id !== 'M-C' || !(now < endMs)) return '';
+  /* until M-D starts (02:00 UTC), not only until M-C's last minute begins (01:59): that minute had no line at all (readiness check, Nov 29) */
+  if (!r || r.now || r.id !== 'M-C' || !(now < stMs)) return '';
+  /* the build's prerender (build.mjs sets __NP_PRERENDER in its browser): a fixed time with its zone and no relative day, as Google and
+     the first paint see it until the script puts the visitor's own form in (it was UTC with no label, "(in 3 days)" going stale between deploys) */
+  if (window.__NP_PRERENDER) { const et = new Date(endMs).toLocaleString('en-US', {timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' ET';
+    return short ? `Reg M-D: ${et}.` : `Reg M-D is coming: M-C ends ${et}, with the Dec 2 balance patch.`; }
   /* calendar days in the viewer's own time zone, so the last day says "today" (code review, Nov 24: it said "tomorrow" 59 min before the end) */
   const end = new Date(endMs), day = x => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()), d = Math.round((day(end) - day(new Date(now))) / 864e5),
     when = end.toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
   const lt = d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`; /* short form for phones: the long one pushed the start buttons off the first screen at 390x844 (Stampede hero 3b, Nov 24) */
   return short ? `Reg M-D ${d <= 0 ? 'arrives today' : d === 1 ? 'arrives tomorrow' : `in ${d} days`}.` : `Reg M-D is coming: M-C ends ${when} (${lt}), with the Dec 2 balance patch.`; } catch (e) { return ''; } };
+/* the line on a page left open (readiness check, Nov 29: opened at 01:58Z and left 3 minutes it still said "M-C ends ... (today)"): a timer
+   to the next moment its words can change (M-D's start, 2 days later, the viewer's midnight for today/tomorrow, UTC midnight for Day N),
+   and a re-check when a background tab (whose timers the browser holds back) comes back. It redraws only when what Home shows (the line,
+   the headline's "before"/"for") no longer matches the clock, so a box being typed in is never reset for nothing. */
+V2.mdStale = (now = Date.now()) => { try { const st = Date.parse(V2.REG_START_MD), m = document.querySelector('#main .f3-words'), sd = document.querySelector('#main .sdh-say');
+  if (m) { const tx = s => ((m.querySelector(s) || {}).textContent || ''); if (tx('.f3-md-l') !== (V2.mdCountdown(now) || V2.regDay(now) || '')) return true;
+    const h = tx('.f3-h1s'); if (h && /\bbefore Reg\b/.test(h) !== (now < st)) return true; }
+  if (sd) { const c = sd.querySelector('.sdh-cds'); if ((c ? c.textContent : '') !== (V2.mdCountdown() ? V2.mdCountdown(now, true) : '')) return true; }
+  return false; } catch (e) { return false; } };
+V2.mdNext = (now = Date.now()) => { const st = Date.parse(V2.REG_START_MD), d = new Date(now), loc = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(),
+  utc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1), at = [st, st + 2 * 864e5, loc, utc].filter(t => t > now);
+  return Math.min(Math.min(...at) - now + 250, 6 * 36e5); }; /* a quarter second past the moment; at most 6 hours, then it looks again */
+V2.mdCheck = () => { if (V2.dataReady && V2.dataReady() && V2.mdStale() && V2.redraw) try { V2.redraw(); } catch (e) { console.error(e); } };
+V2.mdWatch = () => { clearTimeout(V2._mdT); V2._mdT = setTimeout(() => { V2.mdCheck(); V2.mdWatch(); }, V2.mdNext()); };
+if (!window.__NP_PRERENDER) { V2.mdWatch(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { V2.mdCheck(); V2.mdWatch(); } }); }
 /* Day N note (Nov 25; runbook day-one states; HH's design call under authority): for a new regulation's first 4 weeks, the Meta
    line under the tabs says how young the data is, "Day 3 of Reg M-D · 4 events · 212 teams", in place of "Reg M-D doubles · 212
    tournament teams" (same line and length: 0px added at 320-2560, measured). Days count in UTC because a regulation starts 02:00 UTC (Dec 2), still Dec 1 evening in the Americas. */

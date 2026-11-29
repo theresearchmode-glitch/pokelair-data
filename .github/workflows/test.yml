@@ -2,7 +2,7 @@ name: Test NastyPlot page
 on:
   push:
     # page code, plus the data and model the page reads (a bad day of data can break it too), plus the replay parser
-    paths: ['app/**', 'app/test/seo-check.mjs', 'out/**', 'model.mjs', 'pilot.mjs', 'replays.mjs', 'official.mjs', 'experiments/replays-test.mjs', 'experiments/static-pages-test.mjs', 'experiments/post-data-test.mjs', 'experiments/post-news-test.mjs', 'post-news.mjs', 'experiments/*-check.mjs', 'experiments/suggest-audit.mjs', 'experiments/lead-logic.mjs', 'experiments/sync-logic.mjs', 'experiments/typing-sync.mjs', 'experiments/sync-quiet.mjs', 'experiments/build-logic.mjs', 'experiments/fields-audit.mjs', 'experiments/suggest-gaps.mjs', 'experiments/gen-move-meta.mjs', 'experiments/golden.mjs', 'experiments/accuracy-gate.mjs', 'experiments/accuracy-baseline.json', 'experiments/walk-forward.mjs', 'experiments/board.mjs', 'experiments/same-grade.mjs', 'experiments/plan-cache-test.mjs', 'experiments/rules-fixes-test.mjs', 'experiments/apply-dec2-patch.mjs', 'experiments/apply-dec2-patch-test.mjs', 'experiments/host-wrapper-test.mjs', 'experiments/podium-cover-test.mjs', 'experiments/mega-calc-crosscheck.mjs', 'experiments/public-build-test.mjs', 'experiments/pokemon-pages-test.mjs', 'experiments/feedback-worker-test.mjs', 'experiments/feedback-guard-test.mjs', 'worker/**', 'wrangler.toml', 'experiments/security-csp-test.mjs', '.github/workflows/test.yml', 'package.json', 'package-lock.json', 'experiments/strength-invariants.mjs', 'experiments/a11y-code.mjs', 'formats.mjs', 'reg.mjs', 'reg-guard.mjs', 'reg-stamp.mjs', 'regstate.mjs', 'update.mjs', 'health.mjs', 'experiments/reg-*.mjs', 'experiments/md-day-one-test.mjs', 'experiments/backup-sources-test.mjs', 'public-site.mjs', 'split-docs.mjs', 'experiments/public-site-test.mjs', 'sources/**', 'experiments/count-worker-test.mjs', 'experiments/teamcheck-count-test.mjs', 'experiments/privacy-public-test.mjs', 'experiments/turnstile-page-test.mjs', 'experiments/pub-links-test.mjs', '*.mjs', 'experiments/syntax-check.mjs', 'experiments/post-news-ran-test.mjs', 'experiments/merge-gate-test.mjs', 'docs/rebuild/merge-check.sh', 'docs/rebuild/pre-push-hook.sh']
+    paths: ['app/**', 'app/test/seo-check.mjs', 'out/**', 'model.mjs', 'pilot.mjs', 'replays.mjs', 'official.mjs', 'experiments/replays-test.mjs', 'experiments/replays-outage-test.mjs', 'experiments/fetch-limits-test.mjs', 'experiments/health-md-switch-test.mjs', 'experiments/stale-date-test.mjs', 'update.mjs', 'health.mjs', 'calendar.mjs', 'sources.mjs', 'experiments/static-pages-test.mjs', 'experiments/post-data-test.mjs', 'experiments/post-news-test.mjs', 'post-news.mjs', 'experiments/*-check.mjs', 'experiments/suggest-audit.mjs', 'experiments/lead-logic.mjs', 'experiments/sync-logic.mjs', 'experiments/typing-sync.mjs', 'experiments/sync-quiet.mjs', 'experiments/build-logic.mjs', 'experiments/fields-audit.mjs', 'experiments/fields-audit-dec2-test.mjs', 'experiments/suggest-gaps.mjs', 'experiments/gen-move-meta.mjs', 'experiments/golden.mjs', 'experiments/accuracy-gate.mjs', 'experiments/accuracy-baseline.json', 'experiments/walk-forward.mjs', 'experiments/board.mjs', 'experiments/same-grade.mjs', 'experiments/plan-cache-test.mjs', 'experiments/rules-fixes-test.mjs', 'experiments/apply-dec2-patch.mjs', 'experiments/apply-dec2-patch-test.mjs', 'experiments/host-wrapper-test.mjs', 'experiments/podium-cover-test.mjs', 'experiments/mega-calc-crosscheck.mjs', 'experiments/public-build-test.mjs', 'experiments/pokemon-pages-test.mjs', 'experiments/feedback-worker-test.mjs', 'experiments/feedback-guard-test.mjs', 'worker/**', 'wrangler.toml', 'experiments/security-csp-test.mjs', '.github/workflows/test.yml', 'package.json', 'package-lock.json', 'experiments/strength-invariants.mjs', 'experiments/a11y-code.mjs', 'experiments/text-on-decor-test.mjs', 'experiments/box-dl-a11y-test.mjs', 'experiments/receipt-scale-test.mjs', 'formats.mjs', 'reg.mjs', 'reg-guard.mjs', 'reg-stamp.mjs', 'regstate.mjs', 'update.mjs', 'health.mjs', 'experiments/reg-*.mjs', 'experiments/md-day-one-test.mjs', 'experiments/md-countdown-test.mjs', 'experiments/health-official-empty-test.mjs', 'experiments/backup-sources-test.mjs', 'public-site.mjs', 'split-docs.mjs', 'experiments/public-site-test.mjs', 'sources/**', 'experiments/count-worker-test.mjs', 'experiments/teamcheck-count-test.mjs', 'experiments/privacy-public-test.mjs', 'experiments/turnstile-page-test.mjs', 'experiments/pub-links-test.mjs', '*.mjs', 'experiments/syntax-check.mjs', 'experiments/model-fixes-test.mjs', 'experiments/model-leak-test.mjs', 'experiments/post-news-ran-test.mjs', 'experiments/merge-gate-test.mjs', 'docs/rebuild/merge-check.sh', 'docs/rebuild/pre-push-hook.sh']
   workflow_dispatch:
   # Nov 9: commits made by GitHub's own jobs (the daily data, the weekly re-check, the monthly check) never trigger a push run
   # (GitHub rule for its built-in token), so fresh data was never tested and the live branch could not move. Start the tests
@@ -15,8 +15,11 @@ permissions:
   contents: read
 # Changes land as a few commits in a row; only the newest one is tested. An older run still going is cancelled
 # (cancelled runs send no failure email), so a half-uploaded change can't trigger a false alarm.
+# Nov 28 (HH): the 2-minute 'wait for the rest of a multi-commit change' steps are gone: changes now land as ONE batch push each
+# (helpers push with [skip ci]), so the wait only cost 2 minutes per run. A newer push still cancels an older run on the same branch.
 concurrency:
-  group: test-${{ github.ref }}
+  # Kip job 79 F2 (Nov 28): data runs (workflow_run) get their own group, so a data run never cancels a code push run in progress
+  group: test-${{ github.ref }}-${{ github.event_name == 'workflow_run' && 'data' || 'code' }}
   cancel-in-progress: true
 jobs:
   # The new site's behaviour tests (code review C-C1, Nov 17): one job per group, since a full run is ~40 min, over one job's limit.
@@ -33,8 +36,6 @@ jobs:
       matrix:
         group: [A-team, B-build, C-battle, D-meta-shell]
     steps:
-      - name: Wait for the rest of a multi-commit change
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -62,8 +63,6 @@ jobs:
     timeout-minutes: 60   # Nov 18: installing WebKit took 20 of the 35 minutes in run 1372, so the test was cut off; alert-only job
     continue-on-error: true
     steps:
-      - name: Wait for the rest of a multi-commit change
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -90,8 +89,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55   # every view added Nov 17: measured 1,693 s here
     steps:
-      - name: Wait for the rest of a multi-commit change
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
@@ -105,6 +102,9 @@ jobs:
       - run: npm ci && npx playwright install --with-deps chromium
       - run: node app/build.mjs --v2 --preview-data
       - run: PAGE=app/dist/v2.html node app/test/qcheck-all.mjs
+      - run: node experiments/text-on-decor-test.mjs
+      - run: node experiments/box-dl-a11y-test.mjs
+      - run: node experiments/receipt-scale-test.mjs
   # Code tests (Sim, Nov 9, "split the tests"): every check runs on a FROZEN copy of the data (the out/ folder of commit
   # TEST_DATA below: the last data on which everything passed), so red here means the CODE broke, not that today's data
   # changed a result. Change TEST_DATA only on purpose (e.g. a new regulation), to a commit whose data passes every check.
@@ -115,8 +115,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Wait for the rest of a multi-commit change
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
@@ -134,11 +132,21 @@ jobs:
       - run: node app/test/run.mjs
         if: ${{ !cancelled() }}
       - run: node experiments/replays-test.mjs
+      - run: node experiments/replays-outage-test.mjs
+      - run: node experiments/fetch-limits-test.mjs
+      - run: node experiments/health-md-switch-test.mjs
+      - run: node experiments/stale-date-test.mjs
       # Dec 2 switch (Nov 24): regulation never mixed (formats), the switch-day guard, and M-D day one
       - run: node experiments/reg-switch-test.mjs
       - run: node experiments/syntax-check.mjs
+      - run: node experiments/model-fixes-test.mjs
+      - run: node experiments/model-leak-test.mjs
       - run: node experiments/reg-guard-test.mjs
       - run: node experiments/md-day-one-test.mjs
+      # the Reg M-D line on Home (readiness check, Nov 29): the public prerender says a fixed, zone-labelled time with no relative day,
+      # and a page left open across 02:00 UTC switches to "has started" / "for Reg M-D." by itself (browser clock); app/dist put back after
+      - run: node experiments/md-countdown-test.mjs
+      - run: node experiments/health-official-empty-test.mjs
       - run: node experiments/backup-sources-test.mjs
         if: ${{ !cancelled() }}
       - run: node experiments/tour-modes-test.mjs
@@ -178,6 +186,10 @@ jobs:
       # game-mechanics completeness: every VGC field (accuracy, priority, targets, flags, secondaries, weights…) is in the
       # generated data, matches Showdown's champions mod, and is read by the engine (fails on any gap that changes answers)
       - run: node experiments/fields-audit.mjs
+        if: ${{ !cancelled() }}
+      # Dec 2 balance patch: from 02:00Z Dec 2 the official accuracies are fields-audit's reference until Showdown has them, so a
+      # committed patch doesn't turn this job red and hold Promote (scratch copy, fake clock; fails without PATCH_DEC2_ACC)
+      - run: node experiments/fields-audit-dec2-test.mjs
         if: ${{ !cancelled() }}
       # suggestions close the team's own game-plan gaps (e.g. rain for Swift Swim) and never make the game plan worse
       - run: node experiments/suggest-gaps.mjs
@@ -226,8 +238,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120  # Nov 20: run 44804692099 ran past 53 minutes at step 48 of 84 (the day added many tests); Nov 19: run 44667948297 was cut off at 35 minutes after every test up to v2-split passed (more Q tests keep coming)
     steps:
-      - name: Wait for the rest of a multi-commit change
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
@@ -341,8 +351,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120  # Nov 20: run 44804692099 ran past 53 minutes at step 48 of 84 (the day added many tests); Nov 19: run 44667948297 was cut off at 35 minutes after every test up to v2-split passed (more Q tests keep coming)
     steps:
-      - name: Wait for the rest of a multi-commit change
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
@@ -519,8 +527,6 @@ jobs:
       matrix:
         part: [main1, main2, groups]
     steps:
-      - name: Wait for the rest of a multi-commit change
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
@@ -541,8 +547,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Wait for the rest of a multi-commit change
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -608,7 +612,7 @@ jobs:
             const fs = require('fs'), title = 'Live-data audit';
             let report = ''; try { report = fs.readFileSync(process.env.REPORT, 'utf8'); } catch (e) {}
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const open = (await github.rest.issues.listForRepo({...context.repo, state: 'open', per_page: 100})).data.find(i => i.title === title && !i.pull_request);
+            const open = (await github.paginate(github.rest.issues.listForRepo, {...context.repo, state: 'open', per_page: 100})).find(i => !i.pull_request && i.title === title);
             if (process.env.BAD === '1') {
               const body = `Today's data shows rule or logic gaps the frozen-data tests can't see. The live site is NOT held back by this.\n\nRun: ${run}\n\n${report}`;
               if (open) await github.rest.issues.update({...context.repo, issue_number: open.number, body});
@@ -624,8 +628,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - name: Wait for the rest of a multi-commit change
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:

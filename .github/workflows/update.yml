@@ -109,6 +109,8 @@ jobs:
       - name: Regulation guard
         run: node reg-guard.mjs || node skip.mjs "regulation guard failed"
       - run: node split-docs.mjs || node skip.mjs "page-size split skipped (a document too big even in two parts)"
+      - name: Verify no player names in shipped out/ files
+        run: node app/test/no-names.mjs --out
       - name: Commit
         run: |
           git config user.name "pokelair-bot"
@@ -117,7 +119,7 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Limitless data $(date -u +%F)"
           # code can change on main while the job runs; replay the data commit on top and retry
-          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; git rebase --abort 2>/dev/null || true; sleep 10; done
           exit 1
       # Data health gate: runs after the commit, so whatever good data the day produced is already saved. It fails the run
       # (GitHub emails the owner about failed runs) when a file the page relies on is missing, broken, or past its age limit

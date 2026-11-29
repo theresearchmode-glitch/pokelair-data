@@ -19,7 +19,7 @@ const SCRIPT_REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const rootArgIdx = process.argv.indexOf('--root');
 const ROOT = path.resolve(rootArgIdx > 0 && process.argv[rootArgIdx + 1] ? process.argv[rootArgIdx + 1] : SCRIPT_REPO);
 const SCRIPT = 'experiments/apply-dec2-patch.mjs';
-const PRE_PATCH_REF = '978d8213';
+const PRE_PATCH_REF = '978d82138db6d8f0d3863bdb86d51a9fe2c5e906'; // full id (HH, Nov 28): a shallow CI checkout can fetch a full commit id, not a short one
 let fails = 0, passes = 0;
 const ok = (cond, msg) => { console.log((cond ? '  PASS  ' : '  FAIL  ') + msg); cond ? passes++ : fails++; };
 const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');

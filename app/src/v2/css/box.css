@@ -54,7 +54,7 @@
 /* ---- the Strength Score card under Your Six ---- */
 .mb-score{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:var(--s4);padding:var(--s3) var(--s5);background:var(--wash);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
 .mb-score>b{font-size:var(--d-mbscore);line-height:1;color:var(--band,var(--plot-text))}
-.mb-score strong{display:block;font-size:var(--t17);line-height:1.2;color:var(--band,var(--plot-text))}
+.mb-score strong{display:block;font-size:var(--t17);line-height:1.2;color:var(--band-t,var(--band,var(--plot-text)))} /* the band's text-safe colour (Maggi M36) */
 .mb-score span{display:block;margin-top:var(--s1);font:500 var(--t13)/1.4 var(--b);color:var(--ink-3)}
 
 /* ---- the box bar: black by day, white at night; pink arrows; the box dots ---- */

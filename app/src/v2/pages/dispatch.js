@@ -100,13 +100,15 @@ V2.dpSeries = D => { const E = V2.esc, R = D.rounds; if (R.length < 2) return ''
     const d = V2.dpDay(r.month.length === 7 ? r.month + '-15' : r.start), mo = d ? d.toLocaleDateString('en-US', {month: 'short'}) : '', cur = r === (D.sr || D.round);
     return `<li class="dp-rd${cur ? ' dp-cur' : ''}"${cur ? ' aria-current="true"' : ''}><b class="dp-mo u">${E(mo)}</b><span class="vh">${E(r.t)}: </span>${r.gift ? V2.dpMonGift(r.gift, 'dp-fs') : '<span class="dp-none">No gift listed</span>'}</li>`; }).join('')}</ol></section>`; };
 V2.dpLead = (D, compact) => { const E = V2.esc, L = D.lead;
-  if (!L) return `<section class="dp-lead dp-empty"><p class="dp-k">The news desk</p><h2 class="dp-lh u">No stories yet.</h2><p class="dp-sum">Headlines appear here once the news list is filled. Each one opens the full story at its source.</p></section>`;
+  /* audit Nov 29: Home's small paper sits under its "Champions News" h3, so its headline is an h4 there (the #news page keeps its h2) */
+  const hl = compact ? 'h4' : 'h2';
+  if (!L) return `<section class="dp-lead dp-empty"><p class="dp-k">The news desk</p><${hl} class="dp-lh u">No stories yet.</${hl}><p class="dp-sum">Headlines appear here once the news list is filled. Each one opens the full story at its source.</p></section>`;
   const R = D.round, k = R ? D.rounds.indexOf(R) + 1 : 0, when = R && R.start && R.end ? `${V2.dpShort(R.start)} – ${V2.dpShort(R.end)}` : D.end ? V2.dpShort(D.end) : '';
   const name = R ? R.t.replace(/^The /, '').replace(/\s+\S+\s+\d{4}$/, '') : '';
   const yr = R ? R.month.slice(0, 4) : '', sum = k ? `The ${V2.dpOrd(k)} round of ${name ? 'the ' + name : 'the series'} ${!yr || yr === String(new Date().getFullYear()) ? 'this year' : 'in ' + yr}.${D.ended ? ' It has now ended.' : when ? ` Battles run ${when}.` : ''}` : D.ended ? 'This event has now ended.' : '';
   const stamp = D.ended ? `<span class="dp-stamp u" aria-hidden="true">Ended</span>` : '';
   const L2 = R && R.battle && !L.sub ? Object.assign({}, L, {sub: R.battle + ' Battles'}) : L;
-  return `<section class="dp-lead${L.t.length > 48 ? ' dp-long' : ''}" aria-label="Lead story">${V2.dpKick(L2)}${stamp}<h2 class="dp-lh u">${V2.dpA(L, E(L.t))}${D.ended ? '<span class="vh"> (ended)</span>' : ''}</h2>
+  return `<section class="dp-lead${L.t.length > 48 ? ' dp-long' : ''}" aria-label="Lead story">${V2.dpKick(L2)}${stamp}<${hl} class="dp-lh u">${V2.dpA(L, E(L.t))}${D.ended ? '<span class="vh"> (ended)</span>' : ''}</${hl}>
     ${!compact && sum ? `<p class="dp-sum">${E(sum)}</p>` : ''}${stamp && !compact ? stamp.replace('dp-stamp', 'dp-stamp dp-stamp2') : ''}${compact ? '' : V2.dpSeries(D)}</section>`; };
 // ---------- interviews, more stories, the coupon ----------
 V2.dpBrief = D => { const E = V2.esc; if (!D.brief.length) return '';

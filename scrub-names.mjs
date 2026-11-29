@@ -50,11 +50,14 @@ const PLAYER_KEYS = new Set(['player', 'who']);
 const swap = (v, k, official) => { const s = String(v).trim(), low = s.toLowerCase();
   if (!s || isPid(s)) return null; if (official && off.has(low)) return off.get(low); if (lim.has(low)) return lim.get(low); if (off.has(low)) return off.get(low);
   return PLAYER_KEYS.has(k) ? (official ? opid(s) : pid(s)) : null; };
-for (const f of ['out/teams.json', 'out/events.json', 'out/weekly.json', 'out/official.json']) { const d = J(f); if (!d) continue; let n = 0;
+// all out/*.json files shipped to the page or public site (DOC_SOURCES + perf.json + official.json; M19, audit L-8)
+const SHIPPED_OUT = ['out/limitless.json', 'out/meta_tour.json', 'out/teams.json', 'out/history.json', 'out/model.json', 'out/meta_ladder.json', 'out/meta_ingame.json', 'out/events.json', 'out/track.json', 'out/practice.json', 'out/weekly.json', 'out/calendar.json', 'out/post.json', 'out/info.json', 'out/perf.json', 'out/official.json'];
+for (const f of SHIPPED_OUT) { const d = J(f); if (!d) continue; let n = 0;
   const walk = (o, official) => { if (Array.isArray(o)) { o.forEach((x, i) => { if (typeof x === 'string' && i === 0 && o.length === 4 && Array.isArray(o[3])) { const r = swap(x, 'player', official); if (r) { o[0] = r; n++; } } else walk(x, official); }); return; }
     if (!o || typeof o !== 'object') return; const off2 = official || o.section === 'Official events' || o.src === 'official' || o.off === 1;
     for (const k of Object.keys(o)) { const v = o[k];
-      if (typeof v === 'string' && PLAYER_KEYS.has(k)) { const r = swap(v, k, off2); if (r) { if (off2 && k === 'player' && f === 'out/official.json') o.pk = o.pk || okeys(v); o[k] = r; n++; } }
+      if (f === 'out/official.json' && k === 'pk') { delete o[k]; n++; }
+      else if (typeof v === 'string' && PLAYER_KEYS.has(k)) { const r = swap(v, k, off2); if (r) { o[k] = r; n++; } }
       else if (k === 'country' && off2) { delete o[k]; n++; }
       else if (typeof v === 'object') walk(v, off2); } };
   walk(d, f === 'out/official.json');

@@ -34,10 +34,10 @@ const FILES = [
   ['teams.json', 'Top teams', 2, d => d.updated, [2e3, 2e6], d => arr(d.teams, 5) || 'fewer than 5 teams', [20, d => Array.isArray(d.teams)]],
   ['history.json', 'Usage history', 2, d => (arr(d.days) && d.days[d.days.length - 1].d) || (inLaunch ? d.updated || (RG && RG.checked) || todayIso : ''), [1e3, 2e6], d => arr(d.days, 2) || 'fewer than 2 days', [20, d => Array.isArray(d.days)]],
   ['model.json', 'Win model', 2, d => d.updated, [5e3, 2e6], d => !!(d.mons && typeof d.mons === 'object') || 'no Pokémon', [80, d => !!(d.mons && typeof d.mons === 'object')]],
-  ['meta_ingame.json', 'op.gg in-game rankings (paused Nov 18: op.gg terms)', 9999, d => d.updated, [1e3, 1e6], d => arr(d.top, 10) || 'fewer than 10 Pokémon'],
+  ['meta_ingame.json', 'op.gg in-game rankings (paused Nov 18: op.gg terms)', 9999, d => d.updated, [20, 1e6], d => Array.isArray(d.top) || 'no top list'],
   ['meta_ladder.json', 'Smogon monthly ladder stats', 40, d => d.month || (inLaunch ? d.updated || (RG && RG.checked) || todayIso : ''), [5e3, 2e6], d => arr(d.top, 10) || 'fewer than 10 Pokémon', [20, d => Array.isArray(d.top)]],
   ['events.json', 'Events', 3, d => d.updated, [10e3, 5e6], d => arr(d.events, 5) || 'fewer than 5 events', [20, d => Array.isArray(d.events)]],
-  ['official.json', 'Official events (Victory Road + VR Pastes, top 64)', 3, d => d.updated, [1e3, 5e6], d => Array.isArray(d.events) || 'no event list', [20, d => Array.isArray(d.events)]],
+  ['official.json', 'Official events (Victory Road + VR Pastes, top 64)', 3, d => d.updated, [80, 5e6] /* Gemini M-2 (Nov 28): an empty event list (~0.1 KB) is real after a switch, not only in the first 14 days; the shape check still needs the list */, d => Array.isArray(d.events) || 'no event list', [20, d => Array.isArray(d.events)]],
   ['perf.json', 'Ratings inputs', 2, d => d.updated, [5e3, 2e6], d => !!(d.tour && d.adj) || 'no Limitless table', [20, d => !!(d.reg && d.reg.id === REG)]],
   ['practice.json', 'Team preview practice', 4, d => d.updated, [5e3, 2e6], d => arr(d.rounds, 20) || 'fewer than 20 games', [20, d => Array.isArray(d.rounds)]],
   ['weekly.json', 'This week vs last week', 2, d => d.updated, [200, 1e6], d => d.v === 1 || 'unknown version', [20, d => d.v === 1]],
@@ -45,7 +45,7 @@ const FILES = [
   ['track.json', 'Ratings track record', 2, d => d.updated, [200, 1e6], d => d.v === 1 || 'unknown version', [20, d => d.v === 1]],
   ['sources.json', 'Outside sources', 2, d => d.updated, [200, 2e6], () => true, [20, () => true]],
   ['crosscheck.json', 'Cross-check', 2, d => d.updated, [200, 2e6], d => Array.isArray(d.checks) || 'no checks', [20, d => Array.isArray(d.checks)]],
-  ['ratings_log.json', 'Ratings snapshots', 2, d => d.updated, [200, 5e6], d => arr(rlDays(d)) || 'no snapshots', [20, d => Array.isArray(rlDays(d))]],
+  ['ratings_log.json', 'Ratings snapshots', 2, d => d.updated, [200, 5e6], d => arr(rlDays(d)) || 'no snapshots', [20, d => !!(d && (Array.isArray(rlDays(d)) || d.byReg))]],
   ['scoreboard.json', 'Ratings scoreboard', 3, d => d.updated, [200, 2e6], () => true, [20, () => true]]];
 for (const [file, label, days, dateOf, [lo, hi], shape, thinRule] of FILES) {
   const n = size(file), d = n < 0 ? null : rd(file); let date = '', status = 'ok', why = '';
@@ -53,7 +53,8 @@ for (const [file, label, days, dateOf, [lo, hi], shape, thinRule] of FILES) {
   else if (!d) { status = 'broken'; why = 'does not parse as JSON'; }
   else { try { date = String(dateOf(d) || ''); } catch (e) {} let s; try { s = shape(d); } catch (e) { s = 'unexpected shape'; }
     const st = stampOf(d);
-    if (st && st !== REG && file !== 'meta_ingame.json') { status = 'broken'; why = `wrong regulation (${st}, expected ${REG})`; }
+    /* reg-guard.mjs EXEMPT: ratings_log.json & scoreboard.json hold multi-reg byReg history and keep their prior reg stamp until rewritten */
+    if (st && st !== REG && file !== 'meta_ingame.json' && !(d.byReg && (file === 'ratings_log.json' || file === 'scoreboard.json'))) { status = 'broken'; why = `wrong regulation (${st}, expected ${REG})`; }
     else if (s === true && n >= lo && n <= hi) { /* ok */ }
     else if (inLaunch && thinRule && n >= thinRule[0] && n <= hi && thinRule[1](d) === true) { status = 'thin'; why = `day ${regDay} of ${REG}, data building`; }
     else if (s !== true) { status = 'broken'; why = s; }
@@ -66,7 +67,7 @@ for (const [file, label, days, dateOf, [lo, hi], shape, thinRule] of FILES) {
 // every part of the ratings inputs, by the date of its own data
 const PF = rd('perf.json');
 if (PF) { const want = {tour: ['Limitless table', 2], adj: ['Limitless win shares', 2], ingame: ['op.gg order (paused Nov 18)', 9999], official: ['Official events table (frozen)', 28], smogon: ['Smogon 1760+ usage', 40], ladder: ['Showdowntier ladder', 3]};
-  for (const [k, [label, days]] of Object.entries(want)) { if (!PF[k]) { if (k === 'official' || inLaunch) {} /* retired Nov 1, or thin in first 14 days */ else problems.push(`Ratings inputs: no ${label} (${k})`); continue; }
+  for (const [k, [label, days]] of Object.entries(want)) { if (!PF[k]) { if (k === 'official' || k === 'ingame' || inLaunch) {} /* retired Nov 1 / paused Nov 18, or thin in first 14 days */ else problems.push(`Ratings inputs: no ${label} (${k})`); continue; }
     if (k === 'official' && PF[k].frozen) { const a = age(PF[k].asOf || PF[k].updated); if (a > 21) console.log(`::warning::Ratings inputs: the frozen official-events table (newest event ${PF[k].asOf}) leaves the page in ${Math.max(0, Math.ceil(28 - a))} days; no permitted whole-field source yet`); continue; }
     old(`Ratings inputs, ${label}`, PF[k].updated, days); }
   for (const L of (PF.outside && PF.outside.lists) || []) old(`Outside tier list ${L.name}`, L.date, 3);
