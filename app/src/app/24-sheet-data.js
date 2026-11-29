@@ -128,7 +128,7 @@ function regNote(cls) { return `<p class="regnote${cls ? ' ' + cls : ''}">Based 
 // The ratings' own track record, measured live: inside each recent event's top cut, how often the
 // team with the higher average rating finished higher. Cheap (ratings are cached), so it's recomputed with the data.
 let ratingTrackCache = {key: null, res: null};
-function ratingTrack() { const E = META.events; if (!E) return null; const key = E.updated + '|' + E.events.length + '|' + metaVersion; if (ratingTrackCache.key === key) return ratingTrackCache.res;
+function ratingTrack() { const E = META.events; if (!E || !Array.isArray(E.events)) return null; const key = E.updated + '|' + E.events.length + '|' + metaVersion; if (ratingTrackCache.key === key) return ratingTrackCache.res;
   let agree = 0, pairs = 0;
   for (const ev of E.events) { const sc = (ev.top || []).filter(t => t && t.mons && t.mons.length === 6 && t.mons.every(m => byName.get(m.n))).map(t => ({pl: t.place, s: t.mons.reduce((a, m) => a + rating(byName.get(m.n)).total, 0) / 6}));
     for (let a = 0; a < sc.length; a++) for (let b = a + 1; b < sc.length; b++) { const A = sc[a], B = sc[b]; if (A.pl === B.pl || A.s === B.s) continue; pairs++; if ((A.s > B.s) === (A.pl < B.pl)) agree++; } }
