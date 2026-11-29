@@ -93,3 +93,5 @@
 85 | started | alt/gemini-leftovers | auditing NP_MASCOT, placeholder pages, and ARCH_COLOR | Sat Nov 28, 10:18 PM
 85 | done | alt/gemini-leftovers 70722b1a | removed unreachable coming.js placeholders (all 18 routes exist); NP_MASCOT+ARCH_COLOR v1-only (kept); syntax+v2-guard+build PASS; route visit -> Maggi | Sat Nov 28, 10:20 PM
 87 | started | alt/gemini-job87 | Dec 2 balance-patch node-only dry run on launch code | Sat Nov 28, 10:20 PM
+87 | done | alt/gemini-job87 4a7c9a0e | Dec 2 node-only dry run on hh-batch6 c6a1cb6b: patch+idempotency+rules-fixes+reg-guard+split-docs+md-day-one PASS; FOUND CI blocker: fields-audit-dec2-test fails post-patch (2/6) | Sat Nov 28, 10:25 PM
+88 | started | alt/gemini-job88 | Rule 21 independent walk-forward check for L-5 (-1 pairings) | Sat Nov 28, 10:25 PM
