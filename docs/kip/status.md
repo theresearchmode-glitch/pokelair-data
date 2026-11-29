@@ -166,3 +166,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 121 | done | alt/gemini-job121 dd0d399e | 5 grouped commits (46 newer main-launch3 files): 44/45 pure-Node tests PASS; sole failure no-rk9-test (leftover data/rk9 + out/official_perf.json on design6, 0 code refs) | Sun Nov 29,  1:43 AM
 122 | started | alt/gemini-job122 - | running launch-preflight on origin/alt/main-launch3 (e0d3f5a5) real data | Sun Nov 29,  1:45 AM
 122 | done | alt/gemini-job122 fb661ddd | GO on origin/alt/main-launch3 (e0d3f5a5): 0/25 STALE, 369/369 sitemap, 374/374 CSP, launch-preflight-test PASS; post.json gift warn clears at next update.yml (09:07Z); full public-site run needs browser check | Sun Nov 29,  1:47 AM
+123 | started | alt/gemini-job123 - | drafting Sim morning summary (docs/rebuild/morning-summary-nov29.md) from t3-pending decisions.md + jobs 79-122 | Sun Nov 29,  1:48 AM
