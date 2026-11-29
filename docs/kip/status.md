@@ -101,3 +101,4 @@
 90 | started | alt/gemini-ci-cache | adding pinned actions/cache for ~/.npm and ~/.cache/ms-playwright in test.yml | Sat Nov 28, 10:56 PM
 90 | done | alt/gemini-ci-cache ed5cb398 | pinned actions/cache@0057852b (# v4) for ~/.npm + ~/.cache/ms-playwright in all 12 jobs (based on alt/gemini-ci-split); YAML valid, 180/180 run: lines unchanged | Sat Nov 28, 10:57 PM
 queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28, 11:07 PM
+91 | started | alt/gemini-md-roster | building Reg M-D --add template (5 official entries), dry-running md-roster-step + apply-dec2-patch, and writing Dec 1 night checklist | Sat Nov 28, 11:08 PM
