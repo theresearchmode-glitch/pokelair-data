@@ -270,3 +270,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 165 | started | alt/gemini-job165 - | write exact before/after doc drafts for all 5 Job 164 disagreements + full sim-launch-steps.md draft | Sun Nov 29,  7:09 AM
 165 | done | alt/gemini-job165 bc053bce4 | wrote exact before/after doc drafts for all 5 Job 164 disagreements (with decisions.md quotes & times) + full sim-launch-steps.md draft (Sim steps only, ET) in kip-job165-doc-drafts.md; no existing docs edited | Sun Nov 29,  7:10 AM
 165 | idle | - | waiting for next job in queue.md | Sun Nov 29,  7:20 AM
+166 | started | alt/gemini-job166 - | CSS-only bug review of git diff origin/claude/design6...origin/alt/hh-batch8 (d352a048) | Sun Nov 29,  7:27 AM
