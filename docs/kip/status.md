@@ -249,3 +249,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 155 | done | alt/gemini-job155 f7b384ae1 | drafted docs/rebuild/authority-summary-dec1.md covering all 60 decisions.md entries from Sat 8:11 PM to Sun 5:28 AM (16178ee6d) in 3 groups | Sun Nov 29,  6:24 AM
 156 | started | alt/gemini-job156 - | write docs/rebuild/main-merge-sheet-nov29.md from Job 153 dry run + merge-check.sh | Sun Nov 29,  6:26 AM
 156 | done | alt/gemini-job156 9d04d950e | wrote docs/rebuild/main-merge-sheet-nov29.md (alt/main-launch4, exact 3 hunk resolutions, merge-check.sh, first-parent check) | Sun Nov 29,  6:27 AM
+157 | started | alt/gemini-job157 - | dry-run main-merge-sheet-nov29.md in scratch worktree + check alt/main-launch* on origin | Sun Nov 29,  6:28 AM
