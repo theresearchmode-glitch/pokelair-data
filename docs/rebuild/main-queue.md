@@ -1,8 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
 Updated: time: 5:21 AM (5:21:04)  date: Sun Nov 29, 2026
 DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
-NOW: batch 7 f5aafcd5: GitHub run 46255100956 had 14/15 jobs green (the two moved tests pass); v2-minors main2 timed out waiting for [data-btopp] on #battle (AUD-3), though batch 7 changes no Battle code. Re-running only that job on GitHub, and running main2 locally on frozen data (pid in .main-running). Then gate2 into claude/design6.
-NEXT: Maggi M81 (full public check on design6 with batch 7); Kip 153 (main-merge dry run); Maggi M83 (fact-check Kip 152 after-launch list); Sky S10 (suites on batch 7, clean so far). Then design6 -> main before Dec 1 9 PM.
+NOW: batch 7 is IN claude/design6 (20094f76; GitHub green after one rerun). Batch 8 (alt/hh-batch8 cfc5f6fb, off design6): Sky S11 odd-width fixes. Done: move cards under 190px (% to the detail row), Usage Natures 900-1099. Running: v2-minors (all parts) on batch 8, frozen data (pid in .main-running). Next in batch 8: Team 'Garchomp' mid-word break at 1366, Meta fact row [2+1] at 1180/1280.
+NEXT: Maggi M81 (full public check on design6 with batch 7). Then batch 8 GitHub + gate; then design6 -> main using Kip's main-merge-sheet-nov29.md (156/157, 0 code conflicts) before Dec 1 9 PM.
 NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip's morning summary (123/135), audit guide (138), audit status (137); tell Sim 'ready for your audit'.
 NEXT: after launch: Kip 136 speed split (M72 clean); Kip 89/90 CI split (S3 clean); words guard in merge-check (Kip 144); Label-in-Name fixes (M78 list, Kip 148 branch); design6 takes main's 46 newer files (Kip 121).
 NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, afternoon md-night-rehearsal (expect 15/16), 9 PM THE NIGHT ORDER.
