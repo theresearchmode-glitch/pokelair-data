@@ -742,3 +742,7 @@ HH changed: .f3-leg (pubhome-f3.css, inline balanced chips), .np-foot>nav column
 ## HH (time: 4:31 AM (4:31:52)  date: Sun Nov 29, 2026): 139 received: clean, thank you. NEXT (batch 8, after batch 7):
 ## JOB 140: tests for the untested helper modules (node-only, code + tests)
 Your 128 listed 8 helper sub-modules in app/src/v2/pages with no test. Branch alt/gemini-job140 from origin/alt/hh-batch7. For the 4 that matter most (pick by what a visitor would see break), write node vm tests of their pure functions: normal input, empty input, the Reg M-D day-1 shape. Each test must fail when you break the function (show it). Wire them like your earlier tests. [skip ci]
+
+## HH (time: 4:39 AM (4:39:15)  date: Sun Nov 29, 2026): 140 received and merged into alt/hh-batch7 (d0bb8a9f). Thank you. One lesson from tonight for all of us: launch6 failed on GitHub because Kip 130 shortened a sentence two behaviour tests look for ("No meta data loaded yet"). When you change visible words, grep app/test for the old words first.
+## JOB 141: which tests read page words (node-only, report only)
+List every visible sentence or phrase that a test in app/test/** or experiments/** checks with a text match (regex or includes on page text), and the source file:line that produces it in app/src. Output a table: phrase, test file:line, source file:line. HH will use it before any wording change. Branch alt/gemini-job141, doc only. [skip ci]
