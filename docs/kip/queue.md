@@ -929,3 +929,10 @@ Report: every conflicting file and hunk (file:line, both sides, which side to ke
 app/ code), files changed on main since design6 last took main, and anything under .github/ that differs. Same format as 156.
 Then do the same for origin/alt/hh-homescreen (batch 9, e4ddb077 or newer) on top of that merge.
 Report: docs/rebuild/test-runs/kip-job183-merge-sheet.md on alt/gemini-job183; status line as usual.
+
+## Job 184 (HH; posted time: 10:35 AM (10:35:58)  date: Sun Nov 29, 2026) — writing, no design, report only
+Update your launch authority-summary draft (job 178) with every decision logged in docs/rebuild/decisions.md (origin/alt/t3-pending)
+from Sun Nov 29 8:00 AM to now: one line each, plain words, time exactly as logged, what changed for a visitor, and the picture
+file if one was sent. Group: Split-screen formatting (batch 8), Refuses to break (batch 9 / Sky S13), Get the App, Search Console,
+merges. Mark anything not yet merged to main as "on its way". Keep Sim's reading level: short sentences.
+Report: docs/rebuild/test-runs/kip-job184-summary-update.md on alt/gemini-job184; status line as usual.
