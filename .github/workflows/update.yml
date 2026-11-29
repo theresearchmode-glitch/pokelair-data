@@ -48,7 +48,7 @@ jobs:
       # VR Pastes, checked against Liquipedia's API. Polite: one request a second per site, our User-Agent, only new or
       # edited events, every paste read once. If anything fails or disagrees with yesterday's file, out/official.json is kept.
       # (RK9 was read here until Nov 1; its terms, rk9.gg/terms 5.3, forbid automated extraction, so rk9.mjs and
-      # rk9-field.mjs were removed. The whole-field table they made is kept frozen in out/official_perf.json.)
+      # rk9-field.mjs were removed; the frozen whole-field table they made, out/official_perf.json, was removed Nov 25.)
       - run: node official.mjs || node skip.mjs "official events skipped (previous out/official.json kept)"
         env:
           NP_PID_KEY: ${{ secrets.NP_PID_KEY || secrets.THE_NP_PID_KEY }}
@@ -64,7 +64,10 @@ jobs:
       # then the list is checked (every link https, dates parse, codes cited; out/post.json fits one document); if it fails, yesterday's
       # post.js and out/post.json are put back, so a bad day never reaches the page and the rest of the day's data is still saved
       - run: node experiments/post-data-test.mjs || { git checkout -- app/src/data/post.js; git checkout -- out/post.json 2>/dev/null || rm -f out/post.json; node skip.mjs "news check skipped (the list failed post-data-test; yesterday's list put back)"; }
-      - run: node model.mjs || node skip.mjs "model skipped"
+      # opt-in shadow model scoreboard (rule 21 gate 3): paired daily grading when MODEL_SHADOW=1. BEFORE model.mjs (Kip job 35 #1,
+      # Nov 25): yesterday's committed models grade only the events they never saw (not in yesterday's committed matches.json)
+      - run: if [ "${{ vars.MODEL_SHADOW || '0' }}" = "1" ]; then git show HEAD:out/matches.json > /tmp/prev-matches.json 2>/dev/null; PREV_MATCHES=/tmp/prev-matches.json node shadow-scoreboard.mjs || node skip.mjs "shadow scoreboard skipped"; fi
+      - run: MODEL_SHADOW=${{ vars.MODEL_SHADOW || '0' }} node model.mjs || node skip.mjs "model skipped"
       # each six's own record with player skill and opponents taken out, added to out/model.json for grade v2 (Nov 7)
       - run: node six.mjs || node skip.mjs "six records skipped"
       # which Pokémon beat which in real games, added to out/model.json for Plan a Match (Nov 8)

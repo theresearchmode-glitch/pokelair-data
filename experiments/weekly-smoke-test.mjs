@@ -20,6 +20,8 @@ try {
   for (const f of ['formats.mjs', 'reg-stamp.mjs', 'names.mjs', 'roster.json']) {
     fs.copyFileSync(path.join(ROOT, f), path.join(TMP, f));
   }
+  // main's formats.mjs (regulation profile, Nov 24) reads regulation.json beside it: copy it when the tree has one
+  if (fs.existsSync(path.join(ROOT, 'regulation.json'))) fs.copyFileSync(path.join(ROOT, 'regulation.json'), path.join(TMP, 'regulation.json'));
   fs.mkdirSync(path.join(TMP, 'app/src/data'), {recursive: true});
   fs.copyFileSync(path.join(ROOT, 'app/src/data/data.js'), path.join(TMP, 'app/src/data/data.js'));
   fs.mkdirSync(path.join(TMP, 'out'), {recursive: true});
@@ -64,7 +66,7 @@ try {
     `counts week A & B teams (a=${doc && doc.a && doc.a.n}, b=${doc && doc.b && doc.b.n})`);
 
   // 2. Failed/empty input: keeps existing out/weekly.json untouched
-  const sentinel = JSON.stringify({reg: 'M-D', sentinel: 'keep-old-weekly', updated: '2026-12-13T00:00:00Z'});
+  const sentinel = JSON.stringify({reg: 'M-D', sentinel: 'keep-old-weekly', updated: '2026-12-13T00:00:00Z', a: {n: 8}}); // main's weekly.mjs (Nov 29) keeps only a same-reg file with teams in it (a.n > 0); an empty one is rewritten
   fs.writeFileSync(wkPath, sentinel);
   fs.writeFileSync(path.join(TMP, 'data/index.json'), JSON.stringify({tournaments: {}}));
   const r2 = spawnSync(process.execPath, ['weekly.mjs'], {cwd: TMP, encoding: 'utf8'});

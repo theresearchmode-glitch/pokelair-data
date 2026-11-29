@@ -1,5 +1,5 @@
 {
- "date": "2026-11-22",
+ "date": "2026-11-29",
  "locked": {
   "shrink": 10,
   "half": 14,
@@ -7,101 +7,103 @@
   "sets": 60
  },
  "picked": {
-  "shrink": 10,
-  "half": 21,
+  "shrink": 100,
+  "half": 30,
   "skill": 1,
-  "sets": 60
+  "sets": 200
  },
  "grid": {
   "shrink": [
    [
     1,
-    0.6881
+    0.6865
    ],
    [
     3,
-    0.6863
+    0.6859
    ],
    [
     10,
-    0.6861
+    0.6854
    ],
    [
     30,
-    0.6866
+    0.6851
    ],
    [
     100,
-    0.6878
+    0.6849
    ]
   ],
   "half": [
    [
     14,
-    0.686
+    0.6852
    ],
    [
     21,
-    0.6859
+    0.6851
    ],
    [
     30,
-    0.6861
+    0.685
    ]
   ],
   "skill": [
    [
     0.3,
-    0.6863
+    0.6851
    ],
    [
     3,
-    0.6857
+    0.6849
    ],
    [
     10,
-    0.6857
+    0.6849
    ],
    [
     0,
-    0.6855
+    0.6849
    ]
   ],
   "sets": [
    [
     20,
-    0.6836
+    0.6857
    ],
    [
     60,
-    0.6823
+    0.6843
    ],
    [
     200,
-    0.6826
+    0.6836
    ]
   ]
  },
  "differ": [
-  "half"
+  "shrink",
+  "half",
+  "sets"
  ],
  "verdict": "no difference beyond chance: keep the locked settings",
  "walk": {
   "locked": {
-   "ll": 0.6808,
-   "pick": 55.94,
-   "calGap": 1.05
+   "ll": 0.68044,
+   "pick": 56.11,
+   "calGap": 1.1
   },
   "picked": {
-   "ll": 0.68082,
-   "pick": 55.89,
-   "calGap": 1.37
+   "ll": 0.68064,
+   "pick": 55.88,
+   "calGap": 1.03
   },
-  "games": 18372,
+  "games": 18651,
   "compare": [
    "B: + own sets + this six's own record  [site today, minus matchups]",
-   "log-loss B − A: 0.00002 (95% range -0.00014 to 0.00020; negative = B better)",
-   "pick rate B − A: -0.05 pts (95% range -0.24 to 0.19)",
+   "log-loss B − A: 0.00020 (95% range -0.00036 to 0.00084; negative = B better)",
+   "pick rate B − A: -0.23 pts (95% range -0.63 to 0.17)",
    "NO DIFFERENCE: the gap is within chance, keep the simpler version"
   ]
  }

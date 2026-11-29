@@ -19,6 +19,8 @@ try {
   fs.copyFileSync(scriptSrc, path.join(TMP, 'practice.mjs'));
   fs.copyFileSync(path.join(ROOT, 'reg-stamp.mjs'), path.join(TMP, 'reg-stamp.mjs'));
   fs.copyFileSync(path.join(ROOT, 'formats.mjs'), path.join(TMP, 'formats.mjs'));
+  // main's formats.mjs (regulation profile, Nov 24) reads regulation.json beside it: copy it when the tree has one
+  if (fs.existsSync(path.join(ROOT, 'regulation.json'))) fs.copyFileSync(path.join(ROOT, 'regulation.json'), path.join(TMP, 'regulation.json'));
   fs.mkdirSync(path.join(TMP, 'out'), {recursive: true});
 
   const sixA = ['Incineroar', 'Garchomp', 'Rillaboom', 'Flutter Mane', 'Sneasler', 'Tornadus'];
@@ -46,7 +48,8 @@ try {
     `builds opp (${doc && doc.opp && doc.opp.length}) and rounds (${doc && doc.rounds && doc.rounds.length})`);
 
   // 2. Failed/empty input: keeps existing out/practice.json untouched
-  const sentinel = JSON.stringify({reg: 'M-D', sentinel: 'keep-old-practice', opp: [], rounds: []});
+  const regNow = spawnSync(process.execPath, ['--input-type=module', '-e', "import('./formats.mjs').then(m => console.log(m.activeReg().id))"], {cwd: TMP, encoding: 'utf8'}).stdout.trim() || 'M-D'; // the regulation practice.mjs sees today
+  const sentinel = JSON.stringify({reg: regNow, sentinel: 'keep-old-practice', opp: [], rounds: [{r: 1}]}); // main's practice.mjs (Nov 29) keeps only a same-reg file with rounds in it; an empty one is rewritten
   fs.writeFileSync(prPath, sentinel);
   fs.writeFileSync(path.join(TMP, 'out/replays.json'), JSON.stringify({reg: 'M-D', games: []}));
   const r2 = spawnSync(process.execPath, ['practice.mjs'], {cwd: TMP, encoding: 'utf8'});
