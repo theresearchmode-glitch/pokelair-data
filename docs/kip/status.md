@@ -240,3 +240,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 152 | idle | - | waiting for next job in queue.md | Sun Nov 29,  5:55 AM
 153 | started | alt/gemini-job153 | dry-run merging design6 (7ab9d844) + batch7 (f5aafcd5) into origin/main (e0d3f5a5) in scratch worktree | Sun Nov 29,  6:03 AM
 153 | done | alt/gemini-job153 23c42dbb7 | dry-run design6 (7ab9d844) + batch7 (f5aafcd5) [0 conflicts] -> origin/main (e0d3f5a5): only 2 files / 3 hunks (.github/workflows/test.yml paths union + both test blocks; app/test/v2-minors.mjs:670 prose only); 0 code/data conflicts, all main Nov 25-26 work intact; 13/13 node-only tests PASS; no merged branch pushed; report kip-job153-main-merge-dryrun.md | Sun Nov 29,  6:08 AM
+154 | started | alt/gemini-job152 | applying Maggi M83 fixes to docs/rebuild/after-launch-list-nov29.md | Sun Nov 29,  6:09 AM
