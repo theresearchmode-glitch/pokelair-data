@@ -1,8 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 3:22 PM (3:22:09)  date: Sun Nov 29, 2026
+Updated: time: 4:11 PM (4:11:40)  date: Sun Nov 29, 2026
 DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
-NOW: merge-check on main merge 8a1c4900 (origin/main a203ae8f + alt/main-launch5 979e9522, GitHub run 46299726805 success) running (pid in .main-running). Live NastyPlot files pre-built in scratchpad/liveready. Sim's target 6 PM (aim about 4:00-4:30).
-NEXT: ALL PASSED -> push main -> watch main's post-push run -> republish NastyPlot (v2.html, v2.js, fonts; v2art stays) -> Game Plan -> ready message to Sim with Kip 195 click-list; batch 10 run (queued) -> gate into design6 -> Preview; Gifts 480px sliver (Sky S14) after launch-critical work.
+NOW: NastyPlot v166 live from main 8a1c4900 (3:28 PM), Sim auditing with Kip 195 click-list. Main's post-push run 46306563880 (waiter pid in .main-running). Batch 11 (alt/hh-batch11 from main): Gifts Show row at exactly 480px (Sky S14 sliver).
+NEXT: main run green -> design6 takes main through the gate -> Preview; batch 11 push + run + gate; Herald runs Lumen/marketing (HH answers fact questions); Tue Dec 1 10 AM launch prep (Dos prompt, runbook).
 NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip's morning summary (123/135), audit guide (138), audit status (137); tell Sim 'ready for your audit'.
 NEXT: after launch: keepNames on the prerendered public first screen (Kip 181: static pages skip it; first paint only, left for after launch to keep SEO tests untouched); Usage Natures box gap 1100-1270 (designed layout, detector flags it); Kip 136 speed split (M72 clean); Kip 89/90 CI split (S3 clean); words guard in merge-check (Kip 144); Label-in-Name fixes (M78 list, Kip 148 branch); design6 takes main's 46 newer files (Kip 121).
 NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, afternoon md-night-rehearsal (expect 15/16), 9 PM THE NIGHT ORDER.
