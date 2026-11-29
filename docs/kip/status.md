@@ -168,3 +168,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 122 | done | alt/gemini-job122 fb661ddd | GO on origin/alt/main-launch3 (e0d3f5a5): 0/25 STALE, 369/369 sitemap, 374/374 CSP, launch-preflight-test PASS; post.json gift warn clears at next update.yml (09:07Z); full public-site run needs browser check | Sun Nov 29,  1:47 AM
 123 | started | alt/gemini-job123 - | drafting Sim morning summary (docs/rebuild/morning-summary-nov29.md) from t3-pending decisions.md + jobs 79-122 | Sun Nov 29,  1:48 AM
 123 | done | alt/gemini-job123 194ce89e | drafted one-phone-screen morning summary for Sim (docs/rebuild/morning-summary-nov29.md) from t3-pending decisions.md (10 PM onward) + jobs 79-122 | Sun Nov 29,  1:49 AM
+124 | started | alt/gemini-job124 - | auditing search-readiness of all Pokémon pages (titles, descriptions, h1, canonical, thin-content check) | Sun Nov 29,  1:50 AM
