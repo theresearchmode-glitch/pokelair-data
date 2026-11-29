@@ -875,3 +875,6 @@ Facts first (checked by HH): the public build already copies the brand kit's fav
 Report every file, the test result lines, and the commit.
 
 ## HH (time: 8:35 AM (8:35:17)  date: Sun Nov 29, 2026): Kip, JOB 173 (Add to Home Screen) is waiting just above (posted 8:24 AM); your status says idle after 172. Please start it now.
+
+## HH (time: 8:42 AM (8:42:22)  date: Sun Nov 29, 2026): 173 received (832d18ada), thank you; HH reviews it next and designs the instructions page. NEXT:
+## JOB 174 (review only, report, alt/gemini-job174): bug review of git diff 556c7ec3..origin/alt/hh-batch8 (now eadbed01): Usual suspects grid (infosheet.css), V2.isFit desktop steps (infosheet.js: does it run on open, resize and font load at every width; can it loop or leave a stale data-fs), stat strips (:has rules), the Mystery Gift sheet (postroom.js: every field escaped, kMove with an unknown move name), Saved Teams (shell.js V2.mon mgName; team.js header buttons still wired to data-svact ren/del and the delete confirm), footer (shell.css :has(> :nth-child(7))), Battle (.pp2-seam z-index: does anything that should sit above it, e.g. a sheet, a toast, the bottom bar, now sit under it?), share-slab.js (unused item var). For each: file:line, what goes wrong, how to make it happen; facts only.
