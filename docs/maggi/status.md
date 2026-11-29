@@ -227,3 +227,4 @@ M78 | started | 2026-11-29 04:59 EST | alt/maggi-m78-label-in-name | group 1736 
 M78 | done | 2026-11-29 05:06 EST | alt/maggi-m78-label-in-name (f0674d61) | 1730/1730 hits mapped to 37 app/src templates (0 unmapped); top 10 fix 1202 (69.5%); 306 hits are missing space between adjacent inline spans
 M79 | started | 2026-11-29 05:09 EST | alt/maggi-m79-night-rehearsal | independent back-to-back runs of experiments/md-night-rehearsal.mjs on fresh clone of origin/alt/gemini-job146 (626c05907)
 M79 | done | 2026-11-29 05:12 EST | alt/maggi-m79-night-rehearsal (e07233b7) | fresh clone of alt/gemini-job146 (626c0590): 2 back-to-back runs identical 15/16 PASS (exit 1, only expected frozen sw health staleness), git status untouched before/after both runs
+M79 | idle | 2026-11-29 05:20 EST | waiting for M76 (claude/design6 <- hh-launch6) or next HH job
