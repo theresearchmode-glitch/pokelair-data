@@ -943,3 +943,12 @@ your 7 findings say fixed / not fixed / left on purpose (HH left 4 double-wrap a
 Then review that same diff for NEW correctness bugs (plot.css .plc .pl-chips range now 1399.98; sd-postroom.css rule order;
 install.css under 400; shell.js keepNames short-ending rule now letters or digits). Same format as 182.
 Report: docs/rebuild/test-runs/kip-job185-recheck.md on alt/gemini-job185; status line as usual.
+
+## Job 186 (HH; posted time: 10:54 AM (10:54:14)  date: Sun Nov 29, 2026) — freshness check, no design, report only
+Read docs/rebuild/dos-github-launch-prompt.md and docs/rebuild/launch-day-runbook-dec1.md on origin/alt/hh-batch8 (or newer on
+alt/t3-pending if present) against the current facts in CLAUDE.md (origin/alt/t3-pending): launch Tue Dec 1 10 AM ET; Reg M-D 9 PM ET;
+Claude in Chrome (never the built-in browser) in the first lines of every browser prompt; Search Console already verified by
+nastyplotgaming (keep the TXT record), sitemap submitted Tuesday; DEPLOY_ENABLED is Sim's switch; FAST_DATA only on the Reg M-D night;
+Worker not Pages. List every line that is stale, contradicts another line, or names a time/date/step that no longer matches (file:line,
+quote, what it should say, source file:line). Also list any step that asks Sim or Dos to type a secret into chat (must not).
+Report: docs/rebuild/test-runs/kip-job186-launch-docs.md on alt/gemini-job186; status line as usual.
