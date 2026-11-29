@@ -3098,3 +3098,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 7:39 PM: Pre-launch re-check on main c4195282 (7:40 PM): public build exit 0 (1650 files, source map left out), public-site-test all passed, privacy-public all passed, feedback + count Worker tests exit 0 (count: ALL PASSED 36). First run failed only from a missing browser path in my script (HH setup error).
 - 7:40 PM: SEO audit (seo-audit.mjs on mm3/site, main c4195282): exit 0 ALL PASSED; pub-links-test: exit 0 all passed.
 - 7:42 PM: Local deploy smoke on launch folder (main c4195282): exit 0, ALL PASSED (369 sitemap URLs + robots.txt + 404 + pokemon + /team cold-open, 49.3s).
+- 7:47 PM: Sim: 'are you all done? stop.' Stopped the main watcher (pid 4241). All work stopped until Sim says.
