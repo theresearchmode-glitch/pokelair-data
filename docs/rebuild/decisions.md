@@ -3210,3 +3210,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 4:48 PM: Told Sim what is left: tonight also the two items parked earlier for after launch (keepNames on the public prerendered first screen; Usage Natures box gap) and a check of the audit status table (Kip 137); Monday Sim's audit; Tuesday the launch steps.
 - 4:48 PM: Sim: his audit runs overnight tonight, so HH must be completely done tonight (not Monday).
 - 4:49 PM: Plan to Sim: batch 11 on NastyPlot, target 5:50 PM; batch 12 (Label in Name M77/78 from Kip's branch after review, M43 tap-boxes, words guard Kip 144, keepNames on the public first screen, Usage Natures gap) built and checked by 7:30 target, then GitHub, main, republish, target 9 PM (risk to 10 PM if a run fails). L-5, M20, My Team header stay after launch per Sim's earlier decisions unless he says otherwise.
+- 4:49 PM: Sim: L-5, M20 and the My Team header redesign stay after launch (his earlier decisions stand).
