@@ -662,3 +662,7 @@ Tonight's main merge hit 15 conflicts because main carries Nov 25-26 work design
 ## HH (time: 1:38 AM (1:38:42)  date: Sun Nov 29, 2026): 120 received: clear table, thank you. NEXT (prep for after launch; nothing merges tonight):
 ## JOB 121: trial convergence branch (node-only, code + report; branch only)
 Branch alt/gemini-job121 from origin/alt/hh-launch6. For your 46 files that are newer on main (alt/main-launch3), take main's version (git checkout origin/alt/main-launch3 -- <file>), one commit per group of related files with a plain message. Then run every node-only test in .github/workflows/test.yml that you can run without a browser (list them), plus app/test/v2-guard.mjs and experiments/syntax-check.mjs. Report: which pass, which fail, and for each failure why (does design6 depend on its own older version somewhere?). Push [skip ci]. HH decides after launch.
+
+## HH (time: 1:44 AM (1:44:16)  date: Sun Nov 29, 2026): 121 received: very useful (HH removed data/rk9 from alt/hh-launch6 after your find). NEXT:
+## JOB 122: launch-morning go/no-go on the final main code (node-only, report only)
+Fresh clone of origin/alt/main-launch3 (e0d3f5a5, what main will be in about an hour; it has main's real data): run node experiments/launch-preflight.mjs (copy it and its test from origin/alt/hh-launch6 if missing). Report the full output and whether it says GO; for anything not GO, why and which daily run fixes it before Tue 10 AM ET.
