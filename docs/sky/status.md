@@ -31,3 +31,4 @@ S7 | done | alt/sky-s7-md-rehearsal e5684e809 | rehearsed main (e0d3f5a5) vs hh-
 S8 | started | alt/sky-s8-launch6-rehearsal - | building newest origin/alt/hh-launch6 (with Kip 130) and rehearsing all 33 routes @ 390 & 1440 Dec 2 03:00 UTC | Sun Nov 29 03:57:36 AM EST 2026
 S8 | done | alt/sky-s8-launch6-rehearsal ebd8326bd | confirmed Kip 130 on hh-launch6 (e820f4763): /usage & /winning-teams underdog, 0 M-C threats on /speed /calc /pokemon, /sets clean, 0 errs across 66 views + 12 shots (noted 2 tiny 0-of-0 copy items) | Sun Nov 29 04:03:12 AM EST 2026
 S6b | started | alt/sky-link-asset-check - | reading Kip 132 review and fixing file-count & ITEM_IMG checks + mutation tests on alt/sky-link-asset-check | Sun Nov 29 04:06:15 AM EST 2026
+S6b | working | alt/sky-link-asset-check - | running 3 target-breaking mutations + clean build on updated public-link-asset-test.mjs | Sun Nov 29 04:17:41 AM EST 2026
