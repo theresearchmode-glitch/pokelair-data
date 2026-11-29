@@ -205,3 +205,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 04:11 AM EST | M71 | started | Browser check of Kip 133 day-1 wording on /speed and /calc Step 4 (Reg M-D day-1 vs normal day, 390/1440, day/night) on origin/alt/gemini-job133 |
 
 | 2026-11-29 04:16 AM EST | M71 | done | alt/maggi-m71-day1-wording (df61bf44): ALL 16/16 views PASS on origin/alt/gemini-job133 (f68b342e) — Reg M-D day 1 (Dec 2 03:00 UTC, 6-mon team) /speed has no 0 of the 0 line, /calc Step 4 shows Reg M-D refresh sentence with no 0/0/0 or OPEN THE KO BOARD; normal day unchanged; 0 errors, 16 shots |
+
+| 2026-11-29 04:18 AM EST | M72 | started | M54 regression + M44 phone speed check comparing origin/alt/gemini-job136 vs origin/alt/gemini-job134 |
