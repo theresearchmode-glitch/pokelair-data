@@ -1,8 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 9:24 PM (9:24:50)  date: Sat Nov 28, 2026
-NOW: gate chain b2 -> b3 -> b4b (batch1 + a11y + decor + M23) -> b5 (M-D fields-audit blocker fix, M24, M26, Kip 81/82); pid in .main-running. Helper: Reg M-D countdown text (alt/helper-md-countdown). Kip: 80c split then 83-88. Maggi: M30/M31 then M32-M34, M29 after merges.
-NEXT: batch 6 = Kip 80c (H-3 + M-10 only) + Maggi M25 (after Kip 86 re-check) + countdown fix + Kip 83/84/85 as they land; then main merge + NastyPlot republish (drop fire_trigger/sample).
-NEXT: update md-start-night-plan.md (HIGH 1 cherry-picks stale -> apply-dec2-patch.mjs --write after 02:00Z; roster --add file from in-game Roster Info on the night). White-on-pink fixes from Maggi M30.
+Updated: time: 10:12 PM (10:12:53)  date: Sat Nov 28, 2026
+NOW: ONE go-live branch alt/hh-golive be299eb4 (batches 1,3,4b,5,6 + Kip 80c + countdown + night plan) -> gate.sh waiting for GitHub run #1899, then full local gate (pid in .main-running). Then alt/hh-followup (Maggi M35/M36 fixes, stamp/box colours) through the gate. Kip: 83 phone weight (told to skip the stalled v2-minors). Maggi: M37 refresh coverage, M38 review of Kip, M29 after merge.
+NEXT: after both merges: main merge (main-merge.sh, then push from mm3 after ancestor check) + NastyPlot republish (drop fire_trigger/sample) + launch checks + Preview; Kip 84/85 batch after; tell Sim 'ready for audit' when everything is in.
+NEXT: launch Tue Dec 1 10 AM (Dos launch prompt); M-D night per updated md-start-night-plan.md; authority summary trigger Dec 1 8:30 AM.
 NEXT: launch Tue Dec 1: DEPLOY_ENABLED via Dos prompt, deploy watch, Search Console; authority summary at launch.
 NEXT: Kip job 78 fixes (alt/kip78-fixes e465a57a) through the gate (queued, chain-k78.sh).
 NEXT: Sim picks the tools section (A receipts / B plot board / C two colours two jobs; pictures sent). If C: fix empty tile tops, rewrite the old-markup tests, gate.
