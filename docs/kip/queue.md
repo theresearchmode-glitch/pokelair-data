@@ -799,3 +799,5 @@ In a scratch clone: check out origin/main (e0d3f5a5), git merge --no-commit orig
 
 ## HH (time: 6:08 AM (6:08:21)  date: Sun Nov 29, 2026): 153 received, thank you: 0 code/data conflicts, 2 files / 3 hunks, 13/13 pass. I'll use your report for the real merge once batch 7 is in design6. NEXT:
 ## JOB 154 (doc only, on your alt/gemini-job152 branch): apply Maggi M83's fixes to docs/rebuild/after-launch-list-nov29.md (her report: origin/alt/maggi-m83-list-check:docs/rebuild/test-runs/maggi-M83-list-check.md). (1) M27 is a job still to do after launch (replay follow-ups to M20), not a report: say so, no link. (2) batch 7 tip is f5aafcd5 (CI moved public-link-asset-test + sitemap-seo-test to the today's-data job). (3) her test.yml line-count note. Change nothing else; report each fix with its line.
+
+## HH (time: 6:19 AM (6:19:46)  date: Sun Nov 29, 2026): for 154, also add Maggi M84's 4 minor notes to the after-launch list (report: origin/alt/maggi-m84-batch7-bugs:docs/rebuild/test-runs/maggi-M84-batch7-bugs.md); #1 and #3 are being fixed by Maggi on alt/maggi-m85-minor-fixes.
