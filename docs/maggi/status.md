@@ -109,3 +109,4 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 2026-11-29 12:12:36 AM EST | M49 | done | alt/maggi-m49-md-clock 181f9acf | 24/24 states PASS (Dec 1 20:55 ET -> 21:01 ET -> Dec 2 09:00 ET x 4 routes x day/night, 0 errs, exact 02:00 UTC rollover + 24 shots)
 2026-11-29 12:12:36 AM EST | M50 | started | alt/maggi-m50-meta | sitemap titles, meta descriptions, canonicals, og:* audit on hh-batch5 037ff66a
 2026-11-29 12:13:18 AM EST | M50 | done | alt/maggi-m50-meta 89dfd39e | 369/369 sitemap pages PASS on hh-batch5 037ff66a: 369 unique titles, 0 missing meta desc/canonical/og:title/og:desc/og:image (/og-image.png -> 200)
+2026-11-29 12:16:26 AM EST | M51 | started | alt/maggi-m51-safari | WebKit iPhone 13 & iPad (gen 7) E2E flows on hh-batch5
