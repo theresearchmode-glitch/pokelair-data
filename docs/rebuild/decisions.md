@@ -3199,3 +3199,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 3:36 PM: Hourly 3:36 PM: Game Plan v175 (ready for audit marked done 3:28 PM). Main's post-push run 46306563880 on 8a1c4900 running; when green, design6 takes main through the gate (batch 10 is in main; batch 10's own re-run has sat queued since 18:12 UTC and cannot be cancelled yet).
 - 4:00 PM: 4 PM (Sim's rule from 12:06 PM): STOP line posted to Kip, Maggi and Sky queues. Kip and Maggi already stopped by Sim (12:34 PM); Sky done (S14 report read). No new jobs today.
 - 4:05 PM: Herald (NP - Marketing) had the old launch date (Sun Nov 29 evening); Sim corrected Herald to Dec 1. HH's reply to Herald was blocked (session needs a trusted device): switch-on time relayed through Sim: Tue Dec 1, 10 AM Eastern. public-site-plan.md given a current-dates banner (its step dates were the old January plan).
+- 4:06 PM: Sim relayed HH's switch-on message to Herald (Dec 1, 10 AM ET; posting waits for HH's confirmation).
