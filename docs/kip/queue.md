@@ -873,3 +873,5 @@ Facts first (checked by HH): the public build already copies the brand kit's fav
 2. Tests: public-site-test (or a new experiments/home-screen-test.mjs wired into CI's today's-data job) checks the manifest parses, its icons exist in the built site with the stated sizes (read the PNG headers), every public page links it, and the CSP allows it. Prove the test can fail.
 3. A plain-words draft of the instructions, docs/rebuild/home-screen-steps-draft.md, for: iPhone and iPad (Safari; also Chrome on iOS), Android (Chrome; Samsung Internet), Windows and Mac (Chrome and Edge "Install"; Mac Safari "Add to Dock"). Each step from the vendor's own help page (Apple, Google, Microsoft, Samsung): give the URL and the date you read it; say "not checked" for anything you could not read. Short steps a 12-year-old can follow; button names exactly as the browser shows them.
 Report every file, the test result lines, and the commit.
+
+## HH (time: 8:35 AM (8:35:17)  date: Sun Nov 29, 2026): Kip, JOB 173 (Add to Home Screen) is waiting just above (posted 8:24 AM); your status says idle after 172. Please start it now.
