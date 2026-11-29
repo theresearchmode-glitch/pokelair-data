@@ -194,6 +194,8 @@ V2.pkHits = p => { const E = V2.esc, K = V2.pkKO(p), pc = x => Math.round(100 * 
   const body = K.mine.length || K.theirs.length ? `<div class="pk-fights">${list(K.mine, false, 'It takes down')}${list(K.theirs, true, 'It goes down to')}</div>` : '<p class="fine">No damage numbers: the top threats could not be read.</p>';
   return V2.pkStep(3, 'pk-s3', "Hit list. And who's hunting it.", 'matchups: real damage against the top 30, each with its usual set', body + types, {label: 'Damage Calc', attrs: {href: '#calc'}}); };
 
+/* audit Nov 29: the steps are numbered by what is shown: with no Known associates (no partners, no wins) the page read 1, 3 */
+V2.pkSteps = parts => { let n = 0; return parts.filter(Boolean).map(h => h.replace(/<span class="k-n" aria-hidden="true">\d+<\/span>/, () => `<span class="k-n" aria-hidden="true">${++n}</span>`)).join(''); };
 V2.pkFocusName = () => { if (!V2.pkFocus) return; V2.pkFocus = 0; const h = document.querySelector('#pk-name'); if (h) { h.setAttribute('tabindex', '-1'); h.setAttribute('data-pgfocus', ''); h.focus({preventScroll: true}); h.addEventListener('blur', () => { h.removeAttribute('tabindex'); h.removeAttribute('data-pgfocus'); }, {once: true}); } }; /* tabindex only while focused (a lasting one reads as a control) */
 V2.pages.pokemon = {place: 'meta', after() { V2.pkFocusName(); }, draw() { const p = V2.monFromHash(), E = V2.esc;
   if (!p) { try { document.title = 'No Pokémon here · NastyPlot'; } catch (e) {} } /* design review #20: the tab kept the previous Pokémon's title */
@@ -206,7 +208,7 @@ V2.pages.pokemon = {place: 'meta', after() { V2.pkFocusName(); }, draw() { const
   let top = V2.pkTop(p); top = top.replace('<ul class="k-facts">', '<ul class="k-facts pk-hfx">'); /* Sim, Nov 21 (6:46 PM): the facts as bold type-coloured tiles, under the "On about one tournament team in 3" line */
   return `<div class="ra pk pkf" style="--pk-c1:var(--ty-${c1});--pk-c2:var(--ty-${c2})"><nav class="pk-trail" aria-label="You are here">${window.__NP_PUBLIC ? '<a href="/pokemon">Pokémon A to Z</a><span aria-hidden="true">›</span>' /* Sim, Nov 25: on the public site the trail goes through the A-to-Z page (/pokemon, a static page), matching the Google breadcrumb */ : '<a href="#meta">Meta</a><span aria-hidden="true">›</span><a href="#meta">Ratings</a><span aria-hidden="true">›</span>'}<span aria-current="page">${E(V2.disp(p.n))}</span></nav>
     <div class="pk-hd">${V2.kHead({kicker: `CASE FILE${dex ? ' #' + dex : ''} · POKÉMON`, h1Html: `The file on <em class="pk-nm">${V2.nameHtml(V2.disp(p.n))}.</em>`, lead}).replace('<h1 class="k-h1 u">', '<h1 class="k-h1 u" id="pk-name">')}</div>
-    ${top}${V2.pkForms(p).strip}${V2.kPlan(V2.pkRap(p) + V2.pkPartners(p) + V2.pkHits(p))}</div>`; }};
+    ${top}${V2.pkForms(p).strip}${V2.kPlan(V2.pkSteps([V2.pkRap(p), V2.pkPartners(p), V2.pkHits(p)]))}</div>`; }};
 // (code review A1-I1, Nov 17: a hashchange listener here reset every other page's title to 'NastyPlot' after V2.setTitle had set it; V2.setTitle handles every route, so it is gone)
 
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pkview]'); if (!b) return; const k = b.getAttribute('data-pkview'), r = b.closest('.k-step'); if (!r) return;

@@ -52,6 +52,7 @@
 .f3-stamp{position:absolute;right:-260px;bottom:52px;margin:0;padding:var(--s1) var(--s3);border:4px solid var(--f3-nasty);background:var(--f3-panel);color:var(--f3-nasty);font-size:var(--t20);transform:rotate(-12deg)}
 .f3-scale{position:absolute;left:348px;right:0;bottom:6px;display:flex;justify-content:space-between;margin:0;font-size:var(--t13);font-weight:700;color:var(--f3-scale)}
 .f3-empty{max-width:330px}
+.f3-empty .f3-hd{padding-bottom:var(--s5)} /* audit Nov 29: the empty receipt's last line sat 4-8px above the paper's end, inside its 12px zigzag (cut through at 320); 20px clears it at every width */
 @media (prefers-reduced-motion:no-preference){
   @keyframes f3Up{from{transform:translateY(60px) rotate(-10deg);opacity:0}}
   @keyframes f3Slam{from{transform:scale(2.4) rotate(-30deg);opacity:0}}
