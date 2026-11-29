@@ -3194,3 +3194,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 2:21 PM: Sky S14 finished at 1:42 PM (alt/sky-s14 c0a9a89d): 30,122 checks on batch 10, WebKit 33/33 views 0 findings, Chromium 32/33 (one 480px sliver on the Gifts Show row), dpr2 and heights 0. HH missed her done line (status monitor filtered/expired); told Sim at Sim's prompt. Sky is done: Sim may stop her.
 - 2:23 PM: Sim, Sun Nov 29, 2:2x PM: Sky done for now; Sim will restart Kip, Maggi or Sky if HH asks.
 - 2:23 PM: Correction: the line above is Sim at 2:23 PM by the log stamp; I wrote '2:2x' without the clock again.
+- 2:56 PM: Main candidate 979e9522 GitHub run 46299726805: success. Running merge-check (main's test list + design6's) on it before the fast-forward push to main.
