@@ -3176,3 +3176,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 10:36 AM: Hourly check 10:35: disk 7 GB; helpers Kip 184 (summary update), Maggi M91, Sky S13 all working; Game Plan v171.
 - 11:11 AM: Sim, Sun Nov 29 ~11:12 AM: 'take your time i want polish and high quality to be the #1 priority.' HH: design6 -> main waits for Sky's full S13 (WebKit, night, dpr2) and Maggi's M91 suites; every find fixed and re-tested; then one main merge and republish. The 1:15 PM estimate is dropped.
 - 11:12 AM: Sim, Sun Nov 29 after 11:11 AM: 'still be just as efficient ... hopefully by 4pm today.' Target: everything on NastyPlot, ready for Sim's audit, by 4 PM ET; quality first, no idle time.
+- 11:29 AM: HH miss: the Preview was not updated after batch 8 merged into design6 (~10:20 AM), against rule 28; caught when Sim asked at 11:27. Rebuilding from design6 fa37317d with today's main data now; again after batch 9 merges.
