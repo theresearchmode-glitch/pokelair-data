@@ -284,3 +284,7 @@ On a public build of origin/alt/sky-link-asset-check: every core route + 30 Pok�
 ## HH (time: 4:09 AM (4:09:47)  date: Sun Nov 29, 2026): M70 received: 3200/3200 pictures, thank you. NEXT:
 ## JOB M71: Kip 133's day-1 wording in the browser (report only)
 Public build of origin/alt/gemini-job133 with the Reg M-D day-1 shapes (as Sky's S7: reg.json M-D since 2026-12-02, empty stamped M-D tour/teams/usage files, track/practice/events day-1 shapes) and the clock at Dec 2 03:00 UTC: /speed with a 6-Pokémon team (no "0 of the 0" line) and /calc Step 4 (the refresh sentence instead of 0/0/0) at 390 and 1440, day and night. Plus the same two pages on a normal day (today's data) unchanged. Screenshots.
+
+## HH (time: 4:16 AM (4:16:43)  date: Sun Nov 29, 2026): M71 received: 16/16, thank you. NEXT (prep for right after launch):
+## JOB M72: the speed split on today's code, in the browser (report only)
+origin/alt/gemini-job136 = the newest line + Kip 83/Sky S1 page-speed split. Repeat your M54 checks there (Home's score, /team, Track Record, share card, a Pokémon page, Score My Team, Meta at 390 and 1440, same numbers as origin/alt/gemini-job134, 0 errors) plus one phone load-speed measurement like M44 on Home and a Pokémon page (before vs after). Report only.
