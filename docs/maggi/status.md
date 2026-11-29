@@ -104,3 +104,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 2026-11-28 11:57:09 PM EST | M47 | started | alt/maggi-m47-keyboard | keyboard-only Tab/focus/Escape pass on hh-followup 9ea32c93
 2026-11-28 11:58:32 PM EST | M47 | done | alt/maggi-m47-keyboard ed583067 | ALL PASS on hh-followup 9ea32c93: Home/Pokemon/Team/Meta Tab-reachable, 0 traps, 100% visible focus rings (direct + parent focus-within), Escape closes Search/Import/Info/More
 2026-11-29 12:07:34 AM EST | M48 | started | alt/maggi-m48-search | Search reachability audit (28 pages/tools + 10 mons + 5 items + 5 moves @ 1440 & 390) on alt/hh-batch5
+2026-11-29 12:10:26 AM EST | M48 | done | alt/maggi-m48-search aba78037 | 48/48 queries PASS at 1440 & 390 on hh-batch5 037ff66a (28/28 pages/tools, 10/10 Pokemon, 5/5 items, 5/5 moves)
+2026-11-29 12:10:26 AM EST | M49 | started | alt/maggi-m49-md-clock | Reg M-D faked clock check (Dec 1 20:55 ET, Dec 1 21:01 ET, Dec 2 09:00 ET) x 4 routes x day/night
