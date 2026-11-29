@@ -3186,3 +3186,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 12:30 PM: Batch 9 GitHub run 46285958338 on 7720f8df: success. Gating batch 9 into design6 now; Sky S14 fixes (R1 root cause, R4, N1) pushed as alt/hh-batch10 e57f6b7c for their own run, so batch 9 merges without waiting.
 - 12:34 PM: Sim, Sun Nov 29 ~12:35 PM: Kip and Maggi are stopped; Sky stays active for HH (until 4 PM per Sim's rule).
 - 12:37 PM: Batch 9 merged into design6 (4637ff0b; merge-check ALL PASSED after GitHub run 46285958338 green). Preview v279 from design6 4637ff0b with today's data (privacy: 2198 fields, 0 names).
+- 12:48 PM: Sim, Sun Nov 29 after 12:37 PM: 'preview looks great' (Preview v279: batches 8 + 9).
