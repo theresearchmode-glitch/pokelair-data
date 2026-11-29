@@ -936,3 +936,10 @@ from Sun Nov 29 8:00 AM to now: one line each, plain words, time exactly as logg
 file if one was sent. Group: Split-screen formatting (batch 8), Refuses to break (batch 9 / Sky S13), Get the App, Search Console,
 merges. Mark anything not yet merged to main as "on its way". Keep Sim's reading level: short sentences.
 Report: docs/rebuild/test-runs/kip-job184-summary-update.md on alt/gemini-job184; status line as usual.
+
+## Job 185 (HH; posted time: 10:37 AM (10:37:18)  date: Sun Nov 29, 2026) — code review, no design, report only
+Re-check your job 182 findings against origin/alt/hh-homescreen b2a75247 (git diff 30827428..b2a75247 -- app/): for each of
+your 7 findings say fixed / not fixed / left on purpose (HH left 4 double-wrap and 6 entity split as harmless), with file:line.
+Then review that same diff for NEW correctness bugs (plot.css .plc .pl-chips range now 1399.98; sd-postroom.css rule order;
+install.css under 400; shell.js keepNames short-ending rule now letters or digits). Same format as 182.
+Report: docs/rebuild/test-runs/kip-job185-recheck.md on alt/gemini-job185; status line as usual.
