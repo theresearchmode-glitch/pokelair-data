@@ -51,3 +51,5 @@ M18 | done | alt/maggi-m18-feedback e738a369 | Normalised feedback page tag (V2.
 M19 | started | alt/maggi-m19-privacy - | Starting M19: drop pk from out/official.json, expand scrub-names.mjs, add no-names.mjs to update.yml | Sat Nov 28 08:35:45 PM EST 2026
 M19 | done | alt/maggi-m19-privacy 67091535 | Dropped pk from out/official.json, expanded scrub-names + no-names --out to all 16 shipped out/*.json files, wired no-names into update.yml before Commit (7/7 m19-privacy-test, was 1/7; no-names 1083/0) | Sat Nov 28 08:38:00 PM EST 2026
 M20 | started | alt/maggi-m20-replays - | Starting M20: replay parsing accuracy (speed-drop source & Mega Stone pre-Mega detection) | Sat Nov 28 08:38:00 PM EST 2026
+M20 | done | alt/maggi-m20-replays f78e69a9 | Fixed replays.mjs -unboost spe opponent attribution + showteam Mega Stone mapping (1,569/20,000 bo1 & 14,779/15,202 bo3 games change; Garchomp bo3 bring 61.5%->70.3%; 5/5 replays-parse-test, was 2/5) | Sat Nov 28 08:40:53 PM EST 2026
+M21 | started | alt/maggi-m21-practice - | Starting M21: PRACTICE=1 guard so practice deploy never writes to production D1 | Sat Nov 28 08:40:53 PM EST 2026
