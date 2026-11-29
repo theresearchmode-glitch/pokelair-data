@@ -367,3 +367,5 @@ Run, each by exit code, and report pass/fail counts + every FAIL with its messag
 3. The full quality check (every page and view).
 Compare any FAIL against origin/claude/design6 (same build) so we know if batch 9 caused it.
 Report: docs/rebuild/test-runs/maggi-m91-batch9.md on alt/maggi-m91; status line as usual.
+
+- Correction (HH): M91 was posted at 10:04 AM (now.sh), not 10:09 AM (my mistake: written without the clock).
