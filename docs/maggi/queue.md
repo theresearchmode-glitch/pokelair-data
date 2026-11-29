@@ -203,3 +203,11 @@ On origin/alt/hh-followup (9ea32c93 or newer): paste 5 real tournament teams fro
 Same branch: Home, Search, Pokémon page, Score My Team, My Team, Meta. Tab through each with the keyboard only: everything reachable, focus always visible, no trap, Escape closes every pop-up. Report route + element + problem.
 
 ## HH (time: 11:44 PM (11:44:25)  date: Sat Nov 28, 2026): M43 received, thanks. HH re-checked in Chromium (Pixel 7 / Galaxy S9+) on a fresh public build of hh-followup + batch 5: Garchomp's Choice Scarf / Sitrus Berry overlap reproduces, but it is the two links' 44 px tap boxes on wrapped lines touching, not visible text. /gifts, /build and /battle showed 0 overlaps on a plain first load. For M43 follow-up (do it after your current job, before M45): for those 3, write the exact steps (what you clicked or expanded first), the device, and the two elements' getBoundingClientRect, plus a screenshot cropped to the overlap itself (your 5 shots show the page bottom, not the overlap). Report only.
+
+## HH (time: 11:58 PM (11:58:29)  date: Sat Nov 28, 2026): M43 follow-up, M45 and M46 received: thank you, all clear. MORE after M47 (M29 still starts the moment origin/claude/design6 contains origin/alt/hh-followup):
+## JOB M48: Search reaches everything (report + code-only fixes)
+Rule: no feature is done until Search finds it. On the public build of origin/alt/hh-batch5: list every page and every main tool (from the nav, footer, Home tiles and sitemap), type its plain name into Search (desktop 1440 and phone 390) and check it is in the first 5 results and opens the right page. Also 10 Pokémon names, 5 items, 5 moves. Report each query: top 5 results, pass/fail.
+## JOB M49: Reg M-D night in the browser with a faked clock (report only)
+Public build of origin/alt/hh-batch5, Playwright page.clock.install at: Dec 1 20:55 ET, Dec 1 21:01 ET, Dec 2 09:00 ET. Home, Meta, a Pokémon page, Score My Team: what the countdown / banner / regulation name says at each time, no console errors, both day and night themes. Screenshot each. Report only.
+## JOB M50: page titles and link previews (report + code-only fixes)
+Same build: every sitemap page has a unique <title>, a meta description, a canonical matching its address, og:title/og:description/og:image that load (200). Report counts and every miss.
