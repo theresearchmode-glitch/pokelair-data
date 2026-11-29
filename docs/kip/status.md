@@ -87,3 +87,5 @@
 83 | started | alt/gemini-weight ca97d056 | measuring public build byte breakdown + phone load speed
 80c | started | alt/gemini-model-fixes-golive ca97d056 | splitting H-3 + M-10 (without L-5 update.mjs) onto go-live branch | Sat Nov 28,  9:23 PM
 80c | done | alt/gemini-model-fixes-golive ca8c2467 | H-3 + M-10 only (update.mjs/L-5 untouched); model-fixes-test 4/4 PASS, md-day-one 22/22 PASS, syntax-check 443 PASS, accuracy-gate GATE PASSED (ll 0.68048) | Sat Nov 28,  9:30 PM
+83 | done | alt/gemini-weight e43a23fb | split 7 route-only files out of v2.js (-75.1 KB raw / -29.1 KB gz / -21.6 KB br); speed-check/seo/csp/public-site PASS; v2-minors main1 timed out (logged tail) | Sat Nov 28, 10:12 PM
+84 | started | alt/gemini-fonts | verifying fonts.css font-display and duplicate @font-face blocks | Sat Nov 28, 10:12 PM
