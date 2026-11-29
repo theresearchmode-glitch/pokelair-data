@@ -138,3 +138,6 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 01:22 AM EST | M29 | done | alt/maggi-m29-pubcheck (142f568a): 10/10 completed public-site checks PASS on claude/design6 (8bb163d7) + main out/ (public-site, public-site-test, privacy-public, seo-audit, pub-links, deploy-smoke 369 URLs, security-csp, text-on-decor); v2-overlap passed self-test then timed out at 10m (exit -1) |
 
 | 2026-11-29 01:25 AM EST | M58 | started | Re-checking M57 43 widths + Reg M-D day-1 guards on origin/alt/hh-launch6 |
+
+| 2026-11-29 01:28 AM EST | M58 | done | alt/maggi-m58-recheck (abc9b02e): ALL PASS on hh-launch6 (e24da78b) — 48/48 Home widths PASS (w=320 .f3-band 122/122px fits, w=700..800 0 footer OOB, 0 h-scroll, 0 orphan chips) + 20/20 Reg M-D day-1 views PASS (0 errors, 0 Invalid Date/NaN/undefined, underdog shown on practice/events/this-week, 22 shots) |
+| 2026-11-29 01:28 AM EST | M59 | started | Every sitemap route (369 routes) one click deep (first 3 main buttons/links) on origin/alt/hh-launch6 (e24da78b) |
