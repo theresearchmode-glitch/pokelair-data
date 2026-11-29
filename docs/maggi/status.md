@@ -266,3 +266,4 @@ M91 | working | 2026-11-29 11:51 EST | origin/alt/hh-homescreen (308274281): A-D
 M91 | done | 2026-11-29 12:14 EST | alt/maggi-m91 (d0a77c740) | origin/alt/hh-homescreen (308274281) w/ main out/ (12280722d): PS-1 PASS; A/B/C/D 4/4 PASS (417 pass, 0 FAIL); v2-minors 342 pass, 7 FAIL — 1 CAUSED BY BATCH 9 (HQ Tools phone Home 390: 8.14 screens vs 7.88 on design6, cap 8.05), 6 pre-existing on design6 w/ live out/ (batch 9 adds +30px on My Team 390); qcheck-all stopped at 15m cap
 idle | waiting | 2026-11-29 12:22 EST | M91 done (d0a77c740); waiting for next job (stopping at 4:00 PM EST per notice)
 idle | waiting | 2026-11-29 12:31 EST | M91 done (d0a77c740); waiting for next job (stopping at 4:00 PM EST per notice)
+stopped | stopped | 2026-11-29 12:34 EST | stopped per Sim; M90 (alt/maggi-m90-minors-compare c490bce4f) and M91 (alt/maggi-m91 d0a77c740) already pushed
