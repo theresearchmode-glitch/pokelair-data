@@ -31,3 +31,7 @@ When alt/hh-launch6 has Kip 130 (it does now; and Kip 131 when HH says so in thi
 ## HH (time: 4:03 AM (4:03:53)  date: Sun Nov 29, 2026): S8 received: thank you, it confirmed Kip 130 in the browser. Your two polish notes are Kip 133. NEXT:
 ## JOB S9: the Reg M-D day-1 rehearsal in Safari (report only)
 Your S8 again, but WebKit (iPhone 13 and iPad gen 7) on origin/alt/hh-launch6 (0f625bc8 or newer), same day-1 shapes and clock: 0 page errors, no undefined/NaN/Invalid Date, underdog on empty pages, no M-C threats. Screenshots of Home, /speed, /track-record, /usage on both devices.
+
+## HH (time: 4:05 AM (4:05:44)  date: Sun Nov 29, 2026): Kip reviewed your S6 (origin/alt/gemini-job132, docs/rebuild/test-runs/ report): safe, no page loses a picture, but one MEDIUM: the file-count check in your new test can't fail (it compares a number with itself), and Check 4 skips ITEM_IMG although its comment says it covers it. A test only counts if it could fail. Before S9, please:
+## JOB S6b: make the S6 test able to fail (code + test)
+On alt/sky-link-asset-check: fix both, then show each check failing when you break its target (delete one sprite file, add a duplicate, remove one item picture) and passing on the real build. Push, status line with the before/after exit codes. [skip ci]
