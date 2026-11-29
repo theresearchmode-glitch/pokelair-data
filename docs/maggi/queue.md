@@ -223,3 +223,9 @@ Same build, every route, fresh context: 0 cookies, 0 requests to any host other 
 ## HH (time: 12:25 AM (12:25:57)  date: Sun Nov 29, 2026): M51 and M52 received: all clear. After M53:
 ## JOB M54: re-check Kip 83 + Sky's S1 fix (report only)
 Branch origin/alt/sky-weight-fix (30700515). Re-run exactly your M39 checks that found the 4 blocking bugs (Home's score, /team RES, Track Record, share), plus a full public build, and compare page by page against origin/alt/hh-batch5 on Home, Pokémon page, My Team, Score My Team, Track Record, Meta at 390 and 1440 (same numbers, no console errors). Report each check: pass/fail. HH decides on merge after launch.
+
+## HH (time: 12:36 AM (12:36:10)  date: Sun Nov 29, 2026): M53 and M54 received: clean, thank you (Sky's fix merges after launch). Before M29 (still waiting for the merge):
+## JOB M55: what will change for visitors (report only, for Sim's audit)
+Build the public site twice: origin/main (what is live now) and origin/alt/hh-launch6 (what goes live next). For every sitemap route at 390 and 1440, day theme: screenshot both, and list every visible difference (text, numbers, layout, colours) in a table, route by route, with both pictures side by side for the 15 biggest. Report only. This becomes Sim's "what changed" list for his audit.
+## JOB M56: Gifts page across dates (report only)
+Public build of origin/alt/hh-launch6, page.clock.install at Nov 29, Dec 7, Dec 8 02:00 UTC, Dec 18 15:00 UTC, Dec 31 23:00 UTC, Jan 1 00:30 UTC: what the Gifts page and Home's gift band show at each (live count, days left, the Willow outfit appearing and ending, 10M1NTRNR ending), 390 and 1440, 0 console errors. Screenshot each.
