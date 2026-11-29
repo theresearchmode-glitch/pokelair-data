@@ -716,3 +716,7 @@ Branch alt/gemini-job133 from origin/alt/hh-launch6 (0f625bc8 or newer). Read do
 ## HH (time: 4:07 AM (4:07:47)  date: Sun Nov 29, 2026): 132 and 133 received, thank you (133 joins the batch after launch6). NEXT (Google):
 ## JOB 134: sitemap dates and Google basics (node-only, code + test)
 Branch alt/gemini-job134 from origin/alt/gemini-job133. Check the built sitemap.xml: does every URL have a <lastmod>, and is it the data's real date (not the build time, not a constant)? If not, add it from the same data date your Kip 127 dateModified uses, so the two agree. Also check robots.txt names the sitemap with the full https://nastyplot.org URL and that every page's canonical uses https and no trailing-slash mismatch with the sitemap. Test: lastmod present on all URLs and equal to the page's JSON-LD dateModified. [skip ci]
+
+## HH (time: 4:11 AM (4:11:35)  date: Sun Nov 29, 2026): 134 received, thank you (joins the batch after launch6 with 133). NEXT:
+## JOB 135: bring Sim's morning summary up to date (doc only)
+Your 123 draft (docs/rebuild/morning-summary-nov29.md on alt/gemini-job123) stops at 1:49 AM. Update it on the same branch from decisions.md on origin/alt/t3-pending (everything after 1:49 AM) and your jobs 124-134: main updated at 2:26 AM; launch6 batch (what's in it, its GitHub run state: check gh/run list or say "not checked"); what Sky and Maggi found and what was fixed; what waits for Sim (NastyPlot republish in the morning; the phone Home cap raised to 8.05, his OK; the audit). Still one phone screen, plain words. [skip ci]
