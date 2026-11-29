@@ -247,3 +247,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 154b | done | alt/gemini-job152 aa9ad897c | added Maggi M84 4 minor notes to after-launch-list-nov29.md group 4 (#1/#3 Maggi alt/maggi-m85-minor-fixes, #2/#4 notes only) | Sun Nov 29,  6:22 AM
 155 | started | alt/gemini-job155 - | draft docs/rebuild/authority-summary-dec1.md from decisions.md Sat Nov 28 8:11 PM onward | Sun Nov 29,  6:22 AM
 155 | done | alt/gemini-job155 f7b384ae1 | drafted docs/rebuild/authority-summary-dec1.md covering all 60 decisions.md entries from Sat 8:11 PM to Sun 5:28 AM (16178ee6d) in 3 groups | Sun Nov 29,  6:24 AM
+156 | started | alt/gemini-job156 - | write docs/rebuild/main-merge-sheet-nov29.md from Job 153 dry run + merge-check.sh | Sun Nov 29,  6:26 AM
