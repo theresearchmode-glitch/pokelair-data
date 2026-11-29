@@ -210,6 +210,55 @@ vm.runInContext = function (code, ctx, ...rest) { orig.call(vm, 'Date.now = () =
     `8. post-patch Showdown wording in data.js ABIL is accepted as already done (exit ${r.status}${r.status ? ': ' + r.stderr.trim().split('\n').slice(-2).join(' | ') : ''})`);
 }
 
+// 9. Kip job 146: regenerated MOVE_ACC / MOVE_META / INFO_TEXT with patched keys at FIRST and LAST positions
+//    (exact rehearsal failure: "Steel Wing":90 as the last key of MOVE_ACC, no trailing comma) + repeated run
+{
+  const d = scratch('key-positions');
+  const reorderConst = (rel, name, firstKey, lastKey) => {
+    const p = path.join(d, rel);
+    const lines = fs.readFileSync(p, 'utf8').split('\n');
+    const idx = lines.findIndex(l => l.startsWith(`const ${name}=`));
+    const obj = JSON.parse(lines[idx].slice(name.length + 7).replace(/;\s*$/, ''));
+    const out = {};
+    if (firstKey in obj) out[firstKey] = obj[firstKey];
+    for (const [k, v] of Object.entries(obj)) if (k !== firstKey && k !== lastKey) out[k] = v;
+    if (lastKey in obj) out[lastKey] = obj[lastKey];
+    lines[idx] = `const ${name}=${JSON.stringify(out)};`;
+    fs.writeFileSync(p, lines.join('\n'));
+  };
+  // Put Screech first and Steel Wing last in MOVE_ACC (exact rehearsal shape: ..."Steel Wing":90};)
+  reorderConst('app/src/data/move-acc.js', 'MOVE_ACC', 'Screech', 'Steel Wing');
+  // Put Screech first and Steel Wing last in MOVE_META, and reorder Steel Wing's inner keys so "a":90 is last
+  {
+    const p = path.join(d, 'app/src/data/move-meta.js');
+    const lines = fs.readFileSync(p, 'utf8').split('\n');
+    const idx = lines.findIndex(l => l.startsWith('const MOVE_META='));
+    const obj = JSON.parse(lines[idx].slice('const MOVE_META='.length).replace(/;\s*$/, ''));
+    const sw = obj['Steel Wing'];
+    const swLastA = {};
+    for (const [k, v] of Object.entries(sw)) if (k !== 'a') swLastA[k] = v;
+    swLastA.a = sw.a;
+    obj['Steel Wing'] = swLastA;
+    const out = {};
+    out.Screech = obj.Screech;
+    for (const [k, v] of Object.entries(obj)) if (k !== 'Screech' && k !== 'Steel Wing') out[k] = v;
+    out['Steel Wing'] = obj['Steel Wing'];
+    lines[idx] = `const MOVE_META=${JSON.stringify(out)};`;
+    fs.writeFileSync(p, lines.join('\n'));
+  }
+  const r1 = run(d, '--write', '--force');
+  const A = r1.status === 0 ? load(d) : null;
+  ok(r1.status === 0 && A && A.MOVE_ACC['Rock Slide'] === 95 &&
+    ['Screech', 'Steel Wing', 'Metal Sound', 'Frost Breath'].every(m => !(m in A.MOVE_ACC)),
+    `9a. MOVE_ACC with Screech first and "Steel Wing":90 last patches cleanly (exit ${r1.status}${r1.status ? ': ' + r1.stderr.trim().split('\n').slice(-2).join(' | ') : ''})`);
+  ok(r1.status === 0 && A && A.MOVE_META['Rock Slide'].a === 95 && A.MOVE_META['Rock Slide'].s[0][0] === 20 &&
+    ['Screech', 'Steel Wing', 'Metal Sound', 'Frost Breath'].every(m => A.MOVE_META[m].a === undefined),
+    `9b. MOVE_META with Screech first and Steel Wing ("a":90 last) patches cleanly (exit ${r1.status})`);
+  const after = shas(d), r2 = run(d, '--write', '--force');
+  ok(r1.status === 0 && r2.status === 0 && /nothing to change/.test(r2.stdout) && same(after, shas(d)),
+    `9c. repeated run after reordered-key patch is a byte-identical no-op (exit ${r2.status})`);
+}
+
 fs.rmSync(TMP, {recursive: true, force: true});
 console.log(fails ? `apply-dec2-patch-test: ${fails} FAILED (${passes} passed)` : `apply-dec2-patch-test: ALL ${passes} PASSED`);
 process.exit(fails ? 1 : 0);

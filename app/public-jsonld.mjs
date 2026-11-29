@@ -45,15 +45,59 @@ export function pokemonBreadcrumbJsonLd(name, displayName = '') {
   };
 }
 
-export function pokemonPageGraphJsonLd(name, displayName = '', homeRow = null) {
+export function organizationJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': SITE_ORIGIN + '/#organization',
+    name: 'NastyPlot',
+    url: SITE_ORIGIN + '/',
+    logo: {
+      '@type': 'ImageObject',
+      url: SITE_ORIGIN + '/og-image.png',
+      width: 720,
+      height: 720,
+    },
+  };
+}
+
+export function homePageGraphJsonLd(homeRow = null) {
+  const {'@context': _, ...wsBody} = websiteJsonLd(homeRow);
+  const {'@context': __, ...orgBody} = organizationJsonLd();
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {'@id': SITE_ORIGIN + '/#website', ...wsBody, publisher: {'@id': SITE_ORIGIN + '/#organization'}},
+      orgBody,
+    ],
+  };
+}
+
+export function pokemonPageGraphJsonLd(name, displayName = '', homeRow = null, opts = null) {
   const ws = websiteJsonLd(homeRow);
   const bc = pokemonBreadcrumbJsonLd(name, displayName);
   if (!bc) return ws;
   const {'@context': _, ...wsBody} = ws;
   const {'@context': __, ...bcBody} = bc;
+  const pageUrl = SITE_ORIGIN + '/pokemon/' + encodeURIComponent(String(name || '').trim());
+  const wp = {
+    '@type': 'WebPage',
+    '@id': pageUrl + '#webpage',
+    url: pageUrl,
+    name: (opts && opts.title) || String(displayName || name || '').trim(),
+    isPartOf: {'@id': SITE_ORIGIN + '/#website'},
+  };
+  if (opts && opts.desc) wp.description = String(opts.desc);
+  if (opts && opts.dateModified) wp.dateModified = String(opts.dateModified);
+  if (opts && opts.imageUrl) {
+    wp.primaryImageOfPage = {
+      '@type': 'ImageObject',
+      url: String(opts.imageUrl),
+    };
+  }
   return {
     '@context': 'https://schema.org',
-    '@graph': [wsBody, bcBody],
+    '@graph': [{'@id': SITE_ORIGIN + '/#website', ...wsBody}, wp, bcBody],
   };
 }
 

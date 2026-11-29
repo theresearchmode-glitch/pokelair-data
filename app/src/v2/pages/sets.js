@@ -73,7 +73,8 @@ V2.pages.sets = {place: 'meta', draw() { const E = V2.esc, U = V2.stUi, team = m
   const moves = set && four.length ? `<div class="lo-mv"><p class="lo-vl">Moves</p>${V2.kMoves(four.map(([n, v]) => [n, V2.loPct(v)]))}${also.length ? `<p class="lo-also">Also run: ${also.map(([n, v]) => `<b>${E(n)}</b>${v != null ? ' ' + V2.loPct(v) : ''}`).join(' · ')}</p>` : ''}</div>` : '';
   const your = mine ? `<p class="st-mine">Your ${E(mine.d)}: ${E(mine.ability)}${mine.item ? ` @ <b>${E(mine.item)}</b>${mine.heldItem ? ' (your pick)' : ''}` : ''} · ${mine.moves.filter(Boolean).map(y => E(y.name)).join(', ')}${mine.custom ? ' (your moves)' : ''}</p>` : '';
   const go = `<div class="lo-acts">${stA === 'ok' ? V2.kGo('ADD TO MY TEAM.', {'data-v2add': p.n, 'aria-label': `Add ${p.d} to My Team`}) : V2.kGo('BUILD AROUND IT.', {'data-hmaround': p.n, 'aria-label': `Build around ${p.d}`})}</div>`;
-  const side = `<div class="lo-set">${set ? kv + moves : `<p class="lo-none">Not among the top Pokémon in this list. "Best data" covers every Pokémon.</p>`}${your}${go}</div>`;
+  const noSetMsg = src === 'ingame' ? `Set data appears after the first ${E(regName())} data refresh.` : 'Not among the top Pokémon in this list. "Best data" covers every Pokémon.';
+  const side = `<div class="lo-set">${set ? kv + moves : `<p class="lo-none">${noSetMsg}</p>`}${your}${go}</div>`;
   const hero = `<div class="gs-spot ra-spot lo-hero">${id}${side}</div>`;
   const tune = V2.stSpreads(p);
   const tm = (t && t.tm || []).slice(0, 6).filter(([n]) => byName.get(n));

@@ -292,7 +292,7 @@ AR.parts = () => { document.querySelectorAll('#chTeam ~ .chparts .chparth > .n:n
   /* usability 5 (Nov 7): on phones the full team sheet (about a screen of text) is a fold; each set is also one tap away on
      the Pokémon above. Open on iPad and desktop; the choice is remembered, and the Sets jump link opens it */
   { const so = $('chSheetOut'); if (so && !so.closest('details.ar-sheetfold')) { const n = (members() || []).length, w = document.createElement('div');
-      w.innerHTML = CH.fold('sheet2', 'Open team sheet', `${n ? n + ' sets, ' : ''}Reg M-C, bring 6, pick 4`, '', false); const d = w.firstElementChild;
+      w.innerHTML = CH.fold('sheet2', 'Open team sheet', `${n ? n + ' sets, ' : ''}${regName()}, bring 6, pick 4`, '', false); const d = w.firstElementChild;
       d.classList.add('ar-sheetfold'); d.id = 'chSets'; so.before(d); d.querySelector('.chbody').append(so); } }
   /* Nov 10 (Sim): section 4 is back as its own compact part: "All Six Sets", one fold, closed until opened */
   document.querySelectorAll('[data-pane="report"] .seg:not(.ar-seg), [data-pane="home"] .chhtop .seg:not(.ar-seg)').forEach(s => s.classList.add('ar-seg'));

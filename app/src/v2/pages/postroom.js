@@ -121,10 +121,13 @@ V2.prStamp = gift => { const g = gift && gift.raw ? gift : V2.prG(gift), E = V2.
 // the set a Pokémon gift came with (only when POST has it, from a cited source)
 V2.prSet = id => { const P = V2.postNow(), g = [...P.live, ...P.past].map(V2.prG).find(x => x.id === id), E = V2.esc; if (!g) return;
   const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${E(v)}</dd></div>` : '';
-  V2.sheet(`<div class="pr-setsh"><p class="np-eyebrow"><span>Mystery Gift · ${V2.PR_HOW[g.how]}</span></p><h2 class="u">${E(g.name)}</h2>${V2.mon(g.mon, {bare: true, iw: 160})}
-    <dl class="pr-setdl">${row('Nature', g.nature)}${row('Ability', g.ability)}${row('Held item', g.held)}${row('Also inside', g.extras.join(', '))}${g.moves.length ? `<div><dt>Moves</dt><dd><ul>${g.moves.map(m => `<li>${E(m)}</li>`).join('')}</ul></dd></div>` : ''}</dl>
-    ${g.src.length ? `<p class="pr-src">Source: ${g.src.map(x => `<a href="${E(x.url)}" target="_blank" rel="noopener noreferrer">${E(x.name || 'Source')}</a>`).join(', ')}</p>` : ''}
-    <button type="button" class="np-btn2 k-btn" data-v2mon="${E(g.mon)}"><span>Open ${E(V2.disp(g.mon))}'s Page</span></button></div>`, {label: g.name, small: true}); };
+  /* Sim, Nov 29 ("looks actually horrible ... some sort of formatting"): the sheet on the kit: padded like the info sheets, the Pokémon beside
+     its name, the set as receipt rows, the moves as the kit's move tickets (each opens its move), sources as a small line at the foot */
+  V2.sheet(`<div class="pr-setsh"><div class="pr-sethd">${V2.mon(g.mon, {bare: true, iw: 120})}<div><p class="np-eyebrow"><span>Mystery Gift · ${V2.PR_HOW[g.how]}</span></p><h2 class="u">${E(g.name)}</h2></div></div>
+    <dl class="pr-setdl">${row('Nature', g.nature)}${row('Ability', g.ability)}${row('Held item', g.held)}${row('Also inside', g.extras.join(', '))}</dl>
+    ${g.moves.length ? `<div class="pr-setmv"><p class="pr-setk">Moves</p><ul class="k-moves">${g.moves.map(m => `<li>${V2.kMove(m)}</li>`).join('')}</ul></div>` : ''}
+    <button type="button" class="np-btn2 k-btn" data-v2mon="${E(g.mon)}"><span>Open ${E(V2.disp(g.mon))}'s Page</span></button>
+    ${g.src.length ? `<p class="pr-src">Source: ${g.src.map(x => `<a href="${E(x.url)}" target="_blank" rel="noopener noreferrer">${E(x.name || 'Source')}</a>`).join(', ')}</p>` : ''}</div>`, {label: g.name, small: true}); };
 // the empty counter: an empty parcel shelf and one line (Sim decides the final words)
 V2.prShelf = () => `<div class="pr-shelf"><svg class="pr-box0" viewBox="0 0 120 72" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M14 30h92v38H14z"/><path d="M14 30 4 14h48l8 16M106 30l10-16H68l-8 16"/><path d="M48 46h24" stroke-dasharray="4 5"/></g></svg>
   <p class="u">Nothing at the counter right now.</p><p>The next gift will wait here.</p></div>`;

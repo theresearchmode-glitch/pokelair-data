@@ -10,15 +10,17 @@ fallback if Showdown is late.
 
 ## The night before (Tue Dec 1)
 - [ ] md-watch issues: anything "Reg M-D spotted"? Read it.
-- [ ] Turn FAST_DATA on (repo variable FAST_DATA=1): data every 4 hours from Dec 2 for 2 weeks.
-- [ ] The data refresh and the 7:41 Preview job: confirm both ran green today.
+- [ ] FAST_DATA=1 (repo variable; data every 4 hours for 2 weeks) ONLY AFTER the patch is on main on the night (md-start-night-plan.md, THE NIGHT ORDER step 5).
+- [ ] The data refresh (GitHub, update.yml) and the 7:41 AM Preview update (HH's scheduled task in Claude, not a GitHub workflow): confirm both ran today.
 
+## The order on the night: see md-start-night-plan.md, THE NIGHT ORDER (patch first, roster second). Below: how the roster step works.
 ## The order that works (Kip job 74, Fri Nov 27: full dry run on a scratch copy with a fake Dec 2 clock; docs/rebuild/test-runs/kip-job74-dec2-dryrun.md)
 Since this runbook was written, two scripts do most of it: experiments/apply-dec2-patch.mjs (the balance patch by hand-edit, date-gated
 to 02:00Z Dec 2, idempotent) and experiments/md-roster-step.mjs (roster, items, sprites, regulation; its step 8 re-runs the patch).
 1. Run md-roster-step.mjs --write AFTER 02:00Z Dec 2. Before that time it rewrites data.js and skips the patch (step 8 "NOT applied").
    If it ran early: run `node experiments/apply-dec2-patch.mjs --write` again after 02:00Z.
-2. Then `node experiments/gen-move-meta.mjs` and `node experiments/gen-info-text.mjs`: md-roster-step does not run them, and new M-D
+2. Then `node experiments/gen-move-meta.mjs "$PWD" "$PWD"` and `node experiments/fetch-ps-raw.mjs --out /tmp/psraw && PSDIR=/tmp/psraw node experiments/gen-info-text.mjs`
+   (exact forms: md-start-night-plan.md, THE NIGHT ORDER step 6): md-roster-step does not run them, and new M-D
    Pokemon have no weight (SPECIES_WT) and new items/abilities no info text until they run (fields-audit fails on it).
 3. If the Showdown pin does not yet have the patch (smogon/pokemon-showdown#12475), run apply-dec2-patch.mjs --write once more: step 2
    regenerated move-acc/move-meta/info-text from the old pin. Safe to repeat (done-predicates).
@@ -36,14 +38,14 @@ to 02:00Z Dec 2, idempotent) and experiments/md-roster-step.mjs (roster, items, 
        data/mods/champions or moves.ts). If not: wait (check every 2 h); the site keeps pre-patch numbers with a note meanwhile.
 3. [ ] When it does: move the pin (gen-move-meta.mjs header, gen-info-text.mjs, test.yml's Showdown commit) to that commit.
 4. [ ] Run, in order:
-       - `node experiments/gen-move-meta.mjs <showdown>` → move-acc.js, move-meta.js (Rock Slide 95 / flinch 20; Screech, Metal
+       - `node experiments/gen-move-meta.mjs "$PWD" "$PWD"` (after npm ci + build with the new pin) → move-acc.js, move-meta.js (Rock Slide 95 / flinch 20; Screech, Metal
          Sound, Steel Wing, Frost Breath reach 100 and leave the accuracy list)
-       - `node experiments/gen-info-text.mjs <showdown>` → info-text.js (Rock Slide 20%; Flash Fire / Stalwart text)
+       - `node experiments/fetch-ps-raw.mjs --out /tmp/psraw --commit <new pin> && PSDIR=/tmp/psraw node experiments/gen-info-text.mjs` → info-text.js (Rock Slide 20%; Flash Fire / Stalwart text)
        - `node experiments/gen-roster.mjs --ps <showdown> --report $S/roster-dec2.md` (dry run) → read the change report: the new
          learnsets must show exactly the patch list (psychup.md), nothing else changed. Then `--write`.
-       - infosheet.js:15 by hand: Rock Slide "30%" → "20%" (the only hand-written number).
-       - app/test/run.mjs:147: Hustle Rock Slide accuracy 72 → 76 (90×0.8 → 95×0.8), or read it from MOVE_ACC.
-5. [ ] Checks: calc-check, legality-check, threat-check, golden, same-grade, run.mjs, v2-minors main1/main2/groups, tap-size.
+       - infosheet.js:16 (V2.IS_LEAD) by hand: Rock Slide "30%" → "20%" (the only hand-written number).
+       - app/test/run.mjs:149: Hustle Rock Slide accuracy 72 → 76 (90×0.8 → 95×0.8), or read it from MOVE_ACC.
+5. [ ] Checks: calc-check, legality-check, threat-check, golden, same-grade, run.mjs, v2-minors main1/main2/groups, app/test/tap-size.mjs.
        By hand in the calc: Flash Fire boost after Mega Evolution; Stalwart vs Substitute (our calc models neither today: no change
        expected, confirm).
 6. [ ] Site note: "Ratings and sets come from games before the Dec 2 patch" (first 2 weeks).

@@ -59,15 +59,19 @@ V2.isTitle = (kind, n) => { const E = V2.esc, m = kind === 'item' && /^(.*\S)(\S
 V2.IS_FS = [28, 26, 24, 22, 20, 17, 16];
 V2.isFit = () => { const h = document.querySelector('.np-sheet .is-tab h2'); if (!h) return; const pn = h.closest('.is-tab').querySelector('.is-pn');
   h.removeAttribute('data-fs'); if (pn) pn.classList.remove('is-stk');
-  if (!matchMedia('(max-width:699.98px)').matches) return;
+  const phone = matchMedia('(max-width:699.98px)').matches, base = phone ? 28 : 34; /* Sim, Nov 29: desktop too (his 700-860 panel broke "Leftover/s") */
   /* the test is the browser's own line breaking: with mid-word breaks switched off for a moment, a word wider than its room sticks out past
      the tab's inner right edge (the tab's width is fixed by the sheet; the name's own box may grow). 1px to spare: at 140.2px in a 140px
      room the word already breaks (letter-spacing, rounding) */
-  const tab = h.closest('.is-tab'), lim = tab.getBoundingClientRect().right - parseFloat(getComputedStyle(tab).paddingRight) - 1, rg = document.createRange(); rg.selectNodeContents(h);
+  const tab = h.closest('.is-tab'), cell = [...tab.children].find(c => c.contains(h)) || h, rg = document.createRange(); rg.selectNodeContents(h);
+  /* phones: the name has the tab's full width; desktop: its own column (the % has the column beside it) */
+  const lim = phone ? tab.getBoundingClientRect().right - parseFloat(getComputedStyle(tab).paddingRight) - 1 : cell.getBoundingClientRect().right - 1;
   h.style.overflowWrap = 'normal';
-  const fits = fs => { if (fs === 28) h.removeAttribute('data-fs'); else h.dataset.fs = fs; return rg.getBoundingClientRect().right <= lim; };
+  const fits = fs => { if (fs === base) h.removeAttribute('data-fs'); else h.dataset.fs = fs; return rg.getBoundingClientRect().right <= lim; };
   const pic = pn && !pn.closest('.kd-item'); /* the item's bag is always above the name on phones (infosheet.css) */
-  let done = false; if (pic) for (const fs of [28, 26, 24]) if ((done = fits(fs))) break;
+  let done = false;
+  if (!phone) { for (const fs of [34, ...V2.IS_FS]) if ((done = fits(fs))) break; h.style.overflowWrap = ''; return; } /* desktop: the picture stays beside the name */
+  if (pic) for (const fs of [28, 26, 24]) if ((done = fits(fs))) break;
   if (!done) { if (pic) pn.classList.add('is-stk'); for (const fs of V2.IS_FS) if ((done = fits(fs))) break; }
   h.style.overflowWrap = ''; };
 if (!V2._isFitOn) { V2._isFitOn = 1; let t = 0; addEventListener('resize', () => { cancelAnimationFrame(t); t = requestAnimationFrame(V2.isFit); });
