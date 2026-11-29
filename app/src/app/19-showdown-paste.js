@@ -19,8 +19,8 @@ function stoneFor(p) {
 }
 function exportPaste() {
   return members().map(m => {
-    const p = m.p, base = byName.get(p.b) || p;
-    const species = typeof sdSpecies === 'function' ? sdSpecies(p) : p.n === 'Meowstic-F-Mega' ? 'Meowstic-F' : p.m ? base.n : p.n, ti = topItems(p), item = m.item || (ti ? ti.it[0][0] : '');
+    const p = m.p, species = typeof sdSpecies === 'function' ? sdSpecies(p) : p.n === 'Meowstic-F-Mega' ? 'Meowstic-F' : p.m ? ((byName.get(p.b) || p).n) : p.n;
+    const base = byName.get(species) || byName.get(p.b) || p, ti = topItems(p), item = m.item || (ti ? ti.it[0][0] : '');
     const ability = p.m ? (metaAbility(base) || bestAbility(base)) : m.ability;
     const mv = slotMoves(S.slots[m.i], p).names.filter(Boolean);
     // stat points: the most common real spread from the Showdown ladder (Champions stores them as EVs, 0-32 each)
@@ -58,7 +58,7 @@ function pasteItemOK(it) { const NOT = ['Choice Band', 'Choice Specs', 'Assault 
   let pool = []; try { pool = itemPool(); } catch (e) {} if (!pool.length) return legal.includes(it) || extra.includes(it);
   const known = new Set([...pool, ...legal, ...(typeof CALC_ITEMS !== 'undefined' ? CALC_ITEMS : []), ...extra]);
   return known.has(it); }
-const pnorm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const pnorm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 /* pre-launch check 6a (Nov 17): a typo ("Garchmp") was reported as "not on the M-C roster"; the closest roster name is offered instead,
    when it is close enough (edit distance at most 2, or 3 for long names) and only one name is that close */
 function pasteSuggest(name) { const k = pnorm(name); if (k.length < 4) return null; const lim = k.length >= 9 ? 3 : 2; let best = null, bd = 99, tie = false;
@@ -71,9 +71,20 @@ function pasteSuggest(name) { const k = pnorm(name); if (k.length < 4) return nu
    characters) is not a Pokémon at all */
 const pasteProse = lines => lines.length && !lines.some(l => /^(-|Ability:|EVs:|IVs:|Level:|Tera Type:)/i.test(l) || / @ /.test(l)) && (lines[0].split(/\s+/).length >= 5 || lines[0].length > 30);
 function speciesFromPaste(name) {
-  const k = pnorm(name); if (!k) return null;
+  let s = String(name || '').replace(/\s+/g, ' ').trim();
+  const bm = s.match(/^(.*?)\s*\[(.*)\]$/);
+  if (bm) {
+    const b0 = bm[1].trim(), f0 = bm[2].toLowerCase();
+    if (/female/.test(f0)) s = b0 + '-F';
+    else if (/alolan/.test(f0)) s = b0 + '-Alola'; else if (/galarian/.test(f0)) s = b0 + '-Galar'; else if (/hisuian/.test(f0)) s = b0 + '-Hisui';
+    else if (/paldean/.test(f0)) s = 'Tauros-Paldea' + (/aqua/.test(f0) ? '-Aqua' : /blaze/.test(f0) ? '-Blaze' : '-Combat');
+    else if (/(wash|heat|frost|fan|mow)\s+rotom/.test(f0)) s = 'Rotom-' + f0.match(/(wash|heat|frost|fan|mow)/)[1];
+    else if (/dusk/.test(f0)) s = b0 + '-Dusk'; else if (/midnight/.test(f0)) s = b0 + '-Midnight'; else if (/low\s*key/.test(f0)) s = b0 + '-Low-Key';
+    else if (/eternal/.test(f0)) s = b0 + '-Eternal'; else if (/rapid[\s-]*strike/.test(f0)) s = b0 + '-Rapid-Strike'; else if (/single[\s-]*strike/.test(f0)) s = b0;
+  }
+  const k = pnorm(s); if (!k) return null;
   for (const p of ROSTER) if (pnorm(p.n) === k) return p;
-  const alias = {meowsticf: 'Meowstic-F', meowsticm: 'Meowstic', meowsticmale: 'Meowstic', indeedeefemale: 'Indeedee-F', basculegionfemale: 'Basculegion-F', meowsticfemale: 'Meowstic-F', floette: 'Floette-Eternal', floetteeternalflower: 'Floette-Eternal', aegislashshield: 'Aegislash'};
+  const alias = {meowsticf: 'Meowstic-F', meowsticm: 'Meowstic', meowsticmale: 'Meowstic', meowsticfemale: 'Meowstic-F', megameowstic: 'Meowstic-M-Mega', indeedeefemale: 'Indeedee-F', indeedeem: 'Indeedee', indeedeemale: 'Indeedee', basculegionfemale: 'Basculegion-F', basculegionm: 'Basculegion', basculegionmale: 'Basculegion', floette: 'Floette-Eternal', floetteeternalflower: 'Floette-Eternal', eternalflowerfloette: 'Floette-Eternal', aegislashshield: 'Aegislash', aegislashblade: 'Aegislash', palafinzero: 'Palafin', palafinhero: 'Palafin', urshifusinglestrike: 'Urshifu', urshifusinglestrikestyle: 'Urshifu', urshifurapidstrikestyle: 'Urshifu-Rapid-Strike', taurospaldeacombatbreed: 'Tauros-Paldea-Combat', paldeantauroscombatbreed: 'Tauros-Paldea-Combat', taurospaldeablazebreed: 'Tauros-Paldea-Blaze', paldeantaurosblazebreed: 'Tauros-Paldea-Blaze', taurospaldeaaquabreed: 'Tauros-Paldea-Aqua', paldeantaurosaquabreed: 'Tauros-Paldea-Aqua', toxtricityamped: 'Toxtricity', ampedtoxtricity: 'Toxtricity', lowkeytoxtricity: 'Toxtricity-Low-Key', lycanrocmidday: 'Lycanroc', middaylycanroc: 'Lycanroc', dusklycanroc: 'Lycanroc-Dusk', midnightlycanroc: 'Lycanroc-Midnight', gourgeistaverage: 'Gourgeist'};
   if (alias[k]) return byName.get(alias[k]) || null;
   for (const p of ROSTER) if (pnorm(p.d) === k) return p;
   return null;
@@ -82,19 +93,29 @@ function speciesFromPaste(name) {
 // Moves from the paste become that Pokémon's moves for the current format.
 function parsePaste(text) {
   const notes = [], slots = [], assumed = [];
-  const all = String(text || '').replace(/\r/g, '').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+  const raw = String(text || '').replace(/\r\n?/g, '\n').replace(/^\s*===\s*\[[^\n]*===\s*$/gm, '').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+  const isCont = b => { const l = b.split('\n')[0].replace(/\s+/g, ' ').trim(); return /^-\s*\S/.test(l) || /^(?:Ability|EVs|IVs|Level|Shiny|Happiness|Tera Type|Gigantamax|Dynamax Level|Pokeball)\s*:/i.test(l) || (/^[A-Za-z]+\s+Nature$/i.test(l) && !!okNat0(l.split(/\s+/)[0])); };
+  const all = []; for (const b of raw) { if (all.length && isCont(b)) all[all.length - 1] += '\n' + b; else all.push(b); }
+  const pickHead = rawHead => {
+    let h = rawHead.replace(/\s+/g, ' ').trim();
+    const gm = h.match(/\s*(?:\(\s*([MF])\s*\)|([♀♂]))\s*$/i), female = !!(gm && (gm[1] ? gm[1].toUpperCase() === 'F' : gm[2] === '♀'));
+    if (gm) h = h.slice(0, gm.index).trim();
+    const paren = h.match(/\(([^()]+)\)\s*$/), pIn = paren ? speciesFromPaste(paren[1]) : null, pWhole = speciesFromPaste(h);
+    const speciesName = pIn ? paren[1].trim() : pWhole ? h : paren ? paren[1].trim() : h;
+    let p = pIn || pWhole;
+    if (p && female && !p.m && byName.get(p.n + '-F')) p = byName.get(p.n + '-F');
+    if (p && female && p.n === 'Meowstic-M-Mega' && byName.get('Meowstic-F-Mega')) p = byName.get('Meowstic-F-Mega');
+    return {speciesName, p, female};
+  };
   // more than six in the paste (Sim, Nov 12: say so): the names of the ones left out, read from each extra block's first line
-  const nameOf = b => { const h = b.split('\n')[0].split(' @ ')[0].trim().replace(/\s*\([MF]\)\s*$/, ''), m = h.match(/\(([^()]{2,})\)\s*$/); return m ? m[1].trim() : h; };
+  const nameOf = b => { const h = b.split('\n')[0].replace(/\s+/g, ' ').split(' @ ')[0].trim(); return pickHead(h).speciesName; };
   /* stress test (Nov 16): blocks are read until six different Pokémon are in (a repeat no longer uses up one of the six), then the rest are "over" */
   const over = [];
   for (const b of all) { if (slots.length >= 6) { const n = nameOf(b); if (n) over.push(n); continue; }
-    const lines = b.split('\n').map(l => l.trim()).filter(Boolean); if (!lines.length) continue;
+    const lines = b.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean); if (!lines.length) continue;
     let head = lines[0], item = '';
     const at = head.lastIndexOf(' @ '); if (at >= 0) { item = head.slice(at + 3).trim(); head = head.slice(0, at).trim(); if (typeof canonItem === 'function') item = canonItem(item); }
-    const female = /\(F\)\s*$/.test(head); head = head.replace(/\s*\((M|F)\)\s*$/, '');
-    const paren = head.match(/\(([^()]+)\)\s*$/); const speciesName = paren ? paren[1] : head;
-    let p = speciesFromPaste(speciesName);
-    if (p && female && p.n === 'Meowstic' && byName.get('Meowstic-F')) p = byName.get('Meowstic-F');
+    const hd = pickHead(head), speciesName = hd.speciesName, female = hd.female; let p = hd.p;
     if (!p) { if (pasteProse(lines)) { notes.push(`Skipped "${lines[0].slice(0, 30)}${lines[0].length > 30 ? '…' : ''}": not a team`); continue; }
       const sug = pasteSuggest(speciesName); notes.push(sug ? `Skipped "${speciesName}": did you mean ${sug}?` : `Skipped "${speciesName}": not on the ${regId()} roster`); continue; }
     /* code review A2-M2: "Charizard-Mega-Y @ Charizardite X" kept Mega Y without a word; the form named wins, and the paste is told */
@@ -104,7 +125,7 @@ function parsePaste(text) {
       if (p.n === 'Meowstic-M-Mega' && (female || pnorm(speciesName) === 'meowsticf' || pnorm(speciesName) === 'meowsticfemale') && byName.get('Meowstic-F-Mega')) p = byName.get('Meowstic-F-Mega'); }
     const abl = (lines.find(l => /^Ability:/i.test(l)) || '').replace(/^Ability:\s*/i, '').trim();
     // a Mega's ability is fixed by its form (Showdown pastes write the base form's), so it is filled in on import
-    const ability = p.m ? (p.a[0] || null) : (p.a.find(x => x.toLowerCase() === abl.toLowerCase()) || null); /* 'Ability: intimidate' works too (Kip job 5) */
+    const ability = p.m ? (p.a[0] || null) : (p.a.find(x => x.toLowerCase() === abl.toLowerCase() || (pnorm(abl) && pnorm(x) === pnorm(abl))) || null); /* 'Ability: intimidate' works too (Kip job 5) */
     if (abl && !p.m && !ability) notes.push(`${p.d}: skipped ability "${abl}"`); /* stress test (Nov 16): a wrong Ability was dropped without a word; listed like a bad item or move */
     const learn = new Set((LEARN[p.n] || []).map(k => MV[k].name)), mv = [];
     for (const l of lines.filter(l => l.startsWith('-'))) { const name = l.replace(/^-\s*/, '').replace(/\s*\[.*\]$/, '').trim();
@@ -181,7 +202,7 @@ function sdSpecies(p) { if (p.n === 'Meowstic-F-Mega') return 'Meowstic-F'; if (
   const st = stoneFor(p), q = ROSTER.find(x => !x.m && megaFormFor(x, {it: [[st, 100]]}).n === p.n); return q ? q.n : p.n; }
 // a team sheet (from meta/events: {n, i, a, nt, mv}) as Showdown text; filled = a missing move or item came from common sets
 function sheetPaste(mons) { let filled = false;
-  const text = mons.map(m => { const p = byName.get(m.n); if (!p) return ''; const base = byName.get(p.b) || p;
+  const text = mons.map(m => { const p = byName.get(m.n); if (!p) return ''; const sp = sdSpecies(p), base = byName.get(sp) || byName.get(p.b) || p;
     let item = m.i || '';
     // a Mega's stone is fixed by its form, so it is known even when the sheet left the item blank
     if (!item && p.m) item = stoneFor(p);
@@ -194,7 +215,7 @@ function sheetPaste(mons) { let filled = false;
     /* a move the Pokémon can't learn in Champions (a typo on the sheet) is treated as missing, so Showdown accepts the team */
     const learn = new Set((LEARN[p.n] || []).map(k => MV[k].name)), moves = (m.mv || []).filter(x => x && (!learn.size || learn.has(x))).slice(0, 4);
     if (moves.length < 4) { for (const x of slotMoves({}, p).names.filter(Boolean)) if (moves.length < 4 && !moves.includes(x)) { moves.push(x); filled = true; } }
-    return sdBlock({species: sdSpecies(p), item, ability, nature: String(m.nt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''), moves}); }).filter(Boolean).join('\n\n');
+    return sdBlock({species: sp, item, ability, nature: String(m.nt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''), moves}); }).filter(Boolean).join('\n\n');
   return {text, filled}; }
 function sdSheetFor(names, player) { const E = META.events && META.events.events || [], key = names.filter(Boolean).slice().sort().join('|'); let any = null;
   for (const ev of E) for (const t of ev.top || []) if (t.mons.map(m => m.n).sort().join('|') === key) { if (!player || t.player === player) return t; any = any || t; }
