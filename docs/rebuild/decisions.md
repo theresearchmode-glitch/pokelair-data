@@ -3192,3 +3192,5 @@ Sim's own decisions are marked "Sim". Newest first.
 - 2:17 PM: Sim, Sun Nov 29 ~2:2x PM: new target 6 PM ET for NastyPlot ready for his audit (was 4 PM).
 - 2:17 PM: Correction: the line above should read 'Sim, Sun Nov 29, 2:17 PM' (I wrote '~2:2x' without the clock).
 - 2:21 PM: Sky S14 finished at 1:42 PM (alt/sky-s14 c0a9a89d): 30,122 checks on batch 10, WebKit 33/33 views 0 findings, Chromium 32/33 (one 480px sliver on the Gifts Show row), dpr2 and heights 0. HH missed her done line (status monitor filtered/expired); told Sim at Sim's prompt. Sky is done: Sim may stop her.
+- 2:23 PM: Sim, Sun Nov 29, 2:2x PM: Sky done for now; Sim will restart Kip, Maggi or Sky if HH asks.
+- 2:23 PM: Correction: the line above is Sim at 2:23 PM by the log stamp; I wrote '2:2x' without the clock again.
