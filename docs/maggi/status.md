@@ -43,3 +43,5 @@ M14 | done | alt/maggi-m14-overlap f60b1f3e | Reproduced exact 32%/44% Privacy/C
 M15 | started | alt/maggi-m15-fixeditem - | Starting M15: fix fixedItem(D) Mega Stone holder matching in 39-damage-calc-speed.js | Sat Nov 28 08:23:28 PM EST 2026
 M15 | done | alt/maggi-m15-fixeditem d7e38d36 | Fixed fixedItem(D) via stoneFor/megaFormFor (18/18 fixed-item-test, was 12/18; 14/14 rules-fixes-test; audited all 82 MEGA_STONE entries; pushed with real CI) | Sat Nov 28 08:26:46 PM EST 2026
 M16 | started | alt/maggi-m16-watchdog - | Starting M16: watchdog deploy check, strict conclusion, amber issue keep-open, AbortSignal.timeout + mocked tests | Sat Nov 28 08:26:46 PM EST 2026
+M16 | done | alt/maggi-m16-watchdog d3536291 | Fixed watchdog.mjs + watchdog.yml (deploy.yml check w/ skipped=green, strict success on promote/deploy, amber keeps issue open, AbortSignal.timeout(15000), 13/13 mocked watchdog-test, was 1/5; pushed with real CI) | Sat Nov 28 08:28:45 PM EST 2026
+M17 | started | alt/maggi-m17-splitdocs - | Starting M17: atomic per-doc temp swap + safe binary search in split-docs.mjs | Sat Nov 28 08:28:45 PM EST 2026
