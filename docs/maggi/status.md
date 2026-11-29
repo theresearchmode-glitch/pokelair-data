@@ -83,3 +83,4 @@ M36 | started | alt/maggi-m36-axe | axe-core WCAG 2.0/2.1/2.2 AA sweep across al
 M36 | done | alt/maggi-m36-axe c41b6bd3 | 104-run axe-core WCAG 2.0-2.2 AA sweep on hh-batch6: 24/26 routes clean; fixed #box dl.mb-nums definition-list in box.js (0 violations); 2 colour items (.f3-stamp 4.45:1 @ 390, #box strong 4.16:1 @ 1440/l) listed for HH | 2026-11-28 22:09 EST
 M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refresh prompt vs page META_KEYS vs split-docs.mjs | 2026-11-28 22:14 EST
 2026-11-28 10:18:08 PM EST | M37 | done | alt/maggi-m37-refresh-audit 45f244a3 | all 15 active docs match META_KEYS & split-docs; 2 legacy NOWAIT keys (singles, status); M17 schema clean; 2 prompt/monitoring notes for HH
+2026-11-28 10:19:10 PM EST | M39 | started | alt/maggi-m39-kip83 | re-checking Kip job 83 (alt/gemini-weight e43a23fb): public-site diff -r + browser checks + cross-route audit
