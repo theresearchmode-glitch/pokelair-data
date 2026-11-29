@@ -1,10 +1,15 @@
 // Builds the PokéLair page from src/ (parts.json lists the order). Output: dist/page.html, published as the artifact.
 import fs from 'node:fs'; import crypto from 'node:crypto';
 import {perfDoc} from './data-docs.mjs';
+import {disp} from './shared/disp.mjs';
 const parts = JSON.parse(fs.readFileSync(new URL('./parts.json', import.meta.url)));
 import {fileURLToPath} from 'node:url';
 // fileURLToPath works on Windows too (URL.pathname gives "/C:/..." there)
 const dir = fileURLToPath(new URL('.', import.meta.url));
+const SHARED_META_KEYS = JSON.parse(fs.readFileSync(dir + 'shared/meta-keys.json', 'utf8'));
+const SHARED_PUB_PATHS = JSON.parse(fs.readFileSync(dir + 'shared/pub-paths.json', 'utf8'));
+const SHARED_KFIT = fs.readFileSync(dir + 'shared/kfit.js', 'utf8').trim();
+const SHARED_MEGA_STONES = JSON.parse(fs.readFileSync(dir + 'shared/mega-stones.json', 'utf8'));
 // Faster first load (Nov 2): the big data tables in src/data/*.js are written as `const X=<JSON>;`. A browser reads the same
 // data from a JSON.parse('...') string much faster than from a JS object literal (it skips the full JavaScript parser), so
 // each such line of 20 KB or more is rewritten that way. Only lines that are exactly `const NAME=<valid JSON>;` change, and
@@ -39,7 +44,14 @@ if (process.argv.includes('--v2')) {
   const CF_SCRIPT = 'https://static.cloudflareinsights.com/beacon.min.js', CF_CONNECT = 'https://cloudflareinsights.com';
   // guard rails first: the build stops if the new CSS breaks the design rules (app/test/v2-guard.mjs)
   { const {spawnSync} = await import('node:child_process'); const g = spawnSync(process.execPath, [dir + 'test/v2-guard.mjs'], {stdio: 'inherit'}); if (g.status !== 0) process.exit(1); }
-  const P = JSON.parse(fs.readFileSync(dir + 'parts-v2.json', 'utf8')), rd = f => fs.readFileSync(dir + f, 'utf8').replace(/\n$/, '');
+  const P = JSON.parse(fs.readFileSync(dir + 'parts-v2.json', 'utf8')), rd = f => {
+    let s = fs.readFileSync(dir + f, 'utf8').replace(/\n$/, '');
+    if (f === 'src/app/03-persistence.js') s = s.replace(/\bconst\s+META_KEYS\s*=\s*\[[\s\S]*?\];/, () => `const META_KEYS=${JSON.stringify(SHARED_META_KEYS)};`);
+    else if (f === 'src/v2/shell.js') s = s.replace(/^V2\.PUB_PATHS\s*=\s*\{[\s\S]*?\};/m, () => `V2.PUB_PATHS = ${JSON.stringify(SHARED_PUB_PATHS)};`);
+    else if (f === 'src/v2/kit.js') s = s.replace(/^V2\.kFit = root => \{[\s\S]*?\n {2}for \(const \[e, m\] of writes\) e\.dataset\.kf = m; \};$/m, () => SHARED_KFIT);
+    else if (f === 'src/app/19-showdown-paste.js') s = s.replace(/\bconst\s+MEGA_STONE\s*=\s*\{[\s\S]*?\};/, () => `const MEGA_STONE = ${JSON.stringify(SHARED_MEGA_STONES)};`);
+    return s;
+  };
   const layers = P.css.map(([n]) => n).join(', ');
   // code review C3 (Nov 15): /* */ comments are dropped from the shipped CSS (69 KB of 490), as the live build does; the source keeps them.
   // `--keep-comments` keeps them. JS comments are dropped by esbuild further down (code review B-I1).
@@ -54,8 +66,11 @@ if (process.argv.includes('--v2')) {
     + 'html body{margin:revert-layer;padding:revert-layer;font:revert-layer;background:revert-layer;color:revert-layer}'
     + 'html body img{max-width:revert-layer}'
     + 'html body [hidden]:not([hidden=until-found i]){display:revert-layer!important}';
-  const helpers = rd('src/app/15-visual-helpers.js'), i0 = helpers.indexOf('SPRITE_ID ='), sprite = helpers.slice(helpers.indexOf('{', i0), helpers.indexOf('}', i0) + 1);
-  JSON.parse(sprite); // fails the build if the shared sprite table ever stops being plain JSON
+  const helpers = rd('src/app/15-visual-helpers.js'), i0 = helpers.indexOf('SPRITE_ID =');
+  const iOpen = i0 >= 0 ? helpers.indexOf('{', i0) : -1, iClose = iOpen >= 0 ? helpers.indexOf('}', iOpen) : -1;
+  if (i0 < 0 || iOpen < 0 || iClose < 0) throw new Error('build: SPRITE_ID table not found in src/app/15-visual-helpers.js');
+  const sprite = helpers.slice(iOpen, iClose + 1), spriteObj = JSON.parse(sprite);
+  if (!spriteObj || typeof spriteObj !== 'object' || Object.keys(spriteObj).length < 100 || Object.values(spriteObj).some(v => typeof v !== 'number')) throw new Error('build: SPRITE_ID table malformed in src/app/15-visual-helpers.js');
   const meta = fs.existsSync(dir + 'src/v2/art/meta.json') ? rd('src/v2/art/meta.json') : '{}';
   // the hero crowd's sprite sheets (Sim Q7a B, Nov 18; experiments/v2-crowd-sheets.py): where each picture sits in art/crowd-<n>.webp
   const crowd = PUBLIC ? 'null' : (fs.existsSync(dir + 'src/v2/art/crowd.json') ? rd('src/v2/art/crowd.json').trim() : 'null');
@@ -287,10 +302,9 @@ if (process.argv.includes('--v2')) {
     const urls = seoRows.filter(r => !['/box', '/compare'].includes(r.path)).map(r => `  <url><loc>https://nastyplot.org${r.path}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n');
     fs.writeFileSync(dir + 'dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
     /* soft 404s (Nov 25, SEO): no '/* /v2.html 200' catch-all any more (every wrong address answered 200). Each tool address has its own
-       rule, read from V2.PUB_PATHS (shell.js) so a new page can't be missed; anything else gets dist/404.html with status 404 (written below). */
-    const pubM = rd('src/v2/shell.js').match(/^V2\.PUB_PATHS = (\{[^\n]*\});/m); if (!pubM) throw new Error('public build: V2.PUB_PATHS not found in shell.js');
-    const pubPaths = [...new Set(Object.values(new Function('return ' + pubM[1])()))].filter(p => p !== '/');
-    if (pubPaths.length < 15 || pubPaths.some(p => !/^\/[a-z0-9-]+$/.test(p))) throw new Error('public build: odd V2.PUB_PATHS: ' + pubPaths.join(' '));
+       rule, read from shared/pub-paths.json so a new page can't be missed; anything else gets dist/404.html with status 404 (written below). */
+    const pubPaths = [...new Set(Object.values(SHARED_PUB_PATHS))].filter(p => p !== '/');
+    if (pubPaths.length < 15 || pubPaths.some(p => !/^\/[a-z0-9-]+$/.test(p))) throw new Error('public build: odd shared/pub-paths.json: ' + pubPaths.join(' '));
     /* SEO fix 2 (Nov 25): a tool address with a row in the SEO map gets its own file (dist/team.html, written below; Pages serves it at
        /team), so it needs no rule; a rule stays only for an address without a file */
     ownFileRows = seoRows.filter(r => pubPaths.includes(r.path)); const ownFile = new Set(ownFileRows.map(r => r.path));
@@ -390,8 +404,7 @@ if (process.argv.includes('--v2')) {
       h = h.slice(0, at) + `<script defer src="${CF_SCRIPT}" data-cf-beacon='{"token": "${CF_TOKEN}"}'></script>\n` + h.slice(at); }
     fs.writeFileSync(dir + 'dist/v2.html', h);
     const roster = rosterForPre;
-    const mainSrc = fs.readFileSync(dir + 'src/app/00-main.js', 'utf8'), regLine = mainSrc.match(/^const REG=.*$/m)[0], dispSrc = mainSrc.match(/^function disp\(n\)\{[\s\S]*?\n\}/m)[0];
-    const disp = new Function(`${regLine}\n${dispSrc}\nreturn disp;`)();
+    if (!roster.length || roster.some(p => !disp(p.n))) throw new Error('public build: shared/disp.mjs returned empty name for a roster entry');
     const slug = n => String(n).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     /* the 840 KB stylesheet goes in one shared file (/v2.css) for the Pokémon pages: 346 inline copies made 322 MB (checked Nov 25) */
     let ph = h, v2CssRaw = ''; const st = [...h.matchAll(/<style>\n?([\s\S]*?)\n?<\/style>/g)].sort((x, y) => y[1].length - x[1].length)[0];
