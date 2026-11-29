@@ -15,6 +15,7 @@
 - **Wrapped-line 44 px tap-box touching (Garchomp item link, `/gifts`, `/build`, `/battle`):** Add breathing room between adjacent wrapped tap targets (invisible padding touch only; `+5.5` to `+28 px` ink clearance) [Maggi M43 `928778fc`/`023a913f`, decisions.md Sat 11:44–11:55 PM].
 - **Home wording review (`Nothing to fix` / `Twelve tools`):** Revisit audit wording suggestion only if Sim wants to change his Nov 11/19/20 approved copy [decisions.md Sat 8:36 PM].
 - **December product features (post-launch roadmap):** KO puzzle, replay viewer, tournament mode, Preview Coach, Spanish/Portuguese localisation, and `three.js` (`docs/rebuild/wow-3d-prompt.md`) [decisions.md Sat 1:05 PM, 5:11 PM, 11:58 PM].
+- **SEO: 278 of 346 Pokémon pages have only one plain link (from `/pokemon`):** Add related-Pokémon links (base form and Mega, common teammates) in the page HTML [Maggi M87, `origin/alt/maggi-m87-orphans` `2732716ad`].
 
 ## 3. Score & Model Work (Sim's Next Focus)
 - **Rule 21 independent check cadence on Strength Score:** Run the repeatable frozen-model vs unseen-games log-loss check once enough Reg M-D games accumulate (baseline dry run on `1,163` unseen games was `UNKNOWN`, combo `dLL +0.00218`; Nov calibration ECE `3.27 pts` across `16,730` games) [Kip 95 `b068c56d`, Kip 114 `5e403ae9`].
