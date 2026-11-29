@@ -32,16 +32,27 @@ const copy = (from, to) => { for (const e of fs.readdirSync(from, {withFileTypes
   if (SKIP.has(e.name) || e.name.endsWith('.map') || !ALLOW.test(e.name)) { skipped.push(path.relative(DIST, a)); continue; }
   fs.copyFileSync(a, z); files++; } };
 copy(DIST, DIR);
-// 3. the pictures (both 384px art/ and 240px art-s/ for srcset/thumbnails; skip unused crowd-*.webp on Final 3 public Home)
+// 3. the pictures (both 384px art/ and 240px art-s/ for srcset/thumbnails; skip unused crowd-*.webp and unreferenced duplicate sprites)
+const sprSrc = fs.readFileSync(path.join(ROOT, 'app/src/app/15-visual-helpers.js'), 'utf8');
+const sprMatch = sprSrc.match(/const SPRITE_ID = (\{[^\n]*?\});/);
+if (!sprMatch) fail('SPRITE_ID not found in app/src/app/15-visual-helpers.js');
+const sprObj = JSON.parse(sprMatch[1]);
+/* keep every active SPRITE_ID plus any literal V2.art(<id>) in v2 scripts (e.g. 491.webp Darkrai on the loading screen) */
+const extraArt = [];
+const scanV2 = d => { for (const e of fs.readdirSync(d, {withFileTypes: true})) { const p = path.join(d, e.name);
+  if (e.isDirectory()) scanV2(p); else if (e.name.endsWith('.js')) for (const m of fs.readFileSync(p, 'utf8').matchAll(/\bV2\.art\(\s*(\d+)\b/g)) extraArt.push(`${m[1]}.webp`); } };
+scanV2(path.join(ROOT, 'app/src/v2'));
+const keepArt = new Set([...Object.values(sprObj).map(id => `${id}.webp`), '491.webp', ...extraArt]);
+const putFile = (src, dst) => { const isNew = !fs.existsSync(dst); fs.copyFileSync(src, dst); if (isNew) files++; };
 const ART = path.join(ROOT, 'app/src/v2/art'); fs.mkdirSync(path.join(DIR, 'art'), {recursive: true});
-for (const f of fs.readdirSync(ART)) if (/\.(webp|png)$/.test(f) && !/^crowd-/.test(f)) { fs.copyFileSync(path.join(ART, f), path.join(DIR, 'art', f)); files++; }
+for (const f of fs.readdirSync(ART)) if (/\.(webp|png)$/.test(f) && !/^crowd-/.test(f) && (!/^\d+\.webp$/.test(f) || keepArt.has(f))) putFile(path.join(ART, f), path.join(DIR, 'art', f));
 if (fs.existsSync(path.join(ART, 'items'))) { fs.mkdirSync(path.join(DIR, 'art/items'), {recursive: true});
-  for (const f of fs.readdirSync(path.join(ART, 'items'))) if (/\.webp$/.test(f)) { fs.copyFileSync(path.join(ART, 'items', f), path.join(DIR, 'art/items', f)); files++; } }
+  for (const f of fs.readdirSync(path.join(ART, 'items'))) if (/\.webp$/.test(f)) putFile(path.join(ART, 'items', f), path.join(DIR, 'art/items', f)); }
 const ARTS = path.join(ROOT, 'app/src/v2/art-s');
 if (fs.existsSync(ARTS)) { fs.mkdirSync(path.join(DIR, 'art-s'), {recursive: true});
-  for (const f of fs.readdirSync(ARTS)) if (/\.webp$/.test(f)) { fs.copyFileSync(path.join(ARTS, f), path.join(DIR, 'art-s', f)); files++; }
+  for (const f of fs.readdirSync(ARTS)) if (/\.webp$/.test(f) && (!/^\d+\.webp$/.test(f) || keepArt.has(f))) putFile(path.join(ARTS, f), path.join(DIR, 'art-s', f));
   if (fs.existsSync(path.join(ARTS, 'items'))) { fs.mkdirSync(path.join(DIR, 'art-s/items'), {recursive: true});
-    for (const f of fs.readdirSync(path.join(ARTS, 'items'))) if (/\.webp$/.test(f)) { fs.copyFileSync(path.join(ARTS, 'items', f), path.join(DIR, 'art-s/items', f)); files++; } } }
+    for (const f of fs.readdirSync(path.join(ARTS, 'items'))) if (/\.webp$/.test(f)) putFile(path.join(ARTS, 'items', f), path.join(DIR, 'art-s/items', f)); } }
 // 4. the data
 fs.mkdirSync(path.join(DIR, 'data'), {recursive: true});
 const rd = f => { try { return JSON.parse(fs.readFileSync(path.join('out', f), 'utf8')); } catch (e) { return null; } };
