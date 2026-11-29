@@ -11,6 +11,7 @@ on:
     branches: [main]
 permissions:
   contents: write
+  actions: read
 jobs:
   promote:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
@@ -21,11 +22,30 @@ jobs:
         with:
           fetch-depth: 0
       - name: Move live to the tested commit (only forward)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           SHA="${{ github.event.workflow_run.head_sha }}"
           git fetch origin live || true
           # never move live backwards: only if the tested commit is newer than (contains) what live points to
           if git rev-parse --verify -q origin/live >/dev/null && ! git merge-base --is-ancestor origin/live "$SHA"; then
             echo "live is already at a newer tested commit; nothing to do"; exit 0; fi
+          # Gemini review H-1 (Nov 28): a data run's test skips the page jobs (they only rerun on a code push). So a data-run pass may
+          # promote only if the CODE at this commit (the files that start a push run, minus the data the bot writes: out/, app/src/data/post.js) is
+          # exactly the code of a main commit whose full push run passed. Otherwise a code push that failed its tests could reach live
+          # with the next data update. If no such run is found, live stays where it is (players keep the last tested version).
+          if [ "${{ github.event.workflow_run.event }}" != "push" ]; then
+            OK=""
+            # the code = the files whose change starts a full push run (test.yml's push paths), minus the data the bot writes
+            PATHS=$(grep -m1 "^    paths:" .github/workflows/test.yml | sed "s/^[^[]*\[//; s/\].*$//" | tr -d "' " | tr ',' '\n' | grep -vx 'out/\*\*')
+            [ -n "$PATHS" ] || { echo "::error::could not read test.yml push paths"; exit 1; }
+            for C in $(gh run list -R "$GITHUB_REPOSITORY" --workflow "Test NastyPlot page" --branch main --event push --status success --limit 40 --json headSha -q '.[].headSha'); do
+              git cat-file -e "$C^{commit}" 2>/dev/null || continue
+              git merge-base --is-ancestor "$C" "$SHA" || continue
+              if git diff --quiet "$C" "$SHA" -- $PATHS ':(exclude)out/**' ':(exclude)app/src/data/post.js'; then OK="$C"; break; fi
+            done
+            if [ -z "$OK" ]; then echo "::error::not promoting $SHA: its code has no passing full (push) test run on main"; exit 1; fi
+            echo "code of $SHA = code of $OK (full push run passed)"
+          fi
           git push origin "$SHA:refs/heads/live"
           echo "live -> $SHA"
