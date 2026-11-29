@@ -4360,7 +4360,7 @@ button.k-link{margin:0;padding:0;border:0;background:none;font-family:var(--b);t
 .wk2-bn .k-tag{justify-self:start}
 .wk2-used .k-fact{white-space:nowrap}
 /* Sky R2: six across at about 1024, Safari drew 'Basculegion' past its slanted card ('Basculegio'): a size smaller when a card is narrow */
-.wk2-used .k-card{container:wkc / inline-size}
+@media (min-width:900px){.wk2-used .k-card{container:wkc / inline-size}} /* Sky S14 N1: on the 3-across grid at 660-690 Safari let the contained card push column 3 past the screen */
 @container wkc (max-width:159.98px){.wk2-used .k-name{font-size:var(--t17)}}
 .wk2-wn{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--s6) var(--s12);align-items:start}.wk2 .wk2-wn .wk2-new{grid-template-columns:minmax(0,1fr)}
 .wk2-wn .wk-tix{display:grid;gap:var(--s3)}
