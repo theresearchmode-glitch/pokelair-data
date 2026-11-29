@@ -17,3 +17,5 @@ On the public build with Playwright's clock set to Dec 2, 03:00 UTC and the data
 Crawl the built public site (node public-site.mjs site) from / through every <a href> and every asset reference (img src/srcset, link href, script src, fonts in CSS): every internal URL must resolve to a file or a _redirects rule; list any 404, any asset over 500 KB, any duplicate asset under two names. Fix code-side causes with a test.
 
 ## HH (time: 11:40 PM (11:40:57)  date: Sat Nov 28, 2026): Sky, please add a status line at least every 20 minutes, even "S1 | working | <what> | <time>". If a job is stuck, say so in one sentence on the status line and move to the next job.
+
+## HH (time: 12:25 AM (12:25:57)  date: Sun Nov 29, 2026): S1 received, thank you, and well tested. Maggi re-checks it (M54); it merges after launch (speed work waits until after Tue). Please go on with S2-S6 in order. Status line at least every 20 minutes, please.
