@@ -31,7 +31,7 @@ V2.disp = n => { const p = V2.byName.get(n); return p && p.d ? p.d : n.replace(/
 V2.keepForm = h => String(h).replace(/([A-Za-z]) ([XYZ])(?![A-Za-z])/g, '$1\u00a0$2');
 V2.tileName = d => V2.esc(String(d).replace(/^Mega /, '')).replace(/ ([XYZ])$/, '\u00a0$1'); // a tile's name without 'Mega' (the tag says it)
 /* a hyphenated name never breaks at its hyphen (Sky S13, Nov 29: "Kommo-" / "o"): the word is kept whole on one line */
-V2.keepHy = h => String(h).replace(/(^|[\s>])([^\s<>]*\w-\w[^\s<>]*)/g, '$1<span class="np-nw">$2</span>');
+V2.keepHy = h => String(h).split(/(<[^>]*>)/).map(part => part.startsWith('<') ? part : part.replace(/[^\s<>]*\w-\w[^\s<>]*/g, w => `<span class="np-nw">${w}</span>`)).join(''); /* text between tags only, never inside a tag (aria-hidden) */
 V2.nameHtml = d => d.startsWith('Mega ') ? `<span class="mg">Mega</span> ${V2.esc(d.slice(5)).replace(/ ([XYZ])$/, '\u00a0$1')}` : `<span class="mg none" aria-hidden="true">&nbsp;</span>${V2.esc(d)}`;
 // a Pokémon's own colour (already normalised: hue kept, saturation 72%+, lightness 56%) as an r,g,b triplet for rgba()
 V2.cp = n => { const id = typeof SPRITE_ID === 'object' ? SPRITE_ID[n] : null, m = (typeof ART_META === 'object' && ART_META[id]) || [150, 150, 165]; return m[0] + ',' + m[1] + ',' + m[2]; };

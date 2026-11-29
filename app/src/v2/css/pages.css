@@ -3629,7 +3629,7 @@ a.ra-row,a.gs-mon{color:inherit;text-decoration:none} /* the public site's links
 .pkf .pk-rate .tier-tag{font:inherit;color:inherit}
 .pk-trend{display:flex;align-items:center;gap:var(--s3);margin:var(--s5) 0 0;font:600 var(--t15)/1.4 var(--b);color:var(--k-ink)}.pk-trend .k-tag{flex:none}
 .pk-basics{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);margin:var(--s3) 0 0;font:600 var(--t13)/1.5 var(--b);color:var(--k-ink2)}
-@media (max-width:479.98px){.pk-basics{display:grid;grid-template-columns:repeat(2,max-content)}} /* hP4 Nov 24: 2 + 2, not "Has a Mega" alone under 3 */
+.pk-basics{display:grid;grid-template-columns:repeat(2,max-content)} /* hP4 Nov 24 on phones; Sky S13 (Nov 29): at every width, since 4 facts went 3 + 1 at 700-740 and Mega Charizard Y's card always did */
 .pk-basics span::before{content:"✓ ";color:var(--k-plot-text);font-weight:800}
 /* beside the card: the verdict line, four facts, How to build it */
 .pk-is{display:grid;gap:var(--s5);align-content:start;min-width:0}
