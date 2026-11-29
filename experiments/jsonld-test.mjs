@@ -55,9 +55,10 @@ const collectUrls = (obj, out = []) => {
   return out;
 };
 
+const NON_PUBLIC = new Set(['404.html', 'page.html', 'test.html', 'v2.html', 'snapshot-ratings.html']);
 for (const f of allHtml) {
   const rel = path.relative(dist, f);
-  if (rel === '404.html') continue;
+  if (NON_PUBLIC.has(rel)) continue;
   const h = fs.readFileSync(f, 'utf8');
   try {
     const {blocks, nodes} = parseNodes(h);

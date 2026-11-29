@@ -80,71 +80,82 @@ export function hydrateMetaInVm(ctx, docs) {
   })()`, ctx);
 }
 
-export function computeSiteRatings(rootDir, docs) {
-  const mkEl = (tag = 'div') => ({
-    tagName: tag.toUpperCase(), style: {}, checked: false, disabled: false, open: false,
-    classList: { add(){}, remove(){}, toggle(){}, contains(){ return false; } },
-    dataset: {}, attributes: {},
-    setAttribute(k, v){ this.attributes[k] = String(v); }, getAttribute(k){ return this.attributes[k] ?? null; },
-    removeAttribute(k){ delete this.attributes[k]; },
-    appendChild(c){ return c; }, removeChild(){}, remove(){},
-    addEventListener(){}, removeEventListener(){},
-    querySelector(){ return null; }, querySelectorAll(){ return []; }, closest(){ return null; },
-    focus(){}, blur(){}, getBoundingClientRect(){ return {top:0,left:0,width:100,height:40,right:100,bottom:40}; },
-    innerHTML: '', textContent: '', value: ''
-  });
-  const ls = new Map(), els = new Map();
-  const doc = {
-    documentElement: mkEl('html'), head: mkEl('head'), body: mkEl('body'),
-    title: '', hidden: false, readyState: 'complete', activeElement: null,
-    fonts: { addEventListener(){}, ready: Promise.resolve() },
-    createElement: mkEl, createTextNode: t => ({textContent: t}),
-    getElementById: id => { if (!els.has(id)) els.set(id, mkEl('div')); return els.get(id); },
-    querySelector: () => null, querySelectorAll: () => [], addEventListener(){}, removeEventListener(){}
-  };
-  const win = {
-    __PL_TEST: true, document: doc,
-    location: { hash: '#meta', pathname: '/meta', search: '', href: 'https://nastyplot.org/meta', origin: 'https://nastyplot.org' },
-    history: { replaceState(){}, pushState(){} },
-    localStorage: { getItem: k => ls.has(k) ? ls.get(k) : null, setItem: (k, v) => ls.set(k, String(v)), removeItem: k => ls.delete(k) },
-    navigator: { userAgent: 'node' }, innerWidth: 1280, innerHeight: 800,
-    matchMedia: () => ({ matches: false, addEventListener(){}, addListener(){} }),
-    requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
-    setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, clearInterval: () => {},
-    scrollTo: () => {}, addEventListener(){}, removeEventListener(){},
-    getComputedStyle: () => ({ getPropertyValue: () => '' }),
-    URL, URLSearchParams, Intl, Date, Math, JSON, Map, Set, Array, Object, String, Number, Boolean, RegExp, Error, Promise,
-    console: { log(){}, warn(){}, error(){} }, performance: { now: () => 0 }
-  };
-  win.window = win; win.self = win; win.globalThis = win;
-  const ctx = vm.createContext(win);
+export function computeSiteRatings(rootDir, docs, jsSource = null) {
+  try {
+    const mkEl = (tag = 'div') => ({
+      tagName: tag.toUpperCase(), style: {}, checked: false, disabled: false, open: false,
+      classList: { add(){}, remove(){}, toggle(){}, contains(){ return false; } },
+      dataset: {}, attributes: {},
+      setAttribute(k, v){ this.attributes[k] = String(v); }, getAttribute(k){ return this.attributes[k] ?? null; },
+      removeAttribute(k){ delete this.attributes[k]; },
+      appendChild(c){ return c; }, removeChild(){}, remove(){},
+      addEventListener(){}, removeEventListener(){},
+      querySelector(){ return null; }, querySelectorAll(){ return []; }, closest(){ return null; },
+      focus(){}, blur(){}, getBoundingClientRect(){ return {top:0,left:0,width:100,height:40,right:100,bottom:40}; },
+      innerHTML: '', textContent: '', value: ''
+    });
+    const ls = new Map(), els = new Map();
+    const doc = {
+      documentElement: mkEl('html'), head: mkEl('head'), body: mkEl('body'),
+      title: '', hidden: false, readyState: 'complete', activeElement: null,
+      fonts: { addEventListener(){}, ready: Promise.resolve() },
+      createElement: mkEl, createTextNode: t => ({textContent: t}),
+      getElementById: id => { if (!els.has(id)) els.set(id, mkEl('div')); return els.get(id); },
+      querySelector: () => null, querySelectorAll: () => [], addEventListener(){}, removeEventListener(){}
+    };
+    const win = {
+      __PL_TEST: true, document: doc,
+      location: { hash: '#meta', pathname: '/meta', search: '', href: 'https://nastyplot.org/meta', origin: 'https://nastyplot.org' },
+      history: { replaceState(){}, pushState(){} },
+      localStorage: { getItem: k => ls.has(k) ? ls.get(k) : null, setItem: (k, v) => ls.set(k, String(v)), removeItem: k => ls.delete(k) },
+      navigator: { userAgent: 'node' }, innerWidth: 1280, innerHeight: 800,
+      matchMedia: () => ({ matches: false, addEventListener(){}, addListener(){} }),
+      requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
+      setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, clearInterval: () => {},
+      scrollTo: () => {}, addEventListener(){}, removeEventListener(){},
+      getComputedStyle: () => ({ getPropertyValue: () => '' }),
+      URL, URLSearchParams, Intl, Date, Math, JSON, Map, Set, Array, Object, String, Number, Boolean, RegExp, Error, Promise,
+      console: { log(){}, warn(){}, error(){} }, performance: { now: () => 0 }
+    };
+    win.window = win; win.self = win; win.globalThis = win;
+    const ctx = vm.createContext(win);
 
-  const v2Raw = fs.readFileSync(path.join(rootDir, 'app/dist/v2.js'), 'utf8');
-  vm.runInContext(v2Raw, ctx, {filename: 'v2.js'});
-
-  hydrateMetaInVm(ctx, docs);
-  return vm.runInContext(`(() => {
-    const R = ratings();
-    let anyTc = false;
-    for (const v of R.values()) if (v && v.tc) { anyTc = true; break; }
-    if (!anyTc) return {noRatings: true, map: {}};
-    const map = {};
-    for (const p of ROSTER) {
-      const r = R.get(p.n);
-      if (r) map[p.n] = {shown: RS(r.total), tier: lTier(r.total).k, tc: !!r.tc};
+    let v2Raw = typeof jsSource === 'string' && jsSource.length
+      ? jsSource
+      : fs.readFileSync(path.join(rootDir, 'app/dist/v2.js'), 'utf8');
+    // Builds without --split-routes keep the (function(){ ... })(); IIFE around 00-main.js; unwrap in memory so META/ratings/RS/lTier are in vm scope.
+    if (/^\(function\(\)\{\r?\n/m.test(v2Raw) && /\r?\n\}\)\(\);\s*$/.test(v2Raw)) {
+      v2Raw = v2Raw.replace(/^\(function\(\)\{\r?\n/m, '').replace(/\r?\n\}\)\(\);\s*$/, '');
     }
-    return {noRatings: false, map};
-  })()`, ctx);
+    vm.runInContext(v2Raw, ctx, {filename: 'v2.js'});
+
+    hydrateMetaInVm(ctx, docs);
+    return vm.runInContext(`(() => {
+      const R = ratings();
+      let anyTc = false;
+      for (const v of R.values()) if (v && v.tc) { anyTc = true; break; }
+      if (!anyTc) return {noRatings: true, map: {}};
+      const map = {};
+      for (const p of ROSTER) {
+        const r = R.get(p.n);
+        if (r) map[p.n] = {shown: RS(r.total), tier: lTier(r.total).k, tc: !!r.tc};
+      }
+      return {noRatings: false, map};
+    })()`, ctx);
+  } catch (err) {
+    console.warn(`pokemon-desc: ratings unavailable (${err && err.message ? err.message : err}); falling back to plain descriptions`);
+    return {noRatings: true, map: {}};
+  }
 }
 
-export function loadPokemonDescCtx(rootDir) {
+export function loadPokemonDescCtx(rootDir, jsSource = null) {
   const docs = loadOutMetaDocs(rootDir);
   const regDoc = docs.reg;
   const reg = {
     id: (regDoc && regDoc.id) || 'M-C',
     name: (regDoc && regDoc.name) || 'Reg M-C'
   };
-  const computed = computeSiteRatings(rootDir, docs);
+  const computed = computeSiteRatings(rootDir, docs, jsSource);
   const ratings = computed.noRatings ? {} : computed.map;
   const mt = docs.doubles_tour;
   const tourMap = new Map();
