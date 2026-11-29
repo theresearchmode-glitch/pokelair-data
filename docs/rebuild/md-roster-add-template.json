@@ -1,0 +1,63 @@
+[
+  {
+    "n": "Heatran",
+    "b": "Heatran",
+    "num": 485,
+    "sprite": 485,
+    "t": ["Fire", "Steel"],
+    "st": [91, 90, 106, 130, 106, 77],
+    "a": ["Flash Fire", "Flame Body"],
+    "m": 0,
+    "_status": "to confirm in-game",
+    "_source": "pokemon.com Reg M-D announcement (2026-11-24) + Pokémon HOME news 878; base stats/types/abilities from Showdown Dex (num 485)"
+  },
+  {
+    "n": "Heatran-Mega",
+    "b": "Heatran",
+    "num": 485,
+    "sprite": 10311,
+    "t": ["Fire", "Steel"],
+    "st": [91, 120, 106, 175, 141, 67],
+    "a": ["Water Compaction"],
+    "m": 1,
+    "_status": "to confirm in-game",
+    "_source": "pokemon.com Reg M-D announcement (2026-11-24) + Pokémon HOME news 878 + decisions.md:2509 (Water Compaction announced); base stats/types from Showdown Dex (heatranmega); PokéAPI sprite 10311"
+  },
+  {
+    "n": "Dondozo",
+    "b": "Dondozo",
+    "num": 977,
+    "sprite": 977,
+    "t": ["Water"],
+    "st": [150, 100, 115, 65, 65, 35],
+    "a": ["Unaware", "Oblivious", "Water Veil"],
+    "m": 0,
+    "_status": "to confirm in-game",
+    "_source": "pokemon.com Reg M-D announcement (2026-11-24) + Pokémon HOME news 878; base stats/types/abilities from Showdown Dex (num 977)"
+  },
+  {
+    "n": "Tatsugiri",
+    "b": "Tatsugiri",
+    "num": 978,
+    "sprite": 978,
+    "t": ["Dragon", "Water"],
+    "st": [68, 50, 60, 120, 95, 82],
+    "a": ["Commander", "Storm Drain"],
+    "m": 0,
+    "_status": "to confirm in-game",
+    "_source": "pokemon.com Reg M-D announcement (2026-11-24) + Pokémon HOME news 878; base stats/types/abilities from Showdown Dex (num 978)"
+  },
+  {
+    "n": "Tatsugiri-Curly-Mega",
+    "b": "Tatsugiri",
+    "num": 978,
+    "sprite": 10322,
+    "t": ["Dragon", "Water"],
+    "st": [68, 65, 90, 135, 125, 92],
+    "a": ["not announced yet"],
+    "m": 1,
+    "_status": "to confirm in-game",
+    "_note": "Announced effect: +1 SpA on entry (NOT Commander), per Nintendo Everything / decisions.md:2509 — replace 'not announced yet' with exact in-game Ability name once live; confirm whether Droopy/Stretchy Mega forms (10323/10324) share or split",
+    "_source": "pokemon.com Reg M-D announcement (2026-11-24) + Nintendo Everything (decisions.md:2509); base stats/types from Showdown Dex (tatsugirimega); PokéAPI sprite 10322"
+  }
+]
