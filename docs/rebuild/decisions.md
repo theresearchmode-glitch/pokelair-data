@@ -3092,3 +3092,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 6:35 PM: Hourly check 6:35 PM: disk 12 GB, Game Plan v149, main job live-build.sh waiting for GitHub on main c4195282.
 - 7:22 PM: NastyPlot artifact v164 published from main c4195282 (launch version for Sim's audit): GitHub run 46202243844 green; host-wrapper 8/8; WebKit iPhone/iPad no errors; published v2.js read back = build (sha256 cefc0526...). Before publishing, read the old v2.js: identical to my v163 build (714a676b). Audit guide finalized (launch commit c4195282, findings table updated) -> docs/AUDIT-GUIDE-nov28.md on the log branch and sent to Sim.
 - 7:24 PM: Preview v276 published: design6 ca97d056 (all of today's fixes), data 2026-11-28 17:47 UTC (live c4195282), no-names 0.
+- 7:28 PM: Final launch checks on main c4195282: 7/7 exit 0 (public-site, deploy-smoke 369 URLs, seo, as-of, speed, privacy, links).
