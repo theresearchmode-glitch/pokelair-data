@@ -171,3 +171,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 124 | started | alt/gemini-job124 - | auditing search-readiness of all Pokémon pages (titles, descriptions, h1, canonical, thin-content check) | Sun Nov 29,  1:50 AM
 124 | done | alt/gemini-job124 cd16e61b | audited all 346 Pokémon pages: 0 exact dups, 0 desc <70/>160 (142-160), 346/346 identical boilerplate desc template (no Pokémon numbers), 343/346 have numbers in first 300 chars; rule-based desc formulas proposed | Sun Nov 29,  1:53 AM
 125 | started | alt/gemini-job125 - | auditing JSON-LD structured data across all 374 built HTML pages | Sun Nov 29,  1:53 AM
+125 | done | alt/gemini-job125 d5f63143 | 373/374 pages carry valid JSON-LD (0 parse errors: 372 WebSite, 347 BreadcrumbList, 1 CollectionPage); gaps: WebPage+dateModified+image on 346 Pokemon pages, Organization+logo on Home, WebPage+Breadcrumb on 23 tool pages | Sun Nov 29,  1:54 AM
