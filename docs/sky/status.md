@@ -5,3 +5,4 @@ S1 | working | alt/sky-weight-fix - | v2-minors groups (HQ+all) and main2 (70+ c
 S1 | done | alt/sky-weight-fix 30700515 | moved 29-fix-planner back (+37.8 KB raw, net -38.0 KB raw / -14.8 KB gz / -11.2 KB br vs design6), fixed 64-track-data bands + bridge TC_FIX + share awaits; 5 fail-before/pass-after tests + public-site/CSP/seo/deploy-smoke/speed-check/split-routes(36/36) pass, v2-minors 245 passes 0 FAIL | Sun Nov 29 12:25:19 AM EST 2026
 S2 | started | alt/sky-s2-behaviour - | starting S2: full browser behaviour + overlap + WebKit suites on origin/alt/hh-followup (9ea32c93) | Sun Nov 29 12:26:28 AM EST 2026
 S2 | working | alt/sky-s2-behaviour - | A-team part 1/3 done (57 pass, 3 known, 1 skip, 0 FAIL); running A-team part 2/3 | Sun Nov 29 12:36:30 AM EST 2026
+S2 | working | alt/sky-s2-behaviour - | A-team complete (139 pass, 0 FAIL, 4 known, 2 skip) + tap-once + Z-smoke pass; starting B-build (1/2) | Sun Nov 29 12:50:32 AM EST 2026
