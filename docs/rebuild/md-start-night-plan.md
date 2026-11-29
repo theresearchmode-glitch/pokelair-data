@@ -2,6 +2,22 @@
 Times: M-C ends 01:59 UTC Dec 2 (Tue Dec 1 5:59 PM PT / 8:59 PM ET); M-D starts 02:00 UTC (6:00 PM PT / 9:00 PM ET).
 Source of truth: Pokémon HOME news 878 (in-game). pokemon.com's "Wed Dec 2 6 PM PST" is a slip (checked Nov 25).
 
+
+## UPDATE (time: 9:25 PM (9:25:14)  date: Sat Nov 28, 2026; HH, from the helper's readiness check that night) — this section wins over anything older below
+- **nastyplot.org launches the same day, Tue Dec 1 at 10:00 AM ET** (Sim). The site must be stable by then; the M-D switch is 11 hours later.
+- **The patch is no longer 4 cherry-picks.** HIGH 1 (8b1a2dd8, a381ae97, 33daaf70, 47607635 from alt/patch-dec2) is out of date: those commits
+  are in neither design6 nor main. The patch is applied by `experiments/apply-dec2-patch.mjs` (in design6 and main, date-gated to 02:00Z).
+  New step 4: on a test branch from origin/main, after 02:00Z: `node experiments/apply-dec2-patch.mjs --write` (or `--now 2026-12-02T02:01:00Z`
+  for the afternoon rehearsal), commit, run every test it names, merge gate, push main.
+- **fields-audit blocker fixed:** after the patch, fields-audit failed (Showdown's champions mod lacks the new accuracies; PR #12475 still a
+  draft) and would have held Promote = live frozen. Fix: fields-audit takes the patch accuracies as the reference from 02:00Z
+  (alt/helper-md-ready, in batch 5). Until it is on main this is a launch-day must.
+- **Roster (HIGH 2):** Showdown has no M-D format yet and only 5 of the 28 new forms are public, so `md-roster-step.mjs` will need
+  `--add <file>` made from the in-game Roster Info on the night. Nothing to prepare before the official list; Sim OKs the change list.
+- **Patch hour:** news 877 gives no hour; every gate assumes 02:00Z. MEDIUM 3's afternoon rehearsal on Dec 1 now happens AFTER the 10 AM launch.
+- **Countdown text:** the prerendered line was UTC with no zone and a stale relative day, and an open page didn't flip at 02:00Z: fix in
+  progress (alt/helper-md-countdown).
+
 ## Before (by Mon Nov 30)
 - The Dec 2 balance-patch batch is ready and tested on ONE branch (patch-dec2-map.md + patch-dec2-psychup.md: move accuracies,
   Flash Fire / Stalwart texts, the Psych Up list...), with experiments/rules-fixes-test.mjs passing against a faked clock after 01:59Z.

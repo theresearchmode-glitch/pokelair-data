@@ -47,12 +47,28 @@ function parse(html, pageUrl) { const out = []; let sec = '';
     const city = (parts[1] || name.replace(/ (Regional|Special Championships?)$/i, '')).slice(0, 50);
     out.push({n: name, city: t === 'online' ? 'Online' : city, cc: CC[a3] || '', s: d.s, e: d.e, t, url: /^https:\/\/victoryroad\.pro\//.test(href) ? href : pageUrl}); }
   return out; }
-async function getJSON(url) { const r = await fetch(url, {headers: {'User-Agent': 'pokelair-data (personal team-builder; daily calendar check)', Accept: 'application/json'}}); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }
+const CAL_API = process.env.CAL_API || API;
+const CAL_TIMEOUT_MS = +(process.env.CAL_TIMEOUT_MS || 30000);
+const CAL_RETRY_MS = +(process.env.CAL_RETRY_MS || 5000);
+const calSleep = ms => new Promise(r => setTimeout(r, ms));
+async function getJSON(url) {
+  let lastErr;
+  for (let k = 0; k < 3; k++) {
+    try {
+      const r = await fetch(url, {signal: AbortSignal.timeout(CAL_TIMEOUT_MS), headers: {'User-Agent': 'pokelair-data (personal team-builder; daily calendar check)', Accept: 'application/json'}});
+      if (r.ok) return await r.json();
+      lastErr = new Error(url + ' ' + r.status);
+      if (r.status !== 429 && r.status < 500) throw lastErr;
+    } catch (e) { lastErr = e; if (e && / 4\d\d$/.test(e.message) && !/ 429$/.test(e.message)) throw e; }
+    if (k < 2 && CAL_RETRY_MS > 0) await calSleep(CAL_RETRY_MS * (k + 1));
+  }
+  throw lastErr;
+}
 // seasons run September to August and are named after the year they end in; the page also lists last/next season early
 const now = new Date(), season = now.getUTCFullYear() + (now.getUTCMonth() >= 7 ? 1 : 0);
 let pages = [];
 if (process.env.CAL_FILE) { const p = readJSON(process.env.CAL_FILE, null); if (p) pages.push(Array.isArray(p) ? p[0] : p); }
-else for (const y of [season, season + 1]) { try { const r = await getJSON(`${API}?slug=${y}-season-calendar&_fields=id,modified,link,content`); if (Array.isArray(r) && r[0]) pages.push(r[0]); } catch (e) { console.log(`calendar: ${y} season page not read (${e.message})`); } }
+else for (const y of [season, season + 1]) { try { const r = await getJSON(`${CAL_API}?slug=${y}-season-calendar&_fields=id,modified,link,content`); if (Array.isArray(r) && r[0]) pages.push(r[0]); } catch (e) { console.log(`calendar: ${y} season page not read (${e.message})`); } }
 const seen = new Set(), ev = [];
 for (const p of pages) for (const e of parse(p && p.content && p.content.rendered, (p && p.link) || 'https://victoryroad.pro/')) { const k = e.n + '|' + e.s; if (seen.has(k)) continue; seen.add(k); ev.push(e); }
 const today = now.toISOString().slice(0, 10), cut = new Date(now - KEEP_PAST * DAY).toISOString().slice(0, 10);

@@ -55,13 +55,18 @@ export function plan(feed, POST) { const list = items(feed); if (!list) return {
 
 // write the new entries at the top of POST.news in post.js's text, one line each as the file already has them
 export function writeNews(src, add) { if (!add.length) return src;
-  const at = src.indexOf('  news: [\n'); if (at < 0) throw new Error('post.js has no "  news: [" line');
+  const m = /^([ \t]*)news:\s*\[\r?\n/m.exec(src); if (!m) throw new Error('post.js has no "news: [" line');
   const q = s => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
-  const lines = add.map(n => `    {id: ${q(n.id)}, date: ${q(n.date)}, type: ${q(n.type)}, kind: ${n.kind}, title: ${q(n.title)}, url: ${q(n.url)}},\n`).join('');
-  const i = at + '  news: [\n'.length, rest = src.slice(i);
+  const indent = m[1] + '  ';
+  const lines = add.map(n => `${indent}{id: ${q(n.id)}, date: ${q(n.date)}, type: ${q(n.type)}, kind: ${n.kind}, title: ${q(n.title)}, url: ${q(n.url)}},\n`).join('');
+  const i = m.index + m[0].length, rest = src.slice(i);
   /* into an empty list the last new line must not end with a comma before "]" (fine in JS, but post.js keeps none) */
   return src.slice(0, i) + (/^\s*\]/.test(rest) ? lines.replace(/,\n$/, '\n') : lines) + rest; }
-export const load = src => { const c = {}; vm.runInNewContext(src + ';this.POST = POST;', c); return c.POST; };
+export const load = src => {
+  const c = {}; vm.runInNewContext(src + ';this.POST = POST;', c, {timeout: 1000});
+  if (!c.POST || typeof c.POST !== 'object' || !Array.isArray(c.POST.news)) throw new Error('post.js did not define POST.news');
+  return c.POST;
+};
 // the daily document meta/post: POST's own keys, news links https only (a non-https one is dropped; the page checks again with V2.safeUrl)
 export const DOC_LIMIT = 200000;
 export function postDoc(P, ran = null) { const https = u => { try { return new URL(String(u)).protocol === 'https:'; } catch (e) { return false; } };

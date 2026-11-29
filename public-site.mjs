@@ -56,8 +56,9 @@ for (const [k, v] of Object.entries(docs)) { const f = path.join(DIR, 'data', k 
   const n = spawnSync(process.execPath, ['app/test/no-names.mjs', f], {encoding: 'utf8'}); if (n.status !== 0) fail(`data/${k}.json: ${(n.stdout || '').trim().split('\n').pop()}`); }
 // documents the page asks for that the refresh never writes (singles, status, info: old keys): a file holding null, which the page reads
 // exactly as a missing document (03-persistence.js), so a visit makes no 404s (checked in a browser on wrangler dev, Nov 25)
-const pk = fs.readFileSync('app/src/app/03-persistence.js', 'utf8').match(/META_KEYS=(\[[^\]]*\])/); if (!pk) fail('META_KEYS not found in 03-persistence.js');
-const asked = JSON.parse(pk[1].replace(/'/g, '"')), empties = asked.filter(k => !(k in docs));
+const asked = JSON.parse(fs.readFileSync('app/shared/meta-keys.json', 'utf8'));
+if (!Array.isArray(asked) || asked.length < 10) fail('app/shared/meta-keys.json is missing or invalid');
+const empties = asked.filter(k => !(k in docs));
 for (const k of empties) { fs.writeFileSync(path.join(DIR, 'data', k + '.json'), 'null'); files++; }
 const unasked = Object.keys(docs).filter(k => !asked.includes(k)); if (unasked.length) fail('documents the page never asks for: ' + unasked.join(', '));
 // 5. Cloudflare's limits (Workers static assets: 20,000 files, 25 MiB each)
