@@ -12,3 +12,4 @@ S2 | working | alt/sky-s2-behaviour - | all 4 Chromium behaviour groups + Z-smok
 S2 | working | alt/sky-s2-behaviour - | v2-overlap day clean (0 findings across 27 pages x 4 widths); running v2-overlap night now | Sun Nov 29 01:39:58 AM EST 2026
 S2 | working | alt/sky-s2-behaviour - | v2-overlap day+night clean (0 findings), WebKit tap-once + podium-cover (36/36) pass; running WebKit A-team (1/3) | Sun Nov 29 01:51:34 AM EST 2026
 S2 | done | alt/sky-s2-behaviour 9f69ca5a | Chromium behaviour 487/487 (415 pass, 0 FAIL, 59 known, 13 skip) + tap-once (4/4) + v2-overlap day&night (0 findings, 27 pages x 4 widths x 2 themes) + WebKit tap-once (4/4) + podium-cover (36/36) + WebKit A-team 25/25 (22 pass, 3 known, 0 FAIL after isolated recheck) | Sun Nov 29 02:03:28 AM EST 2026
+S3 | started | alt/sky-ci-review - | starting S3: reviewing Kip89 test.yml split (origin/alt/gemini-ci-split vs origin/alt/hh-followup) | Sun Nov 29 02:04:07 AM EST 2026
