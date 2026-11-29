@@ -91,3 +91,4 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 2026-11-28 11:15:50 PM EST | M41 | done | alt/maggi-m41-regress 850d0b0e | hh-followup 0f8374f3: axe 0/104, M34 0/520 h-scroll, chips 0 overlap (min 3px), FAIL Home 390 = 7.98 screens (6733px, +23px over 7.95 cap)
 2026-11-28 11:17:42 PM EST | M41 | done | alt/maggi-m41-regress e8c0a827 | hh-followup 5d016876 ALL PASS: Home 390 = 7.93 screens (6697px <= 7.95), receipt chips 0 overlaps (min 3.1px), axe 0 violations
 2026-11-28 11:18:14 PM EST | M42 | started | alt/maggi-m42-ci-split | watching Kip job 89 CI run 46222585880 (alt/gemini-ci-split b4a26bf9)
+2026-11-28 11:26:07 PM EST | M43 | started | alt/maggi-m43-devices | 6 device profiles (4 WebKit + 2 Chromium) x 26 routes on hh-followup 9ea32c93
