@@ -55,36 +55,69 @@ function discoverTests() {
 
 // 2. Extract tested phrases -> first test file:line
 const phrases = new Map(); // lower -> {phrase, tests: []}
+function addPhrase(raw, loc) {
+  const p = raw.replace(/\s+/g, ' ').trim();
+  if (!isPhrase(p)) return;
+  const k = p.toLowerCase();
+  if (!phrases.has(k)) phrases.set(k, {phrase: p, tests: []});
+  if (!phrases.get(k).tests.includes(loc)) phrases.get(k).tests.push(loc);
+}
 for (const tf of discoverTests()) {
   const lines = fs.readFileSync(path.join(ROOT, tf), 'utf8').split('\n');
   for (let i = 0; i < lines.length; i++) {
     const ln = lines[i];
     if (ln.trimStart().startsWith('//') || ln.trimStart().startsWith('*')) continue;
-    const cands = [];
-    for (const m of ln.matchAll(/\.includes\(\s*(['"])([^'"\\]{6,100})\1\s*\)/g)) cands.push(m[2]);
-    for (const m of ln.matchAll(/\/([A-Za-z0-9 ,.'’:&\-?!%–—]+)\/[gimsu]*\.(?:test|exec)\(/g)) cands.push(m[1].trim());
-    for (const m of ln.matchAll(/\.match\(\s*\/([A-Za-z0-9 ,.'’:&\-?!%–—]+)\/[gimsu]*\s*\)/g)) cands.push(m[1].trim());
-    for (const m of ln.matchAll(/(?:getByText|hasText|name\s*:)\s*\(?\s*(['"])([^'"\\]{6,100})\1/g)) cands.push(m[2]);
-    for (const raw of cands) {
-      const p = raw.replace(/\s+/g, ' ').trim();
-      if (!isPhrase(p)) continue;
-      const k = p.toLowerCase();
-      if (!phrases.has(k)) phrases.set(k, {phrase: p, tests: []});
-      const loc = `${tf}:${i + 1}`;
-      if (!phrases.get(k).tests.includes(loc)) phrases.get(k).tests.push(loc);
+    const loc = `${tf}:${i + 1}`;
+    for (const m of ln.matchAll(/\.includes\(\s*(['"])([^'"\\]{6,100})\1\s*\)/g)) addPhrase(m[2], loc);
+    for (const m of ln.matchAll(/\bhas\s*\([^,]+,\s*(['"])([^'"\\]{6,100})\1/g)) addPhrase(m[2], loc);
+    for (const m of ln.matchAll(/\bhasAll\s*\([^,]+,\s*\[([^\]]+)\]/g)) {
+      for (const s of m[1].matchAll(/(['"])([^'"\\]{6,100})\1/g)) addPhrase(s[2], loc);
     }
+    for (const m of ln.matchAll(/\/([A-Za-z0-9 ,.'’:&\-?!%–—|]+)\/[gimsu]*\.(?:test|exec)\(/g)) {
+      for (const alt of m[1].split('|')) addPhrase(alt, loc);
+    }
+    for (const m of ln.matchAll(/\.match\(\s*\/([A-Za-z0-9 ,.'’:&\-?!%–—|]+)\/[gimsu]*\s*\)/g)) {
+      for (const alt of m[1].split('|')) addPhrase(alt, loc);
+    }
+    for (const m of ln.matchAll(/\bhas\s*\([^,]+,\s*\/([A-Za-z0-9 ,.'’:&\-?!%–—|]+)\/[gimsu]*/g)) {
+      for (const alt of m[1].split('|')) addPhrase(alt, loc);
+    }
+    for (const m of ln.matchAll(/(?:getByText|hasText|name\s*:)\s*\(?\s*(['"])([^'"\\]{6,100})\1/g)) addPhrase(m[2], loc);
   }
 }
 
-// 3. Read current app/src/** non-comment text to verify whether a removed phrase still exists anywhere
-const srcFiles = walk(path.join(ROOT, 'app/src'), ['.js']).sort();
-const currentSrcLower = srcFiles.map(f =>
-  fs.readFileSync(path.join(ROOT, f), 'utf8')
-    .split('\n')
+// 3. Read target app/src/** non-comment text per app tree (app/src/v2 vs app/src/app)
+//    so a leftover string in legacy app/src/app/ never masks a deletion in app/src/v2/.
+const mRange = RANGE.match(/\.\.\.?(.+)$/);
+const targetRef = mRange ? mRange[1].trim() : '';
+function readTreeLower(subDir) {
+  let text = '';
+  if (targetRef) {
+    try {
+      text = execFileSync('git', ['grep', '-I', '-h', '-e', '', targetRef, '--', `${subDir}/*.js`, `${subDir}/**/*.js`],
+        {cwd: ROOT, encoding: 'utf8', maxBuffer: 50e6});
+    } catch (err) {
+      if (err.status !== 1) {
+        console.error(`words-guard: git grep failed for ref "${targetRef}" in ${subDir}: ${err.message}`);
+        process.exit(2);
+      }
+    }
+  } else {
+    const files = walk(path.join(ROOT, subDir), ['.js']).sort();
+    text = files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
+  }
+  return text.split('\n')
     .filter(l => !l.trimStart().startsWith('//') && !l.trimStart().startsWith('*'))
     .join('\n')
-    .toLowerCase()
-).join('\n');
+    .toLowerCase();
+}
+const treeCache = new Map();
+function treeFor(file) {
+  const m = file.match(/^(app\/src\/(?:v2|app))\//);
+  const sub = m ? m[1] : 'app/src';
+  if (!treeCache.has(sub)) treeCache.set(sub, readTreeLower(sub));
+  return treeCache.get(sub);
+}
 
 // 4. Parse removed lines in git diff -U0 <RANGE> -- app/src/
 let diffOut = '';
@@ -116,7 +149,7 @@ for (const ln of diffOut.split('\n')) {
         const sig = `${k}|${curFile}:${oldLine}`;
         if (seen.has(sig)) continue;
         seen.add(sig);
-        const missing = !currentSrcLower.includes(k);
+        const missing = !treeFor(curFile).includes(k);
         touched.push({phrase: info.phrase, testLoc: info.tests[0], srcLoc: `${curFile}:${oldLine}`, missing});
       }
     }

@@ -45,21 +45,27 @@ try {
   ok(/No meta data loaded yet \| app\/test\/usage-copy-test\.mjs:1 \| app\/src\/v2\/pages\/usage\.js:1/.test(r1.stdout),
     `prints "phrase | test file:line | source file:line" format`);
 
-  // 2. Remove "No meta data loaded yet" -> exits 1
+  // 2. Remove "No meta data loaded yet" from app/src/v2 (even while legacy app/src/app still has it) -> exits 1
+  fs.mkdirSync(path.join(TMP, 'app/src/app'), {recursive: true});
+  fs.writeFileSync(path.join(TMP, 'app/src/app/legacy.js'), `const old = 'No meta data loaded yet.';\n`);
+  fs.writeFileSync(testFile, `const ok = text => has(text, 'No meta data loaded yet') && /No meta data loaded yet|Plotting/.test(text);\n`);
   fs.writeFileSync(usageFile, `const msg = 'Usage appears after the next data refresh.';\n`);
   git('add', '.');
-  git('commit', '-m', 'remove tested phrase');
+  git('commit', '-m', 'remove tested phrase from v2');
+  const removedSha = git('rev-parse', 'HEAD').trim();
   const r2 = spawnSync(process.execPath, [GUARD, `${baseSha}..HEAD`], {cwd: TMP, encoding: 'utf8'});
-  ok(r2.status === 1, `removing "No meta data loaded yet" fails (exit=${r2.status})`);
+  ok(r2.status === 1, `removing "No meta data loaded yet" from v2 fails even if app/src/app has it (exit=${r2.status})`);
   ok(/MISSING\s+No meta data loaded yet \| app\/test\/usage-copy-test\.mjs:1 \| app\/src\/v2\/pages\/usage\.js:1/.test(r2.stdout),
     `flags MISSING phrase with exact test & source locations`);
 
-  // 3. Move the phrase to another file in app/src -> exits 0
+  // 3. Move the phrase to another file in app/src/v2 -> exits 0, and historical range base..removedSha STILL exits 1
   fs.writeFileSync(otherFile, `const fallback = 'No meta data loaded yet.';\n`);
   git('add', '.');
   git('commit', '-m', 'move phrase to other.js');
   const r3 = spawnSync(process.execPath, [GUARD, `${baseSha}..HEAD`], {cwd: TMP, encoding: 'utf8'});
-  ok(r3.status === 0, `moving phrase to another app/src file passes (exit=${r3.status})`);
+  ok(r3.status === 0, `moving phrase to another app/src/v2 file passes (exit=${r3.status})`);
+  const rHist = spawnSync(process.execPath, [GUARD, `${baseSha}..${removedSha}`], {cwd: TMP, encoding: 'utf8'});
+  ok(rHist.status === 1, `historical range base..removedSha still fails after later restore (exit=${rHist.status})`);
 } finally {
   fs.rmSync(TMP, {recursive: true, force: true});
 }
