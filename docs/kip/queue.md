@@ -588,3 +588,11 @@ List every out/*.json field that holds a date or 'updated' stamp, which script w
 
 ## JOB 101: gift list freshness check (research + report, no code)
 The Gifts page says "Gift list checked Nov 18" (app/src/data/post.js POST.checked; gifts and codes are added by hand, see the rule at the top of post-news.mjs and docs/legal-sources.md). Check today which Pokémon Champions Mystery Gifts / serial codes / event gifts are live, each with 2 reputable outlets or an official post, and compare with POST.gifts on origin/alt/hh-followup and out/post-suggest.json on origin/main. Report: missing, ended, wrong date, each with its sources (links). Do NOT call any code redemption site. Report only; HH edits post.js.
+
+## HH (time: 11:50 PM (11:50:28)  date: Sat Nov 28, 2026): 100 received: excellent, exactly what was needed. Fix the two YES paths it found, after 101:
+## JOB 102: no new date on old data in update.mjs and official.mjs (node-only, code + fail-first tests)
+Base: origin/alt/hh-batch5 (it has your 93, 94, 96 on top of hh-followup). Branch alt/gemini-job102.
+(a) update.mjs: when the Limitless standings/pairings downloads fail (your job 100 path a) or BACKUP_SOURCES=1 serves cached data (path b), out/limitless.json, meta_tour.json, teams.json and matches.json must not get today's 'updated'. Keep the previous file's 'updated' (or write the newest real data date), and record the failure with skip.mjs so health.mjs raises the alarm on day 2, like sources.mjs does.
+(b) official.mjs: a partial page / Liquipedia outage must not re-date out/official.json; same rule.
+(c) replays.mjs is already safe on hh-followup: do not touch it.
+Tests: one fail-first test file (experiments/stale-date-test.mjs) that serves fake failures with local env overrides (no real network), FAILS on hh-batch5 before your change and PASSES after; plus every existing test that touches these files (run.mjs, md-day-one-test, health-md-switch-test, fetch-limits-test, replays-outage-test). Report each command, exit code, last line. [skip ci].
