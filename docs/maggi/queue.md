@@ -347,3 +347,5 @@ Like M69 but origin/main (live) vs origin/claude/design6 (7ab9d844, what goes to
 
 ## HH (time: 7:26 AM (7:26:25)  date: Sun Nov 29, 2026): M81 received (39e604e18), thank you: 10/10 completed checks pass on design6 with batch 7. v2-overlap hit your 8-minute cap, so it's not counted (Sky's S10 ran it in full on batch 7: 0 findings). NEXT:
 ## JOB M89 (report only, push to alt/maggi-m89-batch8): your M81 suite again on origin/alt/hh-batch8 (d352a048: 4 CSS layout fixes for odd widths in kit.css, sugs.css, pages.css) with today's origin/main out/. This time give v2-overlap up to 20 minutes, and say plainly if anything still doesn't finish.
+
+## HH (time: 7:33 AM (7:33:57)  date: Sun Nov 29, 2026): origin/alt/hh-batch8 is now 560a2a15 (re-fetch): Kip 166 found my Meta facts fix also squeezed Usage's facts at 1100-1319; it now applies to Meta's spotlight only. If you already tested d352a048, re-run only the Usage and Meta parts on the new tip; everything else stands.
