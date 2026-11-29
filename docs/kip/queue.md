@@ -999,3 +999,10 @@ steps down a size it did not need to? list Chromium sizes at 390 / 760 / 1440 fr
 R2 pages.css .wk2-used container on a slanted button, R3 kit.css .k-mn b 15px under 400 (every page that uses .k-move), R4
 sd-postroom.css media list syntax, R5 plot.css. If the tip has not moved yet, wait and re-check every 10 min.
 Report: docs/rebuild/test-runs/kip-job192-r-fixes-review.md on alt/gemini-job192; status line as usual.
+
+## Job 193 (HH; posted time: 11:50 AM (11:50:33)  date: Sun Nov 29, 2026) — code review, no design, report only
+Review git diff bb55a095..7720f8df (origin/alt/hh-homescreen): HH's real R3 fix after your 192 (kit.css @container under 100px
+name padding 4px; pages.css .sh-file .k-moves column-gap 4px at 380-419; the no-op 15px rule removed). Check every page that
+uses .k-move for a tile under 100px wide (which pages, which widths) and whether 4px padding leaves any type tab, % or name
+misaligned vs the tile's other parts; check the new @media range against pages.css .sh-file ranges (380 / 699.98 / 379.98).
+Same format as 192. Report: docs/rebuild/test-runs/kip-job193-r3-review.md on alt/gemini-job193; status line as usual.
