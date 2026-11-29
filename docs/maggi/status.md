@@ -63,3 +63,5 @@ M24 | done | alt/maggi-m24-worker e3d093e0 | Turnstile remoteip + IPv6 /64 rateK
 M25 | started | alt/maggi-m25-shared-consts | replacing fragile build-script regexes over page code with shared constants / loud checks | 2026-11-28 21:04 EST
 M25 | done | alt/maggi-m25-shared-consts 3745cdbc | shared meta-keys/pub-paths/kfit/disp/mega-stones in app/shared/, zero new Function in build.mjs, diff -rq 0 diffs across 1650 public files, 14/14 shared-consts-test + post-news + public-build | 2026-11-28 21:09 EST
 M26 | started | alt/maggi-m26-feedback-cap | cap Claude-build feedback document at newest 50 entries in app/src/v2/pages/feedback.js | 2026-11-28 21:09 EST
+M26 | done | alt/maggi-m26-feedback-cap 4d0410a6 | capped feedback/<id> to newest 50 entries via V2.fbCap in feedback.js, 9/9 feedback-cap-test (was 5/9) + feedback-worker + v2-guard | 2026-11-28 21:11 EST
+M27 | started | alt/maggi-m27-replays-followup | M20 follow-up: shared mega-stones module + top 30 rating/bring/lead before vs after + tournament naming check | 2026-11-28 21:11 EST
