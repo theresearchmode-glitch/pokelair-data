@@ -215,3 +215,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 140 | done | alt/gemini-job140 1cd363f5 | added & wired experiments/helper-modules-test.mjs (22/22 PASS across normal/empty/Reg M-D day-1 for team-frame, calc-plot, build-sheet, record; all 4 mutations fail: 2/3/2/4 FAILED); syntax-check: all 478 scripts parse | Sun Nov 29,  4:36 AM
 141 | started | alt/gemini-job141 | scanning app/test/** and experiments/** for page-text assertions and mapping each phrase to app/src file:line | Sun Nov 29,  4:39 AM
 141 | done | alt/gemini-job141 191ec454 | scanned 177 CI tests in app/test/** & experiments/** -> 188 visible UI phrases mapped to exact test file:line and app/src file:line in docs/rebuild/test-runs/kip-job141-page-words-tested.md | Sun Nov 29,  4:40 AM
+142 | started | alt/gemini-job142 | building experiments/words-guard.mjs + temp-repo experiments/words-guard-test.mjs | Sun Nov 29,  4:42 AM
