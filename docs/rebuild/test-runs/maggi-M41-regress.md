@@ -70,3 +70,18 @@ Injected `axe-core` (installed in `/tmp/m41-axe`, not in repo `package.json`) in
 - `(cd /tmp/m41-followup && node app/build.mjs --v2 --preview-data --art=../src/v2/art/)` — **exit 0** — `built dist/v2.html (4572 KB; 28 CSS layers, 8 data files, 58 scripts, 62 shared logic files)`
 - `node .../scratch/m41-sweep.mjs > /tmp/m41-out.json` — **exit 0** — `520` M34 states (`0` h-scroll), `104` M36 axe sweeps (`0` violations), `144` receipt chip checks (`0` overlaps)
 - Exact `hq()` 390 height check (`isMobile: true, hasTouch: true`) — **exit 0** — `{"h": 6733, "scr": 7.98, "pass": false}`
+
+---
+
+## 6. Re-Run on `origin/alt/hh-followup` `5d016876` (per HH's 11:12 PM note) — **ALL PASS**
+
+Re-fetched `origin/alt/hh-followup` (`5d016876`, with `d261b9f2` phone receipt chip fix + two-type bar background fix), rebuilt `--v2 --preview-data --art=../src/v2/art/` on `origin/main` `out/`, and re-ran Home 390 height, receipt chip overlap (`320–430`, day & night), and Home `axe-core` WCAG 2.0–2.2 AA (`390` & `1440`, day & night):
+
+- **Home `390×844` height (exact `v2-minors.mjs:664` `hq()` context):**
+  - Day: **`6697 px` = `7.93 screens` (`<= 7.95`, PASS)** (down `-36 px` from `6733 px` / `7.98` on `0f8374f3`)
+  - Night: **`6697 px` = `7.93 screens` (`<= 7.95`, PASS)**
+- **Home receipt two-type chips vs bar (`320–430`, day & night, 144 checks):**
+  - **Overlaps:** **`0`**
+  - Clearances (day): `320px: minV 4.0px / minH 13.7px`, `340px: minV 4.0px / minH 3.1px`, `360px: minH 15.5px`, `375px: minH 24.8px`, `390px: minH 34.1px`, `404px: minH 42.8px`, `414px: minH 49.0px`, `430px: minH 58.9px`.
+- **Home `axe-core` WCAG 2.0–2.2 AA (`390` & `1440`, day & night):**
+  - **`0` violations** across all 4 states (`390` day/night, `1440` day/night).
