@@ -3175,3 +3175,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 10:22 AM: Batch 8 merged into design6 (fa37317d) after GitHub run 46273294987 all 15 green and merge-check all passed. Batch 9 e4ddb077 adds Build chips (2 a row to 1399, smaller under 420), Kip 182 fixes (gift sprite order, install guard + tile under 400, keepNames letters-only).
 - 10:36 AM: Hourly check 10:35: disk 7 GB; helpers Kip 184 (summary update), Maggi M91, Sky S13 all working; Game Plan v171.
 - 11:11 AM: Sim, Sun Nov 29 ~11:12 AM: 'take your time i want polish and high quality to be the #1 priority.' HH: design6 -> main waits for Sky's full S13 (WebKit, night, dpr2) and Maggi's M91 suites; every find fixed and re-tested; then one main merge and republish. The 1:15 PM estimate is dropped.
+- 11:12 AM: Sim, Sun Nov 29 after 11:11 AM: 'still be just as efficient ... hopefully by 4pm today.' Target: everything on NastyPlot, ready for Sim's audit, by 4 PM ET; quality first, no idle time.
