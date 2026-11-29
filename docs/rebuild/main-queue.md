@@ -1,6 +1,6 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
 Updated: time: 7:38 PM (7:38:03)  date: Sat Nov 28, 2026
-NOW: SEO audit + real-links test on the launch build (main c4195282; pid in .main-running). DONE 7:39 PM: pre-launch re-check on main all passed (public build, public-site, privacy, feedback + count Worker tests). DONE: NastyPlot v164 = launch version; Game Plan v150. WAITING: Sim's independent audit; fix findings before 12 PM Sunday cutoff. NEXT: Sun evening launch (DEPLOY_ENABLED via Dos prompt, deploy watch, Search Console); Sun 10 PM authority summary.
+NOW: WAITING for Sim's independent audit (no approved build work left; every pre-launch check on main c4195282 passed tonight: public build, public-site, privacy, feedback + count Worker, SEO audit, real links, local deploy smoke 369 URLs). resize-sweep.mjs is for the old app (needs app/dist/page.html), not v2: not run. NEXT: fix audit findings before 12 PM Sunday cutoff; Sun evening launch (DEPLOY_ENABLED via Dos prompt, deploy watch, Search Console); Sun 10 PM authority summary.
 NEXT: Kip job 78 fixes (alt/kip78-fixes e465a57a) through the gate (queued, chain-k78.sh).
 NEXT: Sim picks the tools section (A receipts / B plot board / C two colours two jobs; pictures sent). If C: fix empty tile tops, rewrite the old-markup tests, gate.
 HELPER: tools redesign done (3 branches alt/helper-tools-a/b/c); none running.
