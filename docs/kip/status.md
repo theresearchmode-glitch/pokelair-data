@@ -288,3 +288,4 @@ idle | idle | - - | waiting on queue.md after job 172 | Sun Nov 29,  8:14 AM
 idle | idle | - - | waiting on queue.md after job 172 | Sun Nov 29,  8:24 AM
 idle | idle | - - | waiting on queue.md after job 172 | Sun Nov 29,  8:33 AM
 173 | started | alt/gemini-job173 - | Add to Home Screen: site.webmanifest, head tags, home-screen-test.mjs, home-screen-steps-draft.md | Sun Nov 29,  8:36 AM
+173 | done | alt/gemini-job173 832d18ada | Add to Home Screen: app/build.mjs (site.webmanifest day --bg #FBFAF7, icon-512-maskable.png, manifest+apple-mobile-web-app-* head tags), public-site.mjs ALLOW webmanifest, experiments/home-screen-test.mjs (wired in test.yml data-checks; --self-test PASS 6/6, syntax-check 480/480; full --public build needs browser check HH/Maggi/Sky), docs/rebuild/home-screen-steps-draft.md + report (viewport-fit=cover yes, .np-bar safe-area-inset-bottom yes, .np-head safe-area-inset-top no -> status-bar default) | Sun Nov 29,  8:41 AM
