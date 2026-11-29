@@ -1006,3 +1006,11 @@ name padding 4px; pages.css .sh-file .k-moves column-gap 4px at 380-419; the no-
 uses .k-move for a tile under 100px wide (which pages, which widths) and whether 4px padding leaves any type tab, % or name
 misaligned vs the tile's other parts; check the new @media range against pages.css .sh-file ranges (380 / 699.98 / 379.98).
 Same format as 192. Report: docs/rebuild/test-runs/kip-job193-r3-review.md on alt/gemini-job193; status line as usual.
+
+## Job 194 (HH; posted time: 11:52 AM (11:52:36)  date: Sun Nov 29, 2026) — merge prep, no design
+In your own scratch worktree only: start from origin/main (newest), merge origin/claude/design6 (fa37317d) with --no-commit,
+resolve the 2 files / 3 hunks exactly as your 183 sheet says (test.yml path union + code-tests union; v2-minors.mjs:672 wording),
+then also merge origin/alt/hh-homescreen (7720f8df or newer). Push the result ONLY to alt/gemini-mainprep194 with [skip ci]
+(never main, never design6). Report: the resolved hunks verbatim, git diff --stat origin/main...alt/gemini-mainprep194, proof
+that out/ and data files are main's (git diff origin/main alt/gemini-mainprep194 -- out/ | wc -l = 0), and that no conflict
+markers remain (grep). Report: docs/rebuild/test-runs/kip-job194-mainprep.md on that branch; status line as usual.
