@@ -323,3 +323,4 @@ idle | idle | - - | waiting on queue.md after job 175 | Sun Nov 29,  9:01 AM
 187 | started | alt/gemini-job187 - | node-only SEO/manifest/install check on origin/alt/hh-homescreen b2a752478 (no public-site.mjs / Playwright per standing rule) | Sun Nov 29, 10:59 AM
 187 | done | alt/gemini-job187 e9d7d4d47 | docs/rebuild/test-runs/kip-job187-install-seo.md (b2a752478): pure-Node/source check OK (seo-titles-draft /install row, build.mjs sitemap/ownHead/robots/manifest, 3 brand icon IHDRs 192/512/512, shell.js footer+findPlaces+PUB_PATHS, home-screen-test --self-test PASS); live public-site.mjs build NOT run (Playwright rule: needs a browser check: HH/Maggi/Sky) | Sun Nov 29, 11:01 AM
 - | idle | - - | waiting on queue.md after job 187 | Sun Nov 29, 11:10 AM
+188 | started | alt/gemini-job188 - | Sim's audit click list for batches 8 & 9 on origin/alt/hh-homescreen b2a752478 | Sun Nov 29, 11:12 AM
