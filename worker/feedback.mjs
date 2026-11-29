@@ -17,10 +17,16 @@ export default {
   },
   /* the daily clean-up (Nov 25): feedback older than 180 days is deleted, as the Privacy page says */
   async scheduled(controller, env) {
+    if (env && env.PRACTICE === '1') return;
     await env.DB.prepare(PURGE_SQL).bind(purgeCutoff(controller && controller.scheduledTime || Date.now())).run();
   },
 };
 async function api(request, env, url) {
+    // Practice deploy (M21, audit M-7): never write to production D1 or fail origin checks on *.workers.dev
+    if (env && env.PRACTICE === '1' && (url.pathname === '/api/feedback' || url.pathname === '/api/count')) {
+      if (request.method !== 'POST') return new Response('Method Not Allowed', {status: 405, headers: {Allow: 'POST'}});
+      return Response.json({practice: true}, {status: 200});
+    }
     if (url.pathname === '/api/feedback') {
       if (request.method !== 'POST') return new Response('Method Not Allowed', {status: 405, headers: {Allow: 'POST'}}); // Kip job 78 L1: same as /api/count
       if (!originAllowed(request, env)) return Response.json({error: 'Forbidden origin'}, {status: 403});
