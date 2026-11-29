@@ -199,3 +199,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 04:01 AM EST | M69 | done | alt/maggi-m69-next-batch-diff (34747dff): main (e0d3f5a5) vs hh-launch6 (ff13f11e) across 33 routes x 390/1440 x day/night (132 pairs) — 110/132 identical, 22 changed (Home 1440 day/night + all 10 Pokemon night .pk-verdict em colour fix; all 22 other core routes & day Pokemon 0% diff), 12 before/after PNG pairs saved; 346 Pokemon head diffs: 0 title, 346 desc, 346 JSON-LD |
 
 | 2026-11-29 04:03 AM EST | M70 | started | Checking all pictures across 23 core routes + 30 Pokemon pages (10 Mega/10 form/10 plain) x 390/1440 on origin/alt/sky-link-asset-check vs origin/alt/hh-launch6 |
+
+| 2026-11-29 04:09 AM EST | M70 | done | alt/maggi-m70-sky-sprites (89854434): ALL PASS on sky-link-asset-check (9b78fa1d) vs hh-launch6 (0f625bc8) — 3200/3200 rendered imgs loaded (0 broken, 0 image 404s) across 53 routes (23 core + 10 Mega + 10 form + 10 plain) x 390/1440; only 10326.webp removed (SHA1 byte-identical to 10314.webp), meowstic-f-mega & meowstic-m-mega switched cleanly to 10314.webp |
