@@ -14,7 +14,7 @@ check('W1-reject-extra-field', !!validateFeedback({text: 'Calc off', page: 'calc
 check('W2-reject-legacy-fields', !!validateFeedback({text: 'Calc off', page: 'calc', kind: 'bug', w: 'phone', d: '2026-11-24'}).error);
 check('W3-reject-long-text', !!validateFeedback({text: 'x'.repeat(2001), page: 'calc', kind: 'idea'}).error);
 check('W4-reject-bad-kind', !!validateFeedback({text: 'Calc off', page: 'calc', kind: 'spam'}).error);
-check('W24-page-is-a-route-only', !!validateFeedback({text: 'great site', page: 'kid@gmail.com', kind: 'like'}).error && !!validateFeedback({text: 'great site', page: '555 123 4567', kind: 'like'}).error && !!validateFeedback({text: 'x y z', page: 'pokemon=Mr.%20Mime', kind: 'like'}).ok); /* Kip job 36 A #4 */
+check('W24-page-is-a-route-only', validateFeedback({text: 'great site', page: 'kid@gmail.com', kind: 'like'}).ok?.page === 'other' && validateFeedback({text: 'great site', page: '555 123 4567', kind: 'like'}).ok?.page === 'other' && validateFeedback({text: 'x y z', page: 'pokemon=mr-mime', kind: 'like'}).ok?.page === 'pokemon=mr-mime'); /* Kip job 36 A #4; M18: invalid page -> 'other' (never 400) */
 check('W5-accept-valid', !!validateFeedback({text: 'Calc off on Mega Sol', page: 'calc', kind: 'mistake'}).ok);
 
 // W6-W10: Worker fetch behavior, Turnstile verification, D1 4-column privacy, /data/ 404
@@ -140,5 +140,16 @@ check('W5-accept-valid', !!validateFeedback({text: 'Calc off on Mega Sol', page:
   check('K78-no-origin-refused-when-required', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST'}), {REQUIRE_ORIGIN: '1'}) === false);
   check('K78-same-origin-still-allowed', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: {Origin: 'https://nastyplot.org', 'Sec-Fetch-Site': 'same-origin'}}), {REQUIRE_ORIGIN: '1'}) === true);
   check('K78-purge-index', /CREATE INDEX IF NOT EXISTS idx_feedback_at ON feedback\(at\)/.test(sql)); }
+// M18 (Nov 28, outside audit M-1): strict page tag allow-list + contact scrub -> 'other' (never 400); split-routes keeps V2.FB.from
+{
+  check('M18-encoded-email-page-to-other', validateFeedback({text: 'great site', page: 'john%40gmail.com', kind: 'like'}).ok?.page === 'other');
+  check('M18-phone-page-to-other', validateFeedback({text: 'great site', page: '212-555-0199', kind: 'like'}).ok?.page === 'other');
+  check('M18-accented-pokemon-never-400', validateFeedback({text: 'great site', page: 'pokemon=Flabébé', kind: 'like'}).ok?.page === 'other' && validateFeedback({text: 'great site', page: 'pokemon=Farfetch’d', kind: 'like'}).ok?.page === 'other');
+  check('M18-normalised-slug-accepted', validateFeedback({text: 'great site', page: 'pokemon=flabebe', kind: 'like'}).ok?.page === 'pokemon=flabebe' && validateFeedback({text: 'great site', page: 'pokemon=farfetchd', kind: 'like'}).ok?.page === 'pokemon=farfetchd' && validateFeedback({text: 'great site', page: 'test-run', kind: 'like'}).ok?.page === 'test-run');
+  const sh = fs.readFileSync(new URL('../app/src/v2/shell.js', import.meta.url), 'utf8');
+  const fb = fs.readFileSync(new URL('../app/src/v2/pages/feedback.js', import.meta.url), 'utf8');
+  check('M18-shell-tracks-fb-from', sh.includes('V2.fbPageTag') && sh.includes('V2.FB.from'), 'shell.js tracks normalised V2.FB.from before feedback.js lazy-loads');
+  check('M18-feedback-preserves-from', fb.includes('V2.FB && V2.FB.from'), 'feedback.js preserves V2.FB.from set by shell.js');
+}
 console.log(failed ? `${failed} FAILED` : 'ALL PASSED');
 if (failed) process.exit(1);
