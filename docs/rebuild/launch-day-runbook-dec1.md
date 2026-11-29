@@ -48,7 +48,13 @@ node experiments/deploy-smoke.mjs https://nastyplot.org
 ```
 - **Checks (`experiments/deploy-smoke.mjs:10-21`):** `/robots.txt` (`200`, allows `/`, names `sitemap.xml`), `/404` (`404` + `noindex`), `/sitemap.xml` (`200`), every URL in `sitemap.xml` (`200`, unique `<title>`, matching canonical, 0 `pageerror`, 0 failed same-site requests, real first screen within 5s), `/pokemon/garchomp` H1 + ability info sheet, and `/team` cold-open Import/Why/More sheets. Expect `deploy-smoke: ALL PASSED` (exit `0`; `experiments/deploy-smoke.mjs:23`).
 
-### Step 5 — Google Search Console Verification & Sitemap Submit (Sim + Dos + HH)
+### Step 5 — Google Search Console: submit the sitemap (Sim)
+**Verification is ALREADY DONE (Sun Nov 29, about 7:40 AM ET, Dos in Claude in Chrome, Sim's go):** domain property `nastyplot.org`
+in the **nastyplotgaming** Google account, verified by a TXT record `google-site-verification=...` in Cloudflare DNS (checked by HH:
+Google's public DNS returns it). **Keep that TXT record: removing it loses verification.** On Tuesday only step 3's sitemap part is left:
+switch Chrome to nastyplotgaming, open Search Console -> nastyplot.org -> Sitemaps, submit `https://nastyplot.org/sitemap.xml`
+(after the first deploy, when the address answers). Steps 1-2 below are kept for the record.
+
 1. Sim switches Chrome to the **nastyplotgaming** Google account (Sim, Sun Nov 29: it owns the property; Chrome opens in another
    account), opens Google Search Console and adds domain property `nastyplot.org`.
 2. Dos adds the GSC DNS TXT record in Cloudflare DNS for `nastyplot.org` (`dos-github-launch-prompt.md`, "What happens after").

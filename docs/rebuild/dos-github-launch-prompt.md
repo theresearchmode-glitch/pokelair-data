@@ -30,6 +30,6 @@ theresearchmode-glitch/pokelair-data. Never paste, print or screenshot a secret'
   deploy creates the Worker and attaches nastyplot.org (wrangler.toml routes, custom_domain = true), then a smoke test runs on the
   real address; if it fails, it rolls back by itself.
 - Tell HH the moment it's saved; HH watches the deploy, checks pages on nastyplot.org and then walks you through Google Search
-  Console (launch-day-runbook-dec1.md step 5). Search Console is owned by the nastyplotgaming Google account (Sim, Sun Nov 29):
+  Console (launch-day-runbook-dec1.md step 5: verification already done Sun Nov 29, only the sitemap is left). Search Console is owned by the nastyplotgaming Google account (Sim, Sun Nov 29):
   Chrome opens in a different account, so switch Chrome to nastyplotgaming BEFORE "Add a website". Dos adds the TXT record in
   Cloudflare DNS.
