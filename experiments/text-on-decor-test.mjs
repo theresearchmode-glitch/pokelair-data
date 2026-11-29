@@ -30,6 +30,17 @@ try {
         const L = c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }, lum = a => .2126 * L(a[0]) + .7152 * L(a[1]) + .0722 * L(a[2]); const x = lum(rgb(cs.color)), y = lum(rgb(cs.backgroundColor));
         return {r: (Math.max(x, y) + .05) / (Math.min(x, y) + .05), size: cs.fontSize}; });
       ok(rk && rk.r >= 4.5, `${w} ${th}: the #1 rank badge reads at 4.5:1+ (${rk ? rk.r.toFixed(2) + ':1 at ' + rk.size : 'not found'})`); }
+    /* Maggi M31 (Nov 28): (a) My Team's white set card at night drew its word buttons in the night link blue (#62BEF7 on #FFF = 2.05:1);
+       (b) the receipt's Fighting chip, ink on --f3-Fighting, was 4.38:1 */
+    { const pair = async (fgCss, bgCss) => p.evaluate(([f, b]) => { const d = document.createElement('i'); d.style.cssText = `color:${f};background:${b}`; document.body.append(d);
+        const cs = getComputedStyle(d), rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number), L = c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }, lum = a => .2126 * L(a[0]) + .7152 * L(a[1]) + .0722 * L(a[2]);
+        const x = lum(rgb(cs.color)), y = lum(rgb(cs.backgroundColor)); d.remove(); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }, [fgCss, bgCss]);
+      const fi = await pair('var(--f3-on-Fighting)', 'var(--f3-Fighting)'); ok(fi >= 4.5, `${w} ${th}: ink on the Fighting chip colour reads at 4.5:1+ (${fi.toFixed(2)}:1)`);
+      await p.goto('file://' + PAGE + '#team'); await p.waitForSelector('.pty2 .mtf-sum .is-w', {timeout: 15000}).catch(() => {});
+      const wb = await p.evaluate(() => { const el = document.querySelector('.pty2 .mtf-sum .is-w'); if (!el) return null; let a = el, bg = null; while (a) { const c = getComputedStyle(a).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(c)) { bg = c; break; } a = a.parentElement; }
+        const rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number), L = c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }, lum = q => .2126 * L(q[0]) + .7152 * L(q[1]) + .0722 * L(q[2]);
+        const x = lum(rgb(getComputedStyle(el).color)), y = lum(rgb(bg)); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); });
+      ok(wb == null || wb >= 4.5, `${w} ${th}: My Team set card word buttons read at 4.5:1+ (${wb == null ? 'none shown' : wb.toFixed(2) + ':1'})`); }
     await p.close(); }
 } finally { await b.close(); }
 console.log(bad ? `text-on-decor-test: ${bad} failed` : 'text-on-decor-test: all passed'); process.exit(bad ? 1 : 0);

@@ -179,3 +179,6 @@
 .kd-nature .is-sh0{max-width:240px}
 @media (min-width:700px) and (max-width:899.98px){.is-tab.kd-nature{grid-template-columns:minmax(0,1fr)}.nt-stamp{display:none}
   .kd-nature .is-sh{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--s2);max-width:none;text-align:left}}
+/* Maggi M31 (Nov 28): word buttons on My Team's white set card use the card's own link blue in both themes (the night link blue on white was
+   2.05:1). Here, not in team-frame.css: this layer comes after team-frame's, so a rule there can't beat .is-w above */
+.pty2 .mtf-sum .is-w{color:var(--pty-card-link)}
