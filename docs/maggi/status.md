@@ -254,3 +254,4 @@ M81 | done | 2026-11-29 07:25 EST | alt/maggi-m81-pubcheck (39e604e18) | origin/
 M89 | started | 2026-11-29 07:27 EST | alt/maggi-m89-batch8 | M81 full public-site check suite + 20m v2-overlap on origin/alt/hh-batch8 (d352a048e)
 M89 | done | 2026-11-29 07:46 EST | alt/maggi-m89-batch8 (d158e6387) | origin/alt/hh-batch8 (d352a048) + origin/main out/: 10/10 completed checks PASS (public-site 1482 files, deploy-smoke 369 URLs 165.2s, seo-audit, security-csp, text-on-decor, etc.); v2-overlap passed self-test then did not finish (VM harness hard ~10m cap, exit -1)
 M89 | done | 2026-11-29 07:49 EST | alt/maggi-m89-batch8 (411bbf5d2) | follow-up on hh-batch8 556c7ec32 (contains 59465780): Meta, Usage & Sets 54/54 views PASS (390..1440 day/night, 0 errors/h-scroll) + 3 1180px shots confirm Meta facts rule reaches Meta only
+M90 | started | 2026-11-29 07:57 EST | comparing full v2-minors on design6 (20094f760) vs hh-batch8 (556c7ec32) with frozen out/
