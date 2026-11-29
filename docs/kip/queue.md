@@ -786,3 +786,7 @@ These wait for after launch: alt/gemini-job136 (speed split), alt/gemini-ci-spli
 ## HH (time: 5:39 AM (5:39:11)  date: Sun Nov 29, 2026): 150 received: 0 conflicts in your order, 55/55. That's the after-launch plan. Thank you. NEXT:
 ## JOB 151: final refresh of Sim's morning pack (doc only)
 On alt/gemini-job123: bring docs/rebuild/morning-summary-nov29.md up to now (launch6 merged into design6 at 5:27 AM; batch 7 in GitHub run 46252416432, state: check; your 141-150; Maggi M74-M80; Sky S6b-S10; the after-launch order from your 150). Also update docs/rebuild/audit-status-nov29.md (your 137, on alt/gemini-job137) and docs/rebuild/sim-audit-guide-nov29.md (138) for what changed since. Each still one phone screen per section. [skip ci]
+
+## HH (time: 5:44 AM (5:44:01)  date: Sun Nov 29, 2026): 151 received, thank you. NEXT:
+## JOB 152: one after-launch list (doc only)
+Collect into docs/rebuild/after-launch-list-nov29.md (branch alt/gemini-job152) every item that tonight was decided "after launch": from decisions.md on origin/alt/t3-pending (Sat 8 PM onward), your 150 merge order, Maggi M64 (iPad symmetry list), M78/M80 (Label in Name), M44 (phone speed ideas), M43 (tap targets), Sky's S5-S8 notes, Kip 95/114 (Strength Score check plan), and the six-audit items marked after launch. Group: (1) ready branches to merge (in your 150 order), (2) design work for HH (just list, with the finding and where), (3) score/model work (Sim's next focus), (4) small fixes. One line each, source in brackets. [skip ci]
