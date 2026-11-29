@@ -22,13 +22,15 @@ function makeBase(day) {
   // Fresh index.json (1 day old) and calendar.json with upcoming event
   fs.writeFileSync(path.join(d, 'data', 'index.json'), JSON.stringify({tournaments: {t1: {d: iso}}}));
   fs.writeFileSync(path.join(d, 'out', 'calendar.json'), JSON.stringify({checked: iso, updated: iso, note: 'fixture calendar', ev: [{s: '2027-01-10', e: '2027-01-12', n: 'Regional Championship Fixture', loc: 'Test City, USA', pad: 'x'.repeat(200)}]}));
-  fs.writeFileSync(path.join(d, 'out', 'split', 'index.json'), JSON.stringify({sizes: {results: 1000}, split: {}}));
+  fs.writeFileSync(path.join(d, 'out', 'split', 'index.json'), JSON.stringify({made: iso, sizes: {results: 1000}, split: {}})); /* main's health.mjs dates it by 'made' (merge into main, Nov 29) */
+  fs.writeFileSync(path.join(d, 'out', 'regstate.json'), JSON.stringify({reg: 'M-D', updated: iso, day: 1}));
+  fs.writeFileSync(path.join(d, 'out', 'info.json'), JSON.stringify({reg: 'M-D', updated: iso, mv: {}, N: 0})); /* main's health.mjs also checks regstate, info and matches */
   // M-C files before switch (including byReg ratings_log & scoreboard)
   fs.writeFileSync(path.join(d, 'out', 'reg.json'), JSON.stringify({id: 'M-D', name: 'Reg M-D', since: '2026-12-02', sd: 'gen9championsvgc2026regmd', site: 'M-D', switched: '2026-12-02', checked: day}));
   fs.writeFileSync(path.join(d, 'out', 'ratings_log.json'), JSON.stringify({reg: 'M-C', updated: iso, byReg: {'M-C': [{d: '2026-11-28', r: {}}]}}));
   fs.writeFileSync(path.join(d, 'out', 'scoreboard.json'), JSON.stringify({reg: 'M-C', updated: iso, today: null, byReg: {'M-C': []}, history: []}));
   // Seed non-exempt M-C files so guardOut empties them to M-D day-one empty state
-  for (const f of ['limitless.json', 'meta_tour.json', 'teams.json', 'history.json', 'model.json', 'meta_ingame.json', 'meta_ladder.json', 'events.json', 'official.json', 'perf.json', 'practice.json', 'weekly.json', 'track.json', 'sources.json', 'crosscheck.json']) {
+  for (const f of ['matches.json', 'limitless.json', 'meta_tour.json', 'teams.json', 'history.json', 'model.json', 'meta_ingame.json', 'meta_ladder.json', 'events.json', 'official.json', 'perf.json', 'practice.json', 'weekly.json', 'track.json', 'sources.json', 'crosscheck.json']) {
     fs.writeFileSync(path.join(d, 'out', f), JSON.stringify({reg: 'M-C', updated: '2026-11-28T00:00:00Z'}));
   }
   guardOut({outDir: path.join(d, 'out'), regFile: path.join(d, 'out', 'reg.json'), log: () => {}});
