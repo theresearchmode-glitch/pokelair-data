@@ -33,7 +33,12 @@
 @media (max-width:699.98px){.sds-desc{font-size:var(--t15)}}
 .sds-note{position:relative;z-index:3;margin:var(--s3) 0 0;font:500 var(--t15)/1.5 var(--b);color:color-mix(in srgb,var(--on-plate) 74%,transparent)}
 /* the first-visit welcome (Sim Q4c A): a blue rule at its left, no box (ink band + words only) */
-.sds-wl{position:relative;z-index:3;margin:var(--s6) 0 var(--s2);padding:var(--s4) 0 var(--s4) var(--s5);border-left:4px solid var(--plot);color:var(--on-plate)}
+.sds-wl{position:relative;z-index:3;margin:var(--s6) 0 var(--s2);padding:var(--s4) var(--s3) var(--s4) var(--s5);border-left:4px solid var(--plot);color:var(--on-plate);
+  /* outside audit (Nov 28, Sim's OK: fix only decoration behind text): the herd showed through these lines. The box is a plate of the band's
+     own ink, cut out of the herd with a slanted right edge (the kit's slanted boxes): the herd stays all around it, the words sit on calm ground */
+  background:var(--sd-ink);clip-path:polygon(0 0,100% 0,calc(100% - var(--s3)) 100%,0 100%)}
+/* 700+: the plate reaches 32px past the text column instead of narrowing it, so the steps wrap exactly as before */
+@media (min-width:700px){.sds-wl{margin-right:calc(var(--s8) * -1);padding-right:var(--s8);clip-path:polygon(0 0,100% 0,calc(100% - var(--s6)) 100%,0 100%)}}
 .sds-wlh{margin:0 0 var(--s3);font-size:var(--t20);line-height:1.2}
 .sds-wl ol{margin:0;padding:0;list-style:none;counter-reset:sdw;display:grid;gap:var(--s3);max-width:60ch}
 .sds-wl li{counter-increment:sdw;display:grid;grid-template-columns:var(--s8) minmax(0,1fr);column-gap:var(--s2);font:400 var(--t15)/1.5 var(--b);color:color-mix(in srgb,var(--on-plate) 80%,transparent)}

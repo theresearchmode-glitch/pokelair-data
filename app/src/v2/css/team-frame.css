@@ -269,7 +269,7 @@
 .pty2 .k-kicker{justify-self:start;margin:0 0 var(--s2);background:var(--pty-ink);color:var(--pty-on)}
 .pty2 .tm-name{color:var(--pty-on);-webkit-text-stroke:.08em var(--pty-ink);paint-order:stroke fill;filter:drop-shadow(.05em .05em 0 var(--pty-ink))}
 .pty2 .tm-name em{color:var(--pty-gold)}
-.pty2 .tm-name .mtf-smp{color:var(--pty-sky);-webkit-text-stroke:0;filter:none}
+.pty2 .tm-name .mtf-smp{color:inherit;-webkit-text-stroke:0;filter:none} /* outside audit (Nov 28): was sky blue on the blue band, 2.06:1; now the headline's white */
 .pty2 .tm-sample,.pty2 .tm-gone,.pty2 .mtf-wait{margin:var(--s2) 0 0;color:var(--pty-on)}
 .pty2 .mtf-score{grid-column:2;grid-row:1/6;align-self:center;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:var(--s4);margin:0;padding:var(--s3) var(--s6) var(--s3) var(--s5);background:var(--pty-ink);transform:skewX(-10deg);box-shadow:8px 8px 0 var(--pty-hot)}
 .pty2 .mtf-score>*{transform:skewX(10deg)}
@@ -282,8 +282,8 @@
 .pty2 .mtf-acts .mtf-saved{background:var(--pty-chip);color:var(--pty-on);box-shadow:none}
 .pty2 .tmk-new{grid-column:1/-1;order:3;margin:var(--s4) 0 0;color:var(--pty-on)}
 .pty2 .tmk-new .k-w{border-color:var(--pty-on);color:var(--pty-on)}
-.pty2 .tm-jump{grid-column:1/-1;order:4;margin:var(--s2) 0 0;color:var(--pty-sub)}
-.pty2 .tm-jump a{color:var(--pty-on)}.pty2 .tm-jump .k-hint{color:var(--pty-sub)}
+.pty2 .tm-jump{grid-column:1/-1;order:4;margin:var(--s2) 0 0;color:var(--pty-on)}
+.pty2 .tm-jump a{color:var(--pty-on)}.pty2 .tm-jump .k-hint{color:var(--pty-on)} /* outside audit (Nov 28): --pty-sub grey on the blue band read 2.78:1; white is 4.73 (5.44 on a stripe). --pty-sub stays on the dark plates, where it passes */
 /* the chosen one: the big white card */
 .pty2 .mtf-sum{grid-column:1;grid-row:1;align-self:start;position:relative;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-rows:auto auto auto auto;gap:var(--s3) var(--s3);margin:0;padding:var(--s5) var(--s6) var(--s5) var(--s6);background:var(--pty-card);border:4px solid var(--pty-ink);box-shadow:10px 10px 0 var(--pty-hot);color:var(--pty-ink)}
 .pty2 .mtf-sum .pty2-art{grid-column:2;grid-row:2/4;justify-self:center;align-self:center;width:120%;height:200px;margin-top:0;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 12px 8px var(--pty-drop))}
