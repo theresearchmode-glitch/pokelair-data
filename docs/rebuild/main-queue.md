@@ -1,6 +1,9 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 8:10 PM (8:10:42)  date: Sat Nov 28, 2026
-NOW: audit gameplan sent to Sim (4 buckets). Fix A1 (CSP hashes from every built page, Gemini H-2) on alt/csp-all-pages: red confirmed, green run going (pid in .main-running). No merge until Sim's go. WAITING: Sim's answers (git-history email, duplicate PNG pair, helper). NEXT: Bucket A2-A7 before 12 PM Sunday cutoff; Bucket B before Dec 1; C/D after launch.
+Updated: time: 8:36 PM (8:36:49)  date: Sat Nov 28, 2026
+NOW: audit fixes until launch Tue Dec 1 (Sim 8:11 PM: full authority, 1 helper; Kip + Maggi back). Batch 1 alt/csp-all-pages 98851179 in GitHub queue -> gate (pid chain); batch 2 alt/hh-batch2 a0830209 (L-1 + Maggi M15-M18) gated after it. Helper: a11y/text fixes (alt/helper-a11y). Kip: 80-85. Maggi: M19-M22.
+NEXT: merge both batches + helper's a11y; then main merge + NastyPlot republish (drop unused fire_trigger/sample capabilities).
+NEXT: review Kip 80/81 (score model, measured) before any merge; Sim questions: 'Nothing to fix' + 'Twelve tools' wording (his own words, auditor objects).
+NEXT: launch Tue Dec 1: DEPLOY_ENABLED via Dos prompt, deploy watch, Search Console; authority summary at launch.
 NEXT: Kip job 78 fixes (alt/kip78-fixes e465a57a) through the gate (queued, chain-k78.sh).
 NEXT: Sim picks the tools section (A receipts / B plot board / C two colours two jobs; pictures sent). If C: fix empty tile tops, rewrite the old-markup tests, gate.
 HELPER: tools redesign done (3 branches alt/helper-tools-a/b/c); none running.

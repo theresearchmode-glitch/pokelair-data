@@ -153,19 +153,18 @@ footer{margin-top:56px;color:var(--mute);font-size:13px}
 <script>
 /* ===== PLAN: edit only this to update the page. s = done | doing | next | later | sim ===== */
 const PLAN = {
-  updated: 'Sat Nov 28, 7:37 PM',
+  updated: 'Sat Nov 28, 8:37 PM',
   road: [
     {when: 'Done, Fri 1:47 AM', what: 'The switch', date: '2026-11-27'},
     {when: 'Wed Dec 2', what: 'Reg M-D + patch', date: '2026-12-02'},
-    {when: 'Sun Nov 29, 12 PM', what: 'design cutoff: after this only merges and final checks', date: '2026-11-29'},
-    {when: 'Sun Nov 29', what: 'nastyplot.org live, quietly, open to Google (evening)', date: '2026-11-29'},
+    {when: 'Tue Dec 1', what: 'nastyplot.org live, quietly, open to Google (moved from Sun Nov 29 after the six audits)', date: '2026-12-01'},
     {when: 'About Dec 18', what: 'The announcement', date: '2026-12-18'}
   ],
   now: [
-    {who: 'HH (this chat)', t: 'Launch path proven overnight: practice deploy from main passed on Cloudflare; final launch rehearsal 7/7; phone sweep of every page clean; Safari test 139/0. Launch checks re-run at 3:15 AM: 7/7. Done: the herd + two rows of three on Home (Preview v273); launch Sun Nov 29 evening; Kip job 78 security review: 0 HIGH, both MEDIUMs fixed and merged into the Preview branch. Today\'s data in: launch checks 7/7 on it, Preview v274. Tools D: tests rewritten, 4 small bugs fixed, every local check passing; Home cap 4.5 (your OK). Tools D in the Preview (v275) and merged into main with the herd and Kip\'s fixes (all checks passed). Main\'s test run failed one check: Home 4.508 screens vs your 4.5 (7px). Fix: tool rows 20px apart on desktop (was 32); merged into the Preview branch; main merged again on top of the day\'s second data update (all checks passed) and pushed. Main green. Today\'s last fixes: workflow hardening (Dos) and the address removal merged; herd on phones measured fine (test added); tool stubs + long event names fixed. All of today\'s fixes are in the Preview branch (every gate passed). Final merge into main pushed (all checks passed); GitHub testing it, then NastyPlot + audit guide for your coder. NastyPlot data now refreshes 5 times a day. Main merge rehearsal: no conflicts, all checks passed. Main green (GitHub run on c4195282). NastyPlot v164 is the launch version, ready for your audit; final launch checks 7/7; Preview v276. Waiting for your audit results.'},
+    {who: 'HH (this chat)', t: 'Six outside audits in (Sat evening): no launch blockers. Gameplan: A fix before launch, B before Reg M-D, C score model after launch, D bigger design after launch. Batch 1 (7 fixes: security header on every page, the gate to live only promotes fully tested code, jobs fail properly, replay outage, empty events file after the switch, Windows screenshot clash) in GitHub; Kip reviewed it and found 3 real problems in the gate guard, all fixed. Batch 2 (Maggi M15-M18 + PC stop-hook fix) queued behind it. Helper: accessibility and text fixes.''},
     {who: 'Dos', t: 'Done: Cloudflare token narrowed, analytics snippet token, www → nastyplot.org redirect.'},
-    {who: 'Kip + Maggi', t: 'Off for about a week.'},
-    {who: 'For you', t: 'Sunday evening: DEPLOY_ENABLED=true, tell HH, then Google verify + sitemap. Mon Dec 1 evening: FAST_DATA=1.'}
+    {who: 'Kip + Maggi', t: 'Back at full usage (Sat 8:20 PM), working through git mailboxes. Kip: 80 score model bugs, 81 training leak, 82 GitHub tidy, 83 phone load weight, 84 fonts, 85 leftovers. Maggi: done M15-M18; M19 privacy, M20 replay accuracy, M21 practice database, M22 Search finds everything.'},
+    {who: 'For you', t: 'Tue Dec 1 (launch): DEPLOY_ENABLED=true, tell HH, then Google verify + sitemap; FAST_DATA=1 that evening.'}
   ],
   sim: [
     {s: 'done', t: 'Go for the switch', d: 'You said yes: switch tonight, HH runs it overnight and fixes anything that fails.', tag: 'Thu 9:40 PM'},
