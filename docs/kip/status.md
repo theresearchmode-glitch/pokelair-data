@@ -164,3 +164,4 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 120 | done | alt/gemini-job120 e1e9ebc7 | 74 code files differ (e0d3f5a5 vs 38d74980): 46 newer on main-launch3 (design6 takes main), 27 newer on hh-launch6 (land tomorrow), 1 both (.github/workflows/test.yml union) | Sun Nov 29,  1:37 AM
 121 | started | alt/gemini-job121 - | trial convergence branch taking 46 newer main-launch3 files onto hh-launch6 + running all node-only tests | Sun Nov 29,  1:39 AM
 121 | done | alt/gemini-job121 dd0d399e | 5 grouped commits (46 newer main-launch3 files): 44/45 pure-Node tests PASS; sole failure no-rk9-test (leftover data/rk9 + out/official_perf.json on design6, 0 code refs) | Sun Nov 29,  1:43 AM
+122 | started | alt/gemini-job122 - | running launch-preflight on origin/alt/main-launch3 (e0d3f5a5) real data | Sun Nov 29,  1:45 AM
