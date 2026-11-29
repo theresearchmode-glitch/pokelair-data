@@ -10,7 +10,7 @@ Two branches, nothing else changes:
    report file on that branch, push once when done).
 3. After each job (and when you start one), update status.md on alt/gemini-status and push it:
    `<job number> | started|done|blocked | <branch> <sha or -> | <one line: what, or why blocked> | <time from TZ=America/New_York date>`
-4. Then go on to the next job. When nothing is left, write "idle" as the last line and stop.
+4. Then go on to the next job. When nothing is left, run the watcher ("Always on" below): never stop on your own.
 
 ## When Sim says "HH, check Kip"
 HH: `git fetch origin`, read origin/alt/gemini-status:docs/kip/status.md, then each finished job's report on its branch,
@@ -35,3 +35,22 @@ Keep doing this until Sim says "stop working". Never stop with a job unfinished 
 
 ## Who can stop you (Sim, Thu Nov 26, 9:57 PM)
 Sim or HH. When the queue says "stop working" (HH writes it as a line in the queue) or Sim says it, finish and report the job in hand, write an idle line, and stop.
+
+## Git, step by step (HH, time: 8:29 PM (8:29:33)  date: Sat Nov 28, 2026, after Sim asked that the git instructions be crystal clear). If anything above disagrees, THIS wins.
+1. Start of every session and before every job: `git fetch origin`.
+2. Read your jobs: `git show origin/alt/kip-jobs:docs/kip/queue.md`. Newest jobs and HH's notes are at the BOTTOM. An HH line "RESUME" or "stop working" applies from that point on.
+3. Pick the first job number with no "done" or "blocked" line in your status file (read it with `git show origin/alt/gemini-status:docs/kip/status.md`).
+4. Status "started": on the status branch, add ONE new line at the very BOTTOM of docs/kip/status.md, then push:
+   `git switch alt/gemini-status && git pull --ff-only origin alt/gemini-status` → append the line (never edit, move or insert between earlier lines) →
+   `git commit -am "status: <job> started [skip ci]" && git push origin alt/gemini-status` → `git switch -` back to your work.
+   Line format: `<job> | started|done|blocked|question|idle | <branch> <sha or -> | <one line> | <TZ=America/New_York date>`
+5. Do the job on its own branch: `git switch -c alt/gemini-<topic> origin/claude/design6` (unless the job names another base).
+   Commit guard once: `git config core.hooksPath .githooks`. No AI model names in commit messages. Never commit out/.
+6. Report file on the job branch: `docs/rebuild/test-runs/kip-job<job>-<topic>.md` (every check: command, exact result line, meaning).
+7. Push the job branch ONCE at the end: `git push -u origin alt/gemini-<topic>`. Add "[skip ci]" to that last commit only if the job is report-only;
+   a code job's final push runs GitHub's tests (no [skip ci]).
+8. Status "done" (same way as step 4, at the BOTTOM), with the branch and final short sha.
+9. Next job right away. If there is none: run the watcher (below), and on NO CHANGE add an "idle" line (step 4) and run it again.
+   You never stop on your own: only "stop working" from Sim or HH stops you.
+10. Questions: a "question" line (step 4). HH answers at the bottom of docs/kip/queue.md. Keep working on anything not blocked by the question.
+Never: push to main or claude/design6, force-push, rewrite history, delete branches, merge anything, edit alt/kip-jobs (HH's), edit another helper's branches.
