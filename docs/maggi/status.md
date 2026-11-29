@@ -78,3 +78,4 @@ M33 | done | alt/maggi-m33-md-dryrun d1790eb7 | 25-step Reg M-D day-one dry run 
 M34 | started | alt/maggi-m34-overflow | sweeping 26 routes x 10 widths (320..1920) x day/night on alt/hh-batch4b for sideways scroll and clipped text | 2026-11-28 22:00 EST
 M34 | done | alt/maggi-m34-overflow 1b7cbcee | 520 states (26 routes x 10 widths x day/night on hh-batch4b): 0 horizontal scroll, 0 clipped text, 4 routes with minor right-edge overhang listed for HH with screenshots | 2026-11-28 22:03 EST
 M35 | started | alt/maggi-m35-review | bug review of HH's batch 6 + receipt-scale-test & text-on-decor-test re-runs | 2026-11-28 22:03 EST
+M35 | done | alt/maggi-m35-review 1fad8207 | reviewed hh-batch6: 0 blocking bugs, 2 low (f3Ty duplicate t2 guard, text-on-decor-test wb == null), receipt-scale-test all passed (0px off) + text-on-decor-test all passed | 2026-11-28 22:05 EST
