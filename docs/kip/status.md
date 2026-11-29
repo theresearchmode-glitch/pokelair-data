@@ -191,3 +191,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3:33 AM
 126c | started | alt/gemini-job126c | fixing ReferenceError: META is not defined on non-split-routes public build + 2 jsonld-test errors | Sun Nov 29,  3:37 AM
 126c | done | alt/gemini-job126c 8a46f6e4 | fixed ReferenceError: META is not defined on non-split-routes public build (unwrap IIFE + pass js + try/catch fallback) & 2 jsonld-test errors (skip page.html/test.html from run.mjs); frozen 0c992f69 & main both exit 0 + 346/346 pokemon-desc + jsonld-test ALL PASSED | Sun Nov 29,  3:42 AM
+130 | started | alt/gemini-job130 | fixing Sky Reg M-D day-1 findings: U(p) builtinOk(), /usage & /winning-teams underdog empty states, /sets no-data copy + fail-first md-dayone-pages-test.mjs | Sun Nov 29,  3:42 AM
