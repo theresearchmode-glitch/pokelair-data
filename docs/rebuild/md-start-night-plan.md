@@ -24,9 +24,14 @@ Source of truth: Pokémon HOME news 878 (in-game). pokemon.com's "Wed Dec 2 6 PM
 4. Run "Update Limitless data" by hand; watch data job -> tests -> Promote -> live. Then check live's out/reg.json says M-D.
 5. THEN FAST_DATA=1 (repo variable; Sim, or Dos with Sim's OK). Not before the patch is on main.
 6. ROSTER SECOND, only once the in-game Roster Info is read: file for `--add`; Sim OKs the change list; after 02:00Z run
-   `node experiments/md-roster-step.mjs --add <file> --write`, then `node experiments/gen-move-meta.mjs`, `node experiments/gen-info-text.mjs`,
-   then `node experiments/apply-dec2-patch.mjs --write` again (safe to repeat), then apply-dec2-patch-test, fields-audit-dec2-test,
-   rules-fixes-test, md-day-one-test; same branch -> GitHub -> gate -> main flow as step 3.
+   (Kip job 105 ran these literally: the bare commands fail. Exact forms below.)
+   Setup once, in the checkout: `npm ci && (cd node_modules/pokemon-showdown && node build)` (Showdown pinned in package.json).
+   a. `node experiments/md-roster-step.mjs --ps node_modules/pokemon-showdown --reg M-D --add <file> --write`
+   b. `node experiments/gen-move-meta.mjs ./ ./` (dir 1 holds node_modules/pokemon-showdown, dir 2 node_modules/@smogon/calc + @pkmn/dex)
+   c. `PSDIR=<folder of raw Showdown files, '/' written as '_'> node experiments/gen-info-text.mjs` (folder made by Kip job 107's script)
+   d. `node experiments/apply-dec2-patch.mjs --write` again (safe to repeat)
+   e. tests: apply-dec2-patch-test, fields-audit-dec2-test, `node experiments/rules-fixes-test.mjs --src`, md-day-one-test;
+   then the same branch -> GitHub -> gate -> main flow as step 3.
 7. Log every step with its time; morning summary to Sim. (Kip job 99 rehearsed steps 3-4 and the switch checks: 15/15 pass.)
 
 ## Before (by Mon Nov 30)
