@@ -251,3 +251,4 @@ M88 | started | 2026-11-29 06:44 EST | alt/maggi-m88-speed | Core Web Vitals (LC
 M88 | done | 2026-11-29 07:08 EST | alt/maggi-m88-speed (01bad3708) | 6 pages x 3 cold 4G (9Mbps/150ms + 4x CPU, uncompressed): 6/6 PASS Google Good (median LCP 408-773ms, CLS 0; main visible 807-3113ms; uncompressed 211-4595KB)
 M81 | started | 2026-11-29 07:09 EST | alt/maggi-m81-pubcheck | M29/M76 full public-site check suite on origin/claude/design6 (20094f760, containing hh-batch7)
 M81 | done | 2026-11-29 07:25 EST | alt/maggi-m81-pubcheck (39e604e18) | origin/claude/design6 (20094f760, with batch7) + origin/main out/: 10/10 completed checks PASS (public-site 1482 files, deploy-smoke 369 URLs 165.3s, seo-audit, security-csp, text-on-decor, etc.); v2-overlap passed self-test then hit 8m cap
+M89 | started | 2026-11-29 07:27 EST | alt/maggi-m89-batch8 | M81 full public-site check suite + 20m v2-overlap on origin/alt/hh-batch8 (d352a048e)
