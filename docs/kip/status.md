@@ -116,3 +116,5 @@ queue | idle | - | no new jobs after 90; watching docs/kip/queue.md | Sat Nov 28
 97 | started | alt/gemini-ci-split | merging origin/alt/hh-followup into alt/gemini-ci-split and verifying 0 MISSING / 0 DOUBLE run: steps | Sat Nov 28, 11:38 PM
 97 | done | alt/gemini-ci-split 7b18dc62 | merged origin/alt/hh-followup 9ea32c93 cleanly (0 conflicts); YAML valid, 99/99 test steps verified (MISSING: 0, DOUBLE: 0), 11/11 other jobs identical; ready for HH GitHub proof run | Sat Nov 28, 11:39 PM
 98 | started | alt/gemini-job98 | checking launch files on fresh node-only build of origin/alt/hh-followup | Sat Nov 28, 11:39 PM
+98 | done | alt/gemini-job98 f0e678a5 | fresh node-only public build on hh-followup 9ea32c93: robots.txt OK, 369/369 sitemap URLs built, 374/374 HTML CSP hashes covered, 3745/3745 local refs resolved (0 misses) | Sat Nov 28, 11:41 PM
+99 | started | alt/gemini-job99 | Reg M-D night dry run following docs/rebuild/md-start-night-plan.md on frozen-data copy at Dec 2 02:30Z | Sat Nov 28, 11:41 PM
