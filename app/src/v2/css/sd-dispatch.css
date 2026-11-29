@@ -11,7 +11,7 @@
 .dp-paper::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--dp-fold) 50%,transparent calc(50% + 1px))}
 .dp-paper > *{position:relative}
 .dp-paper .u{font-weight:900} /* the night theme thins .u to 800 for light-on-dark; the paper keeps dark ink, so the day weight */
-.dp-paper :is(h1,h2,h3,p,ul,ol){margin:0}
+.dp-paper :is(h1,h2,h3,h4,p,ul,ol){margin:0}
 .dp-paper :is(ul,ol){list-style:none;padding:0}
 .dp-paper a{color:inherit;text-decoration:none}
 .dp-paper :is(a,button):focus-visible{outline:2px solid var(--dp-plot);outline-offset:2px}
