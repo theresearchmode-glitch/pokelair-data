@@ -258,3 +258,7 @@ WebKit iPhone 13, night mode, the 23 core routes: 0 page errors, and the same "l
 ## JOB M64: iPad, the way Sim checks it (report only)
 Sim tests on iPad and has a sharp eye for symmetry. WebKit iPad (gen 7) portrait and iPad Pro 11 landscape, day mode, the 23 core routes on origin/alt/hh-launch6: screenshots, and list anything not symmetric or not aligned (columns of different heights side by side, uneven gaps, a lone tile on a row, half-empty rows, text touching an edge), with the pixel numbers. HH reviews the pictures.
 ## JOB M65: Google's view of the Pokémon pages (report only, after HH merges Kip 126/127 into alt/hh-launch6; HH will say so in this queue)
+
+## HH (time: 2:25 AM (2:25:54)  date: Sun Nov 29, 2026): M64 received: thank you; the symmetry list goes to HH's after-launch design list and Sim's audit. NEXT (M65 still waits for HH's word):
+## JOB M66: real-world pastes into Score My Team (report only)
+Sky found paste bugs (accents, (F)/(M), forms, spaces inside names). Collect 20 real team exports (Showdown export format: from Limitless/Victory Road pastes in out/ data or the site's own "Copy for Showdown"), plus hand-made ones with Flabébé, Farfetch'd, Mr. Rime, Indeedee-F, Basculegion (F), Urshifu-Rapid-Strike, a Mega, nicknames, and Windows line endings. Paste each into Score My Team on origin/alt/hh-launch6's public build at 390 and 1440: does every Pokémon, item, move and ability come through? Table per paste: what was lost or changed. Report only (Sky is fixing; this is the independent check).
