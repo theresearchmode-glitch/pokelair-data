@@ -1,8 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 11:24 AM (11:24:29)  date: Sun Nov 29, 2026
+Updated: time: 11:41 AM (11:41:58)  date: Sun Nov 29, 2026
 DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
-NOW: batch 9 GitHub run failed 3 page-length checks at 390 (My Team +8px, Home +0.15 screen): two phone rules narrowed to <380 (heights now equal design6's, checked). Local v2-q59 + v2-minors groups/main2 running (pid in .main-running), then push batch 9 (with chip padding + launch-doc fixes) for a new GitHub run. Sim's target: ready for audit by 4 PM, quality first.
-NEXT: batch 9 green -> gate into design6; Sky's full S13 + Maggi M91 results, fix anything; design6 -> main (Kip 183 sheet); republish NastyPlot; Preview; Game Plan; send Sim Kip 188's click-list.
+NOW: batch 9 final tip bb55a095 (S13 all + R1-R5 + Kip 182/185/186/190 fixes) GitHub run pending (waiter pid in .main-running). Redesign Preview v278 (batch 8). Sky S14 (WebKit re-check), Kip 192 (review of R fixes), Maggi M91.
+NEXT: green -> gate batch 9 into design6 -> Preview update; design6 -> main (Kip 183 sheet) -> main run -> republish NastyPlot (aim 2:30 PM) -> Game Plan; send Sim Kip 188 click-list. Sim's target 4 PM.
 NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip's morning summary (123/135), audit guide (138), audit status (137); tell Sim 'ready for your audit'.
 NEXT: after launch: keepNames on the prerendered public first screen (Kip 181: static pages skip it; first paint only, left for after launch to keep SEO tests untouched); Usage Natures box gap 1100-1270 (designed layout, detector flags it); Kip 136 speed split (M72 clean); Kip 89/90 CI split (S3 clean); words guard in merge-check (Kip 144); Label-in-Name fixes (M78 list, Kip 148 branch); design6 takes main's 46 newer files (Kip 121).
 NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, afternoon md-night-rehearsal (expect 15/16), 9 PM THE NIGHT ORDER.
