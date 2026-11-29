@@ -1,8 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
 Updated: time: 5:21 AM (5:21:04)  date: Sun Nov 29, 2026
 DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
-NOW: batch 8 (alt/hh-batch8 3a45675e): GitHub re-run after the Saved Teams delete-confirm fix (A-team SAVED-04/06 now 10/10 locally). Batch 9 (alt/hh-homescreen c3680b6d): Get the App page (/install) + Kip 173/175 + Sky S13 fixes (Saved Teams, gift sheet: 198 -> 0 findings). Running: Sky's refuses-to-break test on all other sheets, Pokémon pages and share views (pid in .main-running).
-NEXT: fix what that test finds (Kommo-o page heading, pk-basics 3+1, Team Sheet 'Reg M-C'); batch 8 gate -> design6; batch 9 push + GitHub + gate; design6 -> main (Kip's sheet: same 2 files / 3 hunks); republish NastyPlot; Preview after each batch.
+NOW (9:50 AM Sun): Sky's refuses-to-break test on the 7 nav pages (Home, Team, Usage, This Week, Meta, Battle, Gifts) on alt/hh-homescreen 47810438 (pid in .main-running), to reproduce Sky's S13 nav findings with real data. Batch 9 tip 47810438 (Team Sheet art fix: 0 findings) GitHub run pending; batch 8 run 46273294987 running.
+NEXT: commit the sheet fix if 0 findings; batch 8 gate -> design6; batch 9 gate; design6 -> main (Kip's sheet: same 2 files / 3 hunks); republish NastyPlot; Preview after each batch; before/after pictures to Sim (Saved Teams 3+3, pk-basics, Kommo-o heading).
 NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip's morning summary (123/135), audit guide (138), audit status (137); tell Sim 'ready for your audit'.
 NEXT: after launch: Kip 136 speed split (M72 clean); Kip 89/90 CI split (S3 clean); words guard in merge-check (Kip 144); Label-in-Name fixes (M78 list, Kip 148 branch); design6 takes main's 46 newer files (Kip 121).
 NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, afternoon md-night-rehearsal (expect 15/16), 9 PM THE NIGHT ORDER.
