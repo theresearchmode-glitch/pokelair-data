@@ -1,0 +1,134 @@
+// Words guard (Kip Job 142): catches removed/changed UI phrases in app/src/** that tests assert on.
+// Derives the tested phrase list at run time from app/test/** and experiments/** (never a hardcoded copy).
+// Usage: node experiments/words-guard.mjs [git-range]   (default: origin/claude/design6..HEAD)
+// Prints "phrase | test file:line | source file:line" for every removed/changed line in app/src/**
+// that contained a tested phrase; exits 1 if any such phrase no longer exists anywhere in app/src/**.
+import fs from 'node:fs';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+
+const ROOT = process.cwd();
+const RANGE = process.argv[2] || 'origin/claude/design6..HEAD';
+
+function walk(dir, exts, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const e of fs.readdirSync(dir, {withFileTypes: true})) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, exts, out);
+    else if (exts.some(x => e.name.endsWith(x))) out.push(path.relative(ROOT, p));
+  }
+  return out;
+}
+
+function isPhrase(s) {
+  if (!s || s.length < 6 || s.length > 110) return false;
+  if (!/\s/.test(s)) return false;
+  if (/^(https?:|file:|data:|\/|\.|#|SELECT|INSERT|CREATE|node |git |npm |timeout |PASS|FAIL|ok |error|warning)/i.test(s)) return false;
+  if (/[{}<>=$;`\\]/.test(s)) return false;
+  if (/^\d+\s+(passed|failed|errors|mismatches|files|pages)/i.test(s)) return false;
+  if (/\.(mjs|js|css|html|json|webp|png|xml|txt)\b/.test(s)) return false;
+  return /[A-Za-z]{3,}\s+[A-Za-z]{2,}/.test(s);
+}
+
+// 1. Discover test files at run time (from .github/workflows/test.yml if present, else all app/test & experiments/*.mjs)
+const SKIP_TESTS = new Set(['experiments/syntax-check.mjs', 'app/test/v2-guard.mjs', 'app/test/no-names.mjs', 'experiments/words-guard.mjs', 'experiments/words-guard-test.mjs']);
+function discoverTests() {
+  const ymlPath = path.join(ROOT, '.github/workflows/test.yml');
+  if (fs.existsSync(ymlPath)) {
+    const yml = fs.readFileSync(ymlPath, 'utf8');
+    const set = new Set();
+    for (const ln of yml.split('\n')) {
+      if (!/\bnode\s+/.test(ln)) continue;
+      for (const m of ln.matchAll(/(?:app\/test\/[A-Za-z0-9_./-]+\.mjs|experiments\/[A-Za-z0-9_./-]+\.mjs)/g)) {
+        if (fs.existsSync(path.join(ROOT, m[0]))) set.add(m[0]);
+      }
+    }
+    const behDir = path.join(ROOT, 'app/test/behaviour');
+    if (fs.existsSync(behDir)) {
+      for (const f of fs.readdirSync(behDir)) if (f.endsWith('.mjs')) set.add('app/test/behaviour/' + f);
+    }
+    return [...set].filter(f => !SKIP_TESTS.has(f)).sort();
+  }
+  return [...walk(path.join(ROOT, 'app/test'), ['.mjs']), ...walk(path.join(ROOT, 'experiments'), ['.mjs'])]
+    .filter(f => !SKIP_TESTS.has(f)).sort();
+}
+
+// 2. Extract tested phrases -> first test file:line
+const phrases = new Map(); // lower -> {phrase, tests: []}
+for (const tf of discoverTests()) {
+  const lines = fs.readFileSync(path.join(ROOT, tf), 'utf8').split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
+    if (ln.trimStart().startsWith('//') || ln.trimStart().startsWith('*')) continue;
+    const cands = [];
+    for (const m of ln.matchAll(/\.includes\(\s*(['"])([^'"\\]{6,100})\1\s*\)/g)) cands.push(m[2]);
+    for (const m of ln.matchAll(/\/([A-Za-z0-9 ,.'’:&\-?!%–—]+)\/[gimsu]*\.(?:test|exec)\(/g)) cands.push(m[1].trim());
+    for (const m of ln.matchAll(/\.match\(\s*\/([A-Za-z0-9 ,.'’:&\-?!%–—]+)\/[gimsu]*\s*\)/g)) cands.push(m[1].trim());
+    for (const m of ln.matchAll(/(?:getByText|hasText|name\s*:)\s*\(?\s*(['"])([^'"\\]{6,100})\1/g)) cands.push(m[2]);
+    for (const raw of cands) {
+      const p = raw.replace(/\s+/g, ' ').trim();
+      if (!isPhrase(p)) continue;
+      const k = p.toLowerCase();
+      if (!phrases.has(k)) phrases.set(k, {phrase: p, tests: []});
+      const loc = `${tf}:${i + 1}`;
+      if (!phrases.get(k).tests.includes(loc)) phrases.get(k).tests.push(loc);
+    }
+  }
+}
+
+// 3. Read current app/src/** non-comment text to verify whether a removed phrase still exists anywhere
+const srcFiles = walk(path.join(ROOT, 'app/src'), ['.js']).sort();
+const currentSrcLower = srcFiles.map(f =>
+  fs.readFileSync(path.join(ROOT, f), 'utf8')
+    .split('\n')
+    .filter(l => !l.trimStart().startsWith('//') && !l.trimStart().startsWith('*'))
+    .join('\n')
+    .toLowerCase()
+).join('\n');
+
+// 4. Parse removed lines in git diff -U0 <RANGE> -- app/src/
+let diffOut = '';
+try {
+  diffOut = execFileSync('git', ['diff', '-U0', RANGE, '--', 'app/src/'], {cwd: ROOT, encoding: 'utf8', maxBuffer: 50e6});
+} catch (err) {
+  console.error(`words-guard: git diff failed for range "${RANGE}": ${err.message}`);
+  process.exit(2);
+}
+
+let curFile = '', oldLine = 0;
+const touched = []; // {phrase, testLoc, srcLoc, missing}
+const seen = new Set();
+
+for (const ln of diffOut.split('\n')) {
+  if (ln.startsWith('--- a/')) { curFile = ln.slice(6).trim(); continue; }
+  if (ln.startsWith('@@ ')) {
+    const m = ln.match(/@@ -(\d+)/);
+    oldLine = m ? +m[1] : 0;
+    continue;
+  }
+  if (ln.startsWith('-') && !ln.startsWith('---')) {
+    const body = ln.slice(1);
+    const trimmed = body.trimStart();
+    if (!trimmed.startsWith('//') && !trimmed.startsWith('*')) {
+      const low = body.toLowerCase();
+      for (const [k, info] of phrases) {
+        if (!low.includes(k)) continue;
+        const sig = `${k}|${curFile}:${oldLine}`;
+        if (seen.has(sig)) continue;
+        seen.add(sig);
+        const missing = !currentSrcLower.includes(k);
+        touched.push({phrase: info.phrase, testLoc: info.tests[0], srcLoc: `${curFile}:${oldLine}`, missing});
+      }
+    }
+    oldLine++;
+  }
+}
+
+let missingCount = 0;
+for (const t of touched) {
+  console.log(`${t.missing ? 'MISSING  ' : 'kept     '}${t.phrase} | ${t.testLoc} | ${t.srcLoc}`);
+  if (t.missing) missingCount++;
+}
+
+console.log(`words-guard (${RANGE}): ${touched.length} tested phrase line(s) touched, ${missingCount} missing from app/src`);
+process.exit(missingCount ? 1 : 0);
