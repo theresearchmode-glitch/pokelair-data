@@ -241,3 +241,4 @@ M84 | done | 2026-11-29 06:10 EST | alt/maggi-m84-batch7-bugs (c2f6b3a5e) | revi
 M84 | idle | 2026-11-29 06:19 EST | waiting for M81 (claude/design6 <- hh-batch7) or next HH job
 M85 | started | 2026-11-29 06:21 EST | alt/maggi-m85-minor-fixes | fix M84 #1 (md-night-rehearsal early dist check) and #3 (public-link-asset meowImgOk wait+complete) + fail-first proof
 M85 | done | 2026-11-29 06:25 EST | alt/maggi-m85-minor-fixes (96a069379) | fixed M84 #1 (md-night-rehearsal dist check before worktree add, 15/16 PASS) and #3 (public-link-asset meowImgOk scroll+wait+complete: fail-first meow=false exit 1 -> real pass 8/8 meow=true exit 0); syntax-check 480/480
+M86 | started | 2026-11-29 06:27 EST | alt/maggi-m86-audit-dress | dress rehearsal of docs/rebuild/sim-audit-guide-nov29.md on claude/design6 (7ab9d844) across iPhone 15 WebKit, iPad WebKit, Desktop 1440x900 Chromium
