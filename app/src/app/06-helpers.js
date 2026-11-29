@@ -73,7 +73,7 @@ function trPlan(ms){ms=ms||[];const set=ms.filter(m=>mvNames(m).includes('Trick 
 const SEED_T={'Psychic Seed':'Psychic','Electric Seed':'Electric','Grassy Seed':'Grassy','Misty Seed':'Misty'};
 // deadItems / itemProblems / assignItems live in 54-items.js (one source for every tool)
 // Box ownership: every regular form is caught separately (Wash Rotom is not Heat Rotom); a Mega comes from its base form.
-const ownKey=p=>p.m?(p.b==='Floette'?'Floette-Eternal':p.b):p.n;
+const ownKey=p=>p.m?(p.n==='Meowstic-F-Mega'&&byName.has('Meowstic-F')?'Meowstic-F':p.b==='Floette'?'Floette-Eternal':p.b):p.n;
 const inBox=p=>!!p&&S.box.includes(ownKey(p));
 // Never-suggest list: excluding a Pokémon also excludes its Megas; excluding a Mega excludes only that Mega.
 // Where suggestions come from: box only, box first then the roster, or the full roster; minus excluded Pokémon.

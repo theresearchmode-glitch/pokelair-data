@@ -7,7 +7,7 @@ function tlB64(str) { const b = new TextEncoder().encode(str); let s = ''; for (
 function tlUnB64(code) { const s = atob(code.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((code.length + 3) % 4)); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new TextDecoder().decode(b); }
 function teamCode() {
   const f = 'doubles', s = S.slots.filter(x => x && byName.get(x.n)).map(x => { const p = byName.get(x.n), m = memberOf(x, 0), row = [p.n];
-    const defA = metaAbility(p) || bestAbility(p); if (x.a && x.a !== defA) row[1] = x.a;
+    if (x.a && !p.m && p.a.length > 1 && p.a.includes(x.a)) row[1] = x.a;
     const c = x.mv && x.mv[f]; if (Array.isArray(c) && c.some(Boolean)) { row[1] = row[1] || ''; row[2] = c.slice(0, 4); }
     // your held item (row[3]) and nature + stat points (row[4], "Jolly:2/32/0/0/0/32"), only when you set them (Oct 28)
     const it = x.it && x.it[f], sp = x.sp && x.sp[f];
@@ -32,7 +32,7 @@ function decodeTeam(text) {
   // and only held items that exist in Champions (no Choice Band, no Mega Stone on a Pokémon it doesn't fit)
   const seen = new Set(), itemOf = v => { if (typeof v !== 'string' || !v || v.length > 40) return null; const it = typeof canonItem === 'function' ? canonItem(v) : v;
     return !STONE_RE.test(it) && pasteItemOK(it) ? it : null; };
-  const slots = o.s.slice(0, 6).map(r => { const p = Array.isArray(r) && byName.get(String(r[0])); if (!p || seen.has(p.b)) return null; seen.add(p.b);
+  const slots = o.s.slice(0, 6).map(r => { const rn = Array.isArray(r) ? String(r[0]) : '', p = rn && (byName.get(rn) || byName.get(rn.normalize('NFC').replace(/'/g, '’'))); if (!p || seen.has(p.b)) return null; seen.add(p.b);
     const it = p.m ? null : itemOf(r[3]);
     return {n: p.n, a: typeof r[1] === 'string' && p.a.includes(r[1]) ? r[1] : null, lock: false, ...(Array.isArray(r[2]) ? {mv: {[f]: r[2].slice(0, 4).map(x => String(x || ''))}} : {}),
       ...(it ? {it: {[f]: it}} : {}), ...(spOf(r[4]) ? {sp: {[f]: spOf(r[4])}} : {})}; }).filter(Boolean);
@@ -69,7 +69,7 @@ function decodeBox(text) { const t = String(text || '').trim(); if (!t) return n
   let o; try { o = JSON.parse(tlUnB64(m[1])); } catch (e) { return null; } if (!o || o.v !== 1 || !Array.isArray(o.b)) return null;
   // code review C8: 'skipped' counts only Pokémon this regulation doesn't have (it counted duplicates and Megas too, which aren't
   // left out: a Mega is owned as its base form, and a repeat is the same Pokémon)
-  const seen = new Set(), out = []; let gone = 0; for (const n of o.b.slice(0, 400)) { const p = typeof n === 'string' && byName.get(n); if (!p) { gone++; continue; } const q = p.m ? (byName.get(p.b) || p) : p; if (q.m || seen.has(q.n)) continue; seen.add(q.n); out.push(q.n); }
+  const seen = new Set(), out = []; let gone = 0; for (const n of o.b.slice(0, 400)) { const s = typeof n === 'string' ? n.normalize('NFC').replace(/'/g, '’') : '', p = s && (byName.get(s) || byName.get(n)); if (!p) { gone++; continue; } const q = p.m ? (byName.get(ownKey(p)) || byName.get(p.b) || p) : p; if (q.m || seen.has(q.n)) continue; seen.add(q.n); out.push(q.n); }
   return {names: out, skipped: gone}; }
 // copyText: moved to 06-helpers.js (R4, Nov 11; shared with the rebuild)
 function applyBox(x, mode) { ui.boxUndo = S.box.slice(); const before = S.box.length;

@@ -988,7 +988,7 @@ t('SAVED-04', 'Saved team card: name, six tiles, Strength Score badge or "N/6 Po
   const r = await aopen({team: TEAM, saved: [{name: 'Rain test', team: RAIN}, {name: 'Two', team: ['Garchomp', 'Incineroar']}]}); await r.ui.go('Saved Teams', 900); await r.ui.settle();
   const c = await r.ui.savedCardOf('Rain test'); for (const s of [/Pelipper/, /Archaludon/, /\b\d{2}\b/, /\d\/4 checks/, /Compare/, /Open/, /Copy for Showdown/]) has(c, s, 'Rain test card');
   // a partial team's card: today "2/6 Pokémon", new build "2 of 6 picked" (the same words as My Team's partial score)
-  has(await r.ui.savedCardOf('Two') || '', NEW ? /^Two Garchomp Incineroar Empty Empty Empty Empty 2 of 6 picked Open / : /2\/6 Pokémon/, 'partial card'); await r.close(); });
+  has(await r.ui.savedCardOf('Two') || '', NEW ? /^Two Rename Delete Garchomp Incineroar Empty Empty Empty Empty 2 of 6 picked Open / : /2\/6 Pokémon/, 'partial card'); await r.close(); });
 
 t('SAVED-05', 'Open a saved team: My Team shows its name, toast "Opened …" with Undo', async () => {
   const r = await aopen({team: TEAM, saved: SAVED}); await r.ui.go('Saved Teams', 900); await r.ui.savedAction('Rain test', 'Open');

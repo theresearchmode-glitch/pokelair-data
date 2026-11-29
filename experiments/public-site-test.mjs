@@ -10,7 +10,7 @@ const r = spawnSync(process.execPath, ['public-site.mjs', 'site-test'], {cwd: RO
 ok(r.status === 0, `public-site.mjs builds the folder (${(r.stdout + r.stderr).trim().split('\n').pop().slice(0, 200)})`);
 const all = []; const walk = d => { if (fs.existsSync(d)) for (const e of fs.readdirSync(d, {withFileTypes: true})) { const p = path.join(d, e.name); e.isDirectory() ? walk(p) : all.push(path.relative(D, p)); } }; walk(D);
 ok(!all.some(f => f.endsWith('.map') || f === 'preview.json'), 'no source map and no preview.json');
-ok(all.every(f => /\.(html|js|css|json|woff2|svg|png|webp|ico|txt|xml)$/.test(f) || f === '_redirects' || f === '_headers'), 'only page file types');
+ok(all.every(f => /\.(html|js|css|json|webmanifest|woff2|svg|png|webp|ico|txt|xml)$/.test(f) || f === '_redirects' || f === '_headers'), 'only page file types');
 for (const f of ['index.html', '404.html', 'v2.js', 'v2.css', 'robots.txt', 'sitemap.xml', '_redirects', '_headers', 'favicon.svg', 'pokemon/garchomp.html']) ok(all.includes(f), `has ${f}`);
 const keys = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/src/app/03-persistence.js'), 'utf8').match(/META_KEYS=(\[[^\]]*\])/)[1].replace(/'/g, '"'));
 const dataOk = keys.filter(k => { try { JSON.parse(fs.readFileSync(path.join(D, 'data', k + '.json'), 'utf8')); return true; } catch (e) { return false; } });

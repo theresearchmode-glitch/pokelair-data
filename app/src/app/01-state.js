@@ -40,5 +40,5 @@ function liveUsage(fmt){const d=META[fmt],m=new Map();
     if(!r||!r.id||META.doubles_tour.reg===r.id)[...(META.doubles_tour.top||[]),...(META.doubles_tour.more||[])].forEach(t=>{if(typeof t.u==='number')m.set(t.n,t.u)})}
   return m.size?m:null}
 let usageCache={};
-function U(p){const f=S.format;if(!(f in usageCache))usageCache[f]=liveUsage(f);const m=usageCache[f];if(m)return m.get(p.n)||0;return p.u||0}
+function U(p){const f=S.format;if(!(f in usageCache))usageCache[f]=liveUsage(f);const m=usageCache[f];if(m)return m.get(p.n)||0;return typeof builtinOk==='function'&&!builtinOk()?0:p.u||0}
 function metaDoc(){return META[SRC[ui.metaSrc]]}

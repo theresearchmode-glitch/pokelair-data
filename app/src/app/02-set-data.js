@@ -99,7 +99,7 @@ const SP_TOTAL=66;
 // NATURES is declared further down (damage calc); before that runs, any short name is kept and checked on the next fix
 function natOK(n){try{return NATURES.includes(n)}catch(e){return true}}
 const NEUTRAL_NAT=new Set(['Docile','Serious','Bashful','Quirky']);
-function normNat(n){if(typeof n!=='string'||n.length>12)return null;if(natOK(n))return n;return NEUTRAL_NAT.has(n)&&natOK('Hardy')?'Hardy':null}
+function normNat(n){if(typeof n!=='string')return null;const s=n.trim();if(!s||s.length>12)return null;const c=s[0].toUpperCase()+s.slice(1).toLowerCase();if(natOK(c))return c;return NEUTRAL_NAT.has(c)&&natOK('Hardy')?'Hardy':null}
 function normMv(mv){if(!mv||typeof mv!=='object'||Array.isArray(mv))return null;const o={};
   for(const f of ['doubles','singles']){const a=mv[f];if(!Array.isArray(a))continue;const c=a.slice(0,4).map(x=>typeof x==='string'&&mvByName.has(x)?x:'');while(c.length<4)c.push('');if(c.some(Boolean))o[f]=c}
   return Object.keys(o).length?o:null}

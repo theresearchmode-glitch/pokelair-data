@@ -72,7 +72,9 @@
 /* wide: one row per suggestion: the change | the swaps | Apply */
 /* squeezed-row proposal (Sim's screenshot, ~1180px): three columns only when the window is 900+ AND the card itself is 560px+ (from 1180 the page splits in two and the card is ~470) */
 .tm-sgs{container-type:inline-size}
-@media (min-width:900px){@container (min-width:560px){.tm-sug li{display:grid;grid-template-columns:minmax(120px,auto) minmax(min-content,1fr) auto;grid-template-areas:"k sw ap" "mv sw ap";align-items:center;column-gap:var(--s8)}
+/* 600 not 560 (Sky S11, Nov 29): at 1366 the list was 580 wide, so the swap names got ~80px and Garchomp broke mid-word; under 600
+   the suggestion stacks as at 1280 (1440 is 616, unchanged) */
+@media (min-width:900px){@container (min-width:600px){.tm-sug li{display:grid;grid-template-columns:minmax(120px,auto) minmax(min-content,1fr) auto;grid-template-areas:"k sw ap" "mv sw ap";align-items:center;column-gap:var(--s8)}
   .tm-sug li>.np-eyebrow{grid-area:k;align-self:end}.tm-sug .tm-mv{grid-area:mv;align-self:start;flex-direction:column;gap:var(--s1)}.tm-sug .tm-swaps{display:grid;gap:var(--s2);grid-area:sw;display:grid;gap:var(--s2)}.tm-sug li>.np-btn{grid-area:ap;align-self:center;margin:0}}}
 @media (max-width:379.98px){.tm-sw img{width:36px;height:36px}.tm-sw{font-size:var(--t13)}}
 @media (max-width:459.98px){.tm-hero .np-score,.bd-score{flex-wrap:wrap;row-gap:0}.tm-hero .np-score .w,.bd-score .w{padding-bottom:0}} /* Build's score too (Nov 13 second look: 'Tournament ready' ran past the edge at 320-430) */
@@ -172,6 +174,9 @@
 .svt2-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
 .svt2-foot .np-score .w span{font-size:var(--t20)}
 .svt2-part{color:var(--ink-2)}
+/* Rename and Delete in the card's header, after the name and "Open now" (Sim, Nov 29: they sat alone on a second action row) */
+.svt2-card>header{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}.svt2-card>header h3{margin-right:auto}
+.svt2-hacts{display:flex;gap:var(--s2)}.svt2-hacts .np-link{min-height:var(--tap);padding:0 var(--s1);font-size:var(--t15)}
 .svt2-acts,.svt2-del{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}.svt2-acts .np-link,.svt2-del .np-link{min-height:var(--tap);padding:0 var(--s1)}
 .svt2-del span{font-weight:600;overflow-wrap:anywhere}
 /* Red Q1 = C (Sim, Nov 13): the Delete confirm is red, like Clear Team: same kind of action, same colour (red = danger) */
@@ -1428,9 +1433,10 @@ button.bd-pk,button.bd-alt-pk{border:0;background:none;padding:0;margin:0;color:
 .pp2-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--s2) var(--s6);min-height:var(--s12)}
 .pp2-side.them .pp2-top{justify-content:flex-end}
 .pp2-side.mine .pp2-cap{color:var(--wr-plot)}.pp2-side.them .pp2-cap{color:var(--sd-them)}
+.pp2-side.them .pp2-top{text-align:right} /* Sim, Nov 29: the dashed seam ran through 'TEAM PREVIEW' at his panel width; right-aligned like the cards under it */
 .pp2-six{display:grid;gap:var(--s5);padding-top:var(--s4)}
 /* the seam: the plan line's pink dashes down the middle, VS across it */
-.pp2-seam{position:relative}
+.pp2-seam{position:relative;z-index:2} /* Sim, Nov 29: the right team's card was drawn over the slanted S's top-right curve */
 .pp2-seam::before{content:"";position:absolute;top:var(--s4);bottom:var(--s4);left:calc(50% - 1.5px);border-left:3px dashed var(--k-nasty);transform:skewX(-6deg)}
 .pp2-seam b{position:absolute;top:50%;left:50%;translate:-50% -50%;padding:var(--s2) 0;background:var(--mtf-night);font-size:var(--d64);line-height:1;color:var(--wr-ink);white-space:nowrap}
 /* the meter: four slanted pips for Bring four, two for Lead two */
@@ -2047,6 +2053,10 @@ a.ra-row,a.gs-mon{color:inherit;text-decoration:none} /* the public site's links
 @media (min-width:560px) and (max-width:699.98px){.gs-ctl.ra-ctlt .ra-filt>:last-child:nth-child(3n+1){grid-column:1/-1}}
 @media (max-width:699.98px){.gs-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s2)}.gs-facts b{font-size:var(--t17)}}
 @media (max-width:699.98px){.gs-facts{align-items:end}}
+/* Odd widths (Sky S11, Nov 29): at 1100-1319 the spotlight column is too narrow for three facts in a line, so Base Speed sat alone
+   on a second row; there they take the phone's three equal columns. Meta's spotlight only (.gs-sinfo; Sets' facts are not in one): Usage's .us-facts shares
+   the class (Kip 166) */
+@media (min-width:1100px) and (max-width:1319.98px){.gs-sinfo .gs-facts:not(.us-facts){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s3);align-items:end}.gs-sinfo .gs-facts:not(.us-facts) b{font-size:var(--t17)}}
 /* audit v199 #14 (Sim chose A, Nov 17, approved mock-up audit-14-hero-stats-390.png): the share reads "Of teams" and, from 360 up,
    every label keeps one line, so the three labels and the three numbers each sit level; under 360 a label may wrap again */
 @media (min-width:360px) and (max-width:599.98px){.gs-facts span{white-space:nowrap}}
@@ -3617,6 +3627,7 @@ a.ra-row,a.gs-mon{color:inherit;text-decoration:none} /* the public site's links
 .pk-is{display:grid;gap:var(--s5);align-content:start;min-width:0}
 .pk-verdict{margin:0;font-size:var(--t28);line-height:1.15;color:var(--k-ink)}
 .pk-verdict em{font-style:inherit;color:var(--pk-t1,var(--k-plot-text))}
+:root[data-theme="night"] .pk-verdict em{color:color-mix(in srgb,var(--pk-t1,var(--k-plot-text)) 60%,var(--ink))} /* night (HH, Nov 29, Maggi M61): the day-tuned type colours sat at 2.3-4.4:1 on the night page (Dark 2.26); 60% type + 40% ink keeps the hue and reaches 5.3:1+ for all 18 types (computed) */
 .pkf .k-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3) var(--s5);margin:0}
 .pkf .k-facts b{font-size:var(--t28)}
 .pk-setc{min-width:0;padding:var(--s5) var(--s6) var(--s6);background:var(--k-card);box-shadow:0 1px 0 var(--k-rule),0 18px 36px -24px var(--k-card-shadow)}
