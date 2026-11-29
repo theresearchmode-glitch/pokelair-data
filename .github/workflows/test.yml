@@ -15,6 +15,8 @@ permissions:
   contents: read
 # Changes land as a few commits in a row; only the newest one is tested. An older run still going is cancelled
 # (cancelled runs send no failure email), so a half-uploaded change can't trigger a false alarm.
+# Nov 28 (HH): the 2-minute 'wait for the rest of a multi-commit change' steps are gone: changes now land as ONE batch push each
+# (helpers push with [skip ci]), so the wait only cost 2 minutes per run. A newer push still cancels an older run on the same branch.
 concurrency:
   # Kip job 79 F2 (Nov 28): data runs (workflow_run) get their own group, so a data run never cancels a code push run in progress
   group: test-${{ github.ref }}-${{ github.event_name == 'workflow_run' && 'data' || 'code' }}
@@ -34,9 +36,6 @@ jobs:
       matrix:
         group: [A-team, B-build, C-battle, D-meta-shell]
     steps:
-      - name: Wait for the rest of a multi-commit change
-        if: github.event_name == 'push'
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -64,9 +63,6 @@ jobs:
     timeout-minutes: 60   # Nov 18: installing WebKit took 20 of the 35 minutes in run 1372, so the test was cut off; alert-only job
     continue-on-error: true
     steps:
-      - name: Wait for the rest of a multi-commit change
-        if: github.event_name == 'push'
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -93,9 +89,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55   # every view added Nov 17: measured 1,693 s here
     steps:
-      - name: Wait for the rest of a multi-commit change
-        if: github.event_name == 'push'
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
@@ -122,9 +115,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Wait for the rest of a multi-commit change
-        if: github.event_name == 'push'
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
@@ -245,9 +235,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120  # Nov 20: run 44804692099 ran past 53 minutes at step 48 of 84 (the day added many tests); Nov 19: run 44667948297 was cut off at 35 minutes after every test up to v2-split passed (more Q tests keep coming)
     steps:
-      - name: Wait for the rest of a multi-commit change
-        if: github.event_name == 'push'
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
@@ -361,9 +348,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120  # Nov 20: run 44804692099 ran past 53 minutes at step 48 of 84 (the day added many tests); Nov 19: run 44667948297 was cut off at 35 minutes after every test up to v2-split passed (more Q tests keep coming)
     steps:
-      - name: Wait for the rest of a multi-commit change
-        if: github.event_name == 'push'
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
@@ -540,9 +524,6 @@ jobs:
       matrix:
         part: [main1, main2, groups]
     steps:
-      - name: Wait for the rest of a multi-commit change
-        if: github.event_name == 'push'
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Use the frozen test data
         env:
@@ -563,9 +544,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Wait for the rest of a multi-commit change
-        if: github.event_name == 'push'
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -647,9 +625,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - name: Wait for the rest of a multi-commit change
-        if: github.event_name == 'push'
-        run: sleep 120
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
