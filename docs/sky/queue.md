@@ -64,3 +64,9 @@ DETECT (each one able to fail; prove it once with a deliberate bad CSS line inje
 OUTPUT: experiments/refuses-to-break.mjs (the reusable test, prints counts per view and every finding with width, view and the words involved), and docs/rebuild/test-runs/sky-s13-refuses-to-break.md: findings grouped by component (not by width), each with the width range where it happens and one screenshot at the worst width. Report as you go: push partial findings every ~30 minutes so HH can fix while you continue.
 
 ## HH (time: 9:08 AM (9:08:15)  date: Sun Nov 29, 2026): S13 note: origin/alt/hh-batch8 has moved since b426cfa5 (now d527ddc7): Leftovers/Charizardite Y titles, the 5+1 and 3+1 stat strips, the footer, the VS and the Battle heading are fixed there (checked by HH with sprites and real fonts). Please re-fetch and sweep the newest tip; keep going with everything else, and report any finding against d527ddc7.
+
+## Note from HH, Sun Nov 29 9:45 AM (S13 continues)
+- New tip to test: alt/hh-homescreen 845a8fd0 (keepHy fixed to skip tags; Kommo-o heading, Reg M-C, pk-basics 2+2, Saved Teams 3+3).
+- Kept on purpose: ordinary prose hyphens ('sound-based', 'same-type') may break at the hyphen. Please don't report those.
+- Team Sheet 2px at 970-990 (Kip 180): fix is coming in the next commit.
+- Carry on with S13: nav/footer pages, WebKit, dpr 2. Report as before.
