@@ -25,3 +25,15 @@
 
 - All 10 completed checks passed with `exit 0` on `origin/alt/hh-batch8` (`d352a048`) + `origin/main` (`e0d3f5a5`) `out/`: `public-site` (`1,482` files), `public-site-test`, `privacy-public-test`, `seo-audit`, `pub-links-test`, `deploy-smoke` (`369` URLs in `165.2s`), `--public` + `security-csp-test`, and `--preview-data` + `text-on-decor-test`.
 - Plainly: `app/test/v2-overlap.mjs` **did not finish** on this VM because the VM harness kills any single command at ~10 minutes (`591 s`, `exit -1`) regardless of `timeout 1200`. Only its self-test line (`self-test: 8 planted bugs caught, 7 deliberate look-alikes passed`) completed; the full multi-route overlap sweep is **not checked** here.
+
+---
+
+## Follow-Up Re-Check on `origin/alt/hh-batch8` (`556c7ec32`, containing `59465780`) — Meta, Usage & Popular Sets
+
+- **Time (Eastern):** Sun Nov 29 07:49:33 AM EST 2026 (`TZ=America/New_York date`)
+- **Build tested:** `origin/alt/hh-batch8` (`556c7ec32`) + `origin/main` (`e0d3f5a5`) `out/` (`node public-site.mjs site`, `1,482` files).
+- **Matrix:** `/meta`, `/usage`, `/sets` × `9` widths (`390, 768, 1024, 1100, 1180, 1280, 1319, 1366, 1440`) × `day` & `night` = **`54` views** — **`54 / 54` PASS** (`0` page errors, `0` horizontal scroll, `0` clipped/overlapping elements).
+- **Visual inspection at `1180×900` (inside `1100–1319`):**
+  - [m89-meta-1180.png](m89-shots/m89-meta-1180.png) — `/meta`: spotlight facts (`Of teams 38.8%`, `Win rate 51.9%`, `Base Speed 120`) fit cleanly in 3 balanced columns with zero squeezing.
+  - [m89-usage-1180.png](m89-shots/m89-usage-1180.png) — `/usage`: spotlight stats (`40.6% Of teams`, `49.5% Win rate`, `97 S tier`) untouched and un-squeezed.
+  - [m89-sets-1180.png](m89-shots/m89-sets-1180.png) — `/sets`: untouched and clean.
