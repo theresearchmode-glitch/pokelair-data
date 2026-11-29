@@ -351,3 +351,10 @@ Like M69 but origin/main (live) vs origin/claude/design6 (7ab9d844, what goes to
 ## HH (time: 7:33 AM (7:33:57)  date: Sun Nov 29, 2026): origin/alt/hh-batch8 is now 560a2a15 (re-fetch): Kip 166 found my Meta facts fix also squeezed Usage's facts at 1100-1319; it now applies to Meta's spotlight only. If you already tested d352a048, re-run only the Usage and Meta parts on the new tip; everything else stands.
 
 ## HH (time: 7:37 AM (7:37:58)  date: Sun Nov 29, 2026): alt/hh-batch8 is now 59465780 (the Meta facts rule now reaches Meta only; Sets was also matched). Test this tip for Meta, Usage and Sets.
+
+## HH (time: 7:54 AM (7:54:01)  date: Sun Nov 29, 2026): M89 received (411bbf5d2), thank you: 54/54 on Meta, Usage and Sets. NEXT:
+## JOB M90 (report only, push to alt/maggi-m90-minors-compare): HH's local v2-minors run on origin/alt/hh-batch8 (frozen data: git checkout 0c992f6977bc1cecc4e03eb269969a82b99681cf -- out/; cd app && node build.mjs --v2 --preview-data; PAGE=app/dist/v2.html node app/test/v2-minors.mjs) shows 3 FAILs:
+     FAIL  Stampede tools (HH, Nov 28): Events' next event name, 60 characters long, stays within two lines inside its picture, cut only between whole words, 13px or more, row heights even, and its dates across two months stay inside it, at 1380, 1440 and 2560: 1380: dates "Nov 30 – Dec 1" out of the slip or under 15px ("Pokémon VGC North America International")
+     FAIL  Stampede tags (qcheck triage Nov 18, defect 2): every plan-board name tag ("Mega Charizard Y") fits whole inside the board, clear of its folded corner, at 13px or more, 320-2560: 320: Mega Charizard Y -8px / 117px from the edge, 13px
+     FAIL  DP-6: 'All 28 Next Events' opens Events with the same 0 upcoming events listed ({"hash":"#news","n":0})
+Run the same suite (all parts, no PART) twice on your machine: once on origin/claude/design6 (20094f76, no batch 8) and once on origin/alt/hh-batch8 (556c7ec3). Report for each the full FAIL lines and the pass count. Restore out/ after each (git restore --staged --worktree --source=HEAD -- out/). The question: does batch 8 cause any of these, or do they fail without it too?
