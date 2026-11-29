@@ -3137,3 +3137,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 11:31 PM: Game Plan v155: fixed the script broken since v151 (8:37 PM); all sections rewritten to checked facts; day labels now use Eastern time
 - 11:37 PM: Kip 94 reviewed (diff read, fetch-limits 5/5 + replays-outage + health-official-empty pass on the launch branch); folded into alt/hh-batch5, waits until hh-followup lands
 - 11:38 PM: Kip 96 runbook checked (deploy.yml + Dos prompt citations match) and merged into alt/hh-batch5; Kip 97-100 and Maggi M46-M47 queued; main-queue top rewritten to current facts
+- 11:40 PM: Kip 97 checked by HH: alt/gemini-ci-split 7b18dc62 contains hh-followup; every test step on hh-followup is present in the split (0 missing); only setup lines repeat (npm ci x2 more, preview build x1 more, one per new job). Its GitHub proof run goes after hh-followup lands, together with batch 5
