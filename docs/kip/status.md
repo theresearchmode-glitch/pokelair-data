@@ -287,3 +287,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 idle | idle | - - | waiting on queue.md after job 172 | Sun Nov 29,  8:14 AM
 idle | idle | - - | waiting on queue.md after job 172 | Sun Nov 29,  8:24 AM
 idle | idle | - - | waiting on queue.md after job 172 | Sun Nov 29,  8:33 AM
+173 | started | alt/gemini-job173 - | Add to Home Screen: site.webmanifest, head tags, home-screen-test.mjs, home-screen-steps-draft.md | Sun Nov 29,  8:36 AM
