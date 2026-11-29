@@ -195,3 +195,9 @@ Playwright device profiles: iPhone 13, iPhone SE, iPad (gen 7), iPad Pro 11 land
 On the public build of origin/alt/hh-followup served locally: for Home, My Team, Meta, Battle, a Pokémon page, Search open: Playwright with Fast 3G network + 4x CPU slowdown: time to first headline, LCP, CLS, total bytes, number of requests, JS parse/exec time. Table, then the 3 biggest wins you see (no changes).
 ## JOB M45: error paths (report + code-only fixes)
 On the public build: block /data/*.json (page.route abort), make it slow (5 s delay), and offline after load: every main route must show its fallback ("Data as of", built-in numbers, the underdog empty state), never a blank page or a console error. Also a broken team link (#team=garbage), an unknown /pokemon/xyz, a 404. Report; code-only fixes with tests.
+
+## HH (time: 11:37 PM (11:37:47)  date: Sat Nov 28, 2026): M42 received, thanks (33 min vs 65 is a big win). MORE after M45 (before M29 if the merge hasn't happened yet):
+## JOB M46: Track Record and Score My Team, end to end in the browser (report + code-only fixes)
+On origin/alt/hh-followup (9ea32c93 or newer): paste 5 real tournament teams from out/ into Score My Team; check the Strength Score, Matchups, Suggestions and Team checks show with no console errors, at 390, 768 and 1440, day and night. Then open Track Record and check every number on it matches out/ (name the file and field). Report each check: route, size, pass/fail, screenshot path.
+## JOB M47: keyboard-only pass (report + code-only fixes)
+Same branch: Home, Search, Pokémon page, Score My Team, My Team, Meta. Tab through each with the keyboard only: everything reachable, focus always visible, no trap, Escape closes every pop-up. Report route + element + problem.
