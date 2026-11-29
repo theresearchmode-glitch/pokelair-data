@@ -209,3 +209,5 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 04:18 AM EST | M72 | started | M54 regression + M44 phone speed check comparing origin/alt/gemini-job136 vs origin/alt/gemini-job134 |
 
 | 2026-11-29 04:26 AM EST | M72 | done | alt/maggi-m72-speed-split (4185476f): ALL PASS on gemini-job136 (a7efe977) vs gemini-job134 (455638a3) — 10/10 route number parity, all M39/M54 regression checks PASS (Home 85/100, /team RES non-null, Share OK, Track Record OK, no routes/team.js on pokemon, 0 JS errors); v2.js -37.3KB raw / -14.6KB gz (434.0->419.4KB gz); Fast 3G+4x CPU JS wire -14.6KB on Home & -14.5KB (-111ms load) on /pokemon/garchomp |
+
+| 2026-11-29 04:27 AM EST | M73 | started | Checking every <img> across all 346 /pokemon/<name> pages + Home/Meta/My Team/Battle (+ old-app if present) at 390 on origin/alt/hh-batch7 |
