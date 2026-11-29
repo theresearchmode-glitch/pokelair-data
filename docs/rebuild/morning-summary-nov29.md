@@ -1,32 +1,30 @@
 # Morning Summary for Sim — Sun Nov 29, 2026
 
-*(Drafted by Kip at ~1:50 AM ET for HH to edit before sending to Sim. Live browser visuals and GitHub run completion after 1:47 AM ET are not checked here.)*
+*(Updated by Kip at 4:12 AM ET for HH to edit before sending to Sim. Live browser visuals and the in-progress `launch6` GitHub run are marked where not yet finished.)*
 
 ## DONE
-- **Preview (`claude/design6`) is updated** with tonight's full launch batch: dual-type Home receipt with true bar lengths, accessibility & colour contrast fixes, security header fix for all 7 tool pages, faster fonts, dead placeholder pages removed, outage/stale-date guards, and the Nov 29 gift list (Willow outfit queued for Dec 8, expired `LA1C` code retired).
-- **Main launch merge (`alt/main-launch3`) is built, checked, and running its final GitHub test** (ETA ~2:30 AM ET). Independent review confirmed all 15 hand-resolved conflicts kept `main`'s Nov 25–26 score/shadow work cleanly, and the launch-morning preflight says **GO** (0 stale data files).
-- **Waiting in `alt/hh-launch6` for tomorrow's small follow-up merge (only 1 workflow file conflicts):** launch-morning preflight script, Reg M-D day-1 crash fixes, 12 hard-coded "Reg M-C" text fixes, Dec 2 Showdown data scripts, reconciled Dec 1 / Dec 2 runbooks, and narrow-width polish.
+- **`main` updated at 2:26 AM ET (`e0d3f5a5`):** GitHub tests passed green (`41m`), Promote moved `live` to `e0d3f5a5`, and public deploy stayed paused as planned (`DEPLOY_ENABLED` off). Launch-morning preflight says **GO** (0 stale data files).
+- **`launch6` (`0f625bc8`) is running on GitHub right now** (started 3:59 AM ET, in progress at 4:12 AM ET — completion not checked yet). It adds: unique Google descriptions on all 346 Pokémon pages matching the page's exact Rating & tier (0/346 mismatches), schema.org structured data on Home & all 346 Pokémon pages, every Reg M-D day-1 fix, 6 newly wired/added automated tests, launch-morning preflight, reconciled Dec 1/2 runbooks, and narrow-width + night-mode colour polishes.
+- **Ready right behind `launch6`:** duplicate Mega Meowstic sprite cleanup (Sky S6, reviewed clean), two small day-1 wording polishes on Speed & Calc (Sky S8 / Kip 133), and sitemap date parity with JSON-LD (Kip 134).
 
 ## FOUND AND FIXED
-- **Reg M-D Day-1 crashes (Kip 116, fixed Kip 117):** Track Record would have crashed on Dec 2 morning and How It Works would have shown "Invalid Date", plus 4 empty-data page guards — all fixed with tests.
-- **Dec 2 balance-patch CI blocker (Kip 87, fixed HH):** a patch test would have gone red once the Dec 2 patch landed, freezing live deploys — fixed with a post-patch mode.
-- **Switch-night & Day-15 false alarms (Kip 93, fixed Kip 93/HH):** health checks no longer alarm on switch night or on paused op.gg data; sources "not available yet" on switch day no longer fails the job.
-- **Stale data re-dating on outages (Kip 100/94, fixed Kip 94/102):** downloaders now time out, retry, keep yesterday's file on failure, and never stamp today's date onto old data.
-- **Shadow model crash in the `main` merge (HH):** fixed missing feature input to the shadow fit; verified end-to-end (Kip 118).
-- **Narrow-width & accessibility catches (Maggi M36/M57, fixed HH/Maggi):** My Box list markup, Reg M-D stamp & My Box contrast, tablet footer overflow (700–775 px), narrow-phone receipt fit (<360 px), and long phone news headlines.
-- **Dec 2 night runbook disagreements & Showdown script bugs (Kip 104/105/108/110/112, fixed HH/Kip):** all three night docs now agree on one tested order; Showdown data regeneration is repeatable with zero noise diffs.
-- **Old RK9 folder still on Preview branch (Kip 121, removed HH):** cleaned out so post-launch convergence passes every check.
+- **Reg M-D day-1 crashes & leaks (Kip 116–117, Sky S5/S7/S8, fixed Kip 130/131/133):** fixed Track Record crash and `"NaN days"`, How It Works `"Invalid Date"`, Reg M-C top-20/30 threats leaking onto Speed/Calc/Pokémon pages on day 1, blank Usage & bare Winning Teams empty states (now show Today's underdog), and stale Nov 17 op.gg copy on empty Sets.
+- **Google SEO descriptions & build crash (HH, fixed Kip 126b/126c):** fixed 2/42 low-end rating mismatches (now 0/346 using the site's own rating engine), fixed a public-build crash on frozen CI data, and fixed 2 false JSON-LD test errors.
+- **Outages, stale dates & Dec 2 switch guards (Kip 87/93/94/100/102, fixed Kip/HH):** downloaders time out, retry, keep yesterday's file on failure, and never stamp today's date on old data; Dec 2 balance-patch and switch-night false alarms fixed.
+- **Narrow-width, contrast & asset catches (Maggi M36/M57, Sky S6, fixed HH/Maggi/Sky):** fixed tablet footer and narrow-phone receipt overflows, lifted Pokémon verdict moves night contrast to 5.3:1+ across all 18 types, and removed duplicate Mega Meowstic sprite files.
+- **Old RK9 folder & shadow model crash (Kip 121, HH):** removed leftover RK9 folder on Preview and fixed a shadow-model crash during the `main` merge (verified clean by Kip 118).
 
 ## DESIGN DECISIONS HH MADE (pictures sent to Sim)
-- **10:12 PM (Sat):** Slight contrast tweaks for Reg M-D stamp pink (day & night) and My Box band blue (under your site-wide colour OK).
-- **12:17 AM (Sun):** Home receipt legend chips now wrap in balanced rows instead of leaving one chip alone on a line.
-- **1:01 AM (Sun):** Footer link gap tightened to 16 px on tablets (700–799 px) and receipt score/padding trimmed under 360 px to stop Maggi M57's two narrow-width overflows.
-- **1:34 AM (Sun):** Long phone Home news headlines set to 20 px (was 24 px) and phone Home length cap nudged 7.95 → 8.05 screens so real 86-character headlines fit cleanly (measured 8.00).
+- **10:12 PM (Sat):** Slight contrast tweaks for Reg M-D stamp pink and My Box band blue.
+- **12:17 AM (Sun):** Home receipt legend chips wrap in balanced rows (no lone chip).
+- **1:01 AM (Sun):** Tablet footer link gap tightened to 16 px; narrow-phone (<360 px) receipt score & padding trimmed.
+- **1:34 AM (Sun):** Phone Home long news headlines set to 20 px; phone Home length cap nudged 7.95 → 8.05 screens (measured 8.00).
+- **1:55 AM (Sun):** Pokémon page verdict moves line in night mode adjusted to 60% type + 40% ink (all 18 types 5.3:1+).
 
 ## WAITING FOR SIM
-- **Launch-day go/no-go (Tue Dec 1, 10:00 AM ET):** final visual audit on your phone (plain-language changelog ready in `docs/rebuild/audit-changelog-nov29.md`) and your OK to go live.
-- **After launch (no action needed before Tue):** when to merge the post-launch items held back on purpose (phone-weight split, `main`/`design6` code convergence, and the ~Dec 14 Reg M-D Strength Score check — plan ready in Kip 114).
+- **NastyPlot republish in the morning:** held overnight per your rule not to republish without you.
+- **Phone Home cap OK:** your sign-off on raising the phone Home length cap from 7.95 to 8.05 screens.
+- **Your phone audit & launch go/no-go (Tue Dec 1, 10:00 AM ET):** plain-language changelog is ready in `docs/rebuild/audit-changelog-nov29.md`.
 
 ## NEXT
-- Once `alt/main-launch3`'s GitHub run finishes green (~2:30 AM ET), `main` updates automatically to the launch candidate (not yet checked here).
-- Tomorrow: merge `alt/hh-launch6` into `main` (putting the Reg M-D day-1 fixes and preflight on `main` well before Tue Dec 1), then run the full browser launch preflight before 10:00 AM ET Tuesday.
+- Finish `launch6`'s GitHub run, merge `launch6` + the small post-`launch6` polish batch (Sky S6, Kip 133–134) onto `main`, republish NastyPlot with your OK, and run the final browser preflight ahead of Tue 10:00 AM ET.
