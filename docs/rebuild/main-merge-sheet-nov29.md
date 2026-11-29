@@ -1,8 +1,8 @@
 # Main Merge Command Sheet — Sun Nov 29, 2026
 
-- **Prepared by:** Kip (Job 156, Sun Nov 29, 6:26 AM EST), from Job 153's dry run (`origin/alt/gemini-job153:docs/rebuild/test-runs/kip-job153-main-merge-dryrun.md`) and `docs/rebuild/merge-check.sh`.
-- **Precondition:** `origin/alt/hh-batch7` (`f5aafcd58`) has passed its gate and been merged into `origin/claude/design6`.
-- **Branch for the GitHub run:** `alt/main-launch4` (checked `git branch -r`: `alt/main-launch`, `alt/main-launch-folded`, `alt/main-launch2`, and `alt/main-launch3` already exist on `origin`, so `alt/main-launch4` is the next unused name).
+- **Prepared by:** Kip (Job 156; re-tested Job 157 & Job 169, Sun Nov 29, 7:43 AM EST), from Job 153's dry run (`origin/alt/gemini-job153:docs/rebuild/test-runs/kip-job153-main-merge-dryrun.md`) and `docs/rebuild/merge-check.sh`.
+- **Precondition:** `origin/alt/hh-batch8` (`594657800`, on `origin/claude/design6` `20094f760` which already includes `batch 7`) has passed its gate and been merged into `origin/claude/design6`.
+- **Branch for the GitHub run:** `alt/main-launch4` (checked `git ls-remote origin 'refs/heads/alt/main-launch*'`: `alt/main-launch`, `alt/main-launch-folded`, `alt/main-launch2`, and `alt/main-launch3` already exist on `origin`, so `alt/main-launch4` is the next unused name).
 - **Who runs what:** Every step below is executed by **HH** (Kip ran and pushed nothing to `main` or `alt/main-launch4`). Steps marked **[HH JUDGMENT]** require HH's explicit sign-off before proceeding.
 
 ---
@@ -12,7 +12,7 @@
 ```bash
 git fetch origin
 git checkout -b alt/main-launch4 origin/main
-git rev-parse --short HEAD          # expect e0d3f5a5 (or current origin/main tip)
+git rev-parse --short HEAD          # expect eaa496798 (or current origin/main tip)
 git rev-parse --short origin/claude/design6
 ```
 
@@ -79,7 +79,7 @@ git add .github/workflows/test.yml app/test/v2-minors.mjs
 git diff --name-only --diff-filter=U                                    # expect empty
 git grep -l -E '^(<<<<<<< |>>>>>>> )' -- ':!*.png' ':!*.jpg' ':!*.webp'  # expect empty (same regex as merge-check.sh)
 git diff --cached --name-only -- out/                                    # expect empty
-git commit -m "merge claude/design6 (launch6 + batch 7) into main"
+git commit -m "merge claude/design6 (launch6 + batch 7 + batch 8) into main"
 ```
 
 ---
@@ -100,7 +100,7 @@ gh workflow run test.yml --ref alt/main-launch4
 
 ## Step 5 — Run local gate (`docs/rebuild/merge-check.sh`) in parallel **[HH JUDGMENT]**
 
-- **HH check before setting `REPORT_OK=1`:** confirm the final reports for `launch6` + `batch 7` (including Job 153 + Maggi M84) are read, and confirm `origin/claude/design6`'s tip has a passing GitHub `test.yml` run (because `merge-check.sh` check #2 queries `actions/workflows/test.yml/runs?branch=claude/design6&head_sha=<TIP>`; if `claude/design6` was pushed with `[skip ci]`, `merge-check.sh` will stop at check #2 unless a `test.yml` run exists on `claude/design6`'s tip).
+- **HH check before setting `REPORT_OK=1`:** confirm the final reports for `launch6` + `batch 7` + `batch 8` (including Job 153, Job 168, Job 169, Maggi M84) are read, and confirm `origin/claude/design6`'s tip has a passing GitHub `test.yml` run (because `merge-check.sh` check #2 queries `actions/workflows/test.yml/runs?branch=claude/design6&head_sha=<TIP>`; if `claude/design6` was pushed with `[skip ci]`, `merge-check.sh` will stop at check #2 unless a `test.yml` run exists on `claude/design6`'s tip).
 
 ```bash
 REPORT_OK=1 bash docs/rebuild/merge-check.sh origin/claude/design6 main
