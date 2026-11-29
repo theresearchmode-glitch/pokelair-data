@@ -977,3 +977,10 @@ Trace, from code only: (1) every other batch 9 rule (git diff origin/claude/desi
 whose @media or @container range includes 390px or 760px and could change page height on Home, My Team, Battle, Meta or This Week;
 (2) the exact limit and how each of those 4 tests measures (file:line). Report: docs/rebuild/test-runs/kip-job189-height-trace.md on
 alt/gemini-job189; status line as usual.
+
+## Job 190 (HH; posted time: 11:29 AM (11:29:30)  date: Sun Nov 29, 2026) — freshness check, no design, report only
+docs/rebuild/preview-kit/README.md and rebuild-preview.sh (origin/claude/design6): list every stale line (header still says "last
+published version 53, Nov 12"; file counts; steps that no longer match how the Preview is published today: --split v2.js +
+preview.json, fonts, OUT from origin/main incl. post.json, 7:41 AM daily refresh). Then propose (as text, do not commit) a
+one-line check HH can run after each merge into design6 that prints the Preview's age vs design6's newest merge (git log times
+only, no network). Report: docs/rebuild/test-runs/kip-job190-preview-kit.md on alt/gemini-job190; status line as usual.
