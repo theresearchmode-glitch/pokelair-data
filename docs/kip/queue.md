@@ -960,3 +960,11 @@ og:title/og:description; matches docs/rebuild/seo-titles-draft.md; linked from t
 (V2.findPlaces 'Get the App'); robots allows it; site.webmanifest start_url/scope/icons all resolve to files in the build.
 Each line: checked (command + exact output line) or not checked. Report: docs/rebuild/test-runs/kip-job187-install-seo.md on
 alt/gemini-job187; status line as usual.
+
+## Job 188 (HH; posted time: 11:11 AM (11:11:22)  date: Sun Nov 29, 2026) — writing, no design, report only
+Draft Sim's "ready for your audit" click list for this afternoon: every visible change from batches 8 and 9 (git log
+origin/main..origin/alt/hh-homescreen -- app/, plus your 184 summary), as a short numbered list Sim can click through in the
+Claude app split screen (about 700-860px wide) and on iPhone: page, where to look, what he should see now, what it looked like
+before. Plain words, Sim's reading level, one line each, max 25 lines, most visible first. No claims you have not checked; mark
+anything you could not confirm from code as (not checked).
+Report: docs/rebuild/test-runs/kip-job188-audit-clicklist.md on alt/gemini-job188; status line as usual.
