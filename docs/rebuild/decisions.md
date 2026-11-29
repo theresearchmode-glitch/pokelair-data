@@ -3095,3 +3095,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 7:28 PM: Final launch checks on main c4195282: 7/7 exit 0 (public-site, deploy-smoke 369 URLs, seo, as-of, speed, privacy, links).
 - 7:28 PM: Authority summary draft updated with Sat Nov 28's design decisions (for Sun 10 PM).
 - 7:37 PM: Hourly check 7:36 PM: disk 9 GB OK; no helpers needed (.helpers-need 0); Game Plan v150 published (launch version v164 ready for Sim's audit). Main thread: waiting for Sim's audit findings.
+- 7:39 PM: Pre-launch re-check on main c4195282 (7:40 PM): public build exit 0 (1650 files, source map left out), public-site-test all passed, privacy-public all passed, feedback + count Worker tests exit 0 (count: ALL PASSED 36). First run failed only from a missing browser path in my script (HH setup error).
