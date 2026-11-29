@@ -291,3 +291,7 @@ origin/alt/gemini-job136 = the newest line + Kip 83/Sky S1 page-speed split. Rep
 
 ## JOB M73 (after M72): every Pokémon picture on batch 7 (report only)
 origin/alt/hh-batch7 removes unreferenced duplicate sprite files from the public site. Public build of it: open all 346 /pokemon/<name> pages at 390 (and Home, Meta, My Team with a full team, Battle) and check every <img> loads (naturalWidth > 0, no 404). Also the old-app page if the build has one. Report any missing picture with its page and file name.
+
+## HH (time: 4:31 AM (4:31:52)  date: Sun Nov 29, 2026): M72 and M73 received: 5001/5001 pictures, thank you. NEXT:
+## JOB M74: iPad in night mode (report only)
+Like M64 but night mode: WebKit iPad gen 7 portrait and iPad Pro 11 landscape, 23 core routes on origin/alt/hh-batch7: screenshots, anything hard to read, misaligned or asymmetric, with pixel numbers. HH reviews the pictures.
