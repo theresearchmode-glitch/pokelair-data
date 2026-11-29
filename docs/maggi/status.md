@@ -223,3 +223,4 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 | 2026-11-29 04:46 AM EST | M75 | done | alt/maggi-m75-windows-pc (c8538258): ALL 69/69 runs clean on hh-batch7 (d0bb8a9f) across 23 core routes x 1349x768/1519x864/1903x1080 (17px Windows scrollbar + mouse.wheel(0,100) scroll) — 0 errors, 0 h-scroll, 0 right-edge cuts, 0 jumps/sticking, 0 sticky overlaps, 19 shots |
 M77 | started | 2026-11-29 04:49 EST | alt/maggi-m77-a11y-batch7 | axe full pass (all rules) + keyboard Tab on hh-batch7 d0bb8a9f
 M77 | done | 2026-11-29 04:56 EST | alt/maggi-m77-a11y-batch7 (ecedfcd6) | 132 axe sweeps: 0 violations on M41 tags + best-practice, 1 rule (label-content-name-mismatch wcag21a) on 26/33 routes; keyboard Tab Home+Team 100% focus visible, 0 traps
+M78 | started | 2026-11-29 04:59 EST | alt/maggi-m78-label-in-name | group 1736 label-content-name-mismatch hits by app/src file:line + proposed WCAG 2.5.3 aria-labels
