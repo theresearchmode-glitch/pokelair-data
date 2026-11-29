@@ -26,3 +26,4 @@ S6 | working | alt/sky-link-asset-check - | crawled 1484 site files + 38 live ro
 S6 | done | alt/sky-link-asset-check 9b78fa1d1 | 0 dead links/404s across 374 HTML + 2618 CSS urls + 38 live routes; listed 2 >500KB files (v2.js, v2.css); fixed 10314/10326 duplicate sprite & +166 file count + test (7/7 pass) | Sun Nov 29 03:21:52 AM EST 2026
 S6 | idle | - - | S1-S6 done and pushed; watching origin/alt/sky-jobs for new work | Sun Nov 29 03:30:36 AM EST 2026
 S7 | started | alt/sky-s7-md-rehearsal - | building origin/main (e0d3f5a5) and origin/alt/hh-launch6 with M-D switch day-1 shapes for 390/1440 rehearsal | Sun Nov 29 03:39:27 AM EST 2026
+S7 | working | alt/sky-s7-md-rehearsal - | mid-sweep across 152 browser views comparing origin/main (e0d3f5a5) vs origin/alt/hh-launch6 @ Dec 2 03:00 UTC | Sun Nov 29 03:50:03 AM EST 2026
