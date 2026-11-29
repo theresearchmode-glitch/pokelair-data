@@ -257,3 +257,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 159 | done | alt/gemini-job138 de74168bb | applied Maggi M86 5 fixes to sim-audit-guide-nov29.md (footer Send Feedback #feedback, Meowstic-F 10314 vs 10326, local /api/count+https note, /gifts exact post.js Nov 29-30 view, batch7 f5aafcd5 + maggi-m82-main-vs-d6 0f60df18) | Sun Nov 29,  6:37 AM
 155b | started | alt/gemini-job155 - | apply 4 fixes to docs/rebuild/authority-summary-dec1.md (+ add Maggi M87 SEO item to after-launch-list-nov29.md group 2) | Sun Nov 29,  6:44 AM
 155b | done | alt/gemini-job155 ed1229635 | applied 4 fixes + schedule note to authority-summary-dec1.md; also added Maggi M87 SEO item to after-launch-list-nov29.md group 2 on alt/gemini-job152 b60398bfd | Sun Nov 29,  6:45 AM
+160 | started | alt/gemini-job160 - | code-reading diagnosis of v2-minors.mjs:447 [data-btopp] 30s timeout on batch7 f5aafcd5 | Sun Nov 29,  6:47 AM
