@@ -50,3 +50,4 @@ S11 | done | alt/sky-s11-odd-widths 986e1e1f2 | Checked 168 views (10 Chromium w
 idle | idle | - - | S1-S11 (incl S6b) done; watching queue.md for new jobs | Sun Nov 29 07:13:12 AM EST 2026
 S12 | started | alt/sky-s12-batch8 - | Starting S12 on origin/alt/hh-batch8 (cfc5f6fbb): (1) 4 behaviour groups + v2-overlap day+night, (2) odd-widths check on Usage + Garchomp + long-move Pokemon page in Chromium + WebKit | Sun Nov 29 07:18:02 AM EST 2026
 S12 | working | alt/sky-s12-batch8 - | Re-fetched newest alt/hh-batch8 (d352a048e with F1-F4 fixes); Part (2) verified 928 move cards (minDetailPctGap 9.4px, F1 & F2 gone); running Parts (2)+(3)+(4) on d352a048e then Part (1) behaviour + overlap | Sun Nov 29 07:27:08 AM EST 2026
+S12 | working | alt/sky-s12-batch8 - | Parts (2),(3),(4) verified on d352a048e (F1-F4 all fixed); Part (1) D-meta-shell 166/166 done (118p/0F/41k/7s); running C-battle, B-build, A-team, and v2-overlap next | Sun Nov 29 07:39:09 AM EST 2026
