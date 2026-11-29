@@ -1,11 +1,12 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 3:40 AM (3:40:06)  date: Sun Nov 29, 2026
-DONE 2:26 AM: main = e0d3f5a5 (launch merge), main's post-push run green, Promote moved live (deploy skipped: DEPLOY_ENABLED off).
-NOW: alt/hh-launch6 ff13f11e = next batch (Kip 103/106/107/112/117/126/127/129, Sky S4, HH design/colour/doc fixes). First GitHub run 46238088963 FAILED: Kip 126b vm hydration crashes the public build on frozen data (reproduced) + 2 JSON-LD errors -> Kip 126c (priority). Then Kip 130 (Sky S5 day-1 findings: M-C threat leak, /usage, /winning-teams, /sets). Then trigger the run (workflow_dispatch), gate2 -> design6 -> main.
-NEXT: (morning, never-overnight rule) republish NastyPlot from main (drop fire_trigger/sample; artifact-capabilities skill first), Safari/host-wrapper checks, Preview, edit Kip 123's morning summary, tell Sim 'ready for your audit'.
-NEXT: after launch: Kip 83 + Sky S1; Kip 89/90 CI split; design6 takes main's 46 newer files (Kip 121).
+Updated: time: 4:30 AM (4:30:07)  date: Sun Nov 29, 2026
+DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
+NOW: alt/hh-launch6 GitHub run 46245167769 failed D-meta-shell SHELL-29/META-07 (Kip 130 dropped Usage's 'No meta data loaded yet' line). Restored on $S/k94 (uncommitted); D-meta-shell re-running locally (tracked pid). Then commit, push, workflow_dispatch, gate2 -> design6; merge launch6 into alt/hh-batch7.
+NEXT: batch 7 (alt/hh-batch7 f3a1237e = launch6 + Kip 133/134 + Sky S6): Sky S10 full browser suites + Maggi M73 every picture; then GitHub, gate, design6, then design6 -> main.
+NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip 123/135 morning summary + Kip 138 audit guide + Kip 137 audit status; tell Sim 'ready for your audit'.
+NEXT: after launch: Kip 136 (speed split on today's code, Maggi M72 clean); Kip 89/90 CI split (Sky S3 clean); design6 takes main's 46 newer files (Kip 121).
 NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, 9 PM THE NIGHT ORDER.
-HELPERS: Kip 126c then 130; Maggi M67, M68; Sky S7. Watch: monitor (re-arm after restart).
+HELPERS: Kip 139 done (CSS side effects: clean), next to queue; Maggi M73; Sky S10. Watch: monitor bk48rf5yc.
 (Older NEXT/DONE lines from before Sat 11 PM were removed here: all done or replaced by the launch-date move; history stays in decisions.md and git.)
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
 - NOW: GitHub run 1516 on main c565e865 (threat-check fix) -> Promote to live.
