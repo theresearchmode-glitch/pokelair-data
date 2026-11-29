@@ -3141,3 +3141,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 11:41 PM: Sim nudged Sky (quiet since 11:07 PM S1 start); queue note posted asking for a status line every 20 min
 - 11:44 PM: M43 reviewed: Garchomp item-link overlap is touching 44px tap boxes on wrapped lines (text does not overlap) - left for after launch; /gifts /build /battle overlaps did not reproduce on first load in Chromium, steps asked from Maggi; Kip 101 gift list freshness check queued (page says checked Nov 18)
 - 11:45 PM: Kip 99 Reg M-D night dry run: 15 node-only steps pass at 02:30Z (only caveat: Kip 93 not yet in). Kip 93 reviewed and merged into alt/hh-batch5 (174b2a4e) with its test wired
+- 11:50 PM: Kip 100 report read: update.mjs (Limitless partial outage / backup) and official.mjs (partial outage) can re-date old data; Kip 102 queued to fix both with a fail-first test (freshness rule)
