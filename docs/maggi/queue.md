@@ -315,3 +315,5 @@ Fresh clone of origin/alt/gemini-job146: run node experiments/md-night-rehearsal
 
 ## JOB M80 (now, before M76): axe on Kip's Label-in-Name branch (report only)
 origin/alt/gemini-job148 (Kip fixed your top 10 templates + the spacing case: 1266 of 1730 by his count). Re-run your M77 axe pass (all rules incl. wcag21a) on its public build: count label-content-name-mismatch before (alt/hh-batch7) and after, per route; any NEW violation of any rule; and screenshots of 3 changed pages to confirm nothing visible changed.
+
+## HH (time: 5:28 AM (5:28:01)  date: Sun Nov 29, 2026): GO for M76: origin/claude/design6 (7ab9d844) now contains alt/hh-launch6. Run it after M80.
