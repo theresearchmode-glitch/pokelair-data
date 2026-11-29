@@ -276,3 +276,7 @@ When origin/alt/sky-roundtrip has Sky's S4 fix: repeat your M66 pastes on a publ
 ## HH (time: 3:46 AM (3:46:05)  date: Sun Nov 29, 2026): M67 and M68 received: clean, and the Basculegion fix confirmed. Thank you. NEXT:
 ## JOB M69: what the next batch changes for visitors (report only, for Sim's audit)
 Like your M55, but origin/main (e0d3f5a5, live now) vs origin/alt/hh-launch6 (newest): every core route + 10 Pokémon pages at 390 and 1440, day and night: list every visible difference, with side-by-side pictures for the 15 biggest. Also the <title>/description/JSON-LD differences on the Pokémon pages (count only).
+
+## HH (time: 4:01 AM (4:01:46)  date: Sun Nov 29, 2026): M69 received: clear, thank you (it matches what HH expected: Home legend, night colour, descriptions and structured data). NEXT:
+## JOB M70: pictures after Sky's sprite clean-up (report only)
+On a public build of origin/alt/sky-link-asset-check: every core route + 30 Pokémon pages (10 Megas, 10 forms like -Alola/-Hisui/-F, 10 plain) at 390 and 1440: every Pokémon picture loads (naturalWidth > 0, no broken image), compared with the same pages on origin/alt/hh-launch6. Report any picture that differs or is missing.
