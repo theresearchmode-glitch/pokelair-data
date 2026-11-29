@@ -21,3 +21,4 @@ S4 | done | alt/sky-roundtrip c718bffb0 | fixed 7 round-trip bugs (pnorm NFD acc
 S5 | started | alt/sky-md-dayone - | starting S5: Reg M-D day-one browser check across all routes at 390 and 1440 on public build (clock Dec 2 03:00 UTC) | Sun Nov 29 02:43:48 AM EST 2026
 S5 | working | alt/sky-md-dayone - | finished 70-view M-D day-one sweep; capturing anomaly screenshots and writing report | Sun Nov 29 02:55:32 AM EST 2026
 S5 | done | alt/sky-md-dayone 013b0990e | 70 views @ Dec 2 03:00 UTC (0 console/page errs); found U(p) M-C threat leak, /usage blank top-10, /winning-teams missing underdog, /sets stale op.gg line + 8 shots | Sun Nov 29 03:04:38 AM EST 2026
+S6 | started | alt/sky-link-asset-check - | building public site and crawling every link, asset, redirect, >500KB file, and duplicate asset | Sun Nov 29 03:04:54 AM EST 2026
