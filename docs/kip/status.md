@@ -238,3 +238,4 @@ queue | idle | - | 129 done; watching alt/kip-jobs for next job | Sun Nov 29,  3
 152 | started | alt/gemini-job152 | compiling docs/rebuild/after-launch-list-nov29.md from decisions.md, M43/M44/M64/M78/M80, S5-S8, Kip 95/114/150 | Sun Nov 29,  5:44 AM
 152 | done | alt/gemini-job152 10345c303 | compiled docs/rebuild/after-launch-list-nov29.md in 4 groups (1: 5 ready branches in Kip 150 order, 2: design work incl. M64/M43/My Team header, 3: score/model Rule 21 + L-5 + M20, 4: small fixes incl. M80 pk-pc/sp2-m.me + #15 archetypes + M44 v2.css/search + Job 78 L3-L6) | Sun Nov 29,  5:45 AM
 152 | idle | - | waiting for next job in queue.md | Sun Nov 29,  5:55 AM
+153 | started | alt/gemini-job153 | dry-run merging design6 (7ab9d844) + batch7 (f5aafcd5) into origin/main (e0d3f5a5) in scratch worktree | Sun Nov 29,  6:03 AM
