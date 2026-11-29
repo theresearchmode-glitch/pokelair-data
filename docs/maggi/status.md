@@ -68,3 +68,5 @@ M27 | started | alt/maggi-m27-replays-followup | M20 follow-up: shared mega-ston
 M28 | started | alt/maggi-m28-review | bug review of hh-batch2, hh-batch3, hh-batch4, csp-all-pages (before M27 per HH 9:10 PM) | 2026-11-28 21:11 EST
 M28 | done | alt/maggi-m28-review 6f73dcb8 | reviewed all 4 go-live batches: 0 critical/high, 1 medium (promote.yml --limit 60 autopilot halt), 2 low, 1 expected test.yml merge conflict | 2026-11-28 21:14 EST
 M30 | started | alt/maggi-m30-pick-contrast | auditing every text element on --pick / pink backgrounds across both builds (390 & 1440, day & night) | 2026-11-28 21:23 EST
+M30 | done | alt/maggi-m30-pick-contrast 6b5571c6 | 26 routes x 2 builds x 390/1440 x day/night: 1 live --pick/--k-nasty AA fail (.rs-b.one .rs-rk #1 at 390px: 4.14:1, 15px/800-900); all --k-go (#DA2C48, 4.74:1) pass | 2026-11-28 21:26 EST
+M31 | started | alt/maggi-m31-night-contrast | full night-mode WCAG AA + APCA 0.0.98G Lc sweep across all main pages (390 & 1440) | 2026-11-28 21:26 EST
