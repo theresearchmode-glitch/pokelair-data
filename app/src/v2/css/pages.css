@@ -1433,9 +1433,10 @@ button.bd-pk,button.bd-alt-pk{border:0;background:none;padding:0;margin:0;color:
 .pp2-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--s2) var(--s6);min-height:var(--s12)}
 .pp2-side.them .pp2-top{justify-content:flex-end}
 .pp2-side.mine .pp2-cap{color:var(--wr-plot)}.pp2-side.them .pp2-cap{color:var(--sd-them)}
+.pp2-side.them .pp2-top{text-align:right} /* Sim, Nov 29: the dashed seam ran through 'TEAM PREVIEW' at his panel width; right-aligned like the cards under it */
 .pp2-six{display:grid;gap:var(--s5);padding-top:var(--s4)}
 /* the seam: the plan line's pink dashes down the middle, VS across it */
-.pp2-seam{position:relative}
+.pp2-seam{position:relative;z-index:2} /* Sim, Nov 29: the right team's card was drawn over the slanted S's top-right curve */
 .pp2-seam::before{content:"";position:absolute;top:var(--s4);bottom:var(--s4);left:calc(50% - 1.5px);border-left:3px dashed var(--k-nasty);transform:skewX(-6deg)}
 .pp2-seam b{position:absolute;top:50%;left:50%;translate:-50% -50%;padding:var(--s2) 0;background:var(--mtf-night);font-size:var(--d64);line-height:1;color:var(--wr-ink);white-space:nowrap}
 /* the meter: four slanted pips for Bring four, two for Lead two */
