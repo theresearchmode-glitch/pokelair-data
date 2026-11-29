@@ -125,7 +125,7 @@ V2.sdtSlip = (t, cls) => { const E = V2.esc;
   return `<article class="sdt-tile ${cls}" data-fam="${t.fam}"><h4 class="u sdt-t"><a class="sdt-go" href="#${V2.SDT_GO[t.name]}" data-sdtool="${E(t.name)}"${t.name === 'Winning Cores' ? ' data-hmcores' : ''}>${E(t.name)}</a></h4>
     ${pic}<div class="sdt-tx">${fig}${bar}<p class="sdt-d">${t.line}</p></div><span class="sdt-open" aria-hidden="true"><b>Open</b><i></i></span></article>`; };
 V2.sdTools = () => { const {T, X, more} = V2.sdtModel(), num = n => homeNum(n);
-  const fam = (id, h, sub, keys) => `<div class="sdt-fam" data-fam="${id}"><h3 class="u sdt-fh"><span>${h}</span><small>${sub}</small></h3><div class="sdt-six">${keys.map(k => V2.sdtSlip(T[k], 'sdt-' + k)).join('')}</div></div>`;
+  const fam = (id, h, sub, keys) => `<div class="sdt-fam" data-fam="${id}"><h3 class="u sdt-fh"><span>${h}</span> <small>${sub}</small></h3>` /* audit Nov 29: the space keeps "Play" and "Plan your games" apart in the heading's text; a flex gap draws the look, so it shows nothing */ + `<div class="sdt-six">${keys.map(k => V2.sdtSlip(T[k], 'sdt-' + k)).join('')}</div></div>`;
   return `<section class="sd-band sd-tools sdt sdt-D" aria-labelledby="sdt-h"><h2 class="u sdt-h" id="sdt-h">Same herd. <span>Twelve tools.</span></h2>
     <p class="sdt-desc">Every tool uses the same ${X.all ? num(X.all) + ' ' : ''}rated Pokémon: speed, types, damage, top teams and more.</p>
     <div class="sdt-fams">${fam('nasty', 'Play', 'Plan your games', ['calc', 'battle', 'prac', 'speed', 'types', 'wins'])}${fam('plot', 'Read', 'Know the meta', ['ratings', 'arch', 'cores', 'sets', 'events', 'method'])}</div>
