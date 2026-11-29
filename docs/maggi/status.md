@@ -102,3 +102,4 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 2026-11-28 11:52:38 PM EST | M46 | started | alt/maggi-m46-e2e | Track Record & Score My Team E2E (5 real out/ teams x 390/768/1440 x day/night) on hh-followup 9ea32c93
 2026-11-28 11:57:09 PM EST | M46 | done | alt/maggi-m46-e2e 720f803f | 30/30 real out/events.json team pastes PASS (390/768/1440 day/night, 0 errs); Track Record 6/6 views PASS, every number exact-matched to out/track.json; 12 shots
 2026-11-28 11:57:09 PM EST | M47 | started | alt/maggi-m47-keyboard | keyboard-only Tab/focus/Escape pass on hh-followup 9ea32c93
+2026-11-28 11:58:32 PM EST | M47 | done | alt/maggi-m47-keyboard ed583067 | ALL PASS on hh-followup 9ea32c93: Home/Pokemon/Team/Meta Tab-reachable, 0 traps, 100% visible focus rings (direct + parent focus-within), Escape closes Search/Import/Info/More
