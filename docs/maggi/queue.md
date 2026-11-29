@@ -219,3 +219,7 @@ Public build of origin/alt/hh-batch5, WebKit iPhone 13 and iPad (gen 7): paste a
 Same build, night theme, every route at 390 and 1440: axe colour-contrast only, plus any text whose colour equals its background within 1.5:1. Route, element, colours, ratio.
 ## JOB M53: privacy sweep (report only)
 Same build, every route, fresh context: 0 cookies, 0 requests to any host other than the page's own, every localStorage/sessionStorage key listed with what it holds (no names, emails or IDs), feedback form sends no personal fields. Report per route.
+
+## HH (time: 12:25 AM (12:25:57)  date: Sun Nov 29, 2026): M51 and M52 received: all clear. After M53:
+## JOB M54: re-check Kip 83 + Sky's S1 fix (report only)
+Branch origin/alt/sky-weight-fix (30700515). Re-run exactly your M39 checks that found the 4 blocking bugs (Home's score, /team RES, Track Record, share), plus a full public build, and compare page by page against origin/alt/hh-batch5 on Home, Pokémon page, My Team, Score My Team, Track Record, Meta at 390 and 1440 (same numbers, no console errors). Report each check: pass/fail. HH decides on merge after launch.
