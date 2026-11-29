@@ -585,3 +585,6 @@ On origin/alt/hh-followup: build (node app/build.mjs), then check app/dist: robo
 On a copy of origin/alt/hh-followup with frozen data (commit 0c992f6977bc1cecc4e03eb269969a82b99681cf: git checkout <it> -- out/, then restore out/ before committing), follow docs/rebuild/md-start-night-plan.md step by step as if the clock were Dec 2 02:30Z (use the env vars the plan names). Report every step: command, exact result line, pass/fail. Report only.
 ## JOB 100: every date in the daily data (node-only, report only)
 List every out/*.json field that holds a date or 'updated' stamp, which script writes it, and whether a failed download can leave an old file with a new date (the bug you fixed in 94). Report file:line for each.
+
+## JOB 101: gift list freshness check (research + report, no code)
+The Gifts page says "Gift list checked Nov 18" (app/src/data/post.js POST.checked; gifts and codes are added by hand, see the rule at the top of post-news.mjs and docs/legal-sources.md). Check today which Pokémon Champions Mystery Gifts / serial codes / event gifts are live, each with 2 reputable outlets or an official post, and compare with POST.gifts on origin/alt/hh-followup and out/post-suggest.json on origin/main. Report: missing, ended, wrong date, each with its sources (links). Do NOT call any code redemption site. Report only; HH edits post.js.
