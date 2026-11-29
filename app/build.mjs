@@ -389,7 +389,8 @@ if (process.argv.includes('--v2')) {
     h = h.replace(/(src|href)="(v2\.(?:js|css)|fonts\/)/g, '$1="/$2').replace(/url\((['"]?)fonts\//g, 'url($1/fonts/'); /* quoted or not (Kip job 33 F5) */
     h = h.replace(/<link rel="icon" type="image\/svg\+xml" href="data:[^"]*">/, '<link rel="icon" type="image/svg+xml" href="/favicon.svg">')
       .replace(/<link rel="icon" type="image\/png" sizes="32x32" href="data:[^"]*">/, '<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">')
-      .replace(/<link rel="apple-touch-icon" sizes="180x180" href="data:[^"]*">/, '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">');
+      .replace(/<link rel="apple-touch-icon" sizes="180x180" href="data:[^"]*">/, '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NastyPlot"><meta name="apple-mobile-web-app-status-bar-style" content="default">');
+    if (!h.includes('<link rel="manifest" href="/site.webmanifest">')) throw new Error('public build: manifest link not inserted');
     /* SEO fix 6 (Nov 25): the link-preview picture is the brand kit's 720 px devil profile picture (4-social/facebook/facebook-profile-720.png,
        the one head.html's note names), copied as is to /og-image.png below; the old /og-icon.png was never published */
     const ogSrc = dir + '../docs/brand/nastyplot-brand-assets/4-social/facebook/facebook-profile-720.png'; if (!fs.existsSync(ogSrc)) throw new Error('public build: brand-kit og image missing');
@@ -472,8 +473,26 @@ if (process.argv.includes('--v2')) {
       for (const f of fs.readdirSync(itemArtDir)) if (f.endsWith('.webp')) fs.copyFileSync(itemArtDir + f, dir + 'dist/art/items/' + f); }
     /* the brand kit's icons at the site root (search engines look for /favicon.ico and a real icon URL; never redrawn, copied as is) */
     const icoDir = dir + '../docs/brand/nastyplot-brand-assets/3-website-icons/';
-    for (const f of ['favicon.ico', 'favicon.svg', 'favicon-48.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) if (fs.existsSync(icoDir + f)) fs.copyFileSync(icoDir + f, dir + 'dist/' + f);
-    console.log(`public: ${seen.size} Pokémon pages + sitemap entries, ${ownFileRows.length} tool pages; page files load from the site root; brand icons at the root`);
+    for (const f of ['favicon.ico', 'favicon.svg', 'favicon-48.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png']) if (fs.existsSync(icoDir + f)) fs.copyFileSync(icoDir + f, dir + 'dist/' + f);
+    /* Web App Manifest (Job 173, Nov 29; Sim: Add to Home Screen): background_color and theme_color = tokens.css day --bg (#FBFAF7);
+       icons copied as-is from docs/brand/nastyplot-brand-assets/3-website-icons/ */
+    const manifest = {
+      id: '/',
+      name: 'NastyPlot',
+      short_name: 'NastyPlot',
+      start_url: '/',
+      scope: '/',
+      display: 'standalone',
+      background_color: '#FBFAF7',
+      theme_color: '#FBFAF7',
+      icons: [
+        {src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any'},
+        {src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any'},
+        {src: '/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'},
+      ],
+    };
+    fs.writeFileSync(dir + 'dist/site.webmanifest', JSON.stringify(manifest, null, 2) + '\n');
+    console.log(`public: ${seen.size} Pokémon pages + sitemap entries, ${ownFileRows.length} tool pages; page files load from the site root; brand icons + site.webmanifest at the root`);
   }
   // the CSP hashes come from the page as finally written (the static first screen above rewrites it)
   /* Gemini review H-2 (Nov 28): from EVERY built page, not only v2.html: the personal tool pages (/team, /build...) carry stateHead and
