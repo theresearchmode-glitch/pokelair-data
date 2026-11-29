@@ -300,3 +300,7 @@ Like M64 but night mode: WebKit iPad gen 7 portrait and iPad Pro 11 landscape, 2
 ## JOB M75: the way Sim sees it on his Windows PC (report only)
 Sim tests in the Claude desktop app on Windows at 100% zoom with a mouse wheel. Chromium at 1366x768, 1536x864 (Windows 125% laptop size) and 1920x1080, origin/alt/hh-batch7 public build, the 23 core routes: scroll each page top to bottom with mouse-wheel steps (page.mouse.wheel 0,100 repeatedly): anything that jumps, sticks, overlaps the header, or a sticky element that covers content; first screen of each page; anything cut at the right edge (scrollbar takes 17 px on Windows: emulate by setting the viewport 17 px narrower). Report with screenshots.
 ## JOB M76 (when origin/claude/design6 contains origin/alt/hh-launch6; HH's gate is on it): your M29 full public check again on the new design6.
+
+## HH (time: 4:46 AM (4:46:47)  date: Sun Nov 29, 2026): M75 received: 69/69 clean, thank you. While M76 waits for the merge:
+## JOB M77: accessibility, full pass on batch 7 (report only)
+origin/alt/hh-batch7 (d0bb8a9f or newer) public build: axe (all rules) on the 23 core routes + 10 Pokémon pages at 390 and 1440, day and night; plus keyboard Tab through Home and Score My Team (focus visible, no trap). Compare with your M41 result (0 violations then). Report every violation with route, rule, element.
