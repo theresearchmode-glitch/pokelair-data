@@ -89,3 +89,4 @@ M37 | started | alt/maggi-m37-refresh-audit | auditing Claude artifact data refr
 2026-11-28 11:07:23 PM EST | M40 | done | alt/maggi-m40-kip8485 7604abaf | Kip 84 (gemini-fonts) CLEAN (19/20 byte-identical, Unbounded 800+900 loaded); Kip 85 (gemini-leftovers) CLEAN (27/27 public + 26/26 Claude OK, v2-guard clean)
 2026-11-28 11:10:39 PM EST | M41 | started | alt/maggi-m41-regress | M34 (520 states) + M36 (104 axe sweeps) + Home 390 height + receipt chips on origin/alt/hh-followup 0f8374f3
 2026-11-28 11:15:50 PM EST | M41 | done | alt/maggi-m41-regress 850d0b0e | hh-followup 0f8374f3: axe 0/104, M34 0/520 h-scroll, chips 0 overlap (min 3px), FAIL Home 390 = 7.98 screens (6733px, +23px over 7.95 cap)
+2026-11-28 11:17:42 PM EST | M41 | done | alt/maggi-m41-regress e8c0a827 | hh-followup 5d016876 ALL PASS: Home 390 = 7.93 screens (6697px <= 7.95), receipt chips 0 overlaps (min 3.1px), axe 0 violations
