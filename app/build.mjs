@@ -324,7 +324,9 @@ if (process.argv.includes('--v2')) {
      2,016 -> 628 ms measured at 4x CPU with the header already in the HTML). The build opens the page it just made, copies the header and
      the phone bar the script draws (current-page marks removed: the right one is set by the first draw), and puts them in #app, so the
      same header shows at once and the first draw replaces it with no visible change. Skipped with --no-static or without Playwright. */
-  if (!process.argv.includes('--no-static')) { let chromium = null; try { ({chromium} = await import('playwright')); } catch (e) { console.log('v2: playwright not installed, no static first screen'); }
+  if (!process.argv.includes('--no-static')) { let chromium = null; try { ({chromium} = await import('playwright')); } catch (e) { /* Sim's code review #31 (Nov 29): a public build (nastyplot.org) must ship its static first screen, so there it stops; elsewhere it says so */
+      if (PUBLIC || process.env.CI) { console.error('v2: playwright is not installed, so the static first screen cannot be made: refusing a public/CI build without it (install playwright, or pass --no-static on purpose)'); process.exit(1); }
+      console.log('v2: playwright not installed, no static first screen'); }
     if (chromium) { const b = await chromium.launch(), pg = await b.newPage({viewport: {width: 1280, height: 900}});
       try { await pg.goto('file://' + dir + 'dist/v2.html#home'); await pg.waitForFunction(() => document.querySelector('#app .np-head'), null, {timeout: 15000});
         const parts = await pg.evaluate(() => { const g = s => { const e = document.querySelector('#app ' + s); if (!e) return ''; const c = e.cloneNode(true); c.querySelectorAll('[aria-current]').forEach(x => x.removeAttribute('aria-current')); return c.outerHTML; };
