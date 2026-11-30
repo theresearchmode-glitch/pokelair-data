@@ -3262,3 +3262,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 1:06 PM: Rook: score scale refined (alt/rook-score cff35b05): band edges at real-team ranks, straight line in strength inside each band (pure rank squeezed the top 1% into 98-100; GitHub 46469196971 found swap suggestions vanishing). FFN six 86, Build best 91/90/90 Top tier, top 1% = 94. Local: qcheck 0 new, swapname pass, TEAM-03 94, invariants/golden/lock pass. GitHub 46480615351 running.
 - 1:51 PM: Rook: news test fix merged: design6 ac731abb, main dd4084d2 (both merge-check ALL PASSED). Main should turn green; then Promote brings the S17 layout fixes to live.
 - 2:03 PM: Rook: Preview v283 published from alt/rook-score 37bf34c1 with today's data (no-names 2206/0, COPY-OK) so Sim can try the new Strength Score; GitHub 46488460534 on that commit still running.
+- 2:07 PM: Sim tried the new Strength Score in Preview v283: 'works much better now. i like it.'
