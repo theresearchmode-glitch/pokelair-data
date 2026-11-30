@@ -99,3 +99,12 @@ Base: origin/claude/design6 (d7991c3b). Branch: alt/sky-s15-ci. One commit per i
 5. **#32 npm test and app/README.md still target the old page.html.** Point them at v2 (change only what targets page.html).
 Before the final push: node --check on changed .mjs files, and the build once (cd app && node build.mjs --v2 --preview-data). Final push WITHOUT [skip ci].
 Report: docs/rebuild/test-runs/sky-s15-ci.md (each item: file:line, command, exact result line, plain meaning). Status line as usual.
+
+## S16 (HH; time: 10:59 PM (10:59:39)  date: Sun Nov 29, 2026) — code job, after S15: Damage Calc correctness #3, #14, #13 from Sim's code review. HEAVY; no design, no words changed.
+Base: origin/claude/design6 (d7991c3b). Branch: alt/sky-s16-calc. One commit per item, each with a test that FAILS on the base first (paste the FAIL line) and passes after.
+1. **#3 bulkToSurvive** (app/src/app/39-damage-calc-speed.js:337-344). Today it leaves the other defensive stat's points where they are and ignores points already in Atk/SpA/Spe, so "can't survive this hit with any spread" can be false, and it can suggest more than 66 points total. Fix: the budget is 66 minus the points in non-defensive stats (Atk, SpA, Spe); search HP plus BOTH Def and SpD within that budget; report the cheapest spread that survives, or "can't" only when no spread within the budget survives.
+2. **#14 Defender points can go over 66** (39-damage-calc-speed.js:576-577): the cap ignores atkSp and speSp. Fix the cap to count every stat's points.
+3. **#13 Skill Link** (39-damage-calc-speed.js:310): it turns Triple Axel, Triple Kick and Surging Strikes into 5 hits. Those moves have a fixed 3-hit pattern; Skill Link only makes them always hit all 3 (Triple Axel 20/40/60, Triple Kick 10/20/30). Check against Showdown's data (@smogon/calc or the pinned Showdown build in the repo) and match it.
+Tests: add to the nearest calc test (experiments/calc-check.mjs or a new experiments/calc-bulk-test.mjs, added to test.yml with the others): for #3 a case where the old code says "can't" but a Def+SpD split survives; a case with 32 points in Spe where the old code proposes >66 total; for #14 a defender with atkSp/speSp set; for #13 Triple Axel with Skill Link = 3 hits, damage matching @smogon/calc within its rounding.
+Run: node --check, the new/changed tests, experiments/calc-check.mjs, experiments/legality-check (if present). Final push WITHOUT [skip ci].
+Report: docs/rebuild/test-runs/sky-s16-calc.md. Status line as usual.
