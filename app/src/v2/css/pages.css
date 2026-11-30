@@ -3357,7 +3357,7 @@ a.ra-row,a.gs-mon{color:inherit;text-decoration:none} /* the public site's links
 /* About's parts (Nov 15): today's full texts inside the rows; its source list, licence box and email line in the new look */
 .inf-fine{min-width:0;padding:0 0 var(--s5);font:400 var(--t15)/1.5 var(--b)}.inf-fine p{margin:0 0 var(--s3)}.inf-fine a{color:var(--plot-text)}
 .inf-fine .abth{margin:var(--s5) 0 var(--s2);font:700 var(--t16)/1.4 var(--b)}
-.inf-fine .abtsrcs{list-style:none;margin:var(--s4) 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--s4) var(--s6)}
+.inf-fine .abtsrcs{list-style:none;margin:var(--s4) 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:var(--s4) var(--s6)}
 .inf-fine .abtsrc{display:grid;gap:2px;padding-top:var(--s3);border-top:1px solid var(--rule)}.inf-fine .abtsn{font-weight:700}.inf-fine .abtlic,.inf-fine .abtterm{font-size:var(--t13);color:var(--ink-2)}
 .inf-fine .abtlicense{margin:0;padding:var(--s4);max-height:240px;overflow:auto;background:var(--wash);font:400 var(--t13)/1.5 ui-monospace,monospace;white-space:pre;max-width:100%;box-sizing:border-box} /* the licence keeps its own line breaks; it scrolls inside its box */
 .inf-fine .abtmail{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s4)}
@@ -3968,7 +3968,7 @@ button.k-link{margin:0;padding:0;border:0;background:none;font-family:var(--b);t
 .us-tagl .gs-tag.u{font-size:var(--t15)}
 @media (min-width:700px) and (max-width:1099.98px){.us-axis,.us-ln{grid-template-columns:40px minmax(0,232px) minmax(0,1fr) 80px 96px}}
 @media (max-width:699.98px){.us-ln{grid-template-areas:"a t t u" "a b r m"}.us-nob .us-ln{grid-template-areas:"a t t u" "a t r m"}}
-@media (max-width:359.98px){.us-ln .us-tx b{font-size:var(--t15)}.us-ln .us-u{font-size:var(--t17)}.us-axis,.us-ln{grid-template-columns:40px minmax(0,1fr) 28px 64px}.us-ln .us-rk{min-width:28px}}
+@media (max-width:359.98px){.us-ln .us-tx b{font-size:var(--t15)}.us-ln .us-u{font-size:var(--t17)}.us-axis,.us-ln{grid-template-columns:40px minmax(0,1fr) 28px 76px}.us-ln .us-rk{min-width:28px}}
 /* Usage at 1440 and up (Sim's desktop length rule, Nov 22): the top ten and "How X is played" side by side, so the page uses the width
    instead of running 3+ screens; step 2's number circle sits at its own column's left edge, the plan line runs down the first column */
 @media (min-width:1440px){
