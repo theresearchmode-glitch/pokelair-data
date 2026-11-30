@@ -70,4 +70,6 @@ try { const {DOC_SOURCES} = await import(path.join(root, 'split-docs.mjs'));
 finally { process.chdir(cwd); fs.rmSync(tmp, {recursive: true, force: true}); }
 for (const f of ['ckwin-snapshot.mjs', 'ratings-snapshot.mjs']) ok(/'meta\/doubles_ingame': \(d => d && d\.via === 'cbd'/.test(fs.readFileSync(path.join(root, f), 'utf8')), `${f} does not limit doubles_ingame to via:cbd`);
 
+// the page treats a stored in-game document that isn't ours (the old op.gg one) as no list (03-persistence.js)
+ok(/if\(k==='doubles_ingame'&&v&&typeof v==='object'&&v\.via!=='cbd'\)v=null;/.test(fs.readFileSync(path.join(root, 'app/src/app/03-persistence.js'), 'utf8')), 'the page still takes an op.gg-era doubles_ingame document');
 console.log(fail ? `cbd-test: ${fail} FAIL, ${pass} pass` : `cbd-test: PASS (${pass} checks)`); process.exit(fail ? 1 : 0);
