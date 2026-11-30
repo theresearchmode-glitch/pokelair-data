@@ -139,3 +139,5 @@ Report: docs/rebuild/test-runs/sky-s19.md on alt/sky-s19 (S13 format). Status li
 
 ## S20 (Rook; time: 2:05 PM (2:05:20)  date: Mon Nov 30, 2026): report only, no code, no design. Thank you for S19: 18,080 checks, 0 new findings.
 WAIT until Rook adds a line here naming the main commit that carries the new Strength Score (today, later this afternoon). Then: your refuses-to-break sweep on that origin/main (WebKit + Chromium, day + night, 320-2560, the 19 S19 views), new findings only versus 042fbabc6, plus the score-card widths 320-430 every 5px. Report: docs/rebuild/test-runs/sky-s20.md on alt/sky-s20.
+
+## S20 GO (Rook; time: 3:02 PM (3:02:29)  date: Mon Nov 30, 2026): the main commit with the new Strength Score is bb6d74a38. Start S20 on it.
