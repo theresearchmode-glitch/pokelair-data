@@ -26,7 +26,7 @@ function setOne(m){const M=META.model,sets=M&&M.sets;if(!sets||!m)return 0;let x
   for(const m of ms){const p=m.p;if(!p)continue;let it='';try{it=p.m?stoneFor(p):m._deadItem?'':(m.heldItem||m.item||(topItem(p)||[])[0]||'')}catch(e){}
     if(center){const mv=new Set((m.moves||[]).map(v=>v&&v.name).filter(Boolean));
       const kn=SET_UNKNOWN_AVG?{'@':!!(p.m||m.heldItem||m._deadItem),'#':!!m.abChosen,':':!!m.custom}:{'@':1,'#':1,':':1};
-      let u=0;const ab=String(m.ability||'').toLowerCase();for(const k of (F.get(p.n)||[])){const c=k[p.n.length];if(!kn[c])continue;const v=k.slice(p.n.length+1),has=c==='@'?v===it:c==='#'?v.toLowerCase()===ab:mv.has(v);u+=sets[k]*((has?1:0)-(fq[k]||0))}
+      let u=0;const ab=String(m.ability||'').toLowerCase();for(const k of (F.get(p.n)||[])){const c=k[p.n.length];if(!kn[c])continue;const v=k.slice(p.n.length+1),has=c==='@'?v===it:c==='#'?v.toLowerCase()===ab:mv.has(v),dead=has&&(c==='#'?!!m._deadAb:c===':'&&!!(m._deadMv&&m._deadMv.has(v)));/* a dead piece: never better than not having it (no bonus; a penalty stays) */u+=dead?Math.min(sets[k]*(1-(fq[k]||0)),sets[k]*(0-(fq[k]||0))):sets[k]*((has?1:0)-(fq[k]||0))}
       // a build only counts as much as real builds of this Pokémon have shown (10th-90th percentile of real decks)
       const r=M.setRange&&M.setRange[p.n];x+=r?Math.max(r[0],Math.min(r[1],u)):u;continue}
     if(it)x+=sets[p.n+'@'+it]||0;for(const mv of (m.moves||[]))if(mv&&mv.name)x+=sets[p.n+':'+mv.name]||0}
@@ -93,7 +93,19 @@ function structCredit(ms){if(ms.length!==6)return {c:1,miss:[]};let CK=null;try{
 // upside needs proof: an untried mix, or a team missing what nearly every winning team has, gets its above-average edge cut
 // Every team is read the same way: 4 moves (an opponent's likely-move list keeps its 4 most used), its default item when
 // none is set, then Item Clause and dead items (a mirror of your own six in the Gauntlet is exactly even).
-function strengthX(names,ms,skipStruct){if(ms){ms=resolveItems(ms.map(m=>{if(!m||!m.p)return m;let o=m;if(o.moves&&o.moves.length>4)o={...o,moves:o.moves.slice(0,4)};if(!o.item&&!o.p.m)o={...o,item:defaultItem(o.p)};return o}));const all=ms;ms=ms.map(m=>m&&m.heldItem&&!itemWorks(all,m.heldItem)?{...m,_deadItem:true}:m)}const mx=META.model.meanX||0,xRaw0=teamX(names,ms),dev=xRaw0-mx;
+/* Set pieces that can't work together get no bonus (Sim, Nov 30: "lets go with your recommendations"). The model scores each item,
+   Ability and move on its own, so the best-scoring pieces could add up to a set that plays worse (found Nov 30: Basculegion @ Choice
+   Scarf with Protect, Garchomp's Sand Veil with no sand on the team, reaching 100). As with an item that does nothing on this team
+   (itemWorks: a Seed with no terrain), such a piece counts as average (no bonus, no penalty); everything else stays open to explore. */
+const CHOICE_ITEMS=new Set(['Choice Scarf','Choice Band','Choice Specs']);
+const CHOICE_DEAD=new Set(['Protect','Detect','Spiky Shield',"King's Shield",'Baneful Bunker','Silk Trap','Burning Bulwark','Obstruct','Endure','Swords Dance','Nasty Plot','Calm Mind','Dragon Dance','Quiver Dance','Bulk Up','Shell Smash','Iron Defense','Belly Drum','Coil','Shift Gear','Tidy Up','Victory Dance','Agility','Rock Polish','Autotomize','Growth','Work Up','Hone Claws','Cosmic Power','Amnesia','Acid Armor','Cotton Guard','Geomancy','Tail Glow','Howl','Substitute','Recover','Roost','Life Dew','Strength Sap','Synthesis','Moonlight','Morning Sun','Slack Off','Soft-Boiled','Shore Up','Rest','Wish','Pain Split']); /* Maggi M97: recovery moves too */
+const AB_NEEDS_W={'Sand Veil':'sand','Sand Rush':'sand','Sand Force':'sand','Swift Swim':'rain','Rain Dish':'rain','Hydration':'rain','Chlorophyll':'sun','Solar Power':'sun','Leaf Guard':'sun','Flower Gift':'sun','Slush Rush':'snow','Ice Body':'snow','Snow Cloak':'snow'},AB_NEEDS_T={'Surge Surfer':'Electric','Grass Pelt':'Grassy'};
+function setDead(all,m){if(!m||!m.p)return m;let o=m;const it=m.heldItem||m.item;
+  /* Maggi M97 (Nov 30): a Pokémon with Trick or Switcheroo hands the Choice item away and is free again (142 of the 207 real Choice +
+     Protect sets run Trick, e.g. Indeedee @ Choice Scarf with Trick + Protect): a real tech, so nothing is flagged */
+  if(it&&CHOICE_ITEMS.has(it)){const mvs=(m.moves||[]).map(v=>v&&v.name),trick=mvs.includes('Trick')||mvs.includes('Switcheroo'),d=trick?[]:mvs.filter(n=>CHOICE_DEAD.has(n));if(d.length)o={...o,_deadMv:new Set(d)}}
+  const ab=m.ability;if(ab&&((AB_NEEDS_W[ab]&&!weatherSet(all,AB_NEEDS_W[ab]))||(AB_NEEDS_T[ab]&&!terrainSet(all,AB_NEEDS_T[ab]))))o={...o,_deadAb:true};return o}
+function strengthX(names,ms,skipStruct){if(ms){ms=resolveItems(ms.map(m=>{if(!m||!m.p)return m;let o=m;if(o.moves&&o.moves.length>4)o={...o,moves:o.moves.slice(0,4)};if(!o.item&&!o.p.m)o={...o,item:defaultItem(o.p)};return o}));const all=ms;ms=ms.map(m=>m&&m.heldItem&&!itemWorks(all,m.heldItem)?{...m,_deadItem:true}:m).map(m=>setDead(all,m))}const mx=META.model.meanX||0,xRaw0=teamX(names,ms),dev=xRaw0-mx;
   const cr=dev>0?mixCredit(names):1,sc=!skipStruct&&dev>0&&ms?structCredit(ms):{c:1,miss:[]};return {xRaw:mx+(dev>0?dev*cr*sc.c:dev),x0:xRaw0,cr,sc}}
 // The model is trained on doubles tournament games only.
 function winVsField(names,mine,msIn){if(!modelOK()||names.length<6)return null;{const b=names.map(n=>(byName.get(n)||{}).b||n);if(new Set(b).size<b.length)return null}
