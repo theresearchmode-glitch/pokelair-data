@@ -8,7 +8,7 @@ const NP_SOURCES = [
   {k: 'official', name: 'Victory Road', what: 'Official Regionals and Internationals: results and the top 64 Masters team lists (full sheets via VR Pastes), checked against Liquipedia. (RK9 was read until Nov 1; its terms forbid automated reading, so it was replaced.)', use: 'Events page, each Pokémon’s official-events row, top-cut sets, cross-check'},
   {k: 'replays', name: 'Pokémon Showdown replays', get what() { return 'The newest public ' + regName() + ' games: team preview, the four each side brought and the leads.'; }, use: 'Bring and lead rates on each Pokémon (shown, not scored)'},
   {k: 'smogon', name: 'Smogon usage stats', what: 'Monthly Showdown ladder stats, in two cuts: 1760+ rating (the strongest players) and 1630+.', use: 'Pokémon ratings (the 1760+ usage: how strong players build); Usage page (ladder view) and common spreads for speed tiers (the 1630+ stats)'}, /* Nov 16 (words audit): the row named one cut but the site uses both (ladder.mjs) */
-  {k: 'ingame', name: 'op.gg', what: 'The official in-game Ranked Doubles usage order.', use: 'Usage page (in-game view)'},
+  {k: 'ingame', name: 'Pokémon Champions Battle Data', what: 'The in-game Ranked Doubles usage order, read once a day from its public API (a fan site, not official).', use: 'Usage page (in-game view)'},
   {k: 'ladder', name: 'Showdowntier', what: 'Showdown ladder usage and win rates, last 14 days, and its tier list.', use: 'Each Pokémon’s sheet, cross-check'},
   {k: 'pika', name: 'Pikalytics', what: 'Tournament usage from about the last two weeks.', use: 'Cross-check only'}];
 // themed or restricted cups left out by name (formats.mjs OFF_FORMAT; keep the two in step)
@@ -81,7 +81,7 @@ const NP_SECTIONS = [
       <div class="npbands">${LTIERS.map(T => `<span>${tierChip(T)} ${tierBand(T)}</span>`).join('')}</div>
       <p class="t2">${n ? `${n} Pokémon rated` : 'Ratings'}${tc && tc.events ? ` from ${CH.n(tc.events)} events up to ${npDay(tc.asOf)}` : ''}. The mix was chosen by building candidates from older events only and checking them against later events' top cuts. The win model isn't used here.</p>
       <div class="nprow">${`<button type="button" class="nplink" data-view="track">How right have they been? <span aria-hidden="true">→</span></button>`}</div>`; }],
-  // update.mjs, rk9*.mjs, replays.mjs, ladder.mjs, opgg.mjs, sources.mjs, perf.mjs; 16-outside-performance-data.js activePerf().sources
+  // update.mjs, rk9*.mjs, replays.mjs, ladder.mjs, cbd.mjs, sources.mjs, perf.mjs; 16-outside-performance-data.js activePerf().sources
   ['data', 'Usage, sets and sources', 'Where every number comes from', () => { let pf = null; try { pf = activePerf(); } catch (e) {} const lab = k => pf && pf.sources && pf.sources[k] ? String(pf.sources[k]).replace(/\b\d{4}-\d{2}(-\d{2})?\b/g, d => typeof perfDateText === 'function' ? perfDateText(d) : d) : '';
     const live = s => s.k === 'tour' && RES && RES.source ? RES.source : s.k === 'replays' && RES && RES.tc && RES.tc.games ? `${CH.n(RES.tc.games)} games read` : lab(s.k);
     return `<p><b>Usage</b> is the share of teams that bring a Pokémon. <b>Tournament sets</b> (moves, items, abilities) come from real team sheets of the last 4 weeks, so they follow the current meta.</p>

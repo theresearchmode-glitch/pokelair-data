@@ -1,7 +1,8 @@
 // The ratings' outside inputs, in one file the morning refresh copies whole into the page's meta/perf:
 //   tour     Limitless tournament usage and game win rate per Pokémon (update.mjs, limitless.json "tour")
 //   adj      Limitless: each Pokémon's own share of team wins (update.mjs, limitless.json "adj")
-//   ingame   op.gg's in-game Ranked Doubles order (opgg.mjs, meta_ingame.json)
+//   ingame   in-game Ranked Doubles order from Pokémon Champions Battle Data (cbd.mjs, meta_ingame.json; only a file with
+//            via 'cbd' is used, so the old op.gg file is never copied again)
 //   official official events, every Masters team and match: retired (RK9's terms; its frozen file removed Nov 25)
 //            until Nov 1, when RK9 reads stopped (its terms forbid automated extraction). No permitted source gives every
 //            team and match yet (Victory Road lists the top ~128 with Swiss records, not the matches), so the last values
@@ -13,17 +14,17 @@
 //   reg      the regulation the numbers come from and any newer one being played (reg.mjs: out/reg.json)
 // Every part carries the date of its data ("updated", YYYY-MM-DD; a month for Smogon) and its label says it, so the page
 // can show the date and leave out anything older than its cadence. A part whose source failed today is left out.
-// Usage: node perf.mjs   (after update.mjs, ladder.mjs, opgg.mjs and sources.mjs)
+// Usage: node perf.mjs   (after update.mjs, ladder.mjs, cbd.mjs and sources.mjs)
 import fs from 'node:fs';
 import {activeReg, regProfile} from './formats.mjs';
 const rd = f => { try { return JSON.parse(fs.readFileSync('out/' + f, 'utf8')); } catch (e) { return null; } };
 const day = t => String(t || '').slice(0, 10), today = new Date().toISOString().slice(0, 10);
-const L = rd('limitless.json'), G = rd('meta_ingame.json'), Lad = rd('meta_ladder.json'), S = rd('sources.json') || {}, out = {updated: today};
+const L = rd('limitless.json'), G = (d => d && d.via === 'cbd' ? d : null)(rd('meta_ingame.json')), Lad = rd('meta_ladder.json'), S = rd('sources.json') || {}, out = {updated: today};
 if (L && L.tour && Array.isArray(L.tour.rows) && L.tour.rows.length >= 50) out.tour = Object.assign({}, L.tour, {updated: L.tour.updated || day(L.updated)});
 else console.log('::warning::perf: no tournament table in limitless.json; tour left out');
 if (L && L.adj && Array.isArray(L.adj.rows) && L.adj.rows.length >= 50) out.adj = Object.assign({}, L.adj, {updated: day(L.updated)});
 if (G && Array.isArray(G.top)) { const rows = [...G.top, ...(G.more || [])].sort((a, b) => a.r - b.r), d = day(G.updated);
-  if (rows.length >= 100) out.ingame = {label: `${G.source}${d ? ` · ${d}` : ''} (all ${rows.length} Pokémon ranked)`, names: rows.map(x => x.n), season: G.period || '', updated: d};
+  if (rows.length >= 100) out.ingame = {via: 'cbd', label: `${G.source}${d ? ` · ${d}` : ''} (all ${rows.length} Pokémon ranked)`, names: rows.map(x => x.n), season: G.period || '', updated: d};
   else console.log(`::warning::perf: in-game order has only ${rows.length} Pokémon; ingame left out`); }
 /* Nov 1: RK9's terms forbid automated extraction; the whole-field table read from RK9 was retired then and its frozen file
    (out/official_perf.json) removed Nov 25 (Sim). Ratings never read it. */

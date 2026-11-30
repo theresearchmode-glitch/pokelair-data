@@ -3,7 +3,7 @@
 // Runs the page's own ckWinRefresh (06-helpers.js) on today's data, at the default settings, and stores the result in
 // out/events.json as `ckwin`, stamped with the events' and the model's dates and the Mega setting it was made for. The page uses
 // it only when all three match today's documents and the visitor's setting; otherwise it works the numbers out itself, as before.
-// Needs Playwright (installed by the op.gg step); if it's missing the step just skips (the page then computes as before).
+// Needs Playwright (installed by the browser step in update.yml); if it's missing the step just skips (the page then computes as before).
 import fs from 'node:fs'; import {execFileSync} from 'node:child_process';
 import {perfDoc} from './app/data-docs.mjs';
 const rd = f => { try { return JSON.parse(fs.readFileSync('out/' + f, 'utf8')); } catch (e) { return null; } };
@@ -14,7 +14,7 @@ execFileSync('node', ['app/build.mjs'], {stdio: 'ignore'});
 const page = 'app/dist/snapshot-ckwin.html';
 fs.writeFileSync(page, '<!doctype html><meta charset="utf-8">' + fs.readFileSync('app/dist/page.html', 'utf8').replace('render();setView(view,false);', 'window.__ev=c=>eval(c);render();setView(view,false);'));
 const L = rd('limitless.json'), D = {'meta/results': L && L.results, 'meta/perf': perfDoc(L, rd('perf.json')), 'meta/doubles_tour': rd('meta_tour.json'), 'meta/teams': rd('teams.json'),
-  'meta/history': rd('history.json'), 'meta/model': M, 'meta/doubles': rd('meta_ladder.json'), 'meta/doubles_ingame': rd('meta_ingame.json'), 'meta/events': E};
+  'meta/history': rd('history.json'), 'meta/model': M, 'meta/doubles': rd('meta_ladder.json'), 'meta/doubles_ingame': (d => d && d.via === 'cbd' ? d : null)(rd('meta_ingame.json')) /* Pokémon Champions Battle Data only (Nov 29) */, 'meta/events': E};
 const b = await chromium.launch(), pg = await (await b.newContext()).newPage();
 await pg.addInitScript(D => { window.claude = {use: async n => n === 'db' ? {doc: p => ({onSnapshot: cb => { setTimeout(() => cb({exists: !!D[p], data: () => D[p]}), 5); return () => {}; }, get: async () => ({exists: false})})} : null}; }, D);
 await pg.goto('file://' + process.cwd() + '/' + page); await pg.waitForTimeout(4000);

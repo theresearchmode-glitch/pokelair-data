@@ -12,7 +12,7 @@ const LIMIT = +(process.env.SPLIT_LIMIT || 200000), HARD = +(process.env.SPLIT_H
 const rd = f => { try { return JSON.parse(fs.readFileSync('out/' + f, 'utf8')); } catch (e) { return null; } };
 // the page document <- the file the morning refresh reads (same list as the refresh's step 3; results = limitless.json "results")
 const DOCS = {results: () => (rd('limitless.json') || {}).results, doubles_tour: () => rd('meta_tour.json'), teams: () => rd('teams.json'), history: () => rd('history.json'),
-  model: () => rd('model.json'), doubles: () => rd('meta_ladder.json'), doubles_ingame: () => rd('meta_ingame.json'), events: () => rd('events.json'), track: () => rd('track.json'),
+  model: () => rd('model.json'), doubles: () => rd('meta_ladder.json'), doubles_ingame: () => (d => d && d.via === 'cbd' ? d : null)(rd('meta_ingame.json')) /* Nov 29: Pokémon Champions Battle Data only; an op.gg file is never published */, events: () => rd('events.json'), track: () => rd('track.json'),
   practice: () => rd('practice.json'), weekly: () => rd('weekly.json'), calendar: () => rd('calendar.json'),
   post: () => rd('post.json') /* Nov 18: Mystery Gifts and news (post-news.mjs); about 22 KB, far under the limit */,
   info: () => rd('info.json') /* Nov 25 (Kip job 34 #6): who runs each move, item and Ability (the info sheets); the page asks for meta/info */};

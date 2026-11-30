@@ -80,9 +80,10 @@ jobs:
       - run: node ladder.mjs || node skip.mjs "ladder stats skipped"
       # other sites' numbers: Showdowntier, Pikalytics (rating inputs, tier lists, cross-check)
       - run: node sources.mjs || node skip.mjs "outside sources skipped"
-      # op.gg read PAUSED (Nov 18): op.gg's Terms of Use ban automated collection and copying without written permission
-      # (docs/rebuild/research/opgg-terms-check-nov18.md). The last good meta_ingame.json stays; the browser install stays
-      # because the ratings and win snapshots below use it. To resume: put "&& node opgg.mjs" back once op.gg agrees in writing.
+      # in-game ranked usage order from Pokémon Champions Battle Data's public API (Sim, Nov 29; op.gg replaced; terms in
+      # docs/legal-sources.md). A failure keeps yesterday's file only while it is fresh; it never stops the rest of the job.
+      - run: node cbd.mjs || node skip.mjs "in-game usage (Pokémon Champions Battle Data) skipped"
+      # the browser for the ratings and win snapshots below
       - run: (npm install --no-save --no-package-lock playwright@1.49.1 && npx playwright install --with-deps chromium) || node skip.mjs "browser install skipped"
       # the ratings' daily inputs (all of out/perf.json) for the morning refresh; checked by health.mjs
       # perf.mjs copies other files into perf.json: guard them first, so it never copies the last regulation's (Scout's review, Nov 24)

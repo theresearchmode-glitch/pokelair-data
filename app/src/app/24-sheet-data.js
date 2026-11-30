@@ -10,7 +10,7 @@ function lairEvidence(p) { const r = rating(p), src = r.src || {}, pf0 = activeP
     if (src.tour) ev.push(['Limitless tournaments', `${pctFmt(src.tour[0])} of teams`, `${winSpan(src.tour[1])} wins · ${src.tour[2].toLocaleString()} games${dt('tour')}`]);
     if (src.official) ev.push(['Official VGC events', `${pctFmt(src.official[0])} of teams`, `${pctFmt(src.official[1])} of matches won · ${src.official[2].toLocaleString()} matches · whole field${pf0 && pf0.frozenOfficial ? ` · RK9, read before Nov 1 · frozen, newest event${dt('official').replace(' ·', '')}` : dt('official')}`]);
     const fam = ROSTER.some(q => q.m && q.b === p.b), spn = ((byName.get(p.b) || ROSTER.find(q => q.b === p.b && !q.m) || p).d || '').replace(/\s*\(.*\)$/, '').replace(/^Mega /, ''); // Floette has no plain entry (only Eternal and Mega)
-    if (src.ingame != null) ev.push(['In-game Ranked Doubles', `#${src.ingame} most used`, `op.gg${pf0 && pf0.season ? ', season ' + esc(pf0.season) : ''}${fam ? ` · ${esc(spn)}, all forms (shared by form)` : ''}${dt('ingame')}`]);
+    if (src.ingame != null) ev.push(['In-game Ranked Doubles', `#${src.ingame} most used`, `Pokémon Champions Battle Data${pf0 && pf0.season ? ', season ' + esc(pf0.season) : ''}${fam ? ` · ${esc(spn)}, all forms (shared by form)` : ''}${dt('ingame')}`]);
     if (src.smogon != null) ev.push(['Showdown 1760+', `${pctFmt(src.smogon)} of teams`, `Smogon usage stats${dt('smogon')}`]);
     if (src.ladder) ev.push(['Showdown ladder', `${pctFmt(src.ladder[0])} of teams`, `${winSpan(src.ladder[1])} wins · avg player ${src.ladder[2]}${fam ? ` · ${esc(spn)} total, shared by form` : ''} · Showdowntier, 14 days${dt('ladder')}`]);
   return ev; }

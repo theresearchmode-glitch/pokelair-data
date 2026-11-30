@@ -302,7 +302,7 @@ t('SHELL-05', 'A new regulation shows a calm banner with its start date and even
 t('SHELL-06', 'Footer: tagline, disclaimer, sources and links into About', run({team: TEAM}, async ({ui, d}) => {
   const f = await d.footerText(); expect(has(f, 'Sharply raise your win rate.') && has(f, 'unofficial, fan-made'), 'footer: ' + f.slice(0, 200));
   await d.tapFooter('Sources and credits'); const f2 = await d.footerText();
-  for (const s of ['Limitless', 'Victory Road', 'VR Pastes', 'Liquipedia', 'Pokémon Showdown', 'Smogon', 'op.gg', 'Pikalytics', 'Showdown Tier']) expect(has(f2, s), 'sources list lacks ' + s);
+  for (const s of ['Limitless', 'Victory Road', 'VR Pastes', 'Liquipedia', 'Pokémon Showdown', 'Smogon', 'Pokémon Champions Battle Data', 'Pikalytics', 'Showdown Tier']) expect(has(f2, s), 'sources list lacks ' + s);
   await d.tapFooter(/^Privacy$/); expect(await ui.current() === 'about', 'Privacy opened ' + await ui.current());
   expect(await d.foldIsOpen('Privacy'), 'Privacy section not open'); expect(await d.inView('Privacy'), 'Privacy section not scrolled into view'); }));
 
