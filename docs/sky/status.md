@@ -102,3 +102,4 @@ S17 | idle | alt/sky-s17 8e778bed8 | S17 done; watching alt/sky-jobs for S18 | M
 S18 | started | alt/sky-s18 - | reproducing M3a on origin/main 489bb68a8 (700,710,720,730px WebKit+Chromium) and re-checking M1a+M2 on origin/alt/rook-layout e35f27bf | Mon Nov 30 09:03:02 AM EST 2026
 S18 | done | alt/sky-s18 13aeeef4c | M3a exact repro (#dcASp=32 SpA Modest Primarina + #dcDHp=0 Garchomp -> 109-129% / 200-236 dmg, 8 shots at 700-730px WebKit+Chromium on main 489bb68a8); M1a (#about=data 950-1010px step 5) + M2 (#usage 320-359px step 5) CONFIRMED FIXED across WebKit+Chromium day+night on rook-layout e35f27bfa, 0 new findings | Mon Nov 30 09:12:20 AM EST 2026
 S18 | idle | alt/sky-s18 13aeeef4c | S18 done; watching alt/sky-jobs for S19 | Mon Nov 30 09:20:58 AM EST 2026
+S18 | idle | alt/sky-s18 13aeeef4c | S18 done; watching alt/sky-jobs for S19 | Mon Nov 30 09:29:23 AM EST 2026
