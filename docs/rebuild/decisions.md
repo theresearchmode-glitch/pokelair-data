@@ -3217,3 +3217,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 7:47 PM: Batch 12 merged into main (17398e45; merge-check ALL PASSED for main) and NastyPlot republished v168 from it (smoke of the same files: 0 page errors at 390/760/1440). design6 taking main through gate2 (which now also rebuilds the Preview).
 - 8:21 PM: The design6 gate died twice with an empty log when started with nohup/setsid inside a tool call (its first step is a silent wait for main's GitHub run; traced with bash -x: it works and waits). Now run as a harness-tracked background task, which the harness keeps alive and reports on.
 - 8:36 PM: Hourly 8:35 PM: disk 5 to 9.9 GB (removed merged worktrees b11, mm11); design6 gate in its tests.
+- 8:37 PM: design6 took main (d7991c3b; merge-check ALL PASSED for claude/design6 after main 17398e45's GitHub run success). gate2 rebuilt the Preview itself; Preview v281 published. All of tonight's work done before Sim's overnight audit; Game Plan updated.
