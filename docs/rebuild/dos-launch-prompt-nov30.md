@@ -37,3 +37,5 @@ Dos, NastyPlot is live at https://nastyplot.org. Sim is with you. In Chrome, swi
   answer), then check pages on nastyplot.org (home, a Pokémon page, 404, sitemap.xml, robots.txt).
 - With FAST_DATA=1 the data job also runs every 4 hours; each tested data run promotes and deploys by itself.
 - Silent: no announcement; Herald and Lumen hold posts until Sim says.
+
+## FINAL (Rook, Mon Nov 30 6:49 PM; Sim: FAST_DATA waits for the Reg M-D patch): one prompt, Part A (DEPLOY_ENABLED only) + Part B (sitemap + indexing after "site live"), as sent to Sim in chat. Rook dispatches the first deploy by hand after Part A.
