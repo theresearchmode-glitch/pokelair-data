@@ -6,8 +6,9 @@
   "type": "commonjs",
   "scripts": {
     "build:v2": "node app/build.mjs --v2",
-    "test": "node app/test/run.mjs",
-    "test:v2": "node app/test/v2-guard.mjs && node app/test/tokens-doc.mjs && node app/build.mjs --v2 --preview-data && PAGE=app/dist/v2.html node app/test/v2-caches.mjs && PAGE=app/dist/v2.html node app/test/v2-folds.mjs && PAGE=app/dist/v2.html node app/test/v2-partial.mjs"
+    "test": "node app/test/test-v2.mjs",
+    "test:v2": "node app/test/test-v2.mjs",
+    "test:old": "node app/test/run.mjs"
   },
   "devDependencies": {
     "@pkmn/dex": "0.10.11",

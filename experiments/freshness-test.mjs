@@ -88,6 +88,15 @@ const check = (id, ok, detail = '') => {
   if (!ok) failed++;
 };
 
+// F1b (Nov 29): a Pokémon Champions Battle Data in-game file older than its 7-day limit fails (no more 9999-day hiding)
+{
+  const d = makeFixture();
+  try {
+    fs.writeFileSync(path.join(d, 'out', 'meta_ingame.json'), JSON.stringify({via: 'cbd', updated: isoDaysAgo(10), top: Array.from({length: 30}, (_, i) => ({r: i + 1, n: 'M' + i}))}));
+    const r = runHealth(d);
+    check('F1b-cbd-ingame-stale-fails', r.status === 1, `status=${r.status}`);
+  } finally { fs.rmSync(d, {recursive: true, force: true}); }
+}
 // F1: All sources fresh (including paused meta_ingame 120d old; official_perf.json was removed Nov 25) -> exit 0 + age summary line
 {
   const d = makeFixture();
@@ -95,7 +104,8 @@ const check = (id, ok, detail = '') => {
     const r = runHealth(d);
     check('F1-all-fresh-and-age-line',
       r.status === 0 && r.md.includes('Source ages (days):') && r.md.includes('limitless=0d/2d') &&
-      r.md.includes('meta_ingame=120d(paused)') && !r.md.includes('official_perf'),
+      /* Nov 29 (op.gg replaced by Pokémon Champions Battle Data): the old op.gg file (no via:'cbd') is ignored, not 'paused' */
+      !r.md.includes('meta_ingame=') && !r.md.includes('official_perf'),
       `status=${r.status}`);
   } finally { fs.rmSync(d, {recursive: true, force: true}); }
 }

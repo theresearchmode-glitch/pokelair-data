@@ -25,12 +25,15 @@ function fromDoc(v){return {slots:Array.isArray(v.slots)?v.slots:S.slots,box:Arr
   leads:Array.isArray(v.leads)?v.leads.filter(x=>typeof x==='string').slice(0,2):('leads' in v?null:(S.leads||null)),
   recentOpp:Array.isArray(v.recentOpp)?v.recentOpp.filter(x=>Array.isArray(x)&&x.every(n=>typeof n==='string')).slice(0,5):(S.recentOpp||[])}}
 const fieldJ=o=>{const r={};for(const k in o)r[k]=JSON.stringify(o[k]===undefined?null:o[k]);return r};
+let saveFailToast=false;
 async function flush(){if(!docRef)return;if(writing){pending=true;return}
   const o=snapObj(),J=fieldJ(o),patch={};for(const k in J)if(saved[k]!==J[k])patch[k]=o[k]===undefined?null:o[k];
   if(!Object.keys(patch).length)return;
   writing=docExists&&typeof docRef.update==='function'?docRef.update({...patch,_dev:DEV}):docRef.set({...o,_dev:DEV});
   try{await writing;docExists=true;for(const k in patch){saved[k]=J[k];noteSaved(k,J[k])}lastJson=snapshot();syncNote('saved')}
-  catch(e){if(e&&e.code==='quota_exceeded')toast('Storage is full. Delete a saved team.');else if(e&&e.code==='invalid_argument'&&docExists){docExists=false;pending=true}else if(e&&e.code==='unavailable'){setTimeout(flush,1500+Math.random()*1000)}}
+  catch(e){if(e&&e.code==='invalid_argument'&&docExists){docExists=false;pending=true}else if(e&&e.code==='unavailable'){setTimeout(flush,1500+Math.random()*1000)}
+    /* Sim's code review #16 (Nov 29): any other failed save says so (the line under Saved teams and My box, and one toast), never "Saved" */
+    else{syncNote('failed');if(!saveFailToast){saveFailToast=true;toast(e&&e.code==='quota_exceeded'?'Storage is full. Delete a saved team.':'Couldn’t save to your Claude account. Your changes are kept in this browser.')}}}
   finally{writing=null;if(pending){pending=false;flush()}}}
 function persist(){LS.set('cc2.state',S);if(!docRef)return;clearTimeout(saveTimer);saveTimer=setTimeout(flush,700)}
 // a change from your other device: take each part that changed there, unless this device changed that part and hasn't saved it yet
@@ -45,7 +48,7 @@ function takeRemote(v){if(v&&v._dev===DEV)return;
   if(got.some(k=>k==='slots'||k==='loadedId')&&typeof ui==='object'){ui.undoStack=[];ui.undo=null}
   render();toast(got.includes('box')&&got.length===1?'Your box was updated from your other device':'Updated from your other device');syncNote('saved')}
 // the line under Saved teams and My box that says where your data lives
-function syncText(st){return st==='local'?'Saved in this browser only: this device isn’t connected to your Claude account.':'Saved to your Claude account and kept in step across your devices.'}
+function syncText(st){return st==='failed'?'Not saved to your Claude account: the last save failed. Your changes are kept in this browser.':st==='local'?'Saved in this browser only: this device isn’t connected to your Claude account.':'Saved to your Claude account and kept in step across your devices.'}
 function syncNote(st){ui.syncSt=st;const t=syncText(st);
   ['saveWhere','boxSync'].forEach(id=>{const el=$(id);if(el)el.textContent=id==='saveWhere'?'Up to 10 teams. '+t:t})}
 // A daily data document can be stored in two parts (meta/<k> and meta/<k>_2) when it grows past the per-document size limit

@@ -15,12 +15,13 @@
 //   WATCH_FAKE_FOUND=showdown,limitless,news   pretend each place shows the next regulation
 //   WATCH_FAKE_LIMITLESS=down | stale           pretend Limitless doesn't answer | its newest event is 5 days old
 import fs from 'node:fs';
+import {politeFetch} from './http.mjs'; /* Sim's code review #10 (Nov 29): our User-Agent and pacing */
 import {activeReg, nextRegIds, sdGuess, regName, regAt} from './formats.mjs';
 const FEED = 'https://champions-news.pokemon-home.com/en/json/list.json'; // the same feed as post-news.mjs FEED (main has no post-news.mjs; Nov 24)
-const UA = {'User-Agent': 'pokelair-data (personal team-builder stats)'}, out = process.env.WATCH_REPORT || 'watch-report.json';
+const out = process.env.WATCH_REPORT || 'watch-report.json';
 const fake = new Set(String(process.env.WATCH_FAKE_FOUND || '').split(',').filter(Boolean)), fakeL = process.env.WATCH_FAKE_LIMITLESS || '';
 async function get(url, json = true) { const c = new AbortController(), to = setTimeout(() => c.abort(), 30000);
-  try { const r = await fetch(url, {headers: UA, signal: c.signal}); if (!r.ok) throw new Error(`${url} ${r.status}`); return json ? await r.json() : await r.text(); } finally { clearTimeout(to); } }
+  try { const r = await politeFetch(url, {signal: c.signal}); if (!r.ok) throw new Error(`${url} ${r.status}`); return json ? await r.json() : await r.text(); } finally { clearTimeout(to); } }
 const act = activeReg(), next = nextRegIds(act.id)[0], today = new Date().toISOString().slice(0, 10), y = +today.slice(0, 4);
 const R = {next: next || null, checked: today, spotted: [], paused: null, notes: []};
 if (!next) { R.notes.push(`no next regulation after ${act.id}`); fs.writeFileSync(out, JSON.stringify(R, null, 1)); process.exit(0); }

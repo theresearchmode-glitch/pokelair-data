@@ -1,6 +1,6 @@
 (function(){
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); /* code review #22: single quotes too */
 // type colours: bright and clean, each type keeping its own hue (Oct 31: Sim "i hate dull" — the old greys, browns and muted
 // purples were lifted; neutral types stay neutral so Normal never reads as Electric or Steel as Flying)
 const TC={Normal:'#aba88a',Fire:'#f06428',Water:'#3d82f2',Electric:'#f7c815',Grass:'#46b62e',Ice:'#5ed6d0',Fighting:'#d0352b',Poison:'#a83fc2',Ground:'#e2b14a',Flying:'#8b8af2',Psychic:'#f24f80',Bug:'#9eb81b',Rock:'#c6a53a',Ghost:'#7452b3',Dragon:'#6a3cee',Dark:'#5f4536',Steel:'#9db0cc',Fairy:'#f28cc0'};

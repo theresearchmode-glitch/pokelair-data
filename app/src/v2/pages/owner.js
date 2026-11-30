@@ -57,7 +57,10 @@ V2.ownerFill = async () => { const el = document.querySelector('[data-ownuse]'),
   if (!fs) { fb.innerHTML = `<p class="fine">${window.__NP_PREVIEW ? "The preview can't read feedback. It shows on the real site." : "Couldn't load feedback."}</p>`; return; }
   const all = [], K = Object.fromEntries(typeof FB_KINDS === 'object' ? FB_KINDS : []); fs.docs.forEach((doc, i) => Object.values((doc.data() || {}).m || {}).forEach(x => all.push({...x, who: i + 1})));
   all.sort((a, b) => String(b.d).localeCompare(String(a.d)));
-  fb.innerHTML = !all.length ? '<p class="fine">No feedback yet.</p>' : `<p class="fine">${all.length} message${all.length === 1 ? '' : 's'} from ${fs.docs.length} ${fs.docs.length === 1 ? 'person' : 'people'}, newest first.</p><ul class="own-fb">${all.slice(0, 80).map(x => `<li><p class="fine"><b>${E(K[x.k] || x.k || '')}</b> · ${E(V2.ownPage(x.v || 'home'))} · ${E(x.w || '')} · person ${x.who} · ${E(String(x.d || '').slice(0, 10))}</p><p>${E(x.t || '')}</p>${x.c ? `<pre class="own-ctx">${E(x.c)}</pre>` : ''}</li>`).join('')}</ul>`; };
+  /* Sim's code review #20 (Nov 29): contact details were only scrubbed in the sender's browser; scrub again here, so a message
+     sent by an old page or a modified one never shows an email, phone number or @handle to the owner either */
+  const scr = s => (typeof fbScrub === 'function' ? fbScrub(String(s || '')).t : String(s || ''));
+  fb.innerHTML = !all.length ? '<p class="fine">No feedback yet.</p>' : `<p class="fine">${all.length} message${all.length === 1 ? '' : 's'} from ${fs.docs.length} ${fs.docs.length === 1 ? 'person' : 'people'}, newest first.</p><ul class="own-fb">${all.slice(0, 80).map(x => `<li><p class="fine"><b>${E(K[x.k] || x.k || '')}</b> · ${E(V2.ownPage(x.v || 'home'))} · ${E(x.w || '')} · person ${x.who} · ${E(String(x.d || '').slice(0, 10))}</p><p>${E(scr(x.t))}</p>${x.c ? `<pre class="own-ctx">${E(scr(x.c))}</pre>` : ''}</li>`).join('')}</ul>`; };
 V2.pages.owner = {place: '', draw() {
   if (!V2.OWN) return V2.nfHtml(); /* Sim's Q24 A (Nov 19): visitors get the site's not-found page (shell.js), not 'Only for the site's owner.' */
   setTimeout(V2.ownerFill, 0);

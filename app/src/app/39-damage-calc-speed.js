@@ -99,6 +99,7 @@ const RESIST_BERRY={'Occa Berry':'Fire','Passho Berry':'Water','Wacan Berry':'El
 const MULTI_HIT={'Bullet Seed':3,'Rock Blast':3,'Icicle Spear':3,'Scale Shot':3,'Tail Slap':3,'Pin Missile':3,'Water Shuriken':3,'Bone Rush':3,'Arm Thrust':3,'Dual Wingbeat':2,'Double Hit':2,'Dragon Darts':2,'Surging Strikes':3,'Triple Axel':3,'Triple Kick':3,'Population Bomb':10,'Bonemerang':2,'Double Kick':2,'Twin Beam':2,'Tachyon Cutter':2,'Dual Chop':2,'Gear Grind':2};
 // Triple Axel and Triple Kick hit harder each time: this much more power per hit (20/40/60, 10/20/30)
 const RISING_HIT={'Triple Axel':20,'Triple Kick':10};
+const FIXED_3HIT=new Set(['Triple Axel','Triple Kick','Surging Strikes']);
 // Move groups for the abilities and effects that read them, from Showdown's Champions move data (experiments/calc-check.mjs --lists).
 // Physical moves make contact unless listed in NONCONTACT; CONTACT_SP are the special moves that do.
 const NONCONTACT=new Set(['Aqua Cutter','Aura Wheel','Barb Barrage','Beak Blast','Bone Rush','Bulldoze','Bullet Seed','Dragon Darts','Drum Beating','Earthquake','Explosion','Feint','Flower Trick','Gigaton Hammer','Grav Apple','Gunk Shot','Ice Shard','Icicle Crash','Icicle Spear','Last Respects','Meteor Assault','Mountain Gale','Petal Blizzard','Pin Missile','Poltergeist','Psycho Cut','Pyro Ball','Raging Fury','Rock Blast','Rock Slide','Rock Tomb','Rock Wrecker','Salt Cure','Sand Tomb','Scale Shot','Seed Bomb','Self-Destruct','Sky Attack','Smack Down','Spirit Shackle','Stone Edge','Triple Arrows','Bonemerang','Thousand Arrows','Thousand Waves','Precipice Blades','Diamond Storm','Glacial Lance','Fling','Beat Up']);
@@ -307,7 +308,9 @@ function damage(o){let A=atkForm(o.atk),D=o.def;const mv=o.move;if(!mv||!mv.bp||
   // Dragon Darts in doubles hits each foe once; both darts hit one target only when the other foe is protected, immune or
   // gone (o.dartsBoth)
   const mhR=(MMETA(nm)||{}).mh,mhN=nm==='Dragon Darts'&&!o.dartsBoth?1:(MULTI_HIT[nm]||(Array.isArray(mhR)?(mhR[1]>=5?3:mhR[1]):(mhR||1)));
-  const hits0=beatUp?beatUp.length:mhN===3&&(MULTI_HIT[nm]===3||Array.isArray(mhR))&&ab==='Skill Link'?5:mhN,pb=ab==='Parental Bond'&&hits0===1&&!spread,hits=pb?2:hits0;
+  /* Sim's code review #13 (Nov 29): Skill Link makes 2-5 hit moves hit 5 times; Triple Axel, Triple Kick and Surging Strikes always
+     hit 3 times (Skill Link only stops their misses), as in Showdown (their multihit is 3, not [2, 5]) */
+  const hits0=beatUp?beatUp.length:mhN===3&&!FIXED_3HIT.has(nm)&&(MULTI_HIT[nm]===3||Array.isArray(mhR))&&ab==='Skill Link'?5:mhN,pb=ab==='Parental Bond'&&hits0===1&&!spread,hits=pb?2:hits0;
   // Hydro Steam gets 1.5× in sun (and under Mega Sol) instead of 0.5× unless the user holds Utility Umbrella
   const wMod=aw==='sun'?(type==='Fire'||(nm==='Hydro Steam'&&aIt!=='Utility Umbrella')?6144:type==='Water'?2048:4096):aw==='rain'?(type==='Water'?6144:type==='Fire'?2048:4096):4096;
   const baseOf=h=>{let x=Math.floor(Math.floor(22*power(RISING_HIT[nm]?RISING_HIT[nm]*(h+1):beatUp?beatUp[h]:bp)*a/d)/50)+2;
@@ -335,12 +338,15 @@ function damage(o){let A=atkForm(o.atk),D=o.def;const mv=o.move;if(!mv||!mv.bp||
   return {min:rolls[0],max:rolls[15],rolls,hp,eff:eff*abMul,type,hits,next:{min:later[0],max:later[15],rolls:later},sash:(dIt==='Focus Sash'||dab==='Sturdy')&&hits===1&&o.fullHp!==false,sashBy:dab==='Sturdy'?'Sturdy':'Focus Sash', /* Nov 15 (code review A5): Sturdy holds at 1 HP from full like a Sash (dab is empty under Mold Breaker) */
     band:dIt==='Focus Band',contact,beatUp,bp,crit,critStage:critStage(A,mv),aTypes:ta,dTypes:td}}
 // Fewest bulk points (HP + the defense the move hits) that survive every roll, keeping the defender's nature.
+// Sim's code review #3 (Nov 29): within Champions' 66-point total, the points in Atk/SpA/Spe stay where they are and the
+// rest can go to HP and the defense this move hits, taking points from the other defensive stat when needed (it doesn't
+// change this hit). So "can't survive with any spread" is said only when no legal spread survives, and no answer passes 66.
 function bulkToSurvive(o){const mv=o.move;if(!mv||!mv.bp||mv.cat===0||mv.fixed||mv.ohko||mv.vbp==='half')return null;const special=mv.cat===2&&!['Psyshock','Psystrike','Secret Sword'].includes(mv.name);
-  const cur=o.def.hpSp+(special?o.def.spdSp:o.def.defSp);
-  // within Champions' 66-point total: the other defensive stat keeps its points, so HP + this defense can use the rest
-  const room=Math.min(64,66-(special?o.def.defSp:o.def.spdSp));
-  for(let tot=0;tot<=room;tot++)for(let hp=Math.min(32,tot);hp>=Math.max(0,tot-32);hp--){const df=tot-hp;
-    const r=damage({...o,def:{...o.def,hpSp:hp,defSp:special?o.def.defSp:df,spdSp:special?df:o.def.spdSp}});if(r&&r.max<r.hp)return {hp,df,tot,cur,stat:special?'SpD':'Def'}}
+  const cur=o.def.hpSp+(special?o.def.spdSp:o.def.defSp),otherCur=(special?o.def.defSp:o.def.spdSp)||0;
+  const budget=Math.max(0,66-((o.def.atkSp||0)+(o.def.spaSp||0)+(o.def.speSp||0))),room=Math.min(64,budget);
+  for(let tot=0;tot<=room;tot++)for(let hp=Math.min(32,tot);hp>=Math.max(0,tot-32);hp--){const df=tot-hp,oth=Math.min(otherCur,budget-tot);
+    const r=damage({...o,def:{...o.def,hpSp:hp,defSp:special?oth:df,spdSp:special?df:oth}});
+    if(r&&r.max<r.hp)return {hp,df,tot,cur,stat:special?'SpD':'Def',other:special?'Def':'SpD',otherTo:oth<otherCur?oth:null}}
   return {none:true}}
 // KO odds from the 16 real damage rolls. Later hits use r.next (Multiscale only softens the first); Focus Sash leaves 1 HP.
 // Focus Band: a 10% chance to hold on at 1 HP from any hit that would KO (never relied on, only noted)
@@ -513,7 +519,7 @@ function renderCalc(){const el=$('dcOut');if(!el)return;const {ms,A,D,mvs,mv,spr
       `<div class="dcbig">${dmgP(pct[0])}–${dmgP(pct[1])}%<small> of HP</small></div>${bar}<div><b>${koText(r)}</b> · ${r.min}–${r.max} of ${r.hp} HP${r.hits>1?` · ${r.hits} hits${MULTI_HIT[dc.mv]===3&&r.hits===3?' (2–5)':''}`:''}${r.eff!==1?` · ${esc(r.type)} is ${r.eff>=4?'super effective twice over':r.eff>=2?'super effective':r.eff<=.25?'resisted twice over':'resisted'}`:''}</div>
       ${(()=>{const {t,nc}=calcResultNotes(A,D,mv,r,ord,ctx);
         return (t.length?`<p class="t2">${t.join(' · ')}</p>`:'')+(nc.length?`<p class="t2">Not counted: ${nc.join('; ')}.</p>`:'')})()}
-      ${(()=>{if(!r||r.max===0)return '';const bs=bulkToSurvive(opt);if(!bs)return '';if(bs.none)return `<p class="dcbulk">${esc(D.p.d||D.p.n)} can't survive this hit with any spread.</p>`;return `<p class="dcbulk">Fewest points to always survive: <b>${bs.hp} HP / ${bs.df} ${bs.stat}</b> (${bs.tot} total). ${r.max<r.hp?'This spread already survives.':'This spread does not.'}</p>`})()}
+      ${(()=>{if(!r||r.max===0)return '';const bs=bulkToSurvive(opt);if(!bs)return '';if(bs.none)return `<p class="dcbulk">${esc(D.p.d||D.p.n)} can't survive this hit with any spread.</p>`;return `<p class="dcbulk">Fewest points to always survive: <b>${bs.hp} HP / ${bs.df} ${bs.stat}</b> (${bs.tot} total${bs.otherTo!=null?`, ${bs.other} down to ${bs.otherTo}`:''}). ${r.max<r.hp?'This spread already survives.':'This spread does not.'}</p>`})()}
       ${(()=>{const nt=[A.real||D.real?'spreads: most common on the Showdown ladder':'',A.p.n==='Aegislash'?'Aegislash attacks in Blade Forme (Atk/SpA 140)':'',D.p.n==='Aegislash'?'Aegislash takes hits in Shield Forme':'',A.p.formNote||D.p.formNote?'Palafin in Hero Form':'',dc.wSet||dc.tSet||!(dc.weather||dc.terrain)?'':'field set by the Pokémon selected (change it above)'].filter(Boolean);
         /* round words 2: the set readout on two short lines; its notes behind "?" (moved, not cut) */
         return `<p class="t2 dcset"><span>${esc(A.p.d||A.p.n)} ${aShown} ${mvC&&mvC.cat===2?'SpA':'Atk'} points ${esc(A.nat)}${A.item?' '+esc(A.item):''}, ${esc(dc.mv)}${spread?' (spread)':''}</span><span>vs ${esc(D.p.d||D.p.n)} ${D.hpSp} HP / ${D.defSp} Def / ${D.spdSp} SpD ${esc(D.nat)}${D.item?' '+esc(D.item):''}${nt.length&&typeof tipText==='function'?' '+tipText('dcnotes','What this calc assumes',nt.map(x=>x[0].toUpperCase()+x.slice(1)).join('. ')+'.'):''}</span></p>`})()}`}${mv&&typeof fbMisBtn==='function'?`<div class="dcmis">${fbMisBtn('calc')}</div>`:''}</div>
@@ -571,6 +577,8 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.id||!/^dc/.test(t.
   // Champions caps a Pokémon at 66 stat points in total (32 in any one stat): a change that would pass 66 takes the
   // points from the other two defensive stats, so the defender never shows an illegal spread
   else if(t.id==='dcDHp'||t.id==='dcDDf'||t.id==='dcDSd'){const I=dc.inv[dk],k={dcDHp:'hpSp',dcDDf:'defSp',dcDSd:'spdSp'}[t.id];I[k]=+v;
+    /* Sim's code review #14 (Nov 29) is kept for after launch: the calc shows only HP/Def/SpD for the defender, so counting its
+       hidden Atk/SpA/Spe points here made changing HP do nothing (GitHub v2-arena, CALC-04); it needs those points shown first */
     let over=I.hpSp+I.defSp+I.spdSp-66;for(const o of ['spdSp','defSp','hpSp']){if(over<=0)break;if(o===k)continue;const take=Math.min(over,I[o]);I[o]-=take;over-=take}}
   else if(t.id==='dcDNat')dc.inv[dk].nat=v;else if(t.id==='dcDIt')dc.inv[dk].item=v;else if(t.id==='dcDAb')dc.inv[dk].ability=v;else if(t.id==='dcDBo')dc.inv[dk].boost=+v;
   if(t.id)dcRerender(t);else renderCalc()});
