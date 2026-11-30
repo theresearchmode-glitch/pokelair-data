@@ -25,7 +25,7 @@ case "$TARGET" in main|claude/design6) ;; *) echo "merge-check: target '${TARGET
 PW_SCRATCH=/tmp/claude-0/-home-user-pokelair-data/204a9d61-5900-570f-b954-256bbb6b60d7/scratchpad/pw1148
 if [ ! -d "${PLAYWRIGHT_BROWSERS_PATH:-/nonexistent}/chromium_headless_shell-1148" ] && [ -d "$PW_SCRATCH/chromium_headless_shell-1148" ]; then export PLAYWRIGHT_BROWSERS_PATH="$PW_SCRATCH"; fi
 FAILS=0; LOG="$(mktemp -d)"
-step() { local name="$1"; shift; if bash -c "$*" >"$LOG/$name.txt" 2>&1; then echo "  PASS  $name   ($(grep -v '^\s*$' "$LOG/$name.txt" | tail -1 | cut -c1-110))"; else echo "  FAIL  $name   ($(grep -v '^\s*$' "$LOG/$name.txt" | tail -1 | cut -c1-110))"; grep -E 'FAIL' "$LOG/$name.txt" | head -5 | sed 's/^/          /' | cut -c1-200; FAILS=$((FAILS+1)); fi; }
+step() { local name="$1"; shift; if bash -c "$*" >"$LOG/$name.txt" 2>&1; then echo "  PASS  $name   ($(grep -v '^\s*$' "$LOG/$name.txt" | tail -1 | cut -c1-110))"; else echo "  FAIL  $name   ($(grep -v '^\s*$' "$LOG/$name.txt" | tail -1 | cut -c1-110))"; grep -E 'FAIL|MISSING' "$LOG/$name.txt" | head -5 | sed 's/^/          /' | cut -c1-200; FAILS=$((FAILS+1)); fi; }
 
 echo "merge-check for $(git log --oneline -1 | cut -c1-90)  (merging $SRC)"
 # 1. the helper's report
@@ -111,6 +111,7 @@ step a-build        "node app/build.mjs"
 step a-accuracy     "node experiments/accuracy-gate.mjs"
 }
 echo "  tests for $TARGET:"
+step words          "node experiments/words-guard.mjs origin/$TARGET..HEAD"
 case "$TARGET" in
   main)
     tests_main

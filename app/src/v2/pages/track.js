@@ -16,9 +16,10 @@ V2.trSlip = (m, hit, text, i) => { const E = V2.esc, p = byName.get(m.n); if (!p
      ("on 4 top-8 teams" / "no top 8 in N events") when it won nothing; the full sentence (events, the event's name) stays in the spoken label */
   const said = text.replace(/<br>/g, ', ').replace(/<[^>]+>/g, '').replace(/"/g, '&quot;'), T = '\u0001F\u0001';
   const shown = hit ? `${homeNum(m.c)} top 8${m.c === 1 ? '' : 's'}<br>${m.w ? `won ${homeNum(m.w)}` : 'no wins'}` : m.w ? `won ${homeNum(m.w)} event${m.w === 1 ? '' : 's'}` : text.split('<br>')[0].replace(/^(on [\d,]+ top-8 teams?).*/, '$1');
+  const shownTxt = shown.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '');
   const card = V2.kCard(m.n, {score: RS(m.r), tier: 'rated', fact: T, attrs: {'data-v2mon': m.n}}).replace(T, shown)
     .replace('class="k-card', `class="trk-slip ${hit ? 'hit' : 'miss'} k-card`).replace(/ aria-pressed="[^"]*"/, '')
-    .replace('<button type="button"', `<button type="button" aria-label="${E(p.d)}, rated ${RS(m.r)}, ${said}. ${hit ? 'Called it' : 'Missed'}."`);
+    .replace('<button type="button"', `<button type="button" aria-label="${E(p.d)} ${E(shownTxt)} ${RS(m.r)} rated — rated ${RS(m.r)}, ${said}. ${hit ? 'Called it' : 'Missed'}."`);
   return `<li>${card.replace(/<span class="k-plate">/, '<span class="k-plate" aria-hidden="true">')}${V2.kTag(hit ? 'good' : 'bad', hit ? 'CALLED IT' : 'MISSED').replace('<span ', '<span aria-hidden="true" ')}</li>`; };
 V2.trChart = T => { const W = new Map(); for (const e of T.ev) { const k = trWeek(e.date); if (!W.has(k)) W.set(k, []); W.get(k).push(e); }
   const wk = [...W.keys()].sort(); if (wk.length < TR_MIN.weeks) return null; const R = wk.map(k => trRates(W.get(k)));

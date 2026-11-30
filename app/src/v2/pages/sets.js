@@ -16,7 +16,7 @@ V2.stSet = p => { const src = SET_SRC[ui.setSrc] ? ui.setSrc : 'ingame';
   const d = META[SRC[src]], row = findIn(d, p); return {src, t: row, line: rankLine(d, row) || (d ? V2.esc(d.source || '') : 'No data loaded yet'), note: ''}; };
 V2.stBench = (list, cls) => `<div class="gs-row us-bench ${cls}" style="--c:${innerWidth < 700 ? 3 : list.length}">${list.join('')}</div>`;
 V2.stFig = (q, sub, on, mega) => { const E = V2.esc; return `<button type="button" class="gs-mon${on ? ' on' : ''}" data-v2setmon="${E(q.n)}" aria-pressed="${!!on}" style="--b1:var(--ty-${q.t[0]});--b2:var(--ty-${q.t[1] || q.t[0]})" aria-label="${E(q.d)}${sub ? ', ' + E(sub) : ''}: show its sets">
-    <span class="gs-fig" aria-hidden="true"><i class="gs-base"></i>${V2.mon(q.n, {bare: true})}</span><span class="gs-tx" aria-hidden="true">${q.m ? '<span class="gs-mg u">Mega</span>' : '<span class="gs-mg">&nbsp;</span>'}<b>${E(q.m ? q.d.slice(5) : q.d)}</b>${sub ? `<small>${E(sub)}</small>` : ''}</span></button>`; };
+    <span class="gs-fig" aria-hidden="true"><i class="gs-base"></i>${V2.mon(q.n, {bare: true})}</span><span class="gs-tx" aria-hidden="true">${q.m ? '<span class="gs-mg u">Mega</span>' : '<span class="gs-mg">&nbsp;</span>'} <b>${E(q.m ? q.d.slice(5) : q.d)}</b>${sub ? ` <small>${E(sub)}</small>` : ''}</span></button>`; };
 /* (V2.stSpot, the Grandstand spotlight, was replaced by step 1's panel, THE LOADOUT, Nov 22) */
 
 // pr-4c (Nov 17): the 3 most used stat-point spreads with their share. Only the Showdown ladder (Smogon's 1630+ file, already in
@@ -72,7 +72,7 @@ V2.pages.sets = {place: 'meta', draw() { const E = V2.esc, U = V2.stUi, team = m
   const mv = set ? (t.mv || []).slice(0, 8) : [], four = set ? mv.slice(0, 4) : [], also = set ? mv.slice(4) : [];
   const moves = set && four.length ? `<div class="lo-mv"><p class="lo-vl">Moves</p>${V2.kMoves(four.map(([n, v]) => [n, V2.loPct(v)]))}${also.length ? `<p class="lo-also">Also run: ${also.map(([n, v]) => `<b>${E(n)}</b>${v != null ? ' ' + V2.loPct(v) : ''}`).join(' · ')}</p>` : ''}</div>` : '';
   const your = mine ? `<p class="st-mine">Your ${E(mine.d)}: ${E(mine.ability)}${mine.item ? ` @ <b>${E(mine.item)}</b>${mine.heldItem ? ' (your pick)' : ''}` : ''} · ${mine.moves.filter(Boolean).map(y => E(y.name)).join(', ')}${mine.custom ? ' (your moves)' : ''}</p>` : '';
-  const go = `<div class="lo-acts">${stA === 'ok' ? V2.kGo('ADD TO MY TEAM.', {'data-v2add': p.n, 'aria-label': `Add ${p.d} to My Team`}) : V2.kGo('BUILD AROUND IT.', {'data-hmaround': p.n, 'aria-label': `Build around ${p.d}`})}</div>`;
+  const go = `<div class="lo-acts">${stA === 'ok' ? V2.kGo('ADD TO MY TEAM.', {'data-v2add': p.n, 'aria-label': `ADD TO MY TEAM. — ${p.d}`}) : V2.kGo('BUILD AROUND IT.', {'data-hmaround': p.n, 'aria-label': `BUILD AROUND IT. — ${p.d}`})}</div>`;
   const noSetMsg = src === 'ingame' ? `Set data appears after the first ${E(regName())} data refresh.` : 'Not among the top Pokémon in this list. "Best data" covers every Pokémon.';
   const side = `<div class="lo-set">${set ? kv + moves : `<p class="lo-none">${noSetMsg}</p>`}${your}${go}</div>`;
   const hero = `<div class="gs-spot ra-spot lo-hero">${id}${side}</div>`;

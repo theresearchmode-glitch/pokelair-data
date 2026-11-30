@@ -61,6 +61,8 @@ const clean = () => sh('git diff --quiet && git diff --cached --quiet && [ -z "$
 
 // main's list as .github/workflows/test.yml runs it for main's code (origin/main f4017535): code tests on the frozen out/,
 // then the data checks and the accuracy gate on today's out/ (live-data audits are alert-only on GitHub, so not gated)
+const MAIN_WORDS = ['experiments/words-guard.mjs origin/main..HEAD @today'];
+const D6_WORDS = ['experiments/words-guard.mjs origin/claude/design6..HEAD @today'];
 const MAIN_FROZEN = ['app/test/run.mjs', 'experiments/replays-test.mjs', 'experiments/reg-profile-test.mjs', 'experiments/reg-switch-test.mjs',
   'experiments/no-rk9-test.mjs', 'experiments/date-switch-test.mjs', 'experiments/reg-guard-test.mjs', 'experiments/md-switch-data-gaps-test.mjs',
   'experiments/md-day-one-test.mjs', 'experiments/freshness-test.mjs', 'experiments/bo3-tagging-test.mjs', 'experiments/shadow-model-test.mjs',
@@ -70,7 +72,7 @@ const MAIN_FROZEN = ['app/test/run.mjs', 'experiments/replays-test.mjs', 'experi
   'experiments/sync-quiet.mjs', 'experiments/golden.mjs', 'experiments/same-grade.mjs', 'experiments/plan-cache-test.mjs'].map(s => s + ' @frozen');
 const MAIN_TODAY = ['app/build.mjs', 'app/test/run.mjs', 'experiments/threat-check.mjs', 'experiments/lead-logic.mjs', 'experiments/golden.mjs',
   'app/build.mjs', 'experiments/accuracy-gate.mjs'].map(s => s + ' @today');
-// design6's list exactly as it was before job 43 (merge-check.sh on claude/design6 c062acf1); the scratch tree has today's out/
+// design6's list (with Kip job 144 words step prepended); the scratch tree has today's out/
 const D6 = ['app/build.mjs', 'app/test/run.mjs', 'experiments/strength-invariants.mjs', 'app/build.mjs --v2 --preview-data',
   'experiments/commander-test.mjs', 'experiments/score-src-test.mjs', 'experiments/unrated-test.mjs', 'experiments/a11y-code.mjs',
   'app/test/v2-public.mjs', 'experiments/public-build-test.mjs', 'experiments/security-csp-test.mjs --self-test',
@@ -84,15 +86,15 @@ try {
   feature('alt/m1'); mergeInto('main', 'alt/m1');
   let r = gate('alt/m1');
   ok(r.code === 0 && stampOf() === `${must('git rev-parse HEAD')} main`, `1a. merge into main (target read from the branch): exit ${r.code}, stamp "${stampOf()}"`);
-  ok(same(r.ran, [...MAIN_FROZEN, ...MAIN_TODAY]), `1b. main runs test.yml's main list: frozen out/ for code tests, today's for data checks ${firstDiff(r.ran, [...MAIN_FROZEN, ...MAIN_TODAY])}`);
+  ok(same(r.ran, [...MAIN_WORDS, ...MAIN_FROZEN, ...MAIN_TODAY]), `1b. main runs words + test.yml's main list: frozen out/ for code tests, today's for data checks ${firstDiff(r.ran, [...MAIN_WORDS, ...MAIN_FROZEN, ...MAIN_TODAY])}`);
   ok(clean(), '1c. after the main run the tree is clean again (frozen out/ put back, nothing staged or left over)');
   if (r.code !== 0) console.log(r.out.split('\n').map(l => '          ' + l).join('\n'));
   feature('alt/d1'); mergeInto('claude/design6', 'alt/d1');
   r = gate('alt/d1');
   ok(r.code === 0 && stampOf() === `${must('git rev-parse HEAD')} claude/design6`, `1d. merge into claude/design6: exit ${r.code}, stamp "${stampOf()}"`);
-  ok(same(r.ran, D6), `1e. claude/design6 runs the same list as before job 43 ${firstDiff(r.ran, D6)}`);
+  ok(same(r.ran, [...D6_WORDS, ...D6]), `1e. claude/design6 runs words + design6 list ${firstDiff(r.ran, [...D6_WORDS, ...D6])}`);
   unstamp(); r = gate('alt/d1', {}, 'claude/design6');
-  ok(r.code === 0 && same(r.ran, D6), `1f. target given as the 2nd argument works too (exit ${r.code})`);
+  ok(r.code === 0 && same(r.ran, [...D6_WORDS, ...D6]), `1f. target given as the 2nd argument works too (exit ${r.code})`);
 
   // 2. a failing test blocks the stamp
   unstamp(); mergeInto('main', 'alt/m1'); r = gate('alt/m1', {GATE_FAIL: 'experiments/golden.mjs'});
@@ -140,7 +142,7 @@ try {
   unstamp(); mergeInto('main', 'alt/sat-switch');
   r = gate('alt/sat-switch');
   ok(r.code === 0 && stampOf() === `${must('git rev-parse HEAD')} main`, `5a. Saturday merge into main (test.yml has v2-public.mjs): exit ${r.code}, stamp "${stampOf()}"`);
-  ok(same(r.ran, [...MAIN_FROZEN, ...MAIN_TODAY, ...D6]), `5b. Saturday merge runs BOTH lists (main + design6) ${firstDiff(r.ran, [...MAIN_FROZEN, ...MAIN_TODAY, ...D6])}`);
+  ok(same(r.ran, [...MAIN_WORDS, ...MAIN_FROZEN, ...MAIN_TODAY, ...D6]), `5b. Saturday merge runs words + BOTH lists (main + design6) ${firstDiff(r.ran, [...MAIN_WORDS, ...MAIN_FROZEN, ...MAIN_TODAY, ...D6])}`);
   ok(clean(), '5c. after Saturday merge run the tree is clean');
   unstamp(); mergeInto('main', 'alt/sat-switch');
   r = gate('alt/sat-switch', {GATE_FAIL: 'app/test/v2-public.mjs'});
@@ -148,6 +150,32 @@ try {
   unstamp(); mergeInto('main', 'alt/sat-switch');
   r = gate('alt/sat-switch', {GATE_FAIL: 'experiments/golden.mjs'});
   ok(r.code === 1 && stampOf() === null, `5e. Saturday merge: failing main-list test (golden.mjs) still blocks main stamp (exit ${r.code}, stamp=${stampOf()})`);
+
+  // 6. Kip job 144: real words-guard.mjs blocks a merge that removes a tested phrase, allows one that keeps it
+  must('git fetch -q origin && git switch -q -C main origin/main');
+  fs.copyFileSync(path.join(ROOT, 'experiments/words-guard.mjs'), path.join(W, 'experiments/words-guard.mjs'));
+  fs.mkdirSync(path.join(W, 'app/src/v2/pages'), {recursive: true});
+  fs.mkdirSync(path.join(W, 'app/test'), {recursive: true});
+  fs.writeFileSync(path.join(W, 'app/src/v2/pages/usage.js'), `const msg = 'No meta data loaded yet. Usage appears after the next data refresh.';\n`);
+  fs.writeFileSync(path.join(W, 'app/test/usage-copy-test.mjs'), `const ok = tx => has(tx, 'No meta data loaded yet');\n`);
+  fs.appendFileSync(path.join(W, '.github/workflows/test.yml'), '      - run: node app/test/usage-copy-test.mjs\n');
+  must('git add -A && git commit -qm words-guard-base && git push -q origin main && git fetch -q origin');
+  // 6a. merge removes "No meta data loaded yet" -> gate refuses (exit 1, no stamp)
+  must('git switch -q -c alt/drop-words origin/main');
+  fs.writeFileSync(path.join(W, 'app/src/v2/pages/usage.js'), `const msg = 'Usage appears after the next data refresh.';\n`);
+  must('git add -A && git commit -qm drop-words && git push -q origin alt/drop-words && git fetch -q origin');
+  unstamp(); mergeInto('main', 'alt/drop-words');
+  r = gate('alt/drop-words');
+  ok(r.code === 1 && stampOf() === null && /FAIL\s+words/.test(r.out) && /MISSING\s+No meta data loaded yet/.test(r.out),
+    `6a. words-guard refuses merge removing tested phrase (exit ${r.code}, stamp=${stampOf()})`);
+  // 6b. merge rewords around "No meta data loaded yet" (keeps it) -> gate passes and writes stamp
+  must('git switch -q -c alt/keep-words origin/main');
+  fs.writeFileSync(path.join(W, 'app/src/v2/pages/usage.js'), `const msg = 'No meta data loaded yet. Check back after the next refresh.';\n`);
+  must('git add -A && git commit -qm keep-words && git push -q origin alt/keep-words && git fetch -q origin');
+  unstamp(); mergeInto('main', 'alt/keep-words');
+  r = gate('alt/keep-words');
+  ok(r.code === 0 && stampOf() === `${must('git rev-parse HEAD')} main` && /PASS\s+words/.test(r.out),
+    `6b. words-guard allows merge keeping tested phrase (exit ${r.code}, stamp="${stampOf()}")`);
 } catch (e) { ok(false, 'setup: ' + e.message); }
 
 fs.rmSync(tmp, {recursive: true, force: true});
