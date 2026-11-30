@@ -81,6 +81,11 @@ Player names and teams come from public tournament results (adult Masters divisi
 name removed via the email on the About page; remove it from the data and add it to an exclusion list so the next daily run
 doesn't bring it back.
 
+Player ID numbers (pid.mjs): every saved file holds a keyed-hash number instead of a name, so no list of names is kept.
+They are not anonymous: our public files keep each event's placings, records and teams, and the events publish their own
+standings with names, so lining the two up can often tell which number is which player (Sim's code review #27, Nov 29, 2026).
+We never promise more than that. A removal request removes the player's rows, as above.
+
 ## Pokémon trademarks and images
 
 Unofficial fan tool, no affiliation (footer + About page). Pokémon images are Pokémon HOME renders from the PokéAPI sprite
