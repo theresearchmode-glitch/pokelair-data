@@ -282,3 +282,4 @@ idle | waiting | 2026-11-30 09:02 EST | M94 done (5f420b360); waiting for next j
 M95 | started | 2026-11-30 09:04 EST | Part A Reg M-D night readiness on origin/main (489bb68a8) + Part B code review of origin/alt/rook-tests (503e297cb)
 M95 | done | 2026-11-30 09:09 EST | alt/maggi-m95 (c4df35aa8) | Part A (origin/main 489bb68a8): md-night-rehearsal 15/16 PASS (only expected frozen sw health), apply-dec2-patch-test 33/33 PASS, rules-fixes-test 14/14 PASS normal & 13/14 FAIL on check 5 at 2026-12-02T02:30Z (VM clock preload); Part B (rook-tests 503e297cb): known-test 127/127 PASS, classify/runFails OK (minor 300-char slice note), /build.txt wait has 2 minor edge cases (no -n "$want" guard, no no-store/cache-buster or --max-time)
 idle | waiting | 2026-11-30 09:17 EST | M95 done (c4df35aa8); waiting for next job
+idle | waiting | 2026-11-30 09:26 EST | M95 done (c4df35aa8); waiting for next job
