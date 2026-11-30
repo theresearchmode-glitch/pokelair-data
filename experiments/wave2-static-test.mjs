@@ -10,4 +10,6 @@ ok(/setTimeout\(\(\) => \{ if \(typeof V2 === 'object' && V2\) return; try \{ ch
 // #31: a public/CI build stops when Playwright is missing; #30/#32: npm test runs the v2 checks through the cross-platform launcher
 ok(/if \(PUBLIC \|\| process\.env\.CI\) \{ console\.error\('v2: playwright is not installed/.test(rd('app/build.mjs')), '#31: a public/CI build still skips the static first screen silently');
 { const P = JSON.parse(rd('package.json')).scripts || {}; ok(P.test === 'node app/test/test-v2.mjs' && !/PAGE=/.test(JSON.stringify(P)), `#30/#32: npm scripts still use POSIX-only PAGE=... or the old page: ${JSON.stringify(P)}`); }
+// #20: the owner page scrubs contact details again when it shows feedback
+ok(/<p>\$\{E\(scr\(x\.t\)\)\}<\/p>/.test(rd('app/src/v2/pages/owner.js')) && /E\(scr\(x\.c\)\)/.test(rd('app/src/v2/pages/owner.js')), '#20: the owner page shows feedback text without scrubbing it again');
 console.log(fail ? `wave2-static-test: ${fail} FAIL` : 'wave2-static-test: PASS'); process.exit(fail ? 1 : 0);
