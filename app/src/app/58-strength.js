@@ -23,12 +23,20 @@ const CH = {};
    top 10% = 90+ (Top tier), next 25% = 80s, next 30% = 70s, next 20% = 60s, bottom 15% under 60. Same order of teams as the win-chance
    scale it replaces (only the numbers move), so what was tested about the order still holds. Under that scale (Nov 25, bands C:
    73.33 + 166.67 x (win chance - 50%)) only the top 5% of real teams reached 90 and the Build planner's best six scored 88. */
-CH.SS_KNOTS = [[0, 30], [15, 60], [35, 70], [65, 80], [90, 90], [99, 98], [100, 100]];
-CH.ssOfP = p => { if (p == null || !isFinite(p)) return null; const K = CH.SS_KNOTS, v = Math.max(0, Math.min(100, p));
-  for (let i = 1; i < K.length; i++) if (v <= K[i][0]) { const [a, s0] = K[i - 1], [b, s1] = K[i]; return s0 + (s1 - s0) * (v - a) / (b - a); } return 100; };
-CH.pOfS = s => { if (s == null || !isFinite(s)) return null; const K = CH.SS_KNOTS, v = Math.max(K[0][1], Math.min(100, s));
-  for (let i = 1; i < K.length; i++) if (v <= K[i][1]) { const [a, s0] = K[i - 1], [b, s1] = K[i]; return a + (b - a) * (v - s0) / (s1 - s0); } return 100; };
-CH.ssOfY = y => y == null || !isFinite(y) ? null : CH.ssOfP(strengthPct(y));
+CH.SS_KNOTS = [[0, 30], [15, 60], [35, 70], [65, 80], [90, 90], [100, 100]];
+/* Nov 30, GitHub run 46469196971: on a straight rank scale the top 1% of real teams all sat between 98 and 100 (rank stops spreading
+   out at the ends), so the sample team read 98 and no swap could move it 2 points: suggestions vanished. So the band edges stay at
+   these ranks, but inside each band the score follows the team's strength in a straight line (between the strengths of real teams
+   at those ranks): a stronger six always shows a bigger number, also at the very top. Strength past the strongest real team = 100. */
+CH.ssKnotsY = () => { const q = META.model && META.model.dist && META.model.dist.q; if (!Array.isArray(q) || q.length !== 101) return null;
+  if (CH._skq !== q) { CH._skq = q; CH._sky = CH.SS_KNOTS.map(([p, s]) => [q[p], s]); } return CH._sky; };
+CH.ssOfY = y => { const K = CH.ssKnotsY(); if (y == null || !isFinite(y) || !K) return null; if (y <= K[0][0]) { const sl = (K[1][1] - K[0][1]) / Math.max(1e-9, K[1][0] - K[0][0]); return Math.max(0, K[0][1] + sl * (y - K[0][0])); } /* weaker than every real team: the bottom band's slope, down to 0 */ if (y >= K[K.length - 1][0]) return 100;
+  for (let i = 1; i < K.length; i++) if (y <= K[i][0]) { const [a, s0] = K[i - 1], [b, s1] = K[i]; return b > a ? s0 + (s1 - s0) * (y - a) / (b - a) : s1; } return 100; };
+CH.yOfS = s => { const K = CH.ssKnotsY(); if (s == null || !isFinite(s) || !K) return null; const v = Math.max(0, Math.min(100, s)); if (v < K[0][1]) { const sl = (K[1][1] - K[0][1]) / Math.max(1e-9, K[1][0] - K[0][0]); return K[0][0] + (v - K[0][1]) / sl; }
+  for (let i = 1; i < K.length; i++) if (v <= K[i][1]) { const [a, s0] = K[i - 1], [b, s1] = K[i]; return a + (b - a) * (v - s0) / (s1 - s0); } return K[K.length - 1][0]; };
+/* a score back to a rank among real teams (0-100) */
+CH.pOfS = s => { const y = CH.yOfS(s); return y == null ? null : strengthPct(y); };
+CH.ssOfP = p => { const y = CH.yOfP(p); return y == null ? null : CH.ssOfY(y); };
 /* a rank (0-100) back to a team strength, and a win chance vs the field back to a strength (for a real win rate, CH.recScore) */
 CH.yOfP = p => { const q = META.model && META.model.dist && META.model.dist.q; if (p == null || !Array.isArray(q) || q.length !== 101) return null; const v = Math.max(0, Math.min(100, p)), i = Math.min(99, Math.floor(v)); return q[i] + (q[i + 1] - q[i]) * (v - i); };
 CH.yOfE = e => { if (e == null || !isFinite(e) || CH.fieldWin(0) == null) return null; const q = META.model.dist.q; let lo = q[0] - 3, hi = q[100] + 3;
@@ -173,7 +181,7 @@ CH.pctTxt = G => { const r = CH.rankShort(CH.rkOf(G)); return r ? r + ' of tourn
 CH.pctShort = G => CH.rankShort(CH.rkOf(G));
 // a grade number (a rank among real teams) as its expected win rate, for explanations
 // a Strength Score as its chance to beat today's tournament teams (%), and as a rank among real teams (0-100)
-CH.eOfS = s => { const y = CH.yOfP(CH.pOfS(s)), e = y == null ? null : CH.fieldWin(y); return e == null ? null : Math.round(e * 1000) / 10; };
+CH.eOfS = s => { const y = CH.yOfS(s), e = y == null ? null : CH.fieldWin(y); return e == null ? null : Math.round(e * 1000) / 10; };
 CH.rankOfS = s => { const q = META.model && META.model.dist && META.model.dist.q; if (s == null || !Array.isArray(q) || q.length !== 101) return null; return CH.pOfS(s); }; /* Nov 30: the score IS the rank's scale */
 /* a change, on suggestion cards and after Apply (Sim, Nov 7: "giving win percentage is so weird… seems arbitrary"): the grade
    letter and the team rating, the 0-100 rank among real tournament teams the letter comes from: "Grade C → B · rating 41 → 58",
