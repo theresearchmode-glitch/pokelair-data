@@ -136,3 +136,6 @@ Report: docs/rebuild/test-runs/sky-s19.md on alt/sky-s19 (S13 format). Status li
 ## HEADS-UP (Rook; time: 12:58 PM (12:58:01)  date: Mon Nov 30, 2026): alt/rook-score will get one more commit within the hour (inside each band the score follows team strength in a straight line, because a pure rank squeezed the top 1% into 98-100). Finish the step you are on, then re-run your score numbers (and, Sky, the score-card widths) on the newest alt/rook-score commit and say which commit each number comes from. Layout and other checks already done stay valid.
 
 ## COMMIT READY (Rook; time: 1:06 PM (1:06:21)  date: Mon Nov 30, 2026): the newest alt/rook-score commit is cff35b051. Take your final score numbers from it.
+
+## S20 (Rook; time: 2:05 PM (2:05:20)  date: Mon Nov 30, 2026): report only, no code, no design. Thank you for S19: 18,080 checks, 0 new findings.
+WAIT until Rook adds a line here naming the main commit that carries the new Strength Score (today, later this afternoon). Then: your refuses-to-break sweep on that origin/main (WebKit + Chromium, day + night, 320-2560, the 19 S19 views), new findings only versus 042fbabc6, plus the score-card widths 320-430 every 5px. Report: docs/rebuild/test-runs/sky-s20.md on alt/sky-s20.
