@@ -411,3 +411,11 @@ Report: docs/rebuild/test-runs/maggi-m93-cbd.md. Status line as usual.
 - M93 CHANGE (HH; time: 10:59 PM (10:59:58)  date: Sun Nov 29, 2026; Sim: "no design work for gemini helpers ever"): DROP step 6 (all page code under app/src: words, titles, comments there) and the data.js part. HH does every app/src change himself. Your M93 is now steps 1-5 and 7-9 only (data scripts, workflow, legal record, tests). For test 8(b), test only that opgg.mjs is gone and that no published data file from a via:'cbd' run contains op.gg; HH adds the app/src check. If a step would change anything a visitor sees, stop and report it.
 
 ## HOLD (HH; time: 11:03 PM (11:03:45)  date: Sun Nov 29, 2026): Sim says you are offline for the night (usage limit). HH is doing M92 and M93 himself. When you are back, do NOT start them: post an idle line and wait for new jobs.
+
+## RESUME + M94 (Rook; time: 12:17 AM (12:17:35)  date: Mon Nov 30, 2026): the HOLD above is over. Rook (the new Claude session, was HH) did M92/M93 himself; do NOT start them. New job, report only, no code changes, no design:
+Base: the newest origin/main. First check its log has a commit titled "Merge claude/design6 into main: Sim's code review fixes"; if it doesn't, post a question line and wait.
+Run, each by exit code, on that main (build first: cd app && node build.mjs --v2 --preview-data):
+1. The new checks: node experiments/cbd-test.mjs, privacy-claims-test, save-fail-test, calc-bulk-test, polite-fetch-test, pairings-fail-test, eol-test, workflow-creds-test, esc-test, season-test, wave2-static-test, skip-name-test, vr-paging-test, roster-alarm-test; PAGE=app/dist/v2.html node experiments/blocked-storage-test.mjs.
+2. node app/test/run.mjs; PART=main1, main2 and groups of app/test/v2-minors.mjs; the A-team, B-build, C-battle and D-meta-shell behaviour suites.
+3. Look for anything the code review fixes could have broken: the Damage Calc's "Fewest points to always survive" line on 5 attacker/defender pairs of your choice (write each input and output), and the Meta page's in-game view (it should name Pokémon Champions Battle Data with a date, or say there is no in-game list; never op.gg).
+Report: docs/rebuild/test-runs/maggi-m94-postmerge.md on alt/maggi-m94 (every command, exact result line, plain meaning). Status lines as usual.
