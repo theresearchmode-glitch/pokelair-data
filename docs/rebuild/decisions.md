@@ -3245,3 +3245,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 6:43 AM: Sim: go on #33 (fixed sleeps in tests) + #34 (known-failure list) on a side branch, merge after launch; plus a launch-morning dry run.
 - 6:47 AM: Sim: once Rook is done for the day with everything, we prepare to silent launch the website TODAY (Mon Nov 30) together.
 - 6:52 AM: Sim: launch-prep plan approved (practice deploy, Dos prompt, real deploy, Search Console); Dos turns on BOTH FAST_DATA and DEPLOY_ENABLED today.
+- 7:43 AM: Rook: Preview daily-data task (7:41 AM) skipped on purpose: Preview v282 (4:39 AM) was already built from main 489bb68a with today's data (Nov 30), and live/main have not moved since (both 489bb68a). Republishing would be the same data.
