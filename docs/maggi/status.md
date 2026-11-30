@@ -312,3 +312,4 @@ M96 | done | re-checked on newest origin/alt/rook-score 37bf34c12 (includes cff3
 M97 | started | reviewing origin/alt/rook-setguard (8eb26269e) vs origin/alt/rook-score (Nov 30 02:40 PM EST)
 M97 | done | rook-setguard 8eb26269e vs rook-score 37bf34c12: setguard-test 5/5 PASS, strength-invariants 13/13 PASS, golden 10/10 PASS; 30 unbiased real decks 0/30 diff; targeted real decks caught Scarf+Protect Basculegion (-5.20 pts) and found 1 real false positive (Choice Scarf + Trick + Protect on Indeedee, 142/207 Choice+dead decks in matches.json); confirmed flagged pieces can never raise a score. Report on alt/maggi-m97 (Nov 30 02:45 PM EST)
 idle | waiting | M97 done, watching queue.md (Nov 30 02:53 PM EST)
+idle | waiting | M97 done, watching queue.md (Nov 30 03:01 PM EST)
