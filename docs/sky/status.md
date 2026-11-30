@@ -122,3 +122,4 @@ S18 | idle | alt/sky-s18 13aeeef4c | S18 done; watching alt/sky-jobs for S19 | M
 S18 | idle | alt/sky-s18 13aeeef4c | S18 done; watching alt/sky-jobs for S19 | Mon Nov 30 12:01:16 PM EST 2026
 S19 | started | alt/sky-s19 d7919e012 | inspecting every Strength Score surface on origin/alt/rook-score (d7919e012) and building with today origin/main out/ | Mon Nov 30 12:05:57 PM EST 2026
 S19 | working | Part 2 (320-430px step 5 across all 5 bands + real-record lines) and Part 3 (before/after score table) done; starting Part 1 full 320-2560px sweep | Mon Nov 30 12:15:47 PM EST 2026
+S19 | working | Part 1 WebKit sweep in progress (team, team-record, day home, day build all 0 findings so far; why-score/compare/night home+build running) | Mon Nov 30 12:31:39 PM EST 2026
