@@ -1,5 +1,5 @@
-// Re-check of the tested-on sentence (CH.WHY_TEST, alt/bands-c) on the REAL model with the Strength Score fix and bands option C
-// (CH.SS_MID 73.33, CH.SS_K 166.67). Windows as alt/kip35-check and Kip job 37: cuts 2026-10-28 / 11-04 / 11-11 / 11-18 (the last runs
+// Re-check of the tested-on sentence (CH.WHY_TEST) on the REAL model with the page's own Strength Score (Nov 30: the rank scale,
+// CH.SS_KNOTS; before that bands option C, 73.33 + 166.67 x (win chance - 50%), still used below as the 'kip' cross-check column). Windows as alt/kip35-check and Kip job 37: cuts 2026-10-28 / 11-04 / 11-11 / 11-18 (the last runs
 // to 11-26). For each window:
 //   - out/matches.json cut to the events before the cut (renumbered, as experiments/kip35-real-check.mjs), model.mjs trained on it with
 //     the branch's locked settings (MATCHES=, MODEL_OUT=), then six.mjs on the same cut file (each six's own record, as the daily run)
@@ -46,7 +46,7 @@ for (const [from, to] of cuts) {
   const pg = await (await br.newContext()).newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.addInitScript(D => { localStorage.setItem('cc2.welcomed', '"1"'); window.__PL_TEST = 1; window.claude = {use: async n => n === 'db' ? {doc: p => ({onSnapshot: cb => { setTimeout(() => cb({exists: !!D[p], data: () => D[p]}), 5); return () => {}; }, get: async () => ({exists: false}), set: async () => {}, update: async () => {}})} : null}; }, {...base, 'meta/model': MT});
   await pg.goto('file://' + page); await pg.waitForTimeout(4000);
-  const S = JSON.parse(await pg.evaluate(c => window.__ev(c), `(()=>{ CH.SS_MID = ${SS_MID}; CH.SS_K = ${SS_K}; const SH = ${JSON.stringify(SH)};
+  const S = JSON.parse(await pg.evaluate(c => window.__ev(c), `(()=>{ const SH = ${JSON.stringify(SH)};
     const mk = ns => ns.every(n => byName.get(n)) ? ns.map(n => abMember(byName.get(n))) : null;
     const fromSet = (ns, set) => { if (!set || !ns.every(n => byName.get(n))) return mk(ns); try { return ns.map((n, i) => { const s = set[n] || {}; const p = byName.get(n), mv = (s.mv || []).filter(x => mvByName.has(x)).slice(0, 4);
       return memberOf({n, a: s.ab && p.a.includes(s.ab) ? s.ab : null, lock: false, ...(mv.length ? {mv: {doubles: mv}} : {}), ...(!p.m && s.it ? {it: {doubles: s.it}} : {})}, i); }).filter(Boolean); } catch (e) { return null; } };

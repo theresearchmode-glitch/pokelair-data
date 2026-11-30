@@ -1,0 +1,56 @@
+  [2026-10-28..2026-11-04] 3283 games, 1045 distinct team sheets, 0 results not scorable, calib 0.917, meanX 0.0573
+  [2026-11-04..2026-11-11] 4302 games, 1255 distinct team sheets, 0 results not scorable, calib 0.932, meanX 0.0607
+  [2026-11-11..2026-11-18] 4932 games, 1314 distinct team sheets, 0 results not scorable, calib 0.797, meanX 0.0634
+  [2026-11-18..2026-11-26] 5470 games, 1484 distinct team sheets, 0 results not scorable, calib 0.753, meanX 0.0726
+
+=== win % per band on later games (bands option C, the page score with the EB-fix model) ===
+SINGLE GAMES (best-of-1 rounds), all 4 windows: 1580 games (3160 team results), 20 events
+  90+ Top tier               n=  726 (23.0%)  won 52.6%  95% CI 49.9-55.5%
+  80s Tournament ready       n=  977 (30.9%)  won 54.1%  95% CI 51.6-56.6%
+  70s Solid                  n=  727 (23.0%)  won 49.0%  95% CI 44.8-53.7%
+  60s Needs work             n=  427 (13.5%)  won 45.0%  95% CI 41.1-48.6%
+  under 60 Missing a basic   n=  303 ( 9.6%)  won 39.9%  95% CI 31.9-46.3%
+
+SINGLE GAMES, without the sealed set (events before 2026-11-09): 758 games (1516 team results), 11 events
+  90+ Top tier               n=  317 (20.9%)  won 51.7%  95% CI 46.7-55.6%
+  80s Tournament ready       n=  429 (28.3%)  won 52.9%  95% CI 49.9-55.4%
+  70s Solid                  n=  343 (22.6%)  won 48.1%  95% CI 45.4-53.9%
+  60s Needs work             n=  229 (15.1%)  unknown (under 300)  [won 51.1%]
+  under 60 Missing a basic   n=  198 (13.1%)  unknown (under 300)  [won 42.9%]
+
+SINGLE GAMES, sealed set only (events on/after 2026-11-09): 822 games (1644 team results), 9 events
+  90+ Top tier               n=  409 (24.9%)  won 53.3%  95% CI 49.3-57.5%
+  80s Tournament ready       n=  548 (33.3%)  won 55.1%  95% CI 51.5-58.9%
+  70s Solid                  n=  384 (23.4%)  won 49.7%  95% CI 41.0-56.7%
+  60s Needs work             n=  198 (12.0%)  unknown (under 300)  [won 37.9%]
+  under 60 Missing a basic   n=  105 ( 6.4%)  unknown (under 300)  [won 34.3%]
+
+BEST-OF-3 ROUNDS (each row is a match result; kept separate), all 4 windows: 16407 games (32814 team results), 219 events
+  90+ Top tier               n= 9856 (30.0%)  won 54.5%  95% CI 53.7-55.3%
+  80s Tournament ready       n=10496 (32.0%)  won 52.8%  95% CI 51.9-53.5%
+  70s Solid                  n= 6423 (19.6%)  won 47.9%  95% CI 46.7-49.1%
+  60s Needs work             n= 3678 (11.2%)  won 43.5%  95% CI 42.0-45.0%
+  under 60 Missing a basic   n= 2361 ( 7.2%)  won 34.9%  95% CI 32.6-37.1%
+
+BEST-OF-3 ROUNDS, without the sealed set: 5763 games (11526 team results), 86 events
+  90+ Top tier               n= 3255 (28.2%)  won 56.1%  95% CI 54.8-57.5%
+  80s Tournament ready       n= 3735 (32.4%)  won 51.6%  95% CI 50.4-52.8%
+  70s Solid                  n= 2355 (20.4%)  won 48.0%  95% CI 46.2-49.9%
+  60s Needs work             n= 1319 (11.4%)  won 43.4%  95% CI 41.1-45.7%
+  under 60 Missing a basic   n=  862 ( 7.5%)  won 35.5%  95% CI 32.1-38.5%
+
+ALL ROWS as Kip job 37 counted them (best-of-1 + best-of-3 mixed), all 4 windows: 17987 games (35974 team results), 223 events
+  90+ Top tier               n=10582 (29.4%)  won 54.4%  95% CI 53.5-55.1%
+  80s Tournament ready       n=11473 (31.9%)  won 52.9%  95% CI 52.1-53.6%
+  70s Solid                  n= 7150 (19.9%)  won 48.0%  95% CI 46.9-49.1%
+  60s Needs work             n= 4105 (11.4%)  won 43.7%  95% CI 42.3-45.0%
+  under 60 Missing a basic   n= 2664 ( 7.4%)  won 35.4%  95% CI 33.5-37.5%
+
+ALL ROWS, Kip job 37 scoring (x only, rounded), for comparison: 17987 games (35974 team results), 223 events
+  90+ Top tier               n= 3316 ( 9.2%)  won 56.6%  95% CI 55.2-58.1%
+  80s Tournament ready       n=15304 (42.5%)  won 53.2%  95% CI 52.6-53.8%
+  70s Solid                  n=10910 (30.3%)  won 49.1%  95% CI 48.3-50.0%
+  60s Needs work             n= 4912 (13.7%)  won 42.0%  95% CI 40.7-43.4%
+  under 60 Missing a basic   n= 1532 ( 4.3%)  won 35.6%  95% CI 32.9-38.1%
+
+rows with another or unknown round format: 0
