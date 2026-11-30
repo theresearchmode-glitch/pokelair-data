@@ -1,75 +1,78 @@
-# M96 — Strength Score Rank Scale (`origin/alt/rook-score` `d7919e012`)
+# M96 — Strength Score Rank Scale (`origin/alt/rook-score`: `37bf34c12` / `cff35b051` & `d7919e012`)
 
-- **Date:** 2026-11-30 (finished 2:14 PM EST)
-- **Target branch:** `origin/alt/rook-score` (`d7919e012`) tested in an isolated detached worktree (`/tmp/m96-score`, removed after runs)
-- **Builds verified:**
-  - `node app/build.mjs --v2 --preview-data` -> `app/dist/v2.html` (4587 KB) — used for Part 1 consistency checks and `v2-minors.mjs`
-  - `node app/build.mjs --v2 --art=../src/v2/art/` -> `app/dist/v2-behav.html` (3115 KB) — used for `A-team`, `B-build`, `C-battle`, `D-meta-shell` (matching `.github/workflows/test.yml` line 44)
-  - `node app/build.mjs` -> `app/dist/page.html` (3050 KB) — used for `strength-invariants.mjs` and `golden.mjs`
+- **Date:** 2026-11-30 (updated 2:34 PM EST)
+- **Commits tested (each number below states its exact commit):**
+  - **Latest (`37bf34c12`, includes `cff35b051`):** `cff35b051` (*Rank scale, refined: band edges at the ranks of real teams, a straight line in team strength inside each band* in `app/src/app/58-strength.js`) + `37bf34c12` (*TEAM-03: the sample team is 95 on the behaviour test's own build*).
+  - **Earlier (`d7919e012`):** initial rank-scale commit (used for `whytest-recheck.mjs`, `grade-v2.mjs`, `v2-minors.mjs`, and full `A/B/C/D` behaviour suites; per Rook's HEADS-UP / COMMIT READY notes, layout and non-score checks from `d7919e012` remain valid and all score numbers were re-run on `37bf34c12`).
+- **Builds verified (in isolated detached worktrees, removed after runs):**
+  - `node app/build.mjs --v2 --preview-data` -> `app/dist/v2.html` (`5298 KB` on `37bf34c12`; `4587 KB` on `d7919e012`) — Part 1 consistency checks & `v2-minors.mjs`
+  - `node app/build.mjs --v2 --art=../src/v2/art/` -> `app/dist/v2-behav.html` (`3826 KB` on `37bf34c12`; `3115 KB` on `d7919e012`) — behaviour suites (matching `.github/workflows/test.yml` line 44)
+  - `node app/build.mjs` -> `app/dist/page.html` (`3318 KB` on `37bf34c12`; `3050 KB` on `d7919e012`) — `strength-invariants.mjs` & `golden.mjs`
 
 ---
 
 ## Executive Summary
 
-1. **Part 1 (12-team consistency check): PASS, with one minor rounding edge case to note.**
-   - All 12 teams on My Team (`#team`) match `CH.pOfS(G.s)` -> `CH.rankShort()`, `CH.eOfS(G.s)` -> `win about N%`, `CH.WORDS` band labels, and exact round-trip `CH.ssOfP(CH.pOfS(sRound)) === sRound`.
-   - Build cards (`#build`), Saved Teams sheet (`.svt2`), and Compare (`#compare`) all agree with My Team on score, band word, rank/real-games line, and partial-team handling.
-   - **Minor rounding nuance:** My Team displays `Math.round(G.s)` while computing the rank percentile from unrounded `G.s`. For `Sun Tailwind` (`G.s = 74.7`), My Team displays `75 Solid` alongside `Bottom 49%` (whereas `CH.pOfS(75) = 50` -> `Top 50%`). Same 1-point boundary shift on `Proven Six 1` (`G.s = 94.7` -> shown `95` + `Top 5%`, while `CH.pOfS(95) = 95.6` -> `Top 4%`).
-2. **Part 2 (`whytest-recheck.mjs` + `grade-v2.mjs`): DONE.**
+1. **Final score numbers on `37bf34c12` (includes `cff35b051`): ALL PASS.**
+   - **12-team consistency check (`v2.html`, Playwright):** My Team (`#team`), Saved Teams (`.svt2`), Build (`#build`), and Compare (`#compare`) all agree 100% on score, band word, rank line, win line, real-record line, and partial-team handling.
+   - The straight-line-in-strength refinement fixed both end-compression issues seen on `d7919e012`:
+     - Top end opened up cleanly: `Sun Tailwind (sample)` / `Proven Six 1` moved from `97`/`96` -> **`93 Top tier`** (with `Top 3% · 56% wins in 971 real games`), and Build's Option 1–3 cards read `91 / 91 / 90 Top tier`.
+     - Bottom end separated cleanly: `Weak Six 1` (`42`), `Sand Mid` (`47`), `Rain Mid` (`50`), `Kangaskhan Core` (`59`) — previously all compressed into `31–33` / `54`.
+   - **`experiments/strength-invariants.mjs` (`37bf34c12`):** **13/13 PASS** (exit `0`).
+   - **`experiments/golden.mjs` (`37bf34c12`):** **10/10 PASS** (exit `0`) — `103 of 132` top-cut teams `80+` (`78%`, median `89.1`); weakest six `41.7`; Build 1-Mega `92` (gap `0.0`); Apply exact match `6/6`.
+   - **`app/test/run.mjs` (`37bf34c12`):** **`ALL PASSED`** (exit `0`, 0 page errors, `STRESS CHECKS CLEAN`).
+   - **Behaviour `TEAM-03` (`37bf34c12`, `v2-behav.html`):** **PASS** (was `FAIL` on `d7919e012` at `98` vs `90`; `TEAM-04`, `SUG-04..11`, `MU-05b/c` all PASS too).
+2. **`whytest-recheck.mjs` + `grade-v2.mjs` (`d7919e012`, untouched by `cff35b051`/`37bf34c12`): DONE.**
    - `TRAIN_ONLY=1 node model.mjs` (exit `0`, 235s; held-out `logloss 0.6777, acc 0.5649, n 9688, calib 0.989`), `node experiments/grade-v2.mjs` (exit `0`), and `WORK=/tmp/m96-whytest node experiments/whytest-recheck.mjs` (all 4 cuts and all 7 tables complete; 0 unknown round format rows).
    - `out/model_train.json` and `/tmp/m96-whytest` deleted after runs.
-3. **Part 3 (core suites on `rook-score` vs M94 on `origin/main` `489bb68a8`):**
-   - `experiments/strength-invariants.mjs`: **13/13 PASS** (exit `0`)
-   - `experiments/golden.mjs`: **10/10 PASS** (exit `0`)
-   - `app/test/run.mjs`: **`ALL PASSED`** (exit `0`, 0 page errors, `STRESS CHECKS CLEAN`)
-   - `v2-minors.mjs`: **`341 pass, 8 FAIL`** — identical 8 FAILs to M94 (`main1` 148/2, `main2` 129/3, `groups` 64/3); My Team 390 height dropped slightly from `3716px` (`4.403`) in M94 to `3692px` (`4.374`).
-   - Behaviour suites: `B-build` **77/0 PASS**, `C-battle` **83/0 PASS**, `D-meta-shell` **118/0 PASS**, `A-team` **137 pass, 2 FAIL**:
-     - **NEW FAIL caused by `rook-score`:** `TEAM-03` — `sample team scores 98 Top tier, expected 90 Top tier` (passed on `origin/main` in M94; the new rank scale moved the behaviour mock sample team from `90` to `98`).
-     - Pre-existing FAIL (same as M94): `EDIT-05` (`message doesn't show /That's 98 points; Champions allows 66/`).
+3. **Full layout / behaviour regression check (`d7919e012` vs M94 `origin/main` `489bb68a8`):**
+   - `v2-minors.mjs`: **`341 pass, 8 FAIL`** — identical 8 FAILs to M94 (`main1` 148/2, `main2` 129/3, `groups` 64/3); My Team 390 height `3692px` (`4.374`) vs `3716px` (`4.403`) in M94.
+   - Behaviour suites on `d7919e012`: `B-build` **77/0 PASS**, `C-battle` **83/0 PASS**, `D-meta-shell` **118/0 PASS**, `A-team` **137 pass, 2 FAIL** (`TEAM-03` — now **FIXED** on `37bf34c12` — and pre-existing `EDIT-05`, same as M94).
 
 ---
 
-## Part 1 — 12-Team Consistency Check (`v2.html`, checked via Playwright)
+## Part 1 — Final 12-Team Consistency Check on `37bf34c12` (`cff35b051` scale, `v2.html`)
 
-### 1a. My Team (`#team`) — 12 teams (bare slots without custom sets)
+### 1a. My Team (`#team`) — 12 teams (imported via UI with default sets; `37bf34c12`)
 
-All 12 checked against `CH.pOfS(G.s)`, `CH.eOfS(G.s)`, `CH.WORDS`, and `CH.ssOfP(CH.pOfS(sRound)) === sRound`:
+| # | Team | Mons | Shown Score & Band (`37bf34c12`) | Win Line Shown | Rank & Real-Record Line Shown | Earlier `d7919e012` (bare slots) |
+|---:|---|---|---|---|---|---|
+| 1 | Sun Tailwind (sample) | Charizard-Mega-Y, Whimsicott, Basculegion, Kingambit, Garchomp, Sneasler | **`93 Top tier`** | `win about 62%` | `Top 3% of tournament teams · 56% wins in 971 real games` | `97 Top tier` (sample sets) |
+| 2 | Proven Six 1 | Charizard-Mega-Y, Whimsicott, Basculegion, Kingambit, Garchomp, Sneasler | **`93 Top tier`** | `win about 62%` | `Top 3% of tournament teams · 56% wins in 971 real games` | `96` (default sets) / `95` (`sRaw 94.7` bare) |
+| 3 | Proven Six 2 (Dragonite Balance) | Dragonite-Mega, Incineroar, Rillaboom, Sneasler, Gholdengo, Whimsicott | **`68 Needs work`** | `win about 47%` | `Bottom 30% of tournament teams` | `69` (`sRaw 68.5`, `Bottom 32%`) |
+| 4 | Sun Tailwind | Charizard-Mega-Y, Whimsicott, Garchomp, Incineroar, Sneasler, Rillaboom | **`77 Solid`** | `win about 52%` | `Top 45% of tournament teams` | `77` (default sets) / `75` (`sRaw 74.7` bare) |
+| 5 | Kangaskhan Core | Kangaskhan-Mega, Incineroar, Sinistcha, Garchomp, Whimsicott, Kingambit | **`59 Missing a basic`** | `win about 41%` | `Bottom 12% of tournament teams` | `54` (`sRaw 53.8`, `Bottom 12%`) |
+| 6 | Rain Mid | Politoed, Basculegion, Archaludon, Incineroar, Rillaboom, Clefable | **`50 Missing a basic`** | `win about 32%` | `Bottom 1% of tournament teams` | `33` (`sRaw 32.6`, `Bottom 1%`) |
+| 7 | Trick Room Mid | Torkoal, Indeedee-F, Hatterene, Gallade-Mega, Kingambit, Conkeldurr | **`65 Needs work`** | `win about 45%` | `Bottom 24% of tournament teams` | `65` (`sRaw 64.7`, `Bottom 24%`) |
+| 8 | Sand Mid | Tyranitar, Excadrill, Salamence, Rotom-Wash, Arcanine-Hisui, Grimmsnarl | **`47 Missing a basic`** | `win about 30%` | `Bottom 1% of tournament teams` | `32` (`sRaw 31.8`, `Bottom 1%`) |
+| 9 | Weak Six 1 | Blastoise, Alakazam, Camerupt, Absol, Lucario, Gengar | **`42 Missing a basic`** | `win about 24%` | `Bottom 1% of tournament teams` | `31` (`sRaw 31.2`, `Bottom 1%`) |
+| 10 | Weak Six 2 (5 mons) | Charizard, Blastoise, Venusaur, Pikachu, Pidgeot | **`63 Needs work`** (`so far`) | hidden (partial) | `5 of 6 picked` | `63` (`sRaw 62.8`) |
+| 11 | Partial 3 | Charizard-Mega-Y, Whimsicott, Garchomp | **`80 Tournament ready`** (`so far`) | hidden (partial) | `3 of 6 picked` | `80` (default) / `78` (bare) |
+| 12 | Partial 4 | Incineroar, Rillaboom, Sneasler, Gholdengo | **`71 Solid`** (`so far`) | hidden (partial) | `4 of 6 picked` | `71` (`sRaw 70.8`) |
 
-| # | Team | Mons | `sRaw` | Shown Score & Band | `CH.pOfS(sRaw)` / Rank Shown | `CH.eOfS(sRaw)` / Win Line Shown | Real-Record Line / Notes |
-|---:|---|---|---:|---|---|---|---|
-| 1 | Proven Six 1 | Charizard-Mega-Y, Whimsicott, Basculegion, Kingambit, Garchomp, Sneasler | `94.7` | `95 Top tier` | `Top 5%` (matches `pOfS(94.7)`; note `pOfS(95)=95.6` -> `Top 4%`) | `60.5` -> `win about 61%` | `56% wins in 971 real games` |
-| 2 | Proven Six 2 (Dragonite Balance) | Dragonite-Mega, Incineroar, Rillaboom, Sneasler, Gholdengo, Whimsicott | `68.5` | `69 Needs work` | `Bottom 32%` | `win about 47%` | — |
-| 3 | Sun Tailwind | Charizard-Mega-Y, Whimsicott, Garchomp, Incineroar, Sneasler, Rillaboom | `74.7` | `75 Solid` | `Bottom 49%` (rounding edge: `75` is exact `Top 50%` knot, `74.7` is `Bottom 49%`) | `50.7` -> `win about 51%` | — |
-| 4 | Kangaskhan Core | Kangaskhan-Mega, Incineroar, Sinistcha, Garchomp, Whimsicott, Kingambit | `53.8` | `54 Missing a basic` | `Bottom 12%` | `win about 41%` | — |
-| 5 | Rain Mid | Politoed, Basculegion, Archaludon, Incineroar, Rillaboom, Clefable | `32.6` | `33 Missing a basic` | `Bottom 1%` | `win about 32%` | — |
-| 6 | Trick Room Mid | Torkoal, Indeedee-F, Hatterene, Gallade-Mega, Kingambit, Conkeldurr | `64.7` | `65 Needs work` | `Bottom 24%` | `45.4` -> `win about 45%` | — |
-| 7 | Sand Mid | Tyranitar, Excadrill, Salamence, Rotom-Wash, Arcanine-Hisui, Grimmsnarl | `31.8` | `32 Missing a basic` | `Bottom 1%` | `win about 30%` | — |
-| 8 | Weak Six 1 | Blastoise, Alakazam, Camerupt, Absol, Lucario, Gengar | `31.2` | `31 Missing a basic` | `Bottom 1%` | `24.4` -> `win about 24%` | — |
-| 9 | Weak Six 2 (5 mons) | Charizard, Blastoise, Venusaur, Pikachu, Pidgeot | `62.8` | `63 Needs work so far` | hidden (partial) | hidden (partial) | 5 of 6 picked |
-| 10 | Partial 3 | Charizard-Mega-Y, Whimsicott, Garchomp | `78.2` | `78 Solid so far` | hidden (partial) | hidden (partial) | 3 of 6 picked |
-| 11 | Partial 4 | Incineroar, Rillaboom, Sneasler, Gholdengo | `70.8` | `71 Solid so far` | hidden (partial) | hidden (partial) | 4 of 6 picked |
+*(Note from `d7919e012` bare-slot check still worth keeping in mind: My Team displays `Math.round(G.s)` while computing the rank percentile from unrounded `G.s`, so a team at `74.7` displays `75 Solid` alongside `Bottom 49%` rather than `Top 50%`.)*
 
-*(Note: Team 12 in the check was the preloaded sample team `Sun Tailwind (sample)` — `Charizard-Mega-Y, Whimsicott, Basculegion, Kingambit, Garchomp, Sneasler` with full sample sets — scoring `97 Top tier` on both My Team and Saved Teams.)*
+### 1b. Other Surfaces Checked on `37bf34c12` (Build, Saved Teams, Compare)
 
-### 1b. Other Surfaces Checked (Build, Compare, Saved Teams)
-
-- **Build (`#build`):**
-  - Option 1: `93 Top tier · TOP 7% · Proven team` — matches `CH.pOfS()`
-  - Option 2: `92 Top tier · TOP 8% · Proven team` — matches `CH.pOfS()`
-  - Option 3: `90 Top tier · TOP 10% · Proven team` — matches `CH.pOfS()`
-- **Compare (`#compare`):**
-  - Team A (`Partial 3`): `78 Solid so far · 3 of 6 picked`
-  - Team B (Winner: `Mega Salamence, Sneasler, Kingambit, Basculegion, Whimsicott, Mega Charizard Y`): `94 Top tier · 1,051 real games` — exact match.
-- **Saved Teams (`.svt2`, tested via real UI Import -> Save Team -> Saved Teams flow):**
-  - `Proven Six 1` (imported with default sets): My Team `96 Top tier` (`Top 3% of tournament teams · 56% wins in 971 real games`) == Saved Teams `96 Top tier` (`4/4 checks`).
-  - `Sun Tailwind` (imported with default sets): My Team `77 Solid` (`Top 45% of tournament teams`) == Saved Teams `77 Solid` (`2/4 checks`).
-  - `Weak Six 1`: My Team `31 Missing a basic` (`Bottom 1%`) == Saved Teams `31 Missing a basic` (`1/4 checks`).
-  - `Partial 3`: My Team `80 Tournament ready` (`Strength Score so far · 3 of 6 picked`) == Saved Teams `3 of 6 picked` (score badge omitted on partial saved teams).
-  - `Sun Tailwind (sample)`: Saved Teams `97 Top tier` (`4/4 checks`).
+- **Saved Teams (`.svt2`, real UI Import -> Save Team -> Saved Teams flow on `37bf34c12`):**
+  - `Sun Tailwind (sample)`: **`93 Top tier`** (`4/4 checks`) — exact match with My Team (`93 Top tier`)
+  - `Proven Six 1`: **`93 Top tier`** (`4/4 checks`) — exact match with My Team (`93 Top tier`)
+  - `Sun Tailwind`: **`77 Solid`** (`2/4 checks`) — exact match with My Team (`77 Solid`)
+  - `Weak Six 1`: **`42 Missing a basic`** (`1/4 checks`) — exact match with My Team (`42 Missing a basic`)
+  - `Partial 3`: `3 of 6 picked` (partial score badge omitted on Saved Teams cards, consistent with `d7919e012`)
+- **Build (`#build` on `37bf34c12`):**
+  - Option 1: **`91 Top tier · TOP 7% OF TOURNAMENT TEAMS · Proven team`**
+  - Option 2: **`91 Top tier`**
+  - Option 3: **`90 Top tier`**
+  - *(On `d7919e012`: `93 / 92 / 90 Top tier` with `TOP 7% / TOP 8% / TOP 10%`.)*
+- **Compare (`#compare` on `37bf34c12`):**
+  - Team A (`Sun Tailwind (sample)`): **`93 Top tier · Strength Score · 923 real games`** (`1 point ahead`)
+  - Team B (`1st · Thavorian Trials 14` — `Mega Salamence, Sneasler, Kingambit, Basculegion, Whimsicott, Mega Charizard Y`): **`92 Top tier · Strength Score · 1,051 real games`**
+  - *(On `d7919e012`, Team B was `94 Top tier · 1,051 real games`.)*
 
 ---
 
-## Part 2 — `whytest-recheck.mjs` & `grade-v2.mjs`
+## Part 2 — `whytest-recheck.mjs` & `grade-v2.mjs` (run on `d7919e012`; scripts unchanged in `cff35b051`/`37bf34c12`)
 
 ### 2a. `TRAIN_ONLY=1 node model.mjs`
 - Exit code: `0` (235s)
@@ -157,25 +160,33 @@ rows with another or unknown round format: 0
 
 ---
 
-## Part 3 — Core Test Suites (`rook-score` `d7919e012` vs M94 `origin/main` `489bb68a8`)
+## Part 3 — Core Test Suites (`37bf34c12` & `d7919e012` vs M94 `origin/main` `489bb68a8`)
 
-| Suite | `rook-score` (`d7919e012`) | M94 (`origin/main` `489bb68a8`) | Delta / Notes |
-|---|---|---|---|
-| `experiments/strength-invariants.mjs` | **13/13 PASS** (exit `0`) | — | Checked on `page.html` |
-| `experiments/golden.mjs` | **10/10 PASS** (exit `0`) | — | Checked on `page.html` |
-| `app/test/run.mjs` | **`ALL PASSED`** (exit `0`, 0 page errors, `STRESS CHECKS CLEAN`) | `ALL PASSED` | Clean |
-| `v2-minors` (`main1`) | 148 pass, **2 FAIL** | 148 pass, 2 FAIL | Same 2: `Player review 3e`, `SUGG-09` (4x CPU) |
-| `v2-minors` (`main2`) | 129 pass, **3 FAIL** | 129 pass, 3 FAIL | Same 3: `Sim Nov 18 (C)` (`4.37` / `3692px`, down from `3716px`), `MT390-1` (`4.374` / `3692px`), `three Suggestions links` |
-| `v2-minors` (`groups`) | 64 pass, **3 FAIL** | 64 pass, 3 FAIL | Same 3: `AS-10`, `W1b`, `SP-1` |
-| Behaviour `A-team` | 137 pass, **2 FAIL**, 4 known, 2 skipped (1281s) | 138 pass, 1 FAIL | **NEW FAIL: `TEAM-03`** (`sample team scores 98 Top tier, expected 90 Top tier`); `EDIT-05` pre-existing |
-| Behaviour `B-build` | **77 pass, 0 FAIL**, 14 known (762s) | 77 pass, 0 FAIL | Clean |
-| Behaviour `C-battle` | **83 pass, 0 FAIL**, 4 skipped (483s) | 83 pass, 0 FAIL | Clean |
-| Behaviour `D-meta-shell` | **118 pass, 0 FAIL**, 41 known, 7 skipped (603s) | 118 pass, 0 FAIL | Clean |
+| Suite | Commit Tested | Result | M94 (`origin/main` `489bb68a8`) | Delta / Notes |
+|---|---|---|---|---|
+| `experiments/strength-invariants.mjs` | **`37bf34c12`** | **13/13 PASS** (exit `0`) | — | Also 13/13 PASS on `d7919e012` |
+| `experiments/golden.mjs` | **`37bf34c12`** | **10/10 PASS** (exit `0`) | — | `103/132` (`78%`, median `89.1`), weakest six `41.7`, Build 1-Mega `92` (gap `0.0`), Apply `6/6` |
+| `app/test/run.mjs` | **`37bf34c12`** | **`ALL PASSED`** (exit `0`, 0 page errors, `STRESS CHECKS CLEAN`) | `ALL PASSED` | Also `ALL PASSED` on `d7919e012` |
+| `v2-minors` (`main1`) | `d7919e012` | 148 pass, **2 FAIL** | 148 pass, 2 FAIL | Same 2: `Player review 3e`, `SUGG-09` (4x CPU) |
+| `v2-minors` (`main2`) | `d7919e012` | 129 pass, **3 FAIL** | 129 pass, 3 FAIL | Same 3: `Sim Nov 18 (C)` (`4.37` / `3692px`, down from `3716px`), `MT390-1` (`4.374` / `3692px`), `three Suggestions links` |
+| `v2-minors` (`groups`) | `d7919e012` | 64 pass, **3 FAIL** | 64 pass, 3 FAIL | Same 3: `AS-10`, `W1b`, `SP-1` |
+| Behaviour `A-team` (score/team/sug/mu tests `HOME-01..EDIT-04`) | **`37bf34c12`** | **`TEAM-03` PASS** (all `TEAM-*`, `SUG-*`, `MU-*` PASS; run hit VM 10m cap at `EDIT-04`) | `TEAM-03` PASS | Fixed the `d7919e012` `TEAM-03` FAIL (`98` vs `90`) |
+| Behaviour `A-team` (full run) | `d7919e012` | 137 pass, **2 FAIL**, 4 known, 2 skipped (1281s) | 138 pass, 1 FAIL | `TEAM-03` (`98` vs `90`, fixed in `37bf34c12`) + pre-existing `EDIT-05` |
+| Behaviour `B-build` | `d7919e012` | **77 pass, 0 FAIL**, 14 known (762s) | 77 pass, 0 FAIL | Clean |
+| Behaviour `C-battle` | `d7919e012` | **83 pass, 0 FAIL**, 4 skipped (483s) | 83 pass, 0 FAIL | Clean |
+| Behaviour `D-meta-shell` | `d7919e012` | **118 pass, 0 FAIL**, 41 known, 7 skipped (603s) | 118 pass, 0 FAIL | Clean |
 
-### Verbatim Behaviour `A-team` FAIL lines
+### Verbatim `strength-invariants.mjs` & `golden.mjs` highlights on `37bf34c12`
 
 ```text
-  FAIL  TEAM-03  Strength Score: number + band word + win line + rank; "so far" for 1-5; none when empty  -> sample team scores 98 Top tier, expected 90 Top tier
-  FAIL  EDIT-05  Stat points: live total, over-66 warning, Save stat points; Team Sheet shows the new stats  -> message doesn't show /That's 98 points; Champions allows 66/
-behaviour: 137 pass, 2 FAIL, 4 known bugs, 0 fixed?, 2 skipped; 1281s  (adapter v2)
+PASS J-REC: [[0.4,58,58],[0.42,59,59],[0.45,64,64],[0.48,70,70],[0.5,74,74],[0.52,77,77],[0.54,81,81],[0.57,87,87],[0.6,91,91],[0.66,98,98]]
+PASS J11-3: {"s":74.2,"letter":"C","word":"Solid","illegal":false}
+PASS J11-4: {"score":100,"W":10}
+PASS J11-5: {"n":30,"bad":0}
+
+golden.mjs: 10 of 10 known-answer cases pass
+  top-cut teams 80+: 103 of 132 (78%), median 89.1
+  six weakest Pokémon: 41.7 (Blastoise, Alakazam, Camerupt, Absol, Lucario, Gengar)
+  Build for Me 1-Mega: built 92 / 86.7 / 85.8 · best real team 92 · gap 0.0
+  Apply matches suggestion card: 84 -> 84 · 90 -> 90 · 88 -> 88 · 84 -> 84 · 86 -> 86 · 91 -> 91
 ```
