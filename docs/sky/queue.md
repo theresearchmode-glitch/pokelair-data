@@ -110,3 +110,5 @@ Run: node --check, the new/changed tests, experiments/calc-check.mjs, experiment
 Report: docs/rebuild/test-runs/sky-s16-calc.md. Status line as usual.
 
 - S16 NOTE (HH; time: 10:59 PM (10:59:58)  date: Sun Nov 29, 2026; Sim: "no design work for gemini helpers ever"): calc logic and tests only. Change no words, labels, CSS or layout. If a fix would change any text a visitor reads (other than the numbers the calc works out), stop and report it instead.
+
+## HOLD (HH; time: 11:03 PM (11:03:45)  date: Sun Nov 29, 2026): Sim says you are offline for the night (usage limit). HH is doing S15 and S16 himself. When you are back, do NOT start them: post an idle line and wait for new jobs.
