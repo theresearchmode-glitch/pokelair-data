@@ -64,11 +64,14 @@ try {
   console.log(`::warning::update: Limitless list failed (${err.message}); checking backup sources`);
 }
 // v2 files (full sheets + pairings) are backfilled for older tournaments too, newest first, within MAX_FETCH.
-const now = Date.now(), hasP = id => fs.existsSync(`data/p/${id}.json`);
-const has2 = id => { const T = readJSON(`data/t2/${id}.json`, null); return !!(T && T.v === 3) && hasP(id); };
+/* Sim's code review #9 (Nov 29): a failed pairings fetch used to write [] and the event then counted as done for good.
+   Now a failed fetch writes nothing, and an empty pairings file counts as done only once the event is 30 days old (so an
+   event that really has no pairings is not asked for every day forever, and one hit by an outage is fetched again). */
+const now = Date.now(), hasP = (id, d) => { const P = readJSON(`data/p/${id}.json`, null); return Array.isArray(P) && (P.length > 0 || (d != null && now - new Date(d) >= 30 * 864e5)); };
+const has2 = (id, d) => { const T = readJSON(`data/t2/${id}.json`, null); return !!(T && T.v === 3) && hasP(id, d); };
 /* an event id becomes a file name and a URL part (Kip job 36 A #3): anything else than letters, digits, - and _ is skipped */
 const safeId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(id);
-const todo = list.filter(t => safeId(t && t.id) && (!index.tournaments[t.id] || !has2(t.id) || (now - new Date(t.date)) < 3 * 864e5))
+const todo = list.filter(t => safeId(t && t.id) && (!index.tournaments[t.id] || !has2(t.id, t.date) || (now - new Date(t.date)) < 3 * 864e5))
   .sort((a, b) => (index.tournaments[a.id] ? 1 : 0) - (index.tournaments[b.id] ? 1 : 0) || new Date(b.date) - new Date(a.date)).slice(0, MAX_FETCH);
 let fetched = 0, logged = false, standingsFailed = 0, pairingsFailed = 0, freshPairings = 0, backupAdded = 0;
 const mv = m => ({n: m.name || '', i: /^[mfMF]$/.test(m.item || '') ? '' : (m.item || ''), /* data audit Nov 8: one sheet had genders in the item field */ a: m.ability || '', mv: Array.isArray(m.attacks) ? m.attacks.map(String) : Array.isArray(m.moves) ? m.moves.map(String) : [], t: m.tera || '', nt: m.nature || ''});
@@ -83,15 +86,16 @@ for (const t of todo) {
     fs.writeFileSync(`data/t/${t.id}.json`, JSON.stringify({d: t.date, p: t.players, e, f: t.format || FORMAT}));
     const e2 = s.map(x => ({id: pid(x.player || ''), nm: pid(x.player || x.name || ''), pl: x.placing ?? null, w: x.record ? x.record.wins : 0, l: x.record ? x.record.losses : 0, ti: x.record ? (x.record.ties || 0) : 0, dk: (x.decklist || []).map(mv)}));
     fs.writeFileSync(`data/t2/${t.id}.json`, JSON.stringify({v: 3, d: t.date, p: t.players, name: t.name, f: t.format || FORMAT, e: e2}));
-    let pr = [];
-    if (hasP(t.id) && (now - new Date(t.date)) >= 3 * 864e5) { logged = true; index.tournaments[t.id] = {d: t.date, p: t.players, name: t.name, f: t.format || FORMAT}; fetched++; continue; }
+    let pr = [], prFailed = false;
+    if (hasP(t.id, t.date) && (now - new Date(t.date)) >= 3 * 864e5) { logged = true; index.tournaments[t.id] = {d: t.date, p: t.players, name: t.name, f: t.format || FORMAT}; fetched++; continue; }
     try { const P = await get(`/tournaments/${t.id}/pairings`);
       if (!logged && P[0]) console.log('sample pairing fields:', Object.keys(P[0]).join(', '));
       // winner is an account (becomes its ID; accounts can be short numbers) or a result code ('0' a draw, '-1' no result), kept as is
       const W = w => w == null ? null : String(w) === '0' || String(w) === '-1' ? String(w) : pid(w);
-      pr = (Array.isArray(P) ? P : []).map(x => x.phase != null ? [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner), +x.phase || null] : [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner)]); freshPairings++; } catch (err) { pairingsFailed++; console.log('no pairings', t.id, err.message); }
+      pr = (Array.isArray(P) ? P : []).map(x => x.phase != null ? [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner), +x.phase || null] : [x.round ?? null, pid(x.player1 ?? ''), pid(x.player2 ?? ''), W(x.winner)]); freshPairings++; } catch (err) { pairingsFailed++; prFailed = true; console.log('no pairings', t.id, err.message); }
     // a failed or shorter pairings fetch never overwrites the pairings already saved
-    { const old = readJSON(`data/p/${t.id}.json`, null); if (!(Array.isArray(old) && old.length > pr.length)) fs.writeFileSync(`data/p/${t.id}.json`, JSON.stringify(pr)); }
+    /* and a failed fetch writes nothing (#9) */
+    if (!prFailed) { const old = readJSON(`data/p/${t.id}.json`, null); if (!(Array.isArray(old) && old.length > pr.length)) fs.writeFileSync(`data/p/${t.id}.json`, JSON.stringify(pr)); }
     logged = true;
     index.tournaments[t.id] = {d: t.date, p: t.players, name: t.name, f: t.format || FORMAT}; fetched++;
   } catch (err) { standingsFailed++; console.log('skip', t.id, err.message); }

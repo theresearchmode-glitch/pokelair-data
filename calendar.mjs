@@ -9,6 +9,7 @@
 // If the fetch or the parse fails, yesterday's file stays (its "checked" date tells the page how old it is).
 // Run: node calendar.mjs   (CAL_FILE=<saved API JSON> parses a saved copy instead, for testing)
 import fs from 'node:fs';
+import {politeFetch} from './http.mjs';
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 const API = 'https://victoryroad.pro/wp-json/wp/v2/pages', CAP = 50 * 1024, DAY = 864e5, KEEP_PAST = 45;
 const dec = s => String(s || '').replace(/&#8211;|&ndash;/g, '–').replace(/&#8217;|&rsquo;/g, '’').replace(/&amp;/g, '&').replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;|&#160;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n));
@@ -55,7 +56,7 @@ async function getJSON(url) {
   let lastErr;
   for (let k = 0; k < 3; k++) {
     try {
-      const r = await fetch(url, {signal: AbortSignal.timeout(CAL_TIMEOUT_MS), headers: {'User-Agent': 'pokelair-data (personal team-builder; daily calendar check)', Accept: 'application/json'}});
+      const r = await politeFetch(url, {signal: AbortSignal.timeout(CAL_TIMEOUT_MS), headers: {Accept: 'application/json'}}); /* code review #10: our UA and pacing */
       if (r.ok) return await r.json();
       lastErr = new Error(url + ' ' + r.status);
       if (r.status !== 429 && r.status < 500) throw lastErr;

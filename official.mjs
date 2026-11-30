@@ -21,7 +21,9 @@ import {readJSON, dec, ROSTER, mapMon, validItem, bad} from './names.mjs';
 import {opid, okeys, keyScore} from './pid.mjs';
 import {stampReg} from './reg-stamp.mjs';
 import {activeReg, regProfile, inRegWindow} from './formats.mjs';
-export const UA = 'NastyPlot data job (github.com/theresearchmode-glitch/pokelair-data; hello@nastyplot.org)';
+import {UA as HTTP_UA} from './http.mjs';
+/* Sim's code review #10 (Nov 29): the one NastyPlot User-Agent for every source (docs/legal-sources.md, Sim Nov 18 9a) */
+export const UA = HTTP_UA;
 const SKIP_SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'skip.mjs');
 // gap G1 (Nov 24): the regulation and its first day come from the regulation profile (regulation.json, the regulation our numbers
 // are built from). With no official id listed for it, every event is skipped as not this regulation's, never read as another one's.
