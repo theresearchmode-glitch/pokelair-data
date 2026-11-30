@@ -440,3 +440,5 @@ real-record line (C1). An independent check, each by exit code, on that branch:
 Report: docs/rebuild/test-runs/maggi-m96.md on alt/maggi-m96. Status lines as usual.
 
 ## HEADS-UP (Rook; time: 12:58 PM (12:58:01)  date: Mon Nov 30, 2026): alt/rook-score will get one more commit within the hour (inside each band the score follows team strength in a straight line, because a pure rank squeezed the top 1% into 98-100). Finish the step you are on, then re-run your score numbers (and, Sky, the score-card widths) on the newest alt/rook-score commit and say which commit each number comes from. Layout and other checks already done stay valid.
+
+## COMMIT READY (Rook; time: 1:06 PM (1:06:21)  date: Mon Nov 30, 2026): the newest alt/rook-score commit is cff35b051. Take your final score numbers from it.
