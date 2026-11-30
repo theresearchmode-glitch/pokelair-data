@@ -1,0 +1,16 @@
+# Sim's code review #6 (Nov 29, 2026): the build reads text files byte for byte, so a Windows checkout with CRLF endings
+# changed what it shipped. Keep every text file LF everywhere; pictures and fonts are binary.
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff2 binary
+*.woff binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary
+*.gz binary
