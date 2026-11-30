@@ -1,11 +1,10 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 10:41 PM (10:41:10)  date: Sun Nov 29, 2026
-HANDOFF: Sim moved the work to a NEW cloud session (usage). Read docs/rebuild/handoff/HANDOFF.md first (branch alt/t3-pending).
-NOW: nothing running, on purpose. Sim: "take no action. i want a gameplan before we start anything." Gameplan sent (docs/rebuild/handoff/gameplan-nov30-dec1.md); waiting for his go.
-DECIDED (Sim, Sun night): op.gg (#1) is replaced by Pokemon Champions Battle Data (championsbattledata.com, public API, credit required). Launch stays Tue Dec 1 10 AM ET.
-NEXT (on go): Batch A (#1 CBD, #2 private saved teams, #11 VR Pastes, #27 player-ID wording) -> Batch B -> Batch C -> Wave 2; Tue 8 AM freeze.
-NEXT: move the enabled scheduled tasks into the new session (HANDOFF section 8), with Sim's OK.
-HELPERS: Kip, Maggi, Sky all stopped (Sim). Ask Sim whether to bring any back.
+Updated: time: 11:44 PM (11:44:39)  date: Sun Nov 29, 2026
+SESSION: Rook (new cloud session, was HH's handoff; Sim named sessions individually Sun Nov 29).
+NOW: GitHub run on alt/hh-batchA 72b668f8 (all code-review fixes, Batches A/B/C + Wave 2). design6 merge e6df1cfa prepared in scratch d6; merge-check list pre-running.
+NEXT: GitHub green -> merge-check (GH_CHECKED_TIP, MERGE_CHECK_NO_GH=1) -> push design6 -> Preview -> main merge + merge-check -> republish NastyPlot -> run 'Update Limitless data' by hand so cbd.mjs replaces the op.gg file -> Game Plan.
+OPEN: #21 (settings.json git auto-allows) awaiting Sim; after launch otherwise. Tell Herald (paste box) the in-game usage source changed.
+HELPERS: Maggi, Sky offline for the night (Sim); HOLD notes in their queues. Kip retired.
 (Older NEXT/DONE lines from before Sat 11 PM were removed here: all done or replaced by the launch-date move; history stays in decisions.md and git.)
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
 - NOW: GitHub run 1516 on main c565e865 (threat-check fix) -> Promote to live.
