@@ -251,6 +251,8 @@ if (process.argv.includes('--v2')) {
         seoRows.push({key, path: addr, title, desc});
       }
     }
+    /* Sim's code review #7 (Nov 29): without the SEO map the build used to ship no tool pages and say nothing. Today it lists 24. */
+    if (seoRows.length < 20) { console.error(`public build: the SEO map (docs/rebuild/seo-titles-draft.md) has ${seoRows.length} tool pages (need 20+): refusing to ship a site without its tool pages`); process.exit(1); }
     const {websiteJsonLd, homePageGraphJsonLd, jsonLdScriptTag, pokemonPageGraphJsonLd} = await import('./public-jsonld.mjs'); pokemonLd = (s, name, opts) => jsonLdScriptTag(pokemonPageGraphJsonLd(s, name, seoMap.home || null, opts));
     const wsLd = websiteJsonLd(seoMap.home || null);
     const homeLd = homePageGraphJsonLd(seoMap.home || null);
