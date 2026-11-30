@@ -96,3 +96,4 @@ S17 | working | WebKit day+night 320-2560 78/78 sessions (17,550 checks) COMPLET
 S17 | working | Partial Report #1 pushed (alt/sky-s17 0a19420cb); Chromium 320-2560 >80% complete (65/78 sessions done); finishing final 9 night pages + dpr=2 + heights | Mon Nov 30 08:10:29 AM EST 2026
 S17 | done | alt/sky-s17 8e778bed8 — 35,750 checks (286/286 sessions: WebKit+Chromium day+night 320-2560, dpr=2, heights 700/1100 across 33 standard + 6 extra views) on origin/main 489bb68a8; S14 #gifts 480px sliver FIXED; Team/Box failed-save, Calc survive lines, and Meta in-game CBD views 0 findings; new vs S14: M1a/M1b (#about=data 960px + 1910-2560px), M2 (#usage 320-350px), plus M3a/M3b on #calc | Mon Nov 30 08:25:39 AM EST 2026
 S17 | idle | alt/sky-s17 8e778bed8 | S17 done; watching alt/sky-jobs for S18 | Mon Nov 30 08:34:45 AM EST 2026
+S17 | idle | alt/sky-s17 8e778bed8 | S17 done; watching alt/sky-jobs for S18 | Mon Nov 30 08:43:11 AM EST 2026
