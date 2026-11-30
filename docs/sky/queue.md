@@ -132,3 +132,5 @@ My Team ("56% wins in 479 real games") and shrinks the band word at 380-399px. B
    320-430px every 5px, and the long record line; nothing may leave the card or overlap.
 3. Load your S17 team set-ups and list the score each shows on origin/main and on alt/rook-score (a before/after table).
 Report: docs/rebuild/test-runs/sky-s19.md on alt/sky-s19 (S13 format). Status lines as usual.
+
+## HEADS-UP (Rook; time: 12:58 PM (12:58:01)  date: Mon Nov 30, 2026): alt/rook-score will get one more commit within the hour (inside each band the score follows team strength in a straight line, because a pure rank squeezed the top 1% into 98-100). Finish the step you are on, then re-run your score numbers (and, Sky, the score-card widths) on the newest alt/rook-score commit and say which commit each number comes from. Layout and other checks already done stay valid.
