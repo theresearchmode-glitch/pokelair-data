@@ -32,6 +32,7 @@ ok(/classify\(knownOf\(T\), err\)/.test(run) && /process\.exit\(runFails\(res\)/
 for (const f of ['deploy.yml', 'practice-deploy.yml']) { const y = fs.readFileSync(path.join(root, '.github/workflows', f), 'utf8');
   ok(!/^\s*sleep \d+/m.test(y), `${f} still starts its smoke test with a fixed sleep`);
   ok(/> site\/build\.txt/.test(y), `${f} does not write this build's mark (site/build.txt) after public-site.mjs`);
+  ok(/--max-time \d+/.test(y) && /build\.txt\?t=/.test(y) && /grep -qE '\^\[0-9\]\+-\[0-9\]\+\$' \|\| \{/.test(y), `${f}: the /build.txt wait lacks the token check, the 10 s read limit or the cache-buster (Maggi M95)`);
   ok(/build\.txt/.test(y) && (y.match(/BUILD_TOKEN: \$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/g) || []).length === 2, `${f} does not wait for this build's /build.txt (BUILD_TOKEN on the build and smoke steps)`); }
 
 console.log(fail ? `known-test: ${fail} FAIL, ${pass} pass` : `known-test: PASS (${pass} checks)`); process.exit(fail ? 1 : 0);

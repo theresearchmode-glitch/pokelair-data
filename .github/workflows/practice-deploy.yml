@@ -71,8 +71,11 @@ jobs:
           BUILD_TOKEN: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           bad=0
-          # #33: wait for THIS build (public-site.mjs wrote BUILD_TOKEN to /build.txt) instead of a fixed sleep; up to 120 s
-          want="$BUILD_TOKEN"; got=""; for i in $(seq 1 24); do got=$(curl -s "$PRACTICE/build.txt" | tr -d '[:space:]'); [ "$got" = "$want" ] && break; sleep 5; done
+          # #33: wait for THIS build (the build step wrote BUILD_TOKEN to site/build.txt) instead of a fixed sleep; up to 120 s.
+          # Maggi M95 (Nov 30): the token must look right before it is compared (an empty one would match an empty answer), each read is
+          # capped at 10 s and asks past any cache (a query string plus no-cache), so a cached old build.txt can't pass or stall the wait.
+          want="$BUILD_TOKEN"; got=""; printf '%s' "$want" | grep -qE '^[0-9]+-[0-9]+$' || { echo "::error::BUILD_TOKEN is missing or malformed in the smoke step"; want="(missing)"; }
+          for i in $(seq 1 24); do got=$(curl -s --max-time 10 -H 'Cache-Control: no-cache' "$PRACTICE/build.txt?t=$i" | tr -d '[:space:]'); [ "$got" = "$want" ] && break; sleep 5; done
           if [ "$got" = "$want" ]; then echo "ok this build is live after about $(( (i - 1) * 5 )) s"; else echo "::error::the new build never answered on /build.txt in 120 s (last: '${got:0:40}')"; bad=1; fi
           chk() { got=$(curl -s -o /tmp/body -w '%{http_code}' "$PRACTICE$1"); if [ "$got" != "$2" ] || ! grep -q -- "$3" /tmp/body; then echo "::error::$1 answered $got (want $2 with '$3')"; bad=1; else echo "ok $1 $got"; fi; }
           chk / 200 'NastyPlot'
