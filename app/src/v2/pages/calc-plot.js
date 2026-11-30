@@ -52,8 +52,8 @@ V2.pcAnswer = C => { const E = V2.esc, r = C.r, mv = C.mv, d = V2.disp(C.D.p.n),
 // a move: a highlighter swipe in its type's colour; its damage in HP and the short verdict; the chosen one circled
 V2.pcMove = (C, m, i) => { const E = V2.esc, on = m.name === dc.mv, r = on ? C.r : V2.dcHit(C, m), t = (r && r.type) || m.type, V = r && r.max > 0 ? V2.pcVerdict(r) : null;
   const dmg = !r ? (m.cat ? 'Not calculated' : 'No damage') : r.max === 0 ? 'No effect' : (V2.PC_PCT_FIRST ? V2.pcPct(r) : V2.pcDmg(r)), tilt = [-1.5, 1, -1, 1.5][i % 4];
-  return `<button type="button" class="pc-mv${on ? ' on' : ''}" style="--tc:var(--ty-${t});--r:${tilt}deg" data-dcmv="${E(m.name)}" aria-pressed="${on}" aria-label="${E(m.name)}: ${E(dmg)}${r && r.max > 0 ? (V2.PC_PCT_FIRST ? ` of its HP (${V2.pcDmg(r)} HP)` : ' damage') : ''}${V ? ', ' + E(V.chip) : ''}">
-    <i class="pc-sw" aria-hidden="true"></i><b class="u">${E(m.name)}</b><em class="u">${r && r.max > 0 && V2.PC_PCT_FIRST ? V2.pcPctH(r) : E(dmg)}</em><small>${E(t)}${V ? ' · ' + E(V.chip) : ''}</small>${on ? V2.pcRing() : ''}</button>`; };
+  return `<button type="button" class="pc-mv${on ? ' on' : ''}" style="--tc:var(--ty-${t});--r:${tilt}deg" data-dcmv="${E(m.name)}" aria-pressed="${on}" aria-label="${E(m.name)} ${E(dmg)} ${E(t)}${V ? ' · ' + E(V.chip) : ''}${r && r.max > 0 ? (V2.PC_PCT_FIRST ? ` — ${V2.pcDmg(r)} HP` : ' — damage') : ''}">
+    <i class="pc-sw" aria-hidden="true"></i><b class="u">${E(m.name)}</b> <em class="u">${r && r.max > 0 && V2.PC_PCT_FIRST ? V2.pcPctH(r) : E(dmg)}</em> <small>${E(t)}${V ? ' · ' + E(V.chip) : ''}</small>${on ? V2.pcRing() : ''}</button>`; };
 // sky / ground: icons and words written on the board in each one's colour; the chosen one circled
 V2.pcFive = (k, L, cur, lab) => `<div class="pc-five" role="group" aria-label="${lab}">${L.map(([v, t]) => `<button type="button" ${k === 'wx' ? 'data-dcw' : 'data-dcterr'}="${v}" style="--k:var(--pc-k-${v || 'none'})" aria-pressed="${v === cur}"${v === '' ? ` aria-label="${t}: no ${lab.toLowerCase()}"` : ''}>${V2.arnIc(v)}<span>${t}</span>${v === cur ? V2.pcRing() : ''}</button>`).join('')}</div>`;
 /* ---------- the reskin on the shared kit (Sim, Nov 21: hybrid rules approved 12:15 PM; the Calc's call "keep as drawn, small fixes") ----------
@@ -68,8 +68,8 @@ V2.PC_K = {kicker: 'BATTLE · PLOT THE HIT', h1: 'Plot <em>the hit.</em>', hint:
   go: 'OPEN THE KO BOARD.', close: 'CLOSE THE KO BOARD.', mine: 'your six against the top 30', theirs: 'the top 30 against your six', empty: 'Add your six on My Team to see what they do to the top 30.'};
 // one row of the KO Board's top: the threat's picture, its name, whose move, the damage; a tap puts that hit on the table (data-dckb, the tiles' handler)
 V2.pcKoRow = (b, dir) => { const E = V2.esc, d = V2.disp(b.n), o = V2.disp(b.other), pc = `${Math.round(100 * b.lo)}–${Math.round(100 * b.hi)}%`, k = V2.kobOf(b);
-  const sub = dir === 'mine' ? `your ${o}’s ${b.mv}` : `its ${b.mv} into your ${o}`, say = dir === 'mine' ? `${d}: your ${o}'s ${b.mv} does ${pc}` : `${d}'s ${b.mv} into your ${o}: ${pc}`;
-  return `<li><button type="button" class="pc-kr ${k}" data-dckb="${E(b.n)}" data-dckbo="${E(b.other)}" data-dckbm="${E(b.mv)}" aria-label="${E(say)}. Put it on the table">${V2.mon(b.n, {iw: 40, bare: true})}<span class="pc-krn"><b>${E(d).replace(/ ([XYZ])$/, ' $1')}</b><small>${E(sub)}</small></span><b class="pc-krv u">${pc}</b></button></li>`; };
+  const sub = dir === 'mine' ? `your ${o}’s ${b.mv}` : `its ${b.mv} into your ${o}`, say = `${d} ${sub} ${pc}`;
+  return `<li><button type="button" class="pc-kr ${k}" data-dckb="${E(b.n)}" data-dckbo="${E(b.other)}" data-dckbm="${E(b.mv)}" aria-label="${E(say)}. Put it on the table">${V2.mon(b.n, {iw: 40, bare: true})}<span class="pc-krn"><b>${E(d).replace(/ ([XYZ])$/, ' $1')}</b> <small>${E(sub)}</small></span> <b class="pc-krv u">${pc}</b></button></li>`; };
 V2.pcKoStep = C => { const K = V2.PC_K, W = V2.ARN_W, open = V2.dcOpen && V2.dcOpen.k, dir = dc.dir === 'theirs' ? 'theirs' : 'mine', wide = V2.kobWide();
   if (!C.ms.length) return {note: K.mine, body: `<p class="pc-kempty">${K.empty}</p>${V2.kLink('Go to My Team', {href: '#team'})}
     <details class="arn-kb pc-kgo" data-dcfold="k"${open ? ' open' : ''}><summary class="arn-kbbar k-go u" data-kmax="2"><span class="t">${K.go}</span><span class="t2" aria-hidden="true">${K.close}</span><span class="c vh">${W.kbEmpty}</span></summary><div class="arn-kbin">${V2.dcBoard(C)}</div></details>`};
@@ -92,7 +92,7 @@ V2.pages.calc.draw = function () { let C; try { C = calcData(); } catch (e) { co
     {w: dc.mv || 'a move', menu: true, attrs: {'data-pcmv': '', 'aria-label': `The move, ${dc.mv || 'none'}: choose any move`}}], {label: 'The hit', hint: false});
   const KO = V2.pcKoStep(C);
   return `<div class="dc2 arn pc pck">${V2.battleToolsBar('calc')}
-  ${V2.kHead({kicker: K.kicker, h1Html: K.h1, leadHtml: `Damage Calculator · level 50 ${fmt}. <span class="k-hint pc-hint">${K.hint} <button type="button" class="pc-swap" id="dcSwap" aria-label="Swap attacker and defender"><svg viewBox="0 0 60 34" aria-hidden="true"><path d="M4 10H52M42 3L54 10L42 17M56 24H8M18 17L6 24L18 31"/></svg>${W.swap}</button></span>`})}
+  ${V2.kHead({kicker: K.kicker, h1Html: K.h1, leadHtml: `Damage Calculator · level 50 ${fmt}. <span class="k-hint pc-hint">${K.hint} <button type="button" class="pc-swap" id="dcSwap" aria-label="${W.swap} — swap attacker and defender"><svg viewBox="0 0 60 34" aria-hidden="true"><path d="M4 10H52M42 3L54 10L42 17M56 24H8M18 17L6 24L18 31"/></svg>${W.swap}</button></span>`})}
   ${sent}
   ${V2.kPlan(`${V2.kStep(1, K.s1, C.mv ? `${C.mv.name} · ${t}` : '', `<section class="pc-board" aria-label="${E(dA)} attacks ${E(dD)}">${V2.pcPhoto(C.A, 'a', 'dcA')}${V2.pcPhoto(C.D, 'd', 'dcD')}${V2.pcAnswer(C)}</section>`)}
   ${V2.kStep(2, K.s2, K.s2n, `<div class="pc-blk pc-mvb"><div class="pc-mvs" role="group" aria-label="${E(dA)}'s moves">${three.map((m, i) => V2.pcMove(C, m, i)).join('')}${V2.arnAll(C).replace('class="arn-mv all"', 'class="arn-mv all pc-all"')}</div></div>`)}

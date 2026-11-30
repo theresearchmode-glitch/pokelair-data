@@ -1719,7 +1719,7 @@ if (part('main2')) {
        after "Number N: " must be the Pokémon's own words */
     const named = [...document.querySelectorAll('#main .sdh-plate, #main .sdh-tag:not([hidden]), #main .sdh-tick li:not([hidden]) button, #main .sd-top li button')].filter(e => e.getClientRects().length);
     const said = e => { const l = e.getAttribute('aria-label') || '', top = e.closest('.sd-top'); if (!top) return l.startsWith(e.innerText.replace(/\s+/g, ' ').trim());
-      const m = l.match(/^Number (\d+): (.*)$/), n = ((e.querySelector('.n') || {}).textContent || '').replace(/\s+/g, ' ').trim(); return !!m && !!n && m[2].startsWith(n); };
+      if (l.startsWith(e.innerText.replace(/\s+/g, ' ').trim() + ' ')) return true; /* Kip 149 Label in Name: the row's visible words ('1 Sneasler 97') lead its spoken name */ const m = l.match(/^Number (\d+): (.*)$/), n = ((e.querySelector('.n') || {}).textContent || '').replace(/\s+/g, ' ').trim(); return !!m && !!n && m[2].startsWith(n); };
     const bad = named.filter(e => e.tagName !== 'BUTTON' || !e.dataset.v2mon || !said(e)).map(e => e.innerText);
     const deco = [...document.querySelectorAll('#main .sdh-crowd, #main .sdh-f, #main .sdh-m, #main .sdh-lines')].filter(e => e.getAttribute('aria-hidden') !== 'true').length;
     return {h1, named: named.length, bad, deco, plates: document.querySelectorAll('#main .sdh-plate').length}; }});

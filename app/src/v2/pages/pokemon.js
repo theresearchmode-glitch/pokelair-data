@@ -86,7 +86,7 @@ V2.pkBuild = p => { const E = V2.esc, n = p.n, st = V2.pkTry(() => defSet(p), {}
   const noSets = !(st.mv && st.mv.length) && !(st.it && st.it.length);
   const add = V2.addState ? V2.addState(n) : 'ok', addLine = add === 'have' ? '<p class="fine ms-add ms-on">On your team ✓</p>' : add === 'full' ? '<p class="fine ms-add">Your team is full: remove one on My Team to add it.</p>' : '';
   const acts = `<div class="pk-acts">${V2.kGo('USE THIS SET.', {'data-v2add': n, 'aria-label': `Use this set: add ${V2.disp(n)} to My Team`})}<button type="button" class="pk-ink u" data-hmaround="${E(n)}">Build Around It</button>
-    <span class="pk-qlinks"><button type="button" class="k-link pk-q" data-sdcopy="core:${E(n)}" aria-label="Copy ${E(V2.disp(n))}'s set for Pokémon Showdown">Copy for Showdown</button><button type="button" class="k-link pk-q" data-mssets="${E(n)}">Popular Sets</button></span></div>${addLine}`;
+    <span class="pk-qlinks"><button type="button" class="k-link pk-q" data-sdcopy="core:${E(n)}" aria-label="Copy for Showdown — ${E(V2.disp(n))}'s set">Copy for Showdown</button><button type="button" class="k-link pk-q" data-mssets="${E(n)}">Popular Sets</button></span></div>${addLine}`;
   const sub = noSets ? `No tournament or ladder sets yet: nobody has brought ${E(V2.disp(n))} to the events and ladders we read.` : `Typical set: the one players run most${sbM ? ' · ' + E(V2.txt(sbM.html)) : ''}`;
   return `<div class="pk-setc"><h2 class="pk-sh u" id="pk-s0">How to build it</h2><p class="pk-sub">${sub}</p>${kv}${slots}${also}${stoneLine}${acts}</div>`; }; /* the lists sit beside the set's card, under the hero card from 960 (no empty half under the card) */
 V2.pkOpen = id => { try { return localStorage.getItem('np2.pkopen.' + id) === '1'; } catch (e) { return false; } };
@@ -153,7 +153,7 @@ V2.pkWins = p => { const E = typeof META === 'object' && META.events && META.eve
   return out.sort((a, b) => (b.ev.date > a.ev.date) - (b.ev.date < a.ev.date) || b.ev.players - a.ev.players).slice(0, 3); };
 V2.pkPartners = p => { const E = V2.esc, bw = RES && RES.tc && RES.tc.bw ? (RES.tc.bw[brKeyOf(p)] || []).filter(x => byName.get(x[0])).slice(0, 4) : [], W = V2.pkWins(p);
   if (!bw.length && !W.length) return '';
-  const cards = bw.map(x => { const q = byName.get(x[0]); return `<li><a class="pk-pc" href="#pokemon=${V2.monSlug(q.n)}" aria-label="${E(V2.disp(q.n))}: brought together ${E(pctFmt(x[1]))}, ${(+x[2]).toLocaleString('en-US')} games">${V2.kCard(q.n, {size: 'small', score: pctFmt(x[1]), fact: (+x[2]).toLocaleString('en-US') + ' games'})}</a></li>`; }).join('');
+  const cards = bw.map(x => { const q = byName.get(x[0]); return `<li><a class="pk-pc" href="#pokemon=${V2.monSlug(q.n)}" aria-label="${E(V2.disp(q.n))} ${E(pctFmt(x[1]))} — brought together in ${(+x[2]).toLocaleString('en-US')} games (open its page)">${V2.kCard(q.n, {size: 'small', score: pctFmt(x[1]), fact: (+x[2]).toLocaleString('en-US') + ' games'})}</a></li>`; }).join('');
   const left = bw.length ? `<div><h3 class="pk-lbl u">Brought with it most</h3><ul class="k-roster pk-fan" data-n="${bw.length}">${cards}</ul><p class="fine">% = brought together when both are on the team, from Showdown replays.</p></div>` : '';
   const win = x => { const {ev, t, m} = x, d = V2.pkTry(() => evDate(ev.date), ev.date);
     return `<li class="pk-win"><span class="pk-rec u">${E(t.record || '1st')}</span><div class="pk-wt"><h4 class="u">${E(V2.pkTry(() => V2.evTitle(ev.name), ev.name))}</h4><p class="pk-wm">1st of ${(+ev.players || 0).toLocaleString('en-US')} players · ${E(d)}</p>
@@ -179,8 +179,8 @@ V2.pkHits = p => { const E = V2.esc, K = V2.pkKO(p), pc = x => Math.round(100 * 
   const row = (b, hunt) => { const ko = b.lo >= 1, likely = !ko && (b.lo + b.hi) / 2 >= 1, maybe = !ko && !likely && b.hi >= 1;
     const tag = ko ? V2.kTag(hunt ? 'bad' : 'good', 'KO') : likely ? V2.kTag(hunt ? 'bad' : 'good', 'Likely') : maybe ? V2.kTag('neutral', 'Maybe') : '';
     const T = V2.TYPES.includes(b.type) ? b.type : '', lo = Math.min(150, 100 * b.lo), hi = Math.min(150, 100 * b.hi), d = V2.disp(b.n);
-    return `<li><a href="#pokemon=${V2.monSlug(b.n)}" class="pk-hr" aria-label="${E(hunt ? `${d}'s ${b.mv} into ${V2.disp(p.n)}` : `${V2.disp(p.n)}'s ${b.mv} into ${d}`)}: ${pc(b.lo)}–${pc(b.hi)}%${ko ? ', a KO' : likely ? ', likely a KO' : maybe ? ', maybe a KO' : ''}">
-      <span class="pk-hm" aria-hidden="true">${V2.mon(b.n, {iw: 36, bare: true})}</span><b class="pk-hn">${E(d)}</b><b class="pk-hp u">${pc(b.lo)}–${pc(b.hi)}%</b><small class="pk-hv">${E(b.mv)}</small>${tag ? `<span class="pk-ht">${tag}</span>` : ''}
+    return `<li><a href="#pokemon=${V2.monSlug(b.n)}" class="pk-hr" aria-label="${E(d)} ${pc(b.lo)}–${pc(b.hi)}% ${E(b.mv)}${ko ? ' KO' : likely ? ' Likely' : maybe ? ' Maybe' : ''} — ${E(hunt ? `${d}'s ${b.mv} into ${V2.disp(p.n)}` : `${V2.disp(p.n)}'s ${b.mv} into ${d}`)} (open its page)">
+      <span class="pk-hm" aria-hidden="true">${V2.mon(b.n, {iw: 36, bare: true})}</span><b class="pk-hn">${E(d)}</b> <b class="pk-hp u">${pc(b.lo)}–${pc(b.hi)}%</b> <small class="pk-hv">${E(b.mv)}</small>${tag ? ` <span class="pk-ht">${tag}</span>` : ''}
       <span class="pk-dmg" aria-hidden="true" style="--lo:${lo.toFixed(1)};--hi:${hi.toFixed(1)}${T ? `;--tc:var(--tyn-${T})` : ''}"><i></i></span></a></li>`; };
   const list = (L, hunt, h) => L.length ? `<div><h3 class="pk-lbl u">${h}</h3><ul class="pk-ko">${L.slice(0, 5).map(b => row(b, hunt)).join('')}</ul></div>` : '';
   const M = V2.pkTry(() => SHT.matchups(p), null);
