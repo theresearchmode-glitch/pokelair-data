@@ -267,3 +267,4 @@ M91 | done | 2026-11-29 12:14 EST | alt/maggi-m91 (d0a77c740) | origin/alt/hh-ho
 idle | waiting | 2026-11-29 12:22 EST | M91 done (d0a77c740); waiting for next job (stopping at 4:00 PM EST per notice)
 idle | waiting | 2026-11-29 12:31 EST | M91 done (d0a77c740); waiting for next job (stopping at 4:00 PM EST per notice)
 stopped | stopped | 2026-11-29 12:34 EST | stopped per Sim; M90 (alt/maggi-m90-minors-compare c490bce4f) and M91 (alt/maggi-m91 d0a77c740) already pushed
+M92 | started | 2026-11-29 22:57 EST | data pipeline fixes #9 (pairings fetch error) and #10 (politeFetch) off origin/claude/design6 (d7991c3b7)
