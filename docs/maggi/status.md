@@ -269,3 +269,4 @@ idle | waiting | 2026-11-29 12:31 EST | M91 done (d0a77c740); waiting for next j
 stopped | stopped | 2026-11-29 12:34 EST | stopped per Sim; M90 (alt/maggi-m90-minors-compare c490bce4f) and M91 (alt/maggi-m91 d0a77c740) already pushed
 M92 | started | 2026-11-29 22:57 EST | data pipeline fixes #9 (pairings fetch error) and #10 (politeFetch) off origin/claude/design6 (d7991c3b7)
 M94 | started | 2026-11-30 06:27 EST | post-merge checks on origin/main (489bb68a8, includes 5211bcc9d): 15 new tests, run.mjs, v2-minors, A/B/C/D behaviour, Damage Calc bulk + Meta in-game spot-checks
+M94 | working | 2026-11-30 06:57 EST | origin/main (489bb68a8): 15/15 new checks PASS, run.mjs ALL PASSED, calc bulk + Meta in-game clean; v2-minors main1 148/2 FAIL, main2 running now; next: groups + A/B/C/D behaviour
