@@ -419,3 +419,11 @@ Run, each by exit code, on that main (build first: cd app && node build.mjs --v2
 2. node app/test/run.mjs; PART=main1, main2 and groups of app/test/v2-minors.mjs; the A-team, B-build, C-battle and D-meta-shell behaviour suites.
 3. Look for anything the code review fixes could have broken: the Damage Calc's "Fewest points to always survive" line on 5 attacker/defender pairs of your choice (write each input and output), and the Meta page's in-game view (it should name Pokémon Champions Battle Data with a date, or say there is no in-game list; never op.gg).
 Report: docs/rebuild/test-runs/maggi-m94-postmerge.md on alt/maggi-m94 (every command, exact result line, plain meaning). Status lines as usual.
+
+## M95 (Rook; time: 9:02 AM (9:02:01)  date: Mon Nov 30, 2026): report only, no code changes, no design. Thank you for M94.
+Part A, Reg M-D night readiness (Tue Dec 1, 9 PM ET = Dec 2 02:00 UTC), on the newest origin/main, each by exit code:
+1. node experiments/md-night-rehearsal.mjs   (fakes 2026-12-02T02:30Z; give the whole checklist table)
+2. node experiments/apply-dec2-patch-test.mjs
+3. node experiments/rules-fixes-test.mjs --src, once normally and once with the clock after 01:59Z if the test allows it (say how you faked it, or that it can't be)
+Part B, code review (non-design) of origin/alt/rook-tests (Rook's #33 + #34, commit 503e297c): read the diff against origin/main. Check: (a) app/test/behaviour/classify.mjs names every case right; (b) run.mjs exits 1 on FAIL and on FIXED?; (c) deploy.yml / practice-deploy.yml: is there any way the new /build.txt wait could fail a good deploy or pass a bad one (BUILD_TOKEN unset, caching, the token check regex)? (d) run node experiments/known-test.mjs on that branch.
+Report: docs/rebuild/test-runs/maggi-m95.md on alt/maggi-m95 (every command, exact result line, plain meaning). Status lines as usual.
