@@ -1,8 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 7:36 PM (7:36:34)  date: Sun Nov 29, 2026
+Updated: time: 8:36 PM (8:36:08)  date: Sun Nov 29, 2026
 DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
-NOW: batch 12 GitHub green (46324232047); merged onto main locally 17398e45 (scratchpad/mm11); merge-check for main running (pid in .main-running). NastyPlot v167 live. Game Plan v177.
-NEXT: ALL PASSED -> push main -> republish NastyPlot + smoke -> design6 takes main (gate2 rebuilds Preview) -> publish Preview -> final summary to Sim before his overnight audit.
+NOW: NastyPlot v168 live from main 17398e45 (everything from today). design6 taking main through gate2 as a harness-tracked background task (pid in .main-running); gate2 then rebuilds the Preview.
+NEXT: gate pushed -> publish Preview -> Game Plan -> final summary to Sim (his overnight audit starts after it); Dec 1 9:25 AM data-landed check (scheduled).
 NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip's morning summary (123/135), audit guide (138), audit status (137); tell Sim 'ready for your audit'.
 NEXT: after launch: keepNames on the prerendered public first screen (Kip 181: static pages skip it; first paint only, left for after launch to keep SEO tests untouched); Usage Natures box gap 1100-1270 (designed layout, detector flags it); Kip 136 speed split (M72 clean); Kip 89/90 CI split (S3 clean); words guard in merge-check (Kip 144); Label-in-Name fixes (M78 list, Kip 148 branch); design6 takes main's 46 newer files (Kip 121).
 NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, afternoon md-night-rehearsal (expect 15/16), 9 PM THE NIGHT ORDER.
