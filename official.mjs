@@ -20,7 +20,7 @@ import {execFileSync} from 'node:child_process'; import {fileURLToPath} from 'no
 import {readJSON, dec, ROSTER, mapMon, validItem, bad} from './names.mjs';
 import {opid, okeys, keyScore} from './pid.mjs';
 import {stampReg} from './reg-stamp.mjs';
-import {activeReg, regProfile, inRegWindow} from './formats.mjs';
+import {activeReg, regProfile, inRegWindow, seasonOf} from './formats.mjs';
 import {UA as HTTP_UA} from './http.mjs';
 /* Sim's code review #10 (Nov 29): the one NastyPlot User-Agent for every source (docs/legal-sources.md, Sim Nov 18 9a) */
 export const UA = HTTP_UA;
@@ -144,7 +144,7 @@ const lqStore = Q => ({players: Q.players, sdate: Q.sdate, place: [...Q.place].m
 async function run() {
   fs.mkdirSync(DIR, {recursive: true});
   const index = readJSON(`${DIR}/index.json`, {events: {}});
-  const now = new Date(), season = now.getUTCMonth() >= 8 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
+  const now = new Date(), season = seasonOf(now);
   // 1) the season's event pages (one request); only new or edited pages are read again
   let list; try { list = JSON.parse(await get(`${VR}?search=${season}&per_page=100&_fields=id,slug,modified,title`)); if (!Array.isArray(list)) throw new Error('not a page list'); }
   catch (e) { console.log(`::warning::official: Victory Road page list unavailable (${e.message}); kept the previous out/official.json`); return; }

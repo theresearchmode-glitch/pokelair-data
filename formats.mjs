@@ -135,3 +135,7 @@ export function sourcePageCheck(kind, html, id) { const h = String(html || '');
   if (kind === 'pikalytics') { const regs = [...h.matchAll(/\bReg(?:ulation)?(?: Set)? ?([A-Z])-([A-Z])\b/gi)].map(m => `${m[1]}-${m[2]}`.toUpperCase()), ours = regs.filter(r => r === id).length;
     return !regs.length || ours * 2 >= regs.length ? null : `its sample events are mostly ${[...new Set(regs.filter(r => r !== id))].join('/')}`; }
   return null; }
+// VGC seasons run September to August and are named after the year they end in (the 2027 season: Sep 2026 - Aug 2027).
+// One rule for every script (Sim's code review #28, Nov 29: official.mjs used September, calendar.mjs August).
+export const SEASON_START_MONTH = 8; /* getUTCMonth(): 8 = September */
+export const seasonOf = (d = new Date()) => d.getUTCFullYear() + (d.getUTCMonth() >= SEASON_START_MONTH ? 1 : 0);
