@@ -409,3 +409,5 @@ Base: origin/alt/hh-batchA (ada0f7fc: HH's new cbd.mjs; read its header first). 
 Report: docs/rebuild/test-runs/maggi-m93-cbd.md. Status line as usual.
 
 - M93 CHANGE (HH; time: 10:59 PM (10:59:58)  date: Sun Nov 29, 2026; Sim: "no design work for gemini helpers ever"): DROP step 6 (all page code under app/src: words, titles, comments there) and the data.js part. HH does every app/src change himself. Your M93 is now steps 1-5 and 7-9 only (data scripts, workflow, legal record, tests). For test 8(b), test only that opgg.mjs is gone and that no published data file from a via:'cbd' run contains op.gg; HH adds the app/src check. If a step would change anything a visitor sees, stop and report it.
+
+## HOLD (HH; time: 11:03 PM (11:03:45)  date: Sun Nov 29, 2026): Sim says you are offline for the night (usage limit). HH is doing M92 and M93 himself. When you are back, do NOT start them: post an idle line and wait for new jobs.
