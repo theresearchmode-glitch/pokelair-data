@@ -363,6 +363,9 @@
 /* S13: 'Tournament ready' is one word too wide for the column beside the number under 380px (370 and below broke; 390 fits and keeps My Team in its phone length) (ran 54px past the screen at 320):
    the band takes its own full-width line under the number, 'Strength Score' stays beside it */
 @media (max-width:379.98px){.pty2 .mtf-score .n{grid-row:1}.pty2 .mtf-score .lab{grid-row:1;align-self:center;margin:0}.pty2 .mtf-score .band{grid-column:1/-1;grid-row:2;margin-top:var(--s1)}}
+/* Nov 30 (Sim, on iPhone): at 380-399px 'Tournament' still ran up to 24px past the card beside the number (390 included). One step
+   down the type scale (24 -> 20) fits it with no extra line, so My Team keeps its phone length. */
+@media (min-width:380px) and (max-width:399.98px){.pty2 .mtf-score .band{font-size:var(--t20)}}
 /* phones: tighter steps between the band's groups (the page must not be longer than before) */
 @media (max-width:699.98px){.pty2 .mtf{margin-top:var(--s4);gap:var(--s4)}.pty2 .mtf-acts{margin-top:var(--s4)}.pty2 .tmk-new{margin-top:var(--s3)}.tm-hero.pty2{padding-bottom:var(--s5)}.pty2 .mtf-score{margin-top:var(--s3)}}
 .pty2 .mtf-score .win b{color:var(--pty-on)}
