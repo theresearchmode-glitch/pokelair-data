@@ -18,8 +18,23 @@ const CH = {};
    lands in the 50s. Same ranking as the old grade (scoreboard Nov 9: identical picks); each 10-point band won more than the one
    below on later games. The rank among real teams is kept as G.rk (small print). Letters: one per 10 points (A 90+, B 80s, C 70s,
    D 60s, F under 60) until the band words replace them (Step B). */
-CH.SS_MID = 73.33; CH.SS_K = 166.67; /* Nov 25, bands option C (Kip job 37, Sim yes): 60% win chance vs the field = 90, 54% = 80, 48% = 70, 42% = 60; was 80 + 122 x (e - 50%), which put 76% of played team-games at 80+ */
-CH.ssOfE = e => e == null || !isFinite(e) ? null : Math.max(0, Math.min(100, CH.SS_MID + CH.SS_K * (e - .5)));
+/* Nov 30 (Sim: "how is it so hard to get a team over 90 when we have the whole game of Pokémon as options"; his pick A): the score is
+   the team's RANK among real tournament teams (the last 45 days, META.model.dist), on these knots, straight lines between them:
+   top 10% = 90+ (Top tier), next 25% = 80s, next 30% = 70s, next 20% = 60s, bottom 15% under 60. Same order of teams as the win-chance
+   scale it replaces (only the numbers move), so what was tested about the order still holds. Under that scale (Nov 25, bands C:
+   73.33 + 166.67 x (win chance - 50%)) only the top 5% of real teams reached 90 and the Build planner's best six scored 88. */
+CH.SS_KNOTS = [[0, 30], [15, 60], [35, 70], [65, 80], [90, 90], [99, 98], [100, 100]];
+CH.ssOfP = p => { if (p == null || !isFinite(p)) return null; const K = CH.SS_KNOTS, v = Math.max(0, Math.min(100, p));
+  for (let i = 1; i < K.length; i++) if (v <= K[i][0]) { const [a, s0] = K[i - 1], [b, s1] = K[i]; return s0 + (s1 - s0) * (v - a) / (b - a); } return 100; };
+CH.pOfS = s => { if (s == null || !isFinite(s)) return null; const K = CH.SS_KNOTS, v = Math.max(K[0][1], Math.min(100, s));
+  for (let i = 1; i < K.length; i++) if (v <= K[i][1]) { const [a, s0] = K[i - 1], [b, s1] = K[i]; return a + (b - a) * (v - s0) / (s1 - s0); } return 100; };
+CH.ssOfY = y => y == null || !isFinite(y) ? null : CH.ssOfP(strengthPct(y));
+/* a rank (0-100) back to a team strength, and a win chance vs the field back to a strength (for a real win rate, CH.recScore) */
+CH.yOfP = p => { const q = META.model && META.model.dist && META.model.dist.q; if (p == null || !Array.isArray(q) || q.length !== 101) return null; const v = Math.max(0, Math.min(100, p)), i = Math.min(99, Math.floor(v)); return q[i] + (q[i + 1] - q[i]) * (v - i); };
+CH.yOfE = e => { if (e == null || !isFinite(e) || CH.fieldWin(0) == null) return null; const q = META.model.dist.q; let lo = q[0] - 3, hi = q[100] + 3;
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (CH.fieldWin(m) < e) lo = m; else hi = m; } return (lo + hi) / 2; };
+/* a win chance vs today's field as a score: through the strength that has that chance, then its rank (one scale for everything) */
+CH.ssOfE = e => CH.ssOfY(CH.yOfE(e));
 CH.WORDS = [[90, 'Top tier'], [80, 'Tournament ready'], [70, 'Solid'], [60, 'Needs work'], [-1, 'Missing a basic']];
 CH.wordOf = s => s == null || !isFinite(s) ? '' : CH.WORDS.find(w => s >= w[0])[1];
 CH.wordOfL = L => ({A: 'Top tier', B: 'Tournament ready', C: 'Solid', D: 'Needs work', F: 'Missing a basic'})[String(L || '')[0]] || '';
@@ -59,7 +74,7 @@ CH.sdOf = ms => { const M = META.model; if (!(CH.SD_K > 0) || !M || !M.monSd || 
   let v = 0; for (const n of ns) v += (M.monSd[n] ?? mx) ** 2;
   for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) { const k = ns[i] < ns[j] ? ns[i] + '|' + ns[j] : ns[j] + '|' + ns[i]; v += ((M.pairSd || {})[k] ?? p0) ** 2; }
   return Math.sqrt(v) * CH.SD_K; };
-CH.rangeOf = (ms, y) => { const sd = CH.sdOf(ms); if (sd == null || y == null) return null; const a = CH.ssOfE(CH.fieldWin(y - 1.2816 * sd)), b = CH.ssOfE(CH.fieldWin(y + 1.2816 * sd));
+CH.rangeOf = (ms, y) => { const sd = CH.sdOf(ms); if (sd == null || y == null) return null; const a = CH.ssOfY(y - 1.2816 * sd), b = CH.ssOfY(y + 1.2816 * sd);
   return a == null || b == null ? null : [Math.round(a), Math.round(b)]; };
 // win chance against today's field: the average over real tournament teams (the shipped percentiles)
 CH.fieldWin = y => { const q = META.model && META.model.dist && META.model.dist.q; if (!Array.isArray(q) || q.length !== 101) return null; const c = calibK(); let t = 0; for (const v of q) t += sig(c * (y - v)); return t / q.length; };
@@ -78,7 +93,7 @@ CH.strengthOf = (ms, ready) => { try { if (!ms || ms.length !== 6 || typeof mode
   const M = META.model, mx = M.meanX || 0, k = typeof testedPairs === 'function' ? testedPairs(names) : null, cr = k == null || !M.supK ? 1 : .75 + .25 * Math.min(1, k / M.supK);
   const dv = xs.x0 - mx, x = mx + (dv > 0 ? dv * cr : dv), mu = ready == null ? 0 : CH.MU_K * (ready - CH.MU_AVG);
   const six = CH.sixOf(ms), y0 = x + mu, y = y0 + (six ? six.d : 0), pct = strengthPct(y), e = CH.fieldWin(y); if (pct == null || e == null) return null;
-  const e0 = CH.fieldWin(x), eMu = CH.fieldWin(y0); return {x, y, six, mu, pct, ss: CH.ssOfE(e), ss0: CH.ssOfE(e0), ssMu: CH.ssOfE(eMu), pct0: strengthPct(x), pMu: strengthPct(y0), e, e0, eMu, rg: CH.rangeOf(ms, y), su: CH.sureOf(ms, six)}; } catch (e) { return null; } };
+  const e0 = CH.fieldWin(x), eMu = CH.fieldWin(y0); return {x, y, six, mu, pct, ss: CH.ssOfY(y), ss0: CH.ssOfY(x), ssMu: CH.ssOfY(y0), pct0: strengthPct(x), pMu: strengthPct(y0), e, e0, eMu, rg: CH.rangeOf(ms, y), su: CH.sureOf(ms, six)}; } catch (e) { return null; } };
 /* Partial teams on the same scale (Nov 8, foundation plan Phase 1): a team of 1-5 is rated as if each empty slot were an
    average tournament pick, so the number means the same thing as for a full six and each Pokémon you add moves it in a way
    you can follow. Known Pokémon, their pairs and their sets count as for a full team; an empty slot counts 1/6 of an average
@@ -87,7 +102,7 @@ CH.PARTIAL_V2 = true;
 CH.partialOf = ms => { try { if (!ms || !ms.length || ms.length >= 6 || typeof modelOK !== 'function' || !modelOK()) return null; const names = ms.map(m => m.p.n);
   if (new Set(names.map(n => (byName.get(n) || {}).b || n)).size < names.length) return null; const M = META.model, mx = M.meanX || 0;
   const xk = strengthX(names, ms, true).x0; if (!isFinite(xk)) return null; const y = xk + (6 - names.length) / 6 * mx, pct = strengthPct(y), e = CH.fieldWin(y); if (pct == null || e == null) return null;
-  const ss = CH.ssOfE(e); return {x: y, y, six: null, mu: 0, pct, ss, ss0: ss, ssMu: ss, pct0: pct, pMu: pct, e, e0: e, eMu: e, rg: null, su: null, partialN: names.length}; } catch (e) { return null; } };
+  const ss = CH.ssOfY(y); return {x: y, y, six: null, mu: 0, pct, ss, ss0: ss, ssMu: ss, pct0: pct, pMu: pct, e, e0: e, eMu: e, rg: null, su: null, partialN: names.length}; } catch (e) { return null; } };
 // The letter (Sim, Oct 30): readiness for the top 30 threats, minus 6 points for each of the team checklist's checks it misses.
 // Measured on 904 tournament teams with records: each missed check cost about 1% of games won, and 6 points per miss put the
 // letters in the same order as the teams' finishes most often. Weather and Taunt/Encore aren't checks: teams without them won
@@ -119,11 +134,11 @@ CH.modelPts = ms => { try { if (!ms || ms.length !== 6 || typeof modelOK !== 'fu
 /* ONE GRADE (Nov 7, Sim: "why are we not able to make this simple?"). Every team has one grade out of 100, always 0-100, and
    its letter comes only from that number (A 90+, B 80+, C 70+, D 60+, F). It blends our own check with how this exact six did
    in real tournaments, gradually: the more real games, the more they count (151 games: 60% real results, 40% our check; no
-   games: our check alone). A real win rate is put on the same scale as the Strength Score (CH.recScore = CH.ssOfE: 60% wins = 90, 54% = 80).
+   games: our check alone). A real win rate is put on the same scale as the Strength Score (CH.recScore = CH.ssOfE: the strength with that win chance, then its rank).
    The real win rate itself is shown as its own line under the grade, never as a second grade. */
 CH.REC_K = 100;
-/* Nov 26 (bands C): one scale. A real win rate goes through the same formula as the Strength Score's win chance (CH.ssOfE:
-   CH.SS_MID + CH.SS_K x (win rate - 50%)), so 54% real wins = 80 and 60% = 90 here too; it was 70 + 200 x (win rate - 50%): 55% = 80.
+/* Nov 26 (bands C), Nov 30 (rank scale): one scale. A real win rate goes through CH.ssOfE (the strength that wins that often against
+   today's field, then its rank among real teams), so a record and an estimate mean the same number.
    Checked by experiments/strength-invariants.mjs (J-REC) */
 CH.recScore = wr => { const s = CH.ssOfE(wr); return s == null ? NaN : Math.round(s); };
 /* Letter buffer (Nov 9, Sim asked): the daily data update moves an unchanged team's grade by ~1-2 points, which with plus/minus
@@ -158,9 +173,8 @@ CH.pctTxt = G => { const r = CH.rankShort(CH.rkOf(G)); return r ? r + ' of tourn
 CH.pctShort = G => CH.rankShort(CH.rkOf(G));
 // a grade number (a rank among real teams) as its expected win rate, for explanations
 // a Strength Score as its chance to beat today's tournament teams (%), and as a rank among real teams (0-100)
-CH.eOfS = s => s == null || !(META.model && META.model.dist) ? null : Math.round((.5 + (s - CH.SS_MID) / CH.SS_K) * 1000) / 10;
-CH.rankOfS = s => { const q = META.model && META.model.dist && META.model.dist.q; if (s == null || !Array.isArray(q) || q.length !== 101) return null; const e = .5 + (s - CH.SS_MID) / CH.SS_K;
-  let lo = q[0] - 3, hi = q[100] + 3; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2, f = CH.fieldWin(m); if (f == null) return null; if (f < e) lo = m; else hi = m; } return strengthPct((lo + hi) / 2); };
+CH.eOfS = s => { const y = CH.yOfP(CH.pOfS(s)), e = y == null ? null : CH.fieldWin(y); return e == null ? null : Math.round(e * 1000) / 10; };
+CH.rankOfS = s => { const q = META.model && META.model.dist && META.model.dist.q; if (s == null || !Array.isArray(q) || q.length !== 101) return null; return CH.pOfS(s); }; /* Nov 30: the score IS the rank's scale */
 /* a change, on suggestion cards and after Apply (Sim, Nov 7: "giving win percentage is so weird… seems arbitrary"): the grade
    letter and the team rating, the 0-100 rank among real tournament teams the letter comes from: "Grade C → B · rating 41 → 58",
    or "Grade C · rating 41 → 46" when the letter stays. A tiny win-rate change ("−0.6%") claimed more precision than there is. */
