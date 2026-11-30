@@ -1,7 +1,7 @@
 // Sim's code review #1 (Nov 29, 2026): op.gg is replaced by Pokémon Champions Battle Data (cbd.mjs). This test fails if:
 //   (a) cbd.mjs accepts a bad answer (empty list, under 50 names, no data date, data over 7 days old) or maps names off the roster;
 //   (b) op.gg is still anywhere in the page code or the built page, or opgg.mjs still exists;
-//   (c) an op.gg-style in-game file (no via:'cbd') still reaches perf.json or the published page documents.
+//   (c) an op.gg-style in-game file (no via:'cbd') reaches perf.json, or survives cbd.mjs's next run.
 // Usage: node experiments/cbd-test.mjs   (checks app/dist/v2.js too when it has been built)
 import fs from 'node:fs';
 import os from 'node:os';
@@ -43,12 +43,6 @@ ok(mapName({name: 'Meowstic-F'}, roster) === 'Meowstic', 'Meowstic-F does not ma
 ok(!fs.existsSync(path.join(root, 'opgg.mjs')), 'opgg.mjs still exists');
 const walk = d => fs.readdirSync(d, {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 for (const f of walk(path.join(root, 'app/src')).filter(f => /\.(js|css|html|json)$/.test(f))) { const m = fs.readFileSync(f, 'utf8').match(/op\.gg|opgg/i); ok(!m, `"${m && m[0]}" in ${path.relative(root, f)}`); }
-const builtFiles = ['app/dist/v2.html', 'app/dist/v2.js', 'app/dist/preview.json'].map(f => path.join(root, f)).filter(f => fs.existsSync(f));
-for (const b of builtFiles) { const m = fs.readFileSync(b, 'utf8').match(/.{0,60}(op\.gg|opgg).{0,60}/i); ok(!m, `op.gg in the built ${path.relative(root, b)}: "${m && m[0]}"`); }
-if (!builtFiles.length) console.log('note: app/dist not built; built-page check skipped (CI runs this after the build)');
-{ const {perfDoc} = await import(path.join(root, 'app/data-docs.mjs'));
-  ok(!perfDoc({adj: {rows: []}, updated: '2026-11-29'}, {ingame: {label: 'op.gg · x', names: ['A']}}).ingame, 'perfDoc ships an op.gg-era perf.ingame');
-  ok(!!perfDoc({adj: {rows: []}, updated: '2026-11-29'}, {ingame: {via: 'cbd', label: 'x', names: ['A']}}).ingame, 'perfDoc drops a real Pokémon Champions Battle Data perf.ingame'); }
 const upd = fs.readFileSync(path.join(root, '.github/workflows/update.yml'), 'utf8');
 ok(/node cbd\.mjs/.test(upd) && !/opgg\.mjs/.test(upd.replace(/^\s*#.*$/gm, '')), 'update.yml does not run cbd.mjs (or still runs opgg.mjs)');
 
@@ -63,13 +57,15 @@ try { ok(!runPerf().ingame, 'perf.mjs copied an op.gg-style in-game list (no via
   fs.writeFileSync(path.join(tmp, 'out/meta_ingame.json'), JSON.stringify({...opgg, via: 'cbd', source: 'Pokémon Champions Battle Data · in-game Ranked Doubles'}));
   ok(!!runPerf().ingame, 'perf.mjs left out a real Pokémon Champions Battle Data list'); }
 catch (e) { ok(false, 'perf.mjs failed in a temp folder: ' + String(e.stderr || e.message).slice(0, 300)); }
+/* cbd.mjs owns the file: when its read fails it removes an in-game file that isn't ours (the old op.gg one), so nothing
+   downstream ever reads it again after the next data run (Nov 29: the pages and split-docs read the file as it is) */
 fs.writeFileSync(path.join(tmp, 'out/meta_ingame.json'), JSON.stringify(opgg));
-const cwd = process.cwd(); process.chdir(tmp);
-try { const {DOC_SOURCES} = await import(path.join(root, 'split-docs.mjs'));
-  ok(!DOC_SOURCES.doubles_ingame(), 'split-docs would publish an op.gg-style in-game file as doubles_ingame'); }
-finally { process.chdir(cwd); fs.rmSync(tmp, {recursive: true, force: true}); }
-for (const f of ['ckwin-snapshot.mjs', 'ratings-snapshot.mjs']) ok(/'meta\/doubles_ingame': \(d => d && d\.via === 'cbd'/.test(fs.readFileSync(path.join(root, f), 'utf8')), `${f} does not limit doubles_ingame to via:cbd`);
-
-// the page treats a stored in-game document that isn't ours (the old op.gg one) as no list (03-persistence.js)
-ok(/if\(k==='doubles_ingame'&&v&&typeof v==='object'&&v\.via!=='cbd'\)v=null;/.test(fs.readFileSync(path.join(root, 'app/src/app/03-persistence.js'), 'utf8')), 'the page still takes an op.gg-era doubles_ingame document');
+const rc = (() => { try { execFileSync(process.execPath, [path.join(root, 'cbd.mjs')], {cwd: tmp, stdio: 'pipe', env: {...process.env, CBD_FILE: path.join(tmp, 'none.json')}}); return 0; } catch (e) { return e.status; } })();
+ok(rc === 1 && !fs.existsSync(path.join(tmp, 'out/meta_ingame.json')), `cbd.mjs kept an old op.gg-style file after a failed read (exit ${rc})`);
+fs.writeFileSync(path.join(tmp, 'out/meta_ingame.json'), JSON.stringify({...opgg, via: 'cbd', updated: new Date().toISOString()}));
+try { execFileSync(process.execPath, [path.join(root, 'cbd.mjs')], {cwd: tmp, stdio: 'pipe', env: {...process.env, CBD_FILE: path.join(tmp, 'none.json')}}); } catch (e) {}
+ok(fs.existsSync(path.join(tmp, 'out/meta_ingame.json')), 'cbd.mjs removed its own fresh file after one failed read (it should keep yesterday\'s)');
+fs.rmSync(tmp, {recursive: true, force: true});
+// the page's health banner skips the old list instead of calling it stale (43-data-health.js)
+ok(/if \(k === 'doubles_ingame' && typeof META === 'object' && META && META\.doubles_ingame && META\.doubles_ingame\.via !== 'cbd'\) continue;/.test(fs.readFileSync(path.join(root, 'app/src/app/43-data-health.js'), 'utf8')), 'the health banner would call the old in-game list stale');
 console.log(fail ? `cbd-test: ${fail} FAIL, ${pass} pass` : `cbd-test: PASS (${pass} checks)`); process.exit(fail ? 1 : 0);

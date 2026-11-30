@@ -577,10 +577,9 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.id||!/^dc/.test(t.
   // Champions caps a Pokémon at 66 stat points in total (32 in any one stat): a change that would pass 66 takes the
   // points from the other two defensive stats, so the defender never shows an illegal spread
   else if(t.id==='dcDHp'||t.id==='dcDDf'||t.id==='dcDSd'){const I=dc.inv[dk],k={dcDHp:'hpSp',dcDDf:'defSp',dcDSd:'spdSp'}[t.id];I[k]=+v;
-    /* Sim's code review #14 (Nov 29): the 66 counts every stat's points (Atk/SpA/Spe too); if the other two defensive stats can't
-       give enough, the changed stat itself stops at what is left */
-    let over=I.hpSp+I.defSp+I.spdSp+(I.atkSp||0)+(I.spaSp||0)+(I.speSp||0)-66;for(const o of ['spdSp','defSp','hpSp']){if(over<=0)break;if(o===k)continue;const take=Math.min(over,I[o]);I[o]-=take;over-=take}
-    if(over>0)I[k]=Math.max(0,I[k]-over)}
+    /* Sim's code review #14 (Nov 29) is kept for after launch: the calc shows only HP/Def/SpD for the defender, so counting its
+       hidden Atk/SpA/Spe points here made changing HP do nothing (GitHub v2-arena, CALC-04); it needs those points shown first */
+    let over=I.hpSp+I.defSp+I.spdSp-66;for(const o of ['spdSp','defSp','hpSp']){if(over<=0)break;if(o===k)continue;const take=Math.min(over,I[o]);I[o]-=take;over-=take}}
   else if(t.id==='dcDNat')dc.inv[dk].nat=v;else if(t.id==='dcDIt')dc.inv[dk].item=v;else if(t.id==='dcDAb')dc.inv[dk].ability=v;else if(t.id==='dcDBo')dc.inv[dk].boost=+v;
   if(t.id)dcRerender(t);else renderCalc()});
 // A field button redraws the whole calculator; the button you tapped stays at the same spot on screen (Sim, Oct 30: the page

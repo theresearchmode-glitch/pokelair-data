@@ -59,7 +59,7 @@ const rd = f => { try { return JSON.parse(fs.readFileSync(path.join('out', f), '
 const docs = Object.fromEntries(Object.entries(DOC_SOURCES).map(([k, get]) => [k, get()])); docs.perf = perfDoc(rd('limitless.json'), rd('perf.json'));
 /* info (the info sheets' usage counts) is made only by main's daily job (out/info.json since Nov 24): if it's missing the page
    shows the sheets without counts, so it's a warning, not a stop. Every other document must be there. */
-const OPTIONAL = new Set(['info']);
+const OPTIONAL = new Set(['info', 'doubles_ingame' /* Nov 29: cbd.mjs removes the in-game list when Pokémon Champions Battle Data is over 7 days old */]);
 const missing = Object.keys(docs).filter(k => !docs[k] || typeof docs[k] !== 'object');
 for (const k of missing.filter(k => OPTIONAL.has(k))) { console.log(`::warning::public-site: ${k} missing (out/ has no file for it); written as an empty document`); delete docs[k]; }
 if (missing.some(k => !OPTIONAL.has(k))) fail('daily documents missing or unreadable: ' + missing.filter(k => !OPTIONAL.has(k)).join(', '));

@@ -7,7 +7,9 @@
 const HEALTH = [['doubles_tour', 'Tournament sets', 2], ['perf', 'Tournament win rates', 2], ['teams', 'Top teams', 2], ['model', 'Win model', 2], ['events', 'Events', 3], ['doubles_ingame', 'In-game rankings', 4], ['practice', 'Team preview practice', 4], ['track', 'Ratings track record', 2], ['doubles', 'Showdown ladder stats', 45]];
 const healthDay = t => { try { return new Date(t).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); } catch (e) { return ''; } };
 function healthStale(now) { now = now || Date.now(); const out = []; const at = typeof DATA_AT === 'object' ? DATA_AT : {};
-  for (const [k, label, days] of HEALTH) { const t = at[k]; if (!t) continue; const age = Math.floor((now - t) / 864e5); if (age > days) out.push({k, label, age, day: healthDay(t)}); }
+  for (const [k, label, days] of HEALTH) { const t = at[k]; if (!t) continue;
+    /* the in-game list from before Pokémon Champions Battle Data (no via) is replaced at the next data run; no banner for it */
+    if (k === 'doubles_ingame' && typeof META === 'object' && META && META.doubles_ingame && META.doubles_ingame.via !== 'cbd') continue; const age = Math.floor((now - t) / 864e5); if (age > days) out.push({k, label, age, day: healthDay(t)}); }
   return out; }
 function renderHealth() { try { renderReg(); } catch (e) {} const el = $('healthBar'); if (!el) return; const stale = healthStale();
   el.hidden = !stale.length;
