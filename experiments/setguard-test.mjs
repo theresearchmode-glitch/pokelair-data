@@ -14,12 +14,17 @@ const r = await p.evaluate(() => window.__ev(`(()=>{ const mem = (n, i, o) => { 
   const scarfProt = six({Basculegion: {it: 'Choice Scarf', mv: ['Protect', 'Aqua Jet', 'Last Respects', 'Liquidation']}});
   const sashProt = six({Basculegion: {it: 'Focus Sash', mv: ['Protect', 'Aqua Jet', 'Last Respects', 'Liquidation']}});
   const scarfNoProt = six({Basculegion: {it: 'Choice Scarf', mv: ['Wave Crash', 'Aqua Jet', 'Last Respects', 'Liquidation']}});
+  const gh = (mv) => ['Basculegion', 'Charizard-Mega-Y', 'Garchomp', 'Kingambit', 'Sneasler', 'Gholdengo'].map((n, i) => mem(n, i, n === 'Gholdengo' ? {it: 'Choice Scarf', mv} : {}));
+  const trickProt = gh(['Protect', 'Make It Rain', 'Trick', 'Shadow Ball']), noTrickProt = gh(['Protect', 'Make It Rain', 'Nasty Plot', 'Shadow Ball']);
   const veil = six({Garchomp: {a: 'Sand Veil'}});
   const withSand = ['Tyranitar', 'Garchomp', 'Kingambit', 'Sneasler', 'Whimsicott', 'Charizard-Mega-Y'].map((n, i) => mem(n, i, n === 'Garchomp' ? {a: 'Sand Veil'} : n === 'Tyranitar' ? {a: 'Sand Stream'} : {}));
   const x = ms => strengthX(ms.map(m => m.p.n), ms, true).x0;
-  return {sp: flag(scarfProt, 'Basculegion'), sash: flag(sashProt, 'Basculegion'), veil: flag(veil, 'Garchomp'), sand: byName.get('Tyranitar') ? flag(withSand, 'Garchomp') : null,
+  return {trick: flag(trickProt, 'Gholdengo'), noTrick: flag(noTrickProt, 'Gholdengo'), trickMoves: trickProt.find(m => m.p.n === 'Gholdengo').moves.map(x => x && x.name), sp: flag(scarfProt, 'Basculegion'), sash: flag(sashProt, 'Basculegion'), veil: flag(veil, 'Garchomp'), sand: byName.get('Tyranitar') ? flag(withSand, 'Garchomp') : null,
     xScarfProt: x(scarfProt), xScarfNoProt: x(scarfNoProt), hasTTar: !!byName.get('Tyranitar')}; })()`));
 ok(r.sp.mv.includes('Protect'), 'Choice Scarf + Protect is not flagged: ' + JSON.stringify(r.sp));
+ok(r.trickMoves.includes('Trick'), 'the Trick test team lost its Trick (move not kept): ' + JSON.stringify(r.trickMoves));
+ok(!r.trick.mv.length, 'Choice Scarf + Protect is flagged even with Trick (Maggi M97: Trick hands the Scarf away): ' + JSON.stringify(r.trick));
+ok(r.noTrick.mv.includes('Protect'), 'the same Gholdengo set without Trick is not flagged (the Trick test could not fail): ' + JSON.stringify(r.noTrick));
 ok(!r.sash.mv.length, 'Protect is flagged without a Choice item: ' + JSON.stringify(r.sash));
 ok(r.veil.ab, 'Sand Veil with no sand on the team is not flagged');
 if (r.hasTTar) ok(!r.sand.ab, 'Sand Veil is flagged even with a Sand Stream teammate'); else console.log('  (Tyranitar not in the roster: the with-sand case is skipped)');
