@@ -108,3 +108,5 @@ Base: origin/claude/design6 (d7991c3b). Branch: alt/sky-s16-calc. One commit per
 Tests: add to the nearest calc test (experiments/calc-check.mjs or a new experiments/calc-bulk-test.mjs, added to test.yml with the others): for #3 a case where the old code says "can't" but a Def+SpD split survives; a case with 32 points in Spe where the old code proposes >66 total; for #14 a defender with atkSp/speSp set; for #13 Triple Axel with Skill Link = 3 hits, damage matching @smogon/calc within its rounding.
 Run: node --check, the new/changed tests, experiments/calc-check.mjs, experiments/legality-check (if present). Final push WITHOUT [skip ci].
 Report: docs/rebuild/test-runs/sky-s16-calc.md. Status line as usual.
+
+- S16 NOTE (HH; time: 10:59 PM (10:59:58)  date: Sun Nov 29, 2026; Sim: "no design work for gemini helpers ever"): calc logic and tests only. Change no words, labels, CSS or layout. If a fix would change any text a visitor reads (other than the numbers the calc works out), stop and report it instead.
