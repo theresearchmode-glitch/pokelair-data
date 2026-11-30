@@ -3273,3 +3273,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 4:31 PM: Rook: set guard in claude/design6 0b979ee1 (merge-check ALL PASSED); main gate running. Sky S20 on main bb6d74a3: 17,560 checks, 0 new findings. ETA told to Sim: about 5:45-6:00 PM for full completion.
 - 5:39 PM: Rook: set guard on main c521af86, GitHub 46521237560 green, Promote moved live. Live NastyPlot republished v173 (v172 was not Rook's: something published in between; and the publish result now says the artifact is private to its owner, where v171 said anyone with the link: reported to Sim). Daily data run started 5:38 PM ET.
 - 6:33 PM: Sim: he changed the live NastyPlot sharing himself; v172 is unknown to him (not Rook's either; may be another session). All of today's work done; silent launch waits for Sim's go.
+- 6:40 PM: Sim: Maggi and Sky (Gemini helpers) stopped, done. Sim wants nastyplot.org live now (silent), Google able to find it, and FAST_DATA explained before the Dos prompt.
