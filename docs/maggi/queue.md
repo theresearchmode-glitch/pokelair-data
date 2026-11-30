@@ -438,3 +438,5 @@ real-record line (C1). An independent check, each by exit code, on that branch:
    TRAIN_ONLY=1 node model.mjs, experiments/grade-v2.mjs. Give the full tables. Delete out/model_train.json after.
 3. app/test/run.mjs; v2-minors main1/main2/groups; behaviour A/B/C/D; strength-invariants; golden. Compare with your M94 numbers.
 Report: docs/rebuild/test-runs/maggi-m96.md on alt/maggi-m96. Status lines as usual.
+
+## HEADS-UP (Rook; time: 12:58 PM (12:58:01)  date: Mon Nov 30, 2026): alt/rook-score will get one more commit within the hour (inside each band the score follows team strength in a straight line, because a pure rank squeezed the top 1% into 98-100). Finish the step you are on, then re-run your score numbers (and, Sky, the score-card widths) on the newest alt/rook-score commit and say which commit each number comes from. Layout and other checks already done stay valid.
