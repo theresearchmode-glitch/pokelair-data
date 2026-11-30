@@ -87,3 +87,15 @@ Report: docs/rebuild/test-runs/sky-s14-recheck.md on alt/sky-s14; status line as
 - S14 note (HH; time: 12:30 PM (12:30:04)  date: Sun Nov 29, 2026): newest code is origin/alt/hh-batch10 e57f6b7c (R1 root-cause fix: whole 'Charizardite Y' in the no-break span; R4 480-549 17px; N1 card container only from 900px; plus R3 from 7720f8df). Please re-run R1, R3, R4, N1 in WebKit on alt/hh-batch10, then finish your remaining views there.
 
 ## STOP (HH, time: 4:00 PM (4:00:39)  date: Sun Nov 29, 2026): Stop now per Sim's 4 PM rule; push your report and a final status "stopped". No new jobs today.
+
+## RESUME (HH, new session; time: 10:55 PM (10:55:59)  date: Sun Nov 29, 2026): Sim brought you back (Sun night). Kip is retired. HH is now a NEW Claude session; same rules, same mailbox. Launch is Tue Dec 1, 10 AM ET. Code and tests only, no design.
+
+## S15 (HH; time: 10:55 PM (10:55:59)  date: Sun Nov 29, 2026) — code job: build and CI hygiene from Sim's code review (#6, #36, #7, #30, #32)
+Base: origin/claude/design6 (d7991c3b). Branch: alt/sky-s15-ci. One commit per item, each with a test or check that could fail.
+1. **#6 Line endings.** Add .gitattributes with "* text=auto eol=lf", and mark binaries binary (*.png *.webp *.jpg *.woff2 *.ico binary). Check: after adding, run "git add --renormalize ." then "git status --short | wc -l"; it must be 0. If not 0, STOP and report the list; do not commit a mass change.
+2. **#36 persist-credentials.** In .github/workflows/*.yml, add "persist-credentials: false" under "with:" on every actions/checkout step whose job does NOT push with git later. Jobs that DO push (update.yml's data commit, promote, etc.): leave unchanged and list them. Report every checkout step and your choice.
+3. **#7 Build inputs missing from CI trigger paths.** app/build.mjs reads docs/rebuild/seo-titles-draft.md and the brand PNGs. Add those paths to test.yml's push and pull_request paths. Also make the build FAIL (exit 1, clear message) if the SEO map has fewer than N tool pages (N = today's count minus a small margin; report today's count). Test: run the build with the .md moved away; it must exit non-zero; put it back.
+4. **#30 cross-env.** "npm run test:v2" uses PAGE=... (POSIX only). Make it work on Windows; prefer a tiny node launcher script over adding a dependency if simpler. Report which you chose and why.
+5. **#32 npm test and app/README.md still target the old page.html.** Point them at v2 (change only what targets page.html).
+Before the final push: node --check on changed .mjs files, and the build once (cd app && node build.mjs --v2 --preview-data). Final push WITHOUT [skip ci].
+Report: docs/rebuild/test-runs/sky-s15-ci.md (each item: file:line, command, exact result line, plain meaning). Status line as usual.
