@@ -92,3 +92,4 @@ S17 | working | inspecting v2 extra-attention targets + building app/dist/v2.htm
 S17 | working | WebKit 320-2560 sweep in progress (11/78 WebKit sessions done: about, about-data, saved-teams-failed, box-failed, calc-survive-spd/def, build, team, meta, usage, sets day); continuing remaining WebKit sessions | Mon Nov 30 06:52:34 AM EST 2026
 S17 | working | WebKit 320-2560 sweep >50% complete (37+ of 78 WebKit sessions done; sheets search/moves/items 14/14 clean; continuing Pokemon + night page sessions) | Mon Nov 30 07:15:08 AM EST 2026
 S17 | working | WebKit day 39/39 views COMPLETE + WebKit night 30/39 done (~69/78 WebKit sessions); finishing final 9 WebKit night page sessions then pushing Partial Report #1 | Mon Nov 30 07:34:34 AM EST 2026
+S17 | working | WebKit day+night 320-2560 78/78 sessions (17,550 checks) COMPLETE; Chromium sweep underway (11 priority/extra day views + sheets running) | Mon Nov 30 07:53:06 AM EST 2026
