@@ -90,3 +90,4 @@ S15 | started | checked out alt/sky-s15-ci from origin/claude/design6 (d7991c3b7
 S17 | started | checked out alt/sky-s17 from origin/main 489bb68a8 (contains 5211bcc9d Merge claude/design6 into main: Sim's code review fixes); starting WebKit + Cr 320-2560 + extra-attention views | Mon Nov 30 06:28:35 AM EST 2026
 S17 | working | inspecting v2 extra-attention targets + building app/dist/v2.html on origin/main 489bb68a8 | Mon Nov 30 06:32:16 AM EST 2026
 S17 | working | WebKit 320-2560 sweep in progress (11/78 WebKit sessions done: about, about-data, saved-teams-failed, box-failed, calc-survive-spd/def, build, team, meta, usage, sets day); continuing remaining WebKit sessions | Mon Nov 30 06:52:34 AM EST 2026
+S17 | working | WebKit 320-2560 sweep >50% complete (37+ of 78 WebKit sessions done; sheets search/moves/items 14/14 clean; continuing Pokemon + night page sessions) | Mon Nov 30 07:15:08 AM EST 2026
