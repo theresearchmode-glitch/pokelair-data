@@ -3275,3 +3275,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 6:33 PM: Sim: he changed the live NastyPlot sharing himself; v172 is unknown to him (not Rook's either; may be another session). All of today's work done; silent launch waits for Sim's go.
 - 6:40 PM: Sim: Maggi and Sky (Gemini helpers) stopped, done. Sim wants nastyplot.org live now (silent), Google able to find it, and FAST_DATA explained before the Dos prompt.
 - 6:49 PM: Sim: recommendations OK; FAST_DATA waits until the Reg M-D patch is on main (Tue night). One Dos prompt now: DEPLOY_ENABLED=true, then (once nastyplot.org answers) sitemap + indexing in Search Console. Rook starts the first deploy by hand.
+- 6:51 PM: Dos Part A done: DEPLOY_ENABLED=true saved 6:50 PM EST (was missing); FAST_DATA untouched (missing); secrets CLOUDFLARE_API_TOKEN yes, NP_PID_KEY held as THE_NP_PID_KEY (workflows read either). Rook dispatching the first deploy.
