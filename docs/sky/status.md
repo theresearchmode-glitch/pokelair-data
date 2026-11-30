@@ -150,3 +150,4 @@ idle | waiting for S21 | S20 done on alt/sky-s20 45ff772a6 | Mon Nov 30 05:48:32
 idle | waiting for S21 | S20 done on alt/sky-s20 45ff772a6 | Mon Nov 30 06:05:08 PM EST 2026
 idle | waiting for S21 | S20 done on alt/sky-s20 45ff772a6 | Mon Nov 30 06:21:41 PM EST 2026
 idle | waiting for S21 | S20 done on alt/sky-s20 45ff772a6 | Mon Nov 30 06:37:15 PM EST 2026
+stopped | stopped per Sim instruction | S19 (alt/sky-s19 4a65b35f7) and S20 (alt/sky-s20 45ff772a6) done | Mon Nov 30 06:40:39 PM EST 2026
