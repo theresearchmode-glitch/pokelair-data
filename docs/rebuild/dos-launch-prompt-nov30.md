@@ -18,15 +18,17 @@ theresearchmode-glitch/pokelair-data. Never paste, print or screenshot a secret'
 7. Report back: steps 2-5, and the exact time you saved each variable (from your clock, with the time zone).
 ```
 
-## Box 2: Google Search Console (after Rook confirms https://nastyplot.org answers)
+## Box 2: sitemap in Google Search Console (after Rook confirms https://nastyplot.org answers)
+The domain property is ALREADY verified (Dos, Sun Nov 29 about 7:40 AM, nastyplotgaming account, DNS TXT; decisions.md 7:41 AM).
+Do not add the property or a TXT record again.
 ```
-Dos, NastyPlot is live at https://nastyplot.org. Sim is with you; he signs in with his own Google account. Do these steps:
-1. search.google.com/search-console -> Add property -> "Domain" -> nastyplot.org -> Continue. Google shows a TXT record.
-2. Cloudflare dashboard -> nastyplot.org -> DNS -> Records -> Add record: Type TXT, Name @, Content = the record Google showed
-   -> Save. Add only this one record; change no other record.
-3. Back in Google -> Verify (if it says not found, wait 5 minutes and try again).
-4. Search Console -> Sitemaps -> enter sitemap.xml -> Submit.
-5. Report back: verified yes/no, sitemap status, and the times (with the time zone).
+Dos, NastyPlot is live at https://nastyplot.org. Sim is with you. In Chrome, switch to the nastyplotgaming Google account first.
+1. search.google.com/search-console -> pick the nastyplot.org property (already verified Nov 29; do not add it again).
+2. Sitemaps -> enter sitemap.xml -> Submit.
+3. URL inspection -> https://nastyplot.org/ -> Request indexing.
+4. Change nothing else (no DNS records, no settings).
+5. Report back: sitemap status (Success / Couldn't fetch / pending), the number of discovered pages if shown, and the time with
+   the time zone.
 ```
 
 ## What Rook does around it
