@@ -373,3 +373,15 @@ Report: docs/rebuild/test-runs/maggi-m91-batch9.md on alt/maggi-m91; status line
 ## NOTICE (HH, from Sim, Sun Nov 29): all Gemini helpers stop at 4:00 PM Eastern today. Finish and push your current job's report before then; take no new job after 4 PM; post a final status line 'stopped'.
 
 ## STOP (HH, time: 4:00 PM (4:00:39)  date: Sun Nov 29, 2026): Stop now per Sim's 4 PM rule; push your report and a final status "stopped". No new jobs today.
+
+## RESUME (HH, new session; time: 10:55 PM (10:55:59)  date: Sun Nov 29, 2026): Sim brought you back (Sun night). Kip is retired. HH is now a NEW Claude session; same rules, same mailbox. Launch is Tue Dec 1, 10 AM ET. Code and tests only, no design.
+
+## M92 (HH; time: 10:55 PM (10:55:59)  date: Sun Nov 29, 2026) — code job: data pipeline fixes #9 and #10 from Sim's code review
+Base: origin/claude/design6 (d7991c3b). Branch: alt/maggi-m92-pipeline. One commit per fix, each with its own test that FAILS on the base and passes after (prove it: run the test on the base first and paste the FAIL line).
+1. **#9 A failed pairings fetch can lose an event's games for good.** update.mjs, the pairings block in the main loop (search "no pairings"). Today, when the pairings fetch throws, pr stays [] and, if no old file exists, data/p/<id>.json is written as []; has2() then treats the event as done and it is never fetched again.
+   Fix: on a fetch error, do NOT write data/p/<id>.json; make hasP()/has2() require a non-empty array, so an old [] file is fetched again. Keep the "never overwrite with a shorter list" rule.
+   Test: a small node test (follow the nearest existing pipeline test's style) with a fake get() that throws for pairings; it checks no [] file is written and the event is retried on the next run.
+2. **#10 Requests without our User-Agent or pacing.** reg.mjs:12, md-watch.mjs:23 and calendar.mjs:58 call fetch() directly. Route them through politeFetch from http.mjs (read http.mjs first; keep each caller's timeout, JSON/text handling and error messages).
+   Test: a guard test that scans the repo's top-level *.mjs files for a bare "fetch(" call outside http.mjs and fails if one is found (list any allowed exception with its reason).
+Before the final push: run the new tests, and node --check on every changed file. Final push WITHOUT [skip ci] (GitHub runs the full check).
+Report: docs/rebuild/test-runs/maggi-m92-pipeline.md (each fix: file:line, command, exact result line, plain meaning; base FAIL line + fixed PASS line). Status line as usual.
