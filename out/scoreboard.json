@@ -1,31 +1,31 @@
 {
- "updated": "2026-11-29T18:11:35.795Z",
+ "updated": "2026-11-30T09:28:58.687Z",
  "reg": "M-C",
  "today": {
-  "date": "2026-11-29",
+  "date": "2026-11-30",
   "reg": "M-C",
   "model": {
-   "heldOutAcc": 0.5649,
-   "calibratedLogloss": 0.67772,
-   "eventsBeatCoinFlip": "99/114",
-   "rawWinRateAcc": 0.541,
-   "games": 51348
+   "heldOutAcc": 0.5615,
+   "calibratedLogloss": 0.67886,
+   "eventsBeatCoinFlip": "99/116",
+   "rawWinRateAcc": 0.5401,
+   "games": 51966
   },
   "teamStrengthOnEvents": {
-   "acc": 0.5548,
-   "pairs": 4483,
-   "events": 113
+   "acc": 0.5524,
+   "pairs": 4511,
+   "events": 114
   },
   "ratingsForward": {
    "snapshot": "2026-10-29",
-   "acc": 0.535,
-   "games": 17975,
-   "snapshots": 17,
-   "avgAcc": 0.5373
+   "acc": 0.5337,
+   "games": 18585,
+   "snapshots": 18,
+   "avgAcc": 0.5355
   },
   "replays": {
    "games": 20000,
-   "rated1300": 9476
+   "rated1300": 9516
   },
   "warnings": []
  },
@@ -856,6 +856,34 @@
      "rated1300": 9476
     },
     "warnings": []
+   },
+   {
+    "date": "2026-11-30",
+    "reg": "M-C",
+    "model": {
+     "heldOutAcc": 0.5615,
+     "calibratedLogloss": 0.67886,
+     "eventsBeatCoinFlip": "99/116",
+     "rawWinRateAcc": 0.5401,
+     "games": 51966
+    },
+    "teamStrengthOnEvents": {
+     "acc": 0.5524,
+     "pairs": 4511,
+     "events": 114
+    },
+    "ratingsForward": {
+     "snapshot": "2026-10-29",
+     "acc": 0.5337,
+     "games": 18585,
+     "snapshots": 18,
+     "avgAcc": 0.5355
+    },
+    "replays": {
+     "games": 20000,
+     "rated1300": 9516
+    },
+    "warnings": []
    }
   ]
  },
@@ -1683,6 +1711,34 @@
    "replays": {
     "games": 20000,
     "rated1300": 9476
+   },
+   "warnings": []
+  },
+  {
+   "date": "2026-11-30",
+   "reg": "M-C",
+   "model": {
+    "heldOutAcc": 0.5615,
+    "calibratedLogloss": 0.67886,
+    "eventsBeatCoinFlip": "99/116",
+    "rawWinRateAcc": 0.5401,
+    "games": 51966
+   },
+   "teamStrengthOnEvents": {
+    "acc": 0.5524,
+    "pairs": 4511,
+    "events": 114
+   },
+   "ratingsForward": {
+    "snapshot": "2026-10-29",
+    "acc": 0.5337,
+    "games": 18585,
+    "snapshots": 18,
+    "avgAcc": 0.5355
+   },
+   "replays": {
+    "games": 20000,
+    "rated1300": 9516
    },
    "warnings": []
   }

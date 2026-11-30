@@ -157,6 +157,7 @@ var POST = {checked: '2026-11-29T04:53:22Z',
       src: ['https://www.levelup.com/en/news/pokemon-world-championships-2026-here-are-all-the-freebies-you-can-get-by-watching-the-event/']}
   ],
   news: [
+    {id: 'n881', date: '2026-11-30T02:00:00Z', type: 'Maintenance', kind: 3, title: 'Maintenance Notice', url: 'https://champions-news.pokemon-home.com/page/881.html'},
     {id: 'n879', date: '2026-11-25T21:00:00Z', type: 'Campaign', kind: 6, title: 'Announcing a Campaign Linked to Pokémon GO! You Can Get Professor Willow’s Outfit Set!', url: 'https://champions-news.pokemon-home.com/page/879.html'},
     {id: 'n878', date: '2026-11-25T02:00:00Z', type: 'Regulations', kind: 12, title: 'Regulation Set M-D', url: 'https://champions-news.pokemon-home.com/page/878.html'},
     {id: 'n877', date: '2026-11-18T02:00:00Z', type: 'Update', kind: 3, title: 'Wednesday, December 2, 2026 Battle Balance Adjustments', url: 'https://champions-news.pokemon-home.com/en/page/877.html'},

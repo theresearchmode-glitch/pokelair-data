@@ -1,44 +1,44 @@
 {
  "limit": 200000,
  "hard": 262144,
- "made": "2026-11-29T18:11:37.591Z",
+ "made": "2026-11-30T09:29:00.614Z",
  "split": {
   "results": {
-   "bytes": 309314,
+   "bytes": 312061,
    "parts": [
-    199966,
-    109472
+    199998,
+    112187
    ]
   },
   "model": {
-   "bytes": 252381,
+   "bytes": 251099,
    "parts": [
-    200018,
-    52482
+    199992,
+    51226
    ]
   },
   "events": {
-   "bytes": 243139,
+   "bytes": 245148,
    "parts": [
-    191392,
-    51869
+    191654,
+    53616
    ]
   }
  },
  "sizes": {
-  "results": 309314,
-  "doubles_tour": 80661,
-  "teams": 21112,
-  "history": 28466,
-  "model": 252381,
+  "results": 312061,
+  "doubles_tour": 80786,
+  "teams": 21243,
+  "history": 28474,
+  "model": 251099,
   "doubles": 92221,
-  "doubles_ingame": 9475,
-  "events": 243139,
-  "track": 97068,
-  "practice": 122037,
-  "weekly": 2765,
+  "doubles_ingame": 9950,
+  "events": 245148,
+  "track": 101939,
+  "practice": 121726,
+  "weekly": 2535,
   "calendar": 6140,
-  "post": 23240,
-  "info": 84422
+  "post": 23405,
+  "info": 85107
  }
 }
