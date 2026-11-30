@@ -72,7 +72,7 @@ V2.bxSum = (n, o = {}) => { const b = byName.get(n); if (!b) return ''; const fs
     <p class="mb-links"><button type="button" class="np-link" data-v2mon="${E(F)}">Pokémon Page ›</button><button type="button" class="np-link mb-rm" data-bxrm="${E(n)}">Remove from Box</button></p></div></div>`; }; // Build Around It: Sim, Nov 13 (My Box Q2 B); Home's handler (ui.abLock, then Build)
 
 // E20 (Sim's check, Nov 12): the shared syncText names the Claude account, which can't be on the public site; plain words here.
-V2.syncTxt = st => !V2.canStore ? V2.noStoreTxt : st === 'local' ? 'Saved in this browser only. To use your box on another device, copy its box link.' : 'Saved and kept in step across your devices.';
+V2.syncTxt = st => !V2.canStore ? V2.noStoreTxt : st === 'failed' ? 'Not saved to your account: the last save failed. Your changes are kept in this browser.' : st === 'local' ? 'Saved in this browser only. To use your box on another device, copy its box link.' : 'Saved and kept in step across your devices.';
 // E19 (Sim's check, Nov 12): a 0 share with tournament games is under 0.05%: "<0.1%"; no tournament games at all stays "–"
 V2.shareTxt = H => H.hU == null ? '–' : +H.hU === 0 && H.hG > 0 ? '<0.1%' : pctFmt(H.hU);
 V2.bxEmpty = () => { const n = V2.underdog(), d = V2.esc(V2.disp(n));

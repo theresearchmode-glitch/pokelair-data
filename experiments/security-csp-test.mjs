@@ -56,6 +56,7 @@ export function verifyCspAndHtml(html, headersText) {
   assert.ok(rootHdrs['Permissions-Policy'], 'Missing Permissions-Policy');
   assert.equal(rootHdrs['X-Frame-Options'], 'DENY', 'Missing X-Frame-Options: DENY');
   assert.ok(/frame-ancestors\s+'none'/.test(csp), "CSP must include frame-ancestors 'none'");
+  assert.ok(/img-src[^;]*\bblob:/.test(csp), "CSP img-src must allow blob: (share-card previews, code review #4)");
   const scriptSrc = (csp.match(/script-src\s+([^;]+)/) || ['', ''])[1];
   assert.ok(scriptSrc, 'CSP missing script-src');
   assert.ok(!scriptSrc.includes("'unsafe-inline'"), "script-src must not allow 'unsafe-inline'");
@@ -101,6 +102,10 @@ assert.ok(fs.existsSync(htmlPath), `Missing ${htmlPath} — run public build fir
 assert.ok(fs.existsSync(hdrsPath), `Missing ${hdrsPath} — run public build first`);
 
 const html = fs.readFileSync(htmlPath, 'utf8');
+/* Sim's code review #35 (Nov 29): the link-preview picture must be a file the site publishes, in hosted builds too (head.html) */
+{ const og = (html.match(/<meta property="og:image" content="https:\/\/nastyplot\.org\/([^"]+)"/) || [])[1];
+  assert.ok(og && fs.existsSync(path.join(distDir, og)), `og:image names /${og}, which the public build does not publish`);
+  assert.ok(fs.readFileSync(path.resolve('app/src/v2/head.html'), 'utf8').includes(`content="https://nastyplot.org/${og}"`), `head.html (hosted builds) does not name the published /${og}`); }
 const hdrsText = fs.readFileSync(hdrsPath, 'utf8');
 const {inlineCount} = verifyCspAndHtml(html, hdrsText);
 const rules = parseHeadersFile(hdrsText);
@@ -173,6 +178,13 @@ try {
   assert.equal(cspViolations.length, 0, `Console CSP errors: ${JSON.stringify(cspViolations)}`);
   assert.equal(externalReqs.length, 0, `External requests detected: ${JSON.stringify(externalReqs)}`);
   assert.equal(cookies, '', `Unexpected cookies set: ${cookies}`);
+  // 1b. Sim's code review #4 (Nov 29): the share sheets (team.js, thisweek.js, 44-share-card.js) preview their picture as a blob:
+  //     image. Load one the same way under the real CSP: it must load, with no violation (img-src without blob: blocks it).
+  const blobOk = await page.evaluate(() => new Promise(res => { const c = document.createElement('canvas'); c.width = c.height = 4;
+    c.toBlob(b => { const img = new Image(); img.onload = () => res(true); img.onerror = () => res(false); img.src = URL.createObjectURL(b); document.body.appendChild(img); }, 'image/png'); }));
+  await page.waitForTimeout(200);
+  assert.ok(blobOk, 'a blob: picture (the share-card preview) was blocked by the CSP: img-src needs blob:');
+  assert.equal((await page.evaluate(() => window.__cspViolations)).length, 0, `CSP violation from the blob: share preview: ${JSON.stringify(await page.evaluate(() => window.__cspViolations))}`);
 
   // 2. Load crafted XSS payload in #team= link
   const xssPayload = Buffer.from(JSON.stringify({v: 1, f: 'doubles', n: '<img src=x onerror="window.__XSS=1">', s: [['Garchomp']]})).toString('base64url');
