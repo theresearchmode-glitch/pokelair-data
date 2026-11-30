@@ -89,4 +89,6 @@ document.addEventListener('click', async e => { const b = e.target && e.target.c
 function checkBoxLink() { let raw = ''; try { raw = location.hash || ''; } catch (e) {} if (!/box=/.test(raw)) return; const x = decodeBox(raw); if (!x || !x.names.length) return;
   const p = $('boxLinkIn'), f = $('boxLinkField'), m = $('boxLinkMsg'); if (p) p.hidden = false; if (f) f.value = raw.replace(/^#/, ''); if (m) m.textContent = `A box link with ${x.names.length} Pokémon. Add them to your box, or replace your box with them.`;
   try { setView('box'); } catch (e) {} }
-setTimeout(() => { try { checkBoxLink(); } catch (e) {} }, 0);
+/* Sim's code review #17 (Nov 29): the new site has its own box-link check (v2/pages/box.js V2.checkBoxLink); this old one
+   called the old page's setView there and threw on every #box= link (caught, but dead work), so it runs on the old page only */
+setTimeout(() => { if (typeof V2 === 'object' && V2) return; try { checkBoxLink(); } catch (e) {} }, 0);
