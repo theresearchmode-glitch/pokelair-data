@@ -99,3 +99,4 @@ S17 | idle | alt/sky-s17 8e778bed8 | S17 done; watching alt/sky-jobs for S18 | M
 S17 | idle | alt/sky-s17 8e778bed8 | S17 done; watching alt/sky-jobs for S18 | Mon Nov 30 08:43:11 AM EST 2026
 S17 | idle | alt/sky-s17 8e778bed8 | S17 done; watching alt/sky-jobs for S18 | Mon Nov 30 08:51:53 AM EST 2026
 S17 | idle | alt/sky-s17 8e778bed8 | S17 done; watching alt/sky-jobs for S18 | Mon Nov 30 09:00:19 AM EST 2026
+S18 | started | alt/sky-s18 - | reproducing M3a on origin/main 489bb68a8 (700,710,720,730px WebKit+Chromium) and re-checking M1a+M2 on origin/alt/rook-layout e35f27bf | Mon Nov 30 09:03:02 AM EST 2026
