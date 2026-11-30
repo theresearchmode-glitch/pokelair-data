@@ -54,8 +54,12 @@ jobs:
         run: |
           npm ci && npx playwright install --with-deps chromium
           node public-site.mjs site
+          # #33: this build's own mark; the smoke test waits until the site answers it (written here, not in public-site.mjs, because
+          # the deploy builds the live branch, which can be behind this workflow file)
+          printf '%s\n' "$BUILD_TOKEN" | grep -qE '^[0-9]+-[0-9]+$' && printf '%s\n' "$BUILD_TOKEN" > site/build.txt || { echo "::error::BUILD_TOKEN not set"; exit 1; }
         env:
           CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
+          BUILD_TOKEN: ${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.rollback) }}
         env:
@@ -70,9 +74,12 @@ jobs:
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.rollback) }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BUILD_TOKEN: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
-          sleep 20
           bad=0
+          # #33: wait for THIS build (public-site.mjs wrote BUILD_TOKEN to /build.txt) instead of a fixed sleep; up to 120 s
+          want="$BUILD_TOKEN"; got=""; for i in $(seq 1 24); do got=$(curl -s "$SITE/build.txt" | tr -d '[:space:]'); [ "$got" = "$want" ] && break; sleep 5; done
+          if [ "$got" = "$want" ]; then echo "ok this build is live after about $(( (i - 1) * 5 )) s"; else echo "::error::the new build never answered on /build.txt in 120 s (last: '${got:0:40}')"; bad=1; fi
           chk() { got=$(curl -s -o /tmp/body -w '%{http_code}' "$SITE$1"); if [ "$got" != "$2" ] || ! grep -q -- "$3" /tmp/body; then echo "::error::$1 answered $got (want $2 with '$3')"; bad=1; else echo "ok $1 $got"; fi; }
           chk / 200 'NastyPlot'
           chk /pokemon/garchomp 200 'Garchomp in Pokémon Champions'
