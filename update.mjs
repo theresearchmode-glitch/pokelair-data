@@ -165,7 +165,11 @@ const B = fit(30, 500);
 // 4) Limitless names -> PokéLair names
 const ROSTER = readJSON('roster.json', []), names = new Set(ROSTER), REG = {Hisuian: 'Hisui', Alolan: 'Alola', Galarian: 'Galar', Paldean: 'Paldea'};
 /* lmap() now lives in names.mjs (shared) */
-const nm = keys.map(lmap); reportUnknown('update');
+const nm = keys.map(lmap);
+/* Sim's code review #26 (Nov 29): a missed roster step (a new regulation's Pokémon not added to roster.json) used to drop their
+   teams with only a log warning. Now 3+ new names are recorded like a skipped step ("roster check"), so a second day in a row
+   raises the "Daily data problem" issue (health.mjs); the warning line still names them the same day. */
+{ const nUnknown = reportUnknown('update'); if (nUnknown >= 3) { try { execFileSync('node', [SKIP_SCRIPT, `roster check (${nUnknown} Pokémon names from Limitless are not on the roster; add them to roster.json)`], {stdio: 'inherit'}); } catch (e) {} } }
 
 // 5) per-Pokémon numbers, pairs (25+ teams), cores (40+ teams), proven team lists
 const shrink = (w, g, K) => Math.round(1000 * (w + K * base) / (g + K)) / 1000;
