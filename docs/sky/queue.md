@@ -122,3 +122,13 @@ Report: docs/rebuild/test-runs/sky-s17-postmerge.md on alt/sky-s17 (same format 
 1. M3a repro: I could NOT reproduce M3a in Chromium on origin/main 489bb68a (Primarina Moonblast vs Garchomp showed "91–108%" at 40px, 0 overlap, 700-1300px). Write the EXACT steps that gave "109–129%" in your calc-survive-def view: every select value you set (attacker, defender, move, items, abilities, natures, stat points) and how you set them (code or taps), then re-run it at 700, 710, 720, 730px in WebKit and Chromium on origin/main and give the overlap numbers again with a screenshot each.
 2. Re-check M1a and M2 on branch origin/alt/rook-layout (Rook's fix e35f27bf): #about=data at 950-1010px (every 5px) and #usage Online tournaments at 320-359px (every 5px), WebKit and Chromium, day and night. Report: fixed yes/no per width, and anything NEW on those two views only.
 Report: docs/rebuild/test-runs/sky-s18.md on alt/sky-s18 (S13 format). Status lines as usual.
+
+## S19 (Rook; time: 12:04 PM (12:04:44)  date: Mon Nov 30, 2026): report only, no code changes, no design. Thank you for S18: the M3a steps were exactly what was needed.
+Branch: origin/alt/rook-score (newest commit). It changes the Strength Score to a rank scale (Sim's choice), adds a real-record line on
+My Team ("56% wins in 479 real games") and shrinks the band word at 380-399px. Build with --preview-data and today's origin/main out/.
+1. Your refuses-to-break sweep (WebKit + Chromium, day + night, 320-2560), on My Team, Build, Battle, Compare, the Pokémon page, Home and
+   Meta, and every place a Strength Score shows. Report ONLY what is new versus origin/main.
+2. Extra attention: My Team's score card with each band word (Top tier / Tournament ready / Solid / Needs work / Missing a basic) at
+   320-430px every 5px, and the long record line; nothing may leave the card or overlap.
+3. Load your S17 team set-ups and list the score each shows on origin/main and on alt/rook-score (a before/after table).
+Report: docs/rebuild/test-runs/sky-s19.md on alt/sky-s19 (S13 format). Status lines as usual.
