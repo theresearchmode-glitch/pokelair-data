@@ -127,3 +127,4 @@ S19 | working | pushed 30m partial report 6af036732 on alt/sky-s19; 25/38 WebKit
 S19 | working | 37/38 WebKit sessions done (all 0 findings!), last WebKit session + Chromium batches running | Mon Nov 30 12:58:16 PM EST 2026
 S19 | working | 38/38 WebKit + 22/38 Chromium sessions done; running final Chromium sheet batch cr4b | Mon Nov 30 01:11:24 PM EST 2026
 S19 | done | alt/sky-s19 26f2c8525 — 17,560 checks across 19 views (WebKit+Chromium day+night 320-2560px step 10) + 460 .mtf-score checks (320-430px step 5 across all 5 bands + real-record lines) + before/after score table vs main 042fbabc6; 0 new findings vs main | Mon Nov 30 01:18:12 PM EST 2026
+S19 | working | saw COMMIT READY cff35b051 on alt/rook-score; re-running Part 2 score-card widths (320-430px step 5) & Part 3 score numbers on cff35b051 | Mon Nov 30 01:18:45 PM EST 2026
