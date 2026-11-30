@@ -1,12 +1,11 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 8:57 PM (8:57:23)  date: Sun Nov 29, 2026
-DONE 2:26 AM: main = e0d3f5a5 (launch merge), post-push run green, live promoted.
-NOW: nothing running, on purpose (Sim, 8:57 PM: when he says STOP nothing safe to stop keeps running; all helpers stopped; all approved work done and live as NastyPlot v168). Waiting for Sim's overnight audit results.
-NEXT: fix anything Sim's audit finds, same day; Tue Dec 1 9:25 AM data-landed check (scheduled) for Sim, Herald, Lumen; 10 AM launch.
-NEXT: (morning, never-overnight rule) republish NastyPlot from main; Preview; edit Kip's morning summary (123/135), audit guide (138), audit status (137); tell Sim 'ready for your audit'.
-NEXT: after launch: keepNames on the prerendered public first screen (Kip 181: static pages skip it; first paint only, left for after launch to keep SEO tests untouched); Usage Natures box gap 1100-1270 (designed layout, detector flags it); Kip 136 speed split (M72 clean); Kip 89/90 CI split (S3 clean); words guard in merge-check (Kip 144); Label-in-Name fixes (M78 list, Kip 148 branch); design6 takes main's 46 newer files (Kip 121).
-NEXT: Mon Nov 30 Sim's audit; Tue Dec 1 8:30 AM summary, 10 AM launch, afternoon md-night-rehearsal (expect 15/16), 9 PM THE NIGHT ORDER.
-HELPERS: Kip 181 (keepNames trace); Sky S13 (nav pages, WebKit, dpr2); Maggi M90 done (batch 8 clean). Watch: brxp50t53 (helpers), beac2rcfo (b8 run).
+Updated: time: 10:41 PM (10:41:10)  date: Sun Nov 29, 2026
+HANDOFF: Sim moved the work to a NEW cloud session (usage). Read docs/rebuild/handoff/HANDOFF.md first (branch alt/t3-pending).
+NOW: nothing running, on purpose. Sim: "take no action. i want a gameplan before we start anything." Gameplan sent (docs/rebuild/handoff/gameplan-nov30-dec1.md); waiting for his go.
+DECIDED (Sim, Sun night): op.gg (#1) is replaced by Pokemon Champions Battle Data (championsbattledata.com, public API, credit required). Launch stays Tue Dec 1 10 AM ET.
+NEXT (on go): Batch A (#1 CBD, #2 private saved teams, #11 VR Pastes, #27 player-ID wording) -> Batch B -> Batch C -> Wave 2; Tue 8 AM freeze.
+NEXT: move the enabled scheduled tasks into the new session (HANDOFF section 8), with Sim's OK.
+HELPERS: Kip, Maggi, Sky all stopped (Sim). Ask Sim whether to bring any back.
 (Older NEXT/DONE lines from before Sat 11 PM were removed here: all done or replaced by the launch-date move; history stays in decisions.md and git.)
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
 - NOW: GitHub run 1516 on main c565e865 (threat-check fix) -> Promote to live.

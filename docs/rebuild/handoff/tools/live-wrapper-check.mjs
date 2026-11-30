@@ -1,0 +1,4 @@
+const pw = await import(process.env.S + '/pwpkg/node_modules/playwright/index.mjs');const b=await pw.webkit.launch();
+for (const [n,cs] of [['iPhone 15','dark'],['iPhone 15','light'],['iPad Pro 11 landscape','dark']]){const p=await (await b.newContext({...pw.devices[n],colorScheme:cs,reducedMotion:'reduce'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file://'+process.env.S+'/lv6w/index.html#home');await p.waitForTimeout(4000);
+console.log(n,cs, JSON.stringify(await p.evaluate(()=>{const s=getComputedStyle(document.body);return{bg:s.backgroundColor,fg:s.color,font:s.fontSize+' '+s.fontFamily.slice(0,16),cs:getComputedStyle(document.documentElement).colorScheme,back:getComputedStyle(document.querySelector('.np-goback')||document.body).display,asof:(document.querySelector('.np-asof')||{}).textContent}})), 'errors', errs.length);
+await p.screenshot({path:process.env.S+`/lv6w/${n.replace(/ /g,'')}-${cs}.png`});}await b.close();

@@ -1,0 +1,101 @@
+My full and final code review. 
+
+NASTYPLOT CODE REVIEW: repo pokelair-data @ 17398e455 + artifact 5VBfLTR5sM4JU5NswJYyGk
+Ranked most critical to least. ✓ = checked against the code. No changes were made.
+
+=== CRITICAL ===
+1. ✓ op.gg data is still published after it was paused for op.gg's terms
+   - update.yml pauses op.gg because its terms ban automated collection AND copying without written permission.
+   - The Nov 17 op.gg file still goes into out/perf.json "ingame" every day (256 Pokémon, "op.gg ... M-8").
+   - split-docs.mjs:15 (doubles_ingame) also makes it a public data file on nastyplot.org.
+   - perf.mjs:25-26 builds it; health.mjs hides it with a 9999-day limit.
+   - Fix before the Dec 2-3 launch: drop doubles_ingame from split-docs, skip it in perf.mjs,
+     and remove out/meta_ingame.json until op.gg agrees in writing.
+
+=== IMPORTANT ===
+2. ✓ Other viewers can read each viewer's saved teams (artifact database rules)
+   - The root rule is read=view, and data/users/{self} limits writes only.
+   - Anyone with the link can read every viewer's saved teams, team names (free text) and battle record.
+   - Fix: data/users/{self} read=interact and data/users owner-only, the same as the usage and feedback rules.
+3. ✓ The "can't survive this hit with any spread" advice can be false (main Damage Calc)
+   - Where: app/src/app/39-damage-calc-speed.js:337-344 (bulkToSurvive).
+   - It always leaves the other defensive stat's points where they are.
+   - It ignores points already in Atk/SpA/Spe, so it can suggest more than 66 points in total.
+   - Fix: give the search 66 minus the non-defensive points, and search across both defensive stats.
+4. ✓ Share images will be blocked on nastyplot.org
+   - The CSP at app/build.mjs:287 is "img-src 'self' data:", and the previews are blob: images.
+   - Affected: team.js:325, thisweek.js:71, 44-share-card.js:80.
+   - Fix: add blob: to img-src, and add a CSP test that opens the share sheet.
+5. ✓ The model's ship test isn't fully held out
+   - Where: model.mjs:202-203.
+   - calibOf() fits its calibration on the test games and then scores those same games.
+   - The sets-or-species choice is also made on the test games; the raw baseline gets no calibration.
+   - Fix: fit the slope on the val slice, or calibrate the baseline the same way.
+6. ✓ Build output depends on line endings (no .gitattributes)
+   - On a Windows CRLF checkout, the JSON.parse fast path is dropped for the 4 data tables.
+   - That build also ships about 9.5k stray \r, and tokens-doc.mjs fails falsely.
+   - Fix: add ".gitattributes" with "* text=auto eol=lf", or normalise \r\n in rd().
+7. ✓ Build inputs that aren't in the CI trigger paths
+   - build.mjs:240 reads docs/rebuild/seo-titles-draft.md (tool pages, sitemap, redirects, titles)
+     and the brand PNGs. test.yml push.paths doesn't cover them, so an edit can reach live without a test run.
+   - If the .md is missing, the build quietly ships no tool pages.
+   - Fix: add the paths, and fail the build when the SEO map is too small.
+8. Base64 item pictures are 62% of v2.js
+   - 166 inlined webp images (build.mjs:72-78) are 1.5 MB of the 3.7 MB script.
+   - Gzipped: 1.8 MB with them, 0.7 MB without.
+   - Fix: pack them into 1-2 sprite sheets loaded on demand.
+9. A failed pairings fetch can lose an event's games for good
+   - Where: update.mjs:92-94 with :68/:71. An empty [] is written, and has2() treats that event as done.
+   - Fix: don't write an empty file on a fetch error, or require a non-empty file.
+10. Some requests don't use the NastyPlot User-Agent or the request pacing
+    - reg.mjs:10, md-watch.mjs:21 and calendar.mjs:58 use plain fetch, against what docs/legal-sources.md says.
+    - Fix: route them through politeFetch.
+11. VR Pastes and its backend aren't in the compliance record
+    - official.mjs reads vrpaste-backend.vercel.app/api/paste/<id>, the site's internal backend.
+    - Neither it nor vrpastes.com is in docs/legal-sources.md.
+    - Fix: record their terms or Victory Road's permission; otherwise use only the public paste pages.
+12. No CI test for blocked storage
+    - The only blocked-storage cases are in experiments/stress-chaos.mjs, which is random and in no workflow.
+    - Fix: a fixed-input test (throws / quota / getter throws) on #team.
+
+=== MINOR ===
+13. Skill Link turns Triple Axel, Triple Kick and Surging Strikes into 5 hits (39-damage-calc-speed.js:310).
+    Nothing shows it today, since no roster Skill Link Pokémon learns those moves.
+14. Defender points can go over 66 (39-damage-calc-speed.js:576-577): the cap ignores atkSp and speSp.
+15. The KO Board and popular-move caches go stale after a usage-source switch: their keys don't include ui.metaSrc
+    (calc.js:40, 08-render-all.js:248).
+16. A failed account save is never shown; the page keeps saying "Saved to your Claude account" (03-persistence.js:158).
+17. Dead old-site code ships in v2. checkBoxLink runs on every load and throws a ReferenceError
+    on #box= links, which is silently caught (45-team-links.js:92).
+18. About 40 KB of dead CSS, and the logo ships several times (74 KB SVG in v2.js plus about 107 KB of data URIs).
+19. The feedback rate limit uses the full IPv6 address, not the /64 (worker/feedback.mjs:43).
+20. On the artifact, contact details are only scrubbed in the browser: re-run fbScrub when the owner page renders.
+21. .claude/settings.json auto-allows git push and git commit: consider moving that to settings.local.json.
+22. The old app's esc() doesn't escape single quotes (00-main.js:3). Nothing is exploitable today.
+23. Some skip messages include changing counts, so the "skipped two days in a row" alarm rarely fires (skip.mjs:110).
+24. In daily runs the model always uses sets; without_player_skill and without_pairs are placeholders (model.mjs:202-205).
+25. The Victory Road event list reads only one page of 100 results with no paging (official.mjs:147).
+26. No alarm if the M-D roster step is missed: teams with unknown Pokémon are silently dropped.
+27. Player IDs can be traced back to names by joining the public data/t2 and data/official files with public standings.
+    pid.mjs's "nobody can turn a public name into our number" claim is overstated.
+28. Season start month: official.mjs uses September, calendar.mjs uses August.
+29. README says the job runs at about 6:17 AM New York time; the cron is 09:07 UTC (4:07 AM EST).
+    A Limitless outage also holds back that day's official events, calendar and news.
+30. "npm run test:v2" breaks on Windows (PAGE=... is POSIX-only syntax): use cross-env.
+31. The static first screen is skipped silently when Playwright is missing (build.mjs:325-331).
+32. npm test and app/README.md still target the old page.html, not v2.
+33. 878 fixed waitForTimeout sleeps, and deploy's smoke test starts with sleep 20, so there's a flake and rollback risk.
+34. 55 known-failure entries are left to rot, and FIXED? doesn't fail the run.
+35. og:image in hosted builds points at og-icon.png, which was never published.
+36. update.yml: consider persist-credentials: false, since npm-installed Playwright runs while the job holds a write token.
+
+=== WHAT'S SOLID ===
+- The published artifact is byte-identical to a fresh HEAD build, and two builds in a row match.
+- The type chart is exact, and the damage pipeline matches Showdown's order and constants
+  (2000-case check against @smogon/calc).
+- The Worker is careful: bound SQL parameters, size caps, an origin check, Turnstile that fails closed, no IPs stored.
+- The public CSP is strict, with no eval or document.write anywhere.
+- Outside data is escaped, and player names are never stored.
+- Pipeline fail-safes keep yesterday's files when new data shrinks or disagrees.
+- Actions are pinned to SHAs, and deploy has to pass tests first.
+I want a gameplan first.
