@@ -303,3 +303,4 @@ idle | waiting | 2026-11-30 11:46 EST | M95 done (c4df35aa8); waiting for next j
 idle | waiting | 2026-11-30 11:55 EST | M95 done (c4df35aa8); waiting for next job
 idle | waiting | 2026-11-30 12:03 EST | M95 done (c4df35aa8); waiting for next job
 M96 | started | 2026-11-30 12:05 EST | checking origin/alt/rook-score (d7919e012): 12-team score consistency, whytest-recheck + grade-v2, run.mjs + strength-invariants + golden + v2-minors + A/B/C/D
+M96 | working | 2026-11-30 12:38 EST | origin/alt/rook-score (d7919e012): 12-team check, grade-v2, whytest-recheck, strength-invariants (13/13), golden (10/10), run.mjs (ALL PASSED) all DONE; running v2-minors (main1/main2/groups) + A/B/C/D behaviour next
