@@ -40,6 +40,9 @@ function dropMegaMoves(p,mv){if(p.n!==p.b&&p.n!=='Floette-Eternal')return mv;
 let setCache=new Map();
 // pref: which doubles list leads ('ingame', 'tour' or 'ladder'); defaults to the one picked on the Meta tab.
 // fmt 'singles' is still live: the page is doubles only, but singles sets are the fallback when doubles has none (OTHER()).
+/* Nov 29 (code review batch, legality-check): an item a player typed that isn't a Champions item (Pixie Plate on one Sylveon sheet, 0.1%)
+   is never shown in a set; the list is items-list.js REGMC_ITEMS (the data job checks against the same list) */
+let ITEM_LEGAL=null;const itemLegal=n=>{if(typeof REGMC_ITEMS!=='object'||!REGMC_ITEMS||!REGMC_ITEMS.length)return true;if(!ITEM_LEGAL)ITEM_LEGAL=new Set(REGMC_ITEMS);return ITEM_LEGAL.has(n)};
 function setFor(p,fmt,pref){fmt=fmt||S.format;pref=fmt==='singles'?'ingame':(pref||ui.metaSrc);
   const bk=fmt+'|'+pref+'|'+metaVersion;let bucket=setCache.get(bk);if(!bucket){bucket=new Map();setCache.set(bk,bucket)}const hit=bucket.get(p.n);if(hit)return hit;
   const sd=sdRow(p,fmt),gm=gameRow(p,fmt),C=[];
@@ -53,7 +56,7 @@ function setFor(p,fmt,pref){fmt=fmt||S.format;pref=fmt==='singles'?'ingame':(pre
   const mergeIt=a=>{const tot=new Map();for(const [n,pct] of a){const c=typeof canonItem==='function'?canonItem(n):n;if(!c||/^no item$/i.test(c))continue;tot.set(c,(tot.get(c)||0)+(+pct||0))}return [...tot].sort((x,y)=>y[1]-x[1]).map(([n,v])=>[n,Math.round(v*10)/10])};
   // moves: hand-typed spellings ("make it rain", "U-Turn") merged into the real move the same way
   const mergeMv=a=>{const tot=new Map();for(const [n,pct] of a){const c=typeof canonMove==='function'?canonMove(n,p):n;if(!c)continue;tot.set(c,(tot.get(c)||0)+(pct==null?NaN:+pct||0))}return [...tot].sort((x,y)=>(isNaN(y[1])?-1:y[1])-(isNaN(x[1])?-1:x[1])).map(([n,v])=>[n,isNaN(v)?null:Math.min(100,Math.round(v*10)/10)])};
-  const clean={mv:a=>mergeMv(a).filter(([n])=>learn.has(n)),it:a=>p.m?[]:mergeIt(a).filter(([n])=>!STONE_RE.test(n)||n==='Eviolite'),ab:a=>a.filter(([n])=>p.a.includes(n)),na:a=>a,tm:a=>a.filter(([n])=>byName.has(n)&&n!==p.n)};
+  const clean={mv:a=>mergeMv(a).filter(([n])=>learn.has(n)),it:a=>p.m?[]:mergeIt(a).filter(([n])=>(!STONE_RE.test(n)||n==='Eviolite')&&itemLegal(n)),ab:a=>a.filter(([n])=>p.a.includes(n)),na:a=>a,tm:a=>a.filter(([n])=>byName.has(n)&&n!==p.n)};
   const out={src:{},sd:null,shared:!!(gm&&gm.shared)};
   for(const f of ['mv','it','ab','na','tm']){out[f]=[];for(const [src,row] of C){if(!row||!row[f]||!row[f].length)continue;const v=clean[f](row[f]);if(!v.length)continue;out[f]=v;out.src[f]=src;if(src==='sd')out.sd=row;break}}
   // a base form whose players nearly all hold its Mega Stone: keep how many do, so the sheet can say so instead of showing the
