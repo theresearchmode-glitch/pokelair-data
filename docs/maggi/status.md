@@ -270,3 +270,4 @@ stopped | stopped | 2026-11-29 12:34 EST | stopped per Sim; M90 (alt/maggi-m90-m
 M92 | started | 2026-11-29 22:57 EST | data pipeline fixes #9 (pairings fetch error) and #10 (politeFetch) off origin/claude/design6 (d7991c3b7)
 M94 | started | 2026-11-30 06:27 EST | post-merge checks on origin/main (489bb68a8, includes 5211bcc9d): 15 new tests, run.mjs, v2-minors, A/B/C/D behaviour, Damage Calc bulk + Meta in-game spot-checks
 M94 | working | 2026-11-30 06:57 EST | origin/main (489bb68a8): 15/15 new checks PASS, run.mjs ALL PASSED, calc bulk + Meta in-game clean; v2-minors main1 148/2 FAIL, main2 running now; next: groups + A/B/C/D behaviour
+M94 | working | 2026-11-30 07:24 EST | origin/main (489bb68a8): 15/15 new checks PASS, run.mjs ALL PASSED, v2-minors 341/8 FAIL (main1 148/2, main2 129/3, groups 64/3), A-team running now (50 lines, 0 FAIL); next: B-build, C-battle, D-meta-shell
