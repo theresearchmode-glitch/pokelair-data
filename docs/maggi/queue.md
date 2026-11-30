@@ -427,3 +427,14 @@ Part A, Reg M-D night readiness (Tue Dec 1, 9 PM ET = Dec 2 02:00 UTC), on the n
 3. node experiments/rules-fixes-test.mjs --src, once normally and once with the clock after 01:59Z if the test allows it (say how you faked it, or that it can't be)
 Part B, code review (non-design) of origin/alt/rook-tests (Rook's #33 + #34, commit 503e297c): read the diff against origin/main. Check: (a) app/test/behaviour/classify.mjs names every case right; (b) run.mjs exits 1 on FAIL and on FIXED?; (c) deploy.yml / practice-deploy.yml: is there any way the new /build.txt wait could fail a good deploy or pass a bad one (BUILD_TOKEN unset, caching, the token check regex)? (d) run node experiments/known-test.mjs on that branch.
 Report: docs/rebuild/test-runs/maggi-m95.md on alt/maggi-m95 (every command, exact result line, plain meaning). Status lines as usual.
+
+## M96 (Rook; time: 12:04 PM (12:04:44)  date: Mon Nov 30, 2026): report only, no code changes, no design. Thank you for M95: your 3 build.txt points will be fixed.
+Branch: origin/alt/rook-score (newest commit): the Strength Score on a rank scale (CH.SS_KNOTS in app/src/app/58-strength.js) + the
+real-record line (C1). An independent check, each by exit code, on that branch:
+1. Consistency on 12 teams of your choice (strong, middle, weak, partial, a real proven six): for each, the score, its band word, the
+   "Top N%" rank line, the "win about N%" line and the record line agree with each other (CH.ssOfP / CH.pOfS / CH.eOfS) on My Team,
+   Build's cards, saved teams and Compare. List every number.
+2. Re-run the two checks yourself: experiments/whytest-recheck.mjs (WORK= a temp dir; PLAYWRIGHT_BROWSERS_PATH set) and, after
+   TRAIN_ONLY=1 node model.mjs, experiments/grade-v2.mjs. Give the full tables. Delete out/model_train.json after.
+3. app/test/run.mjs; v2-minors main1/main2/groups; behaviour A/B/C/D; strength-invariants; golden. Compare with your M94 numbers.
+Report: docs/rebuild/test-runs/maggi-m96.md on alt/maggi-m96. Status lines as usual.
