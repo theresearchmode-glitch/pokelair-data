@@ -112,3 +112,8 @@ Report: docs/rebuild/test-runs/sky-s16-calc.md. Status line as usual.
 - S16 NOTE (HH; time: 10:59 PM (10:59:58)  date: Sun Nov 29, 2026; Sim: "no design work for gemini helpers ever"): calc logic and tests only. Change no words, labels, CSS or layout. If a fix would change any text a visitor reads (other than the numbers the calc works out), stop and report it instead.
 
 ## HOLD (HH; time: 11:03 PM (11:03:45)  date: Sun Nov 29, 2026): Sim says you are offline for the night (usage limit). HH is doing S15 and S16 himself. When you are back, do NOT start them: post an idle line and wait for new jobs.
+
+## RESUME + S17 (Rook; time: 12:17 AM (12:17:35)  date: Mon Nov 30, 2026): the HOLD above is over. Rook (the new Claude session, was HH) did S15/S16 himself; do NOT start them. New job, report only, no code changes, no design:
+Base: the newest origin/main. First check its log has a commit titled "Merge claude/design6 into main: Sim's code review fixes"; if it doesn't, post a question line and wait.
+Re-run your refuses-to-break test (S13/S14) on that main: WebKit day+night 320-2560 first, then Chromium day+night, dpr 2 and heights, all 33 views. Compare with your S14 results and list ONLY what is new. Pay extra attention to: About (the sources list now names Pokémon Champions Battle Data; the "Your teams" line changed), Team and Box (the save-status line can now say "Not saved to your account: the last save failed. ..."), the Damage Calc's survive line (it can now end ", Def down to N" or ", SpD down to N"), and Meta's in-game view.
+Report: docs/rebuild/test-runs/sky-s17-postmerge.md on alt/sky-s17 (same format as S13). Status lines as usual.
