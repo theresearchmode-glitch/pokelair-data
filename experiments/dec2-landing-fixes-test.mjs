@@ -173,7 +173,7 @@ try {
     // reg.mjs end to end with a fixed clock
     for (const [clock, want] of [['2026-12-02T01:07:00Z', 'M-C'], ['2026-12-02T02:07:00Z', 'M-D']]) {
       const dir = path.join(TMP, 's6-' + clock.slice(11, 13));
-      for (const f of ['regulation.json', 'formats.mjs', 'reg.mjs']) { fs.mkdirSync(dir, {recursive: true}); fs.copyFileSync(path.join(ROOT, f), path.join(dir, f)); }
+      for (const f of ['regulation.json', 'formats.mjs', 'reg.mjs', 'http.mjs' /* Nov 29: reg.mjs sends its requests through http.mjs (code review item 10) */]) { fs.mkdirSync(dir, {recursive: true}); fs.copyFileSync(path.join(ROOT, f), path.join(dir, f)); }
       wr(dir, 'data/index.json', {tournaments: {}});
       wr(dir, 'out/reg.json', {id: 'M-C', name: 'Reg M-C', since: '2026-09-01', sd: 'gen9championsvgc2026regmc', checked: '2026-12-01'});
       wr(dir, 'clock.mjs', `const T = Date.parse(${JSON.stringify(clock)}), D = Date; globalThis.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } };\n`);

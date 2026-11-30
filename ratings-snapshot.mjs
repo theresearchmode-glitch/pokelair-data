@@ -1,7 +1,7 @@
 // Daily ratings snapshot (step 8, after the data and model): every Pokémon's NastyPlot rating as the page computes it
 // today, kept for 120 days in out/ratings_log.json. scoreboard.mjs later checks each snapshot against the tournament
 // games played AFTER it was taken, which the ratings could not have seen: the fairest test of whether they're right.
-// Needs Playwright (installed by the op.gg step); if it's missing the step just skips.
+// Needs Playwright (installed by the browser step in update.yml); if it's missing the step just skips.
 import fs from 'node:fs'; import {execFileSync} from 'node:child_process'; import {activeReg, SITE_REG} from './formats.mjs';
 const rd = f => { try { return JSON.parse(fs.readFileSync('out/' + f, 'utf8')); } catch (e) { return null; } };
 let chromium; try { ({chromium} = await import('playwright')); } catch (e) { console.log('ratings snapshot: playwright not installed, skipped'); process.exit(0); }

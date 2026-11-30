@@ -3,7 +3,11 @@
 // (repository secret NP_PID_KEY), so:
 //   - the same player gets the same number every day (teams still match across events and with their sets);
 //   - no list of names is ever saved;
-//   - without the key, nobody can turn a number back into a name, or turn a public name into our number.
+//   - without the key, nobody can compute a number from a name, or a name from a number.
+// What it does NOT promise (Sim's code review #27, Nov 29): our public files (data/t2, data/official) keep each event's
+// placings, records and teams, and the events publish their own standings with names. Someone who lines the two up, event by
+// event, can often tell which number is which player. So the numbers keep names out of our files; they do not make players
+// impossible to match. Never promise more than that (docs/legal-sources.md, "Player names").
 // Names exist only in memory while a download is read; every file we save holds the number instead.
 // With no key, pid() throws: the daily job then stops before writing, so a missing key can never store a real name.
 import crypto from 'crypto';

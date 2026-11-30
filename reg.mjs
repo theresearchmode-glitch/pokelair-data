@@ -6,10 +6,11 @@
 // If both sources fail, yesterday's file stays (a ::warning:: in the log). REG_OFFLINE=1 builds it from the saved tournaments
 // in data/index.json only (no network; they are all one regulation, so it can't see a new one) for local previews.
 import fs from 'node:fs';
+import {politeFetch} from './http.mjs'; /* Sim's code review #10 (Nov 29): our User-Agent and pacing, as docs/legal-sources.md says */
 import {detectReg, regDue, readReg, activeReg, nextRegIds, sdGuess, regName, regProfile, REG_AUTO_SWITCH, LEGACY_REG} from './formats.mjs';
-const UA = {'User-Agent': 'pokelair-data (personal team-builder stats)'}, sleep = ms => new Promise(r => setTimeout(r, ms));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function getJSON(url) { const c = new AbortController(), to = setTimeout(() => c.abort(), 30000);
-  try { const r = await fetch(url, {headers: UA, signal: c.signal}); if (!r.ok) throw new Error(url + ' ' + r.status); return await r.json(); } finally { clearTimeout(to); } }
+  try { const r = await politeFetch(url, {signal: c.signal}); if (!r.ok) throw new Error(url + ' ' + r.status); return await r.json(); } finally { clearTimeout(to); } }
 const prev = readReg(), act = activeReg(), nowIso = new Date().toISOString(), today = nowIso.slice(0, 10); /* nowIso: the switch waits for the official start time (regDue) */
 let list = null; const sd = {};
 if (process.env.REG_OFFLINE === '1') {

@@ -1,6 +1,6 @@
 # NastyPlot page source
 
-The artifact is built from these files: `node app/build.mjs` joins the parts listed in `parts.json` into `dist/page.html`.
+The site is built from these files: `node app/build.mjs --v2` builds the new site into `dist/v2.html` (`npm test` runs its quick checks on any system). Plain `node app/build.mjs` still joins the old page's parts (`parts.json`) into `dist/page.html`, which some older checks use (`npm run test:old`).
 
 - `src/head.html`, `src/style.css`, `src/body.html`, `src/foot.html`: page shell, styles and markup
 - `src/theme/*.css`: the colour manga theme (riso, riso2, manga), appended after `polish.css`; `@R` in them is expanded by the build to a strong `:root` prefix

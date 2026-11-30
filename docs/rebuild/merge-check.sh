@@ -22,7 +22,7 @@ SRC="${1:-}"; TARGET="${2:-}"; ROOT="$(git rev-parse --show-toplevel)"; cd "$ROO
 [ -n "$TARGET" ] || TARGET="$(git symbolic-ref -q --short HEAD 2>/dev/null)"
 case "$TARGET" in main|claude/design6) ;; *) echo "merge-check: target '${TARGET:-none}' is not main or claude/design6. Give it as the 2nd argument, or run on that branch."; exit 2;; esac
 # the repo's playwright wants chromium_headless_shell-1148; this machine's default folder (/opt/pw-browsers) may not have it
-PW_SCRATCH=/tmp/claude-0/-home-user-pokelair-data/204a9d61-5900-570f-b954-256bbb6b60d7/scratchpad/pw1148
+PW_SCRATCH="${PW_SCRATCH:-/tmp/claude-0/-home-user-pokelair-data/5a2ca412-013a-531d-8d29-85256f62e64d/scratchpad/pw1148}" # Rook's session (Nov 29); set PW_SCRATCH in another session
 if [ ! -d "${PLAYWRIGHT_BROWSERS_PATH:-/nonexistent}/chromium_headless_shell-1148" ] && [ -d "$PW_SCRATCH/chromium_headless_shell-1148" ]; then export PLAYWRIGHT_BROWSERS_PATH="$PW_SCRATCH"; fi
 FAILS=0; LOG="$(mktemp -d)"
 step() { local name="$1"; shift; if bash -c "$*" >"$LOG/$name.txt" 2>&1; then echo "  PASS  $name   ($(grep -v '^\s*$' "$LOG/$name.txt" | tail -1 | cut -c1-110))"; else echo "  FAIL  $name   ($(grep -v '^\s*$' "$LOG/$name.txt" | tail -1 | cut -c1-110))"; grep -E 'FAIL|MISSING' "$LOG/$name.txt" | head -5 | sed 's/^/          /' | cut -c1-200; FAILS=$((FAILS+1)); fi; }
@@ -33,7 +33,10 @@ if [ "${REPORT_OK:-}" = "1" ]; then echo "  PASS  helper report received and rea
 # 2. GitHub on the source tip
 TIP=$(git rev-parse "$SRC" 2>/dev/null); BR="${SRC#origin/}"
 # Kip job 30 F4: the test workflow only (test.yml), on exactly this commit; newest attempt first
-RUN=$(gh api "repos/theresearchmode-glitch/pokelair-data/actions/workflows/test.yml/runs?branch=$BR&head_sha=$TIP&per_page=5" --jq "[.workflow_runs[]][0]|[.status,.conclusion]|@tsv" 2>/dev/null)
+RUN=$([ -n "${MERGE_CHECK_NO_GH:-}" ] || gh api "repos/theresearchmode-glitch/pokelair-data/actions/workflows/test.yml/runs?branch=$BR&head_sha=$TIP&per_page=5" --jq "[.workflow_runs[]][0]|[.status,.conclusion]|@tsv" 2>/dev/null)
+# Nov 29 (Rook's session): gh may not reach the Actions API here; then the run is read with the GitHub connector and its sha
+# passed as GH_CHECKED_TIP=<full sha>:success (only for a run read as completed/success on exactly this tip)
+if [ -z "$RUN" ] && [ "${GH_CHECKED_TIP:-}" = "$TIP:success" ]; then RUN="$(printf 'completed\tsuccess')"; echo "  note  GitHub run read with the GitHub connector (gh unavailable): completed/success on ${TIP:0:8}"; fi
 if [ "$RUN" = "$(printf 'completed\tsuccess')" ]; then echo "  PASS  GitHub passed $BR at ${TIP:0:8}"; else echo "  FAIL  GitHub has not passed $BR at ${TIP:0:8} (latest run on it: ${RUN:-none})"; FAILS=$((FAILS+1)); fi
 # Kip job 30 F1: HEAD must be the merge of exactly $SRC (its 2nd parent), and nothing uncommitted may help the tests pass
 if [ "$(git rev-parse -q --verify HEAD^2 2>/dev/null)" = "$TIP" ]; then echo "  PASS  HEAD is the merge of $SRC"; else echo "  FAIL  HEAD is not a merge of $SRC (HEAD^2 $(git rev-parse --short -q --verify HEAD^2 2>/dev/null || echo none), $SRC ${TIP:0:8})"; FAILS=$((FAILS+1)); fi

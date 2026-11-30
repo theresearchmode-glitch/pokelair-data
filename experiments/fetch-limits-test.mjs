@@ -41,7 +41,9 @@ try {
     });
     const dt = Date.now() - t0;
     const after = fs.readFileSync(calFile, 'utf8');
-    ok(r.status === 0 && dt < 5000 && after === prev, `1a. calendar.mjs aborts hung socket via AbortSignal.timeout (${dt}ms) and preserves previous out/calendar.json`);
+    /* Nov 29: calendar.mjs now paces its requests through http.mjs (code review #10): 2 pages x 3 tries at least 1.1 s apart = about
+       5.5 s even when every try times out at 150 ms. Without the timeout each try would hang 60 s, so 9 s still proves the abort */
+    ok(r.status === 0 && dt < 9000 && after === prev, `1a. calendar.mjs aborts hung socket via AbortSignal.timeout (${dt}ms) and preserves previous out/calendar.json`);
 
     const r2 = spawnSync('node', [path.join(ROOT, 'calendar.mjs')], {
       cwd: tmp,

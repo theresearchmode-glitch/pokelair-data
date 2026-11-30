@@ -3,7 +3,7 @@
 // Runs the page's own ckWinRefresh (06-helpers.js) on today's data, at the default settings, and stores the result in
 // out/events.json as `ckwin`, stamped with the events' and the model's dates and the Mega setting it was made for. The page uses
 // it only when all three match today's documents and the visitor's setting; otherwise it works the numbers out itself, as before.
-// Needs Playwright (installed by the op.gg step); if it's missing the step just skips (the page then computes as before).
+// Needs Playwright (installed by the browser step in update.yml); if it's missing the step just skips (the page then computes as before).
 import fs from 'node:fs'; import {execFileSync} from 'node:child_process';
 import {perfDoc} from './app/data-docs.mjs';
 const rd = f => { try { return JSON.parse(fs.readFileSync('out/' + f, 'utf8')); } catch (e) { return null; } };

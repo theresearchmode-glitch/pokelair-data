@@ -69,6 +69,10 @@ check('W5-accept-valid', !!validateFeedback({text: 'Calc off on Mega Sol', page:
     globalThis.fetch = async () => new Response(JSON.stringify({success: true, hostname: 'nastyplot.org', action: 'feedback'}), {status: 200});
     const keys = []; const limited = await worker.fetch(post(), {...env, FEEDBACK_RL: {limit: async o => { keys.push(o.key); return {success: false}; }}});
     check('W15-rate-limit-429-nothing-saved', limited.status === 429 && bound.length === n0 && keys[0] === 'fb:203.0.113.9', `status=${limited.status} keys=${keys}`);
+    /* W15b (Sim's code review #19, Nov 29): two IPv6 addresses in one /64 share one limit key */
+    const k6 = []; const rl6 = {...env, FEEDBACK_RL: {limit: async o => { k6.push(o.key); return {success: false}; }}};
+    await worker.fetch(post({'CF-Connecting-IP': '2001:db8:aa:bb:1:2:3:4'}), rl6); await worker.fetch(post({'CF-Connecting-IP': '2001:db8:aa:bb:9:9:9:9'}), rl6);
+    check('W15b-rate-limit-ipv6-per-64', k6.length === 2 && k6[0] === k6[1] && !k6[0].includes(':1:2:3:4'), `keys=${k6}`);
     const allowed = await worker.fetch(post(), {...env, FEEDBACK_RL: {limit: async () => ({success: true})}});
     check('W16-rate-limit-pass-saves-no-ip', allowed.status === 201 && bound.length === n0 + 1 && !JSON.stringify(bound[bound.length - 1].args).includes('203.0.113.9'), `status=${allowed.status}`);
 

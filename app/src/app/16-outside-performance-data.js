@@ -18,9 +18,10 @@ function srcName(raw) { let n = String(raw || '').trim(); if (!n) return null; i
   // cosmetic forms (Sinistcha-Masterpiece, Maushold-Four, Vivillon-Pokeball) count as the base Pokémon
   const base = n.split('-')[0]; if (!mega && byName.has(base) && !byName.get(base).m) return base;
   return null; }
-// op.gg names: "Alolan Ninetales", "Indeedee (Female)", "Heat Rotom". A name listed twice means two forms; the first is the Hisuian one.
+// In-game list names: Pokémon Champions Battle Data sends Showdown-style names ("Rotom-Wash"), which pass straight through;
+// the older long style ("Alolan Ninetales", "Indeedee (Female)", a name listed twice for two forms) is still understood.
 const OP_REGION = {Alolan: 'Alola', Galarian: 'Galar', Hisuian: 'Hisui', Paldean: 'Paldea'};
-function opggNames(list) { const seen = new Set(), out = [];
+function ingameNames(list) { const seen = new Set(), out = [];
   for (const x0 of list || []) { let x = String(x0 || '').trim(), n = null; const m = x.match(/^(Alolan|Galarian|Hisuian|Paldean) (.*)$/); let reg = null; if (m) { reg = OP_REGION[m[1]]; x = m[2]; }
     const f = x.match(/^(.*?) \((.*)\)$/); let base = f ? f[1] : x, form = f ? f[2] : '';
     if (reg === 'Paldea' && /Breed/.test(form)) n = 'Tauros-Paldea-' + form.split(' ')[0];
@@ -65,9 +66,9 @@ function perfFromRaw(raw) {
     return [[n, 1]]; };
   const ladder = {}; for (const r of (raw.ladder && raw.ladder.rows) || []) { if (!Array.isArray(r)) continue; const n = srcName(r[0]); if (!n) continue; const v = [num(r[1]), num(r[2]), num(r[3])]; if (!v.every(isFinite)) continue;
     for (const [k, sh] of formsOf(n)) { const o = ladder[k]; ladder[k] = o ? [+(o[0] + v[0] * sh).toFixed(2), o[1], o[2]] : [+(v[0] * sh).toFixed(2), v[1], v[2]]; } }
-  // in-game ranked doubles (op.gg): a full rank order, no percentages. Turn rank r into a usage figure by giving it the r-th
+  // in-game ranked doubles (Pokémon Champions Battle Data): a full rank order, no percentages. Turn rank r into a usage figure by giving it the r-th
   // biggest usage on the 1760+ ladder (same shape of curve), then hand base names to the form strong players use.
-  const ingame = {}, ig = opggNames(raw.ingame && raw.ingame.names), curve = Object.values(smogon).sort((a, b) => b - a);
+  const ingame = {}, ig = ingameNames(raw.ingame && raw.ingame.names), curve = Object.values(smogon).sort((a, b) => b - a);
   const igSeen = new Set(); ig.forEach((n, i) => { if (!n || igSeen.has(n)) return; igSeen.add(n); const v = curve.length ? (curve[i] != null ? curve[i] : curve[curve.length - 1] * Math.pow(.97, i - curve.length + 1)) : 0;
     for (const [k, sh] of formsOf(n)) ingame[k] = (ingame[k] || 0) + v * sh; });
   const out = {updated: raw.updated || '', doubles: pz(raw.tour && raw.tour.rows, raw.tour && raw.tour.megas, !!(raw.tour && raw.tour.split)), official: pz(raw.official && raw.official.rows, raw.official && raw.official.megas, !!(raw.official && raw.official.split)),
@@ -84,7 +85,7 @@ function perfFromRaw(raw) {
   return Object.keys(out.doubles).length >= 20 ? out : null;
 }
 // Outdated numbers are wrong numbers: every part of the outside data carries the date of its data, and a part older than its
-// source's cadence is left out (daily sources 3 days, op.gg / Showdowntier / tier lists 4, Smogon's monthly stats
+// source's cadence is left out (daily sources 3 days, Showdowntier / tier lists 4, the in-game list 7 (its data date; it updates less often), Smogon's monthly stats
 // 40 days past the end of their month). The parts are tour, adj, ingame, official, smogon, ladder and outside.
 // A part marked frozen (the official-events table, kept from RK9 when its reads stopped on Nov 1: no permitted source has
 // every match) is dated by its newest event and shown for 28 days after it, then left out.
@@ -96,7 +97,7 @@ function perfDateText(d) { const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
    first day of new data must not be topped up with the old regulation's numbers (the page says data is rebuilding). */
 const BUILTIN_REG = 'M-C';
 function builtinOk() { try { const r = META && ((META.perf && META.perf.reg) || META.reg); return !(r && typeof r === 'object' && /^[A-Z]-[A-Z]$/.test(r.id) && r.id !== BUILTIN_REG); } catch (e) { return true; } }
-const PERF_KEYS = ['tour', 'adj', 'ingame', 'official', 'smogon', 'ladder', 'outside'], PERF_MAXAGE = {tour: 3, adj: 3, ingame: 4, official: 4, smogon: 40, ladder: 4, outside: 4}, PERF_FROZEN_MAXAGE = 28;
+const PERF_KEYS = ['tour', 'adj', 'ingame', 'official', 'smogon', 'ladder', 'outside'], PERF_MAXAGE = {tour: 3, adj: 3, ingame: 7, official: 4, smogon: 40, ladder: 4, outside: 4}, PERF_FROZEN_MAXAGE = 28;
 function perfDate(raw, k) { const x = raw && raw[k]; if (!x) return ''; return String(x.updated || raw.updated || '').slice(0, 10); }
 function perfAgeDays(d) { const s = String(d || ''); let t;
   if (/^\d{4}-\d{2}$/.test(s)) { const [y, m] = s.split('-').map(Number); t = Date.UTC(y, m, 1); } else t = Date.parse(s.length === 10 ? s + 'T12:00:00Z' : s);

@@ -20,8 +20,10 @@ import {execFileSync} from 'node:child_process'; import {fileURLToPath} from 'no
 import {readJSON, dec, ROSTER, mapMon, validItem, bad} from './names.mjs';
 import {opid, okeys, keyScore} from './pid.mjs';
 import {stampReg} from './reg-stamp.mjs';
-import {activeReg, regProfile, inRegWindow} from './formats.mjs';
-export const UA = 'NastyPlot data job (github.com/theresearchmode-glitch/pokelair-data; hello@nastyplot.org)';
+import {activeReg, regProfile, inRegWindow, seasonOf} from './formats.mjs';
+import {UA as HTTP_UA} from './http.mjs';
+/* Sim's code review #10 (Nov 29): the one NastyPlot User-Agent for every source (docs/legal-sources.md, Sim Nov 18 9a) */
+export const UA = HTTP_UA;
 const SKIP_SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'skip.mjs');
 // gap G1 (Nov 24): the regulation and its first day come from the regulation profile (regulation.json, the regulation our numbers
 // are built from). With no official id listed for it, every event is skipped as not this regulation's, never read as another one's.
@@ -142,10 +144,15 @@ const lqStore = Q => ({players: Q.players, sdate: Q.sdate, place: [...Q.place].m
 async function run() {
   fs.mkdirSync(DIR, {recursive: true});
   const index = readJSON(`${DIR}/index.json`, {events: {}});
-  const now = new Date(), season = now.getUTCMonth() >= 8 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
+  const now = new Date(), season = seasonOf(now);
   // 1) the season's event pages (one request); only new or edited pages are read again
   let list; try { list = JSON.parse(await get(`${VR}?search=${season}&per_page=100&_fields=id,slug,modified,title`)); if (!Array.isArray(list)) throw new Error('not a page list'); }
   catch (e) { console.log(`::warning::official: Victory Road page list unavailable (${e.message}); kept the previous out/official.json`); return; }
+  /* Sim's code review #25 (Nov 29): more than 100 matching pages come on further pages; read them too (up to 5 pages). A later
+     page that fails only means those events wait for the next run (their saved results stay in data/official) */
+  for (let pg = 2; list.length === (pg - 1) * 100 && pg <= 5; pg++) {
+    try { const more = JSON.parse(await get(`${VR}?search=${season}&per_page=100&page=${pg}&_fields=id,slug,modified,title`)); if (!Array.isArray(more) || !more.length) break; list.push(...more); }
+    catch (e) { console.log(`official: Victory Road page list, page ${pg} not read (${e.message}); the rest waits for the next run`); break; } }
   const pages = list.map(p => ({slug: String(p.slug || ''), modified: p.modified, title: strip(p.title && p.title.rendered)})).filter(p => /^[A-Za-z0-9_-]{1,80}$/.test(p.slug) /* a slug becomes a file name (Kip job 36 A #3) */ && /^\d{4} .+ (Regional|International|Special|World) Championships$/.test(p.title));
   let pageErrors = 0, lqError = false;
   for (const p of pages) { const E = index.events[p.slug];

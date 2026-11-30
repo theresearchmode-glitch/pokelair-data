@@ -39,8 +39,10 @@ async function api(request, env, url) {
       /* Workers rate limit (Nov 25: the free plan's one WAF rule is Cloudflare's leaked-credential check, so the limit lives here).
          The key is the sender's IP, held only by Cloudflare's limiter for its 60 s window; we never store or log it. No binding = no limit. */
       const ip = request.headers.get('CF-Connecting-IP') || '';
+      /* Sim's code review #19 (Nov 29): the same /64 key as /api/count (rateKey), so rotating IPv6 host bits can't dodge the limit */
+      const rlKey = rateKey(ip);
       if (env.FEEDBACK_RL && typeof env.FEEDBACK_RL.limit === 'function') {
-        const {success} = await env.FEEDBACK_RL.limit({key: 'fb:' + (ip || 'unknown')});
+        const {success} = await env.FEEDBACK_RL.limit({key: 'fb:' + rlKey});
         if (!success) return Response.json({error: 'Too many messages; try again in a minute'}, {status: 429});
       }
       const token = request.headers.get('CF-Turnstile-Response') || request.headers.get('X-Turnstile-Token') || '';

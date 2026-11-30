@@ -251,6 +251,8 @@ if (process.argv.includes('--v2')) {
         seoRows.push({key, path: addr, title, desc});
       }
     }
+    /* Sim's code review #7 (Nov 29): without the SEO map the build used to ship no tool pages and say nothing. Today it lists 24. */
+    if (seoRows.length < 20) { console.error(`public build: the SEO map (docs/rebuild/seo-titles-draft.md) has ${seoRows.length} tool pages (need 20+): refusing to ship a site without its tool pages`); process.exit(1); }
     const {websiteJsonLd, homePageGraphJsonLd, jsonLdScriptTag, pokemonPageGraphJsonLd} = await import('./public-jsonld.mjs'); pokemonLd = (s, name, opts) => jsonLdScriptTag(pokemonPageGraphJsonLd(s, name, seoMap.home || null, opts));
     const wsLd = websiteJsonLd(seoMap.home || null);
     const homeLd = homePageGraphJsonLd(seoMap.home || null);
@@ -284,7 +286,7 @@ if (process.argv.includes('--v2')) {
     /* Turnstile (Nov 25, night plan 5): Cloudflare's script and its challenge frame, per developers.cloudflare.com/turnstile/reference/content-security-policy;
        the page loads them only on Send Feedback (feedback.js V2.tsLoad) */
     const TS = 'https://challenges.cloudflare.com';
-    const csp = ["default-src 'none'", `script-src 'self' ${hashes.join(' ')} ${TS}${CF_TOKEN ? ' ' + CF_SCRIPT : ''}`.trim(), `frame-src ${TS}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
+    const csp = ["default-src 'none'", `script-src 'self' ${hashes.join(' ')} ${TS}${CF_TOKEN ? ' ' + CF_SCRIPT : ''}`.trim(), `frame-src ${TS}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:" /* Sim's code review #4: share-card previews are blob: images */, "font-src 'self'",
       `connect-src 'self'${CF_TOKEN ? ' ' + CF_CONNECT : ''}`, "manifest-src 'self'", "base-uri 'none'", "form-action 'none'", "object-src 'none'", "frame-ancestors 'none'", 'upgrade-insecure-requests'].join('; ');
     /* the app copies (/v2, /pokemon/404: the same page, 200 when asked for directly) and the light /404 say noindex; only they do, so /team doesn't inherit it */
     const noindex = ['/v2', '/v2.html', '/404', '/404.html', '/pokemon/404', '/pokemon/404.html'].map(p => `${p}\n  X-Robots-Tag: noindex\n`).join('');
@@ -322,7 +324,9 @@ if (process.argv.includes('--v2')) {
      2,016 -> 628 ms measured at 4x CPU with the header already in the HTML). The build opens the page it just made, copies the header and
      the phone bar the script draws (current-page marks removed: the right one is set by the first draw), and puts them in #app, so the
      same header shows at once and the first draw replaces it with no visible change. Skipped with --no-static or without Playwright. */
-  if (!process.argv.includes('--no-static')) { let chromium = null; try { ({chromium} = await import('playwright')); } catch (e) { console.log('v2: playwright not installed, no static first screen'); }
+  if (!process.argv.includes('--no-static')) { let chromium = null; try { ({chromium} = await import('playwright')); } catch (e) { /* Sim's code review #31 (Nov 29): a public build (nastyplot.org) must ship its static first screen, so there it stops; elsewhere it says so */
+      if (PUBLIC || process.env.CI) { console.error('v2: playwright is not installed, so the static first screen cannot be made: refusing a public/CI build without it (install playwright, or pass --no-static on purpose)'); process.exit(1); }
+      console.log('v2: playwright not installed, no static first screen'); }
     if (chromium) { const b = await chromium.launch(), pg = await b.newPage({viewport: {width: 1280, height: 900}});
       try { await pg.goto('file://' + dir + 'dist/v2.html#home'); await pg.waitForFunction(() => document.querySelector('#app .np-head'), null, {timeout: 15000});
         const parts = await pg.evaluate(() => { const g = s => { const e = document.querySelector('#app ' + s); if (!e) return ''; const c = e.cloneNode(true); c.querySelectorAll('[aria-current]').forEach(x => x.removeAttribute('aria-current')); return c.outerHTML; };
@@ -395,8 +399,9 @@ if (process.argv.includes('--v2')) {
     /* SEO fix 6 (Nov 25): the link-preview picture is the brand kit's 720 px devil profile picture (4-social/facebook/facebook-profile-720.png,
        the one head.html's note names), copied as is to /og-image.png below; the old /og-icon.png was never published */
     const ogSrc = dir + '../docs/brand/nastyplot-brand-assets/4-social/facebook/facebook-profile-720.png'; if (!fs.existsSync(ogSrc)) throw new Error('public build: brand-kit og image missing');
-    if (!h.includes('<meta property="og:image" content="https://nastyplot.org/og-icon.png">')) throw new Error('public build: og:image tag not found');
-    h = h.replace('<meta property="og:image" content="https://nastyplot.org/og-icon.png">', '<meta property="og:image" content="https://nastyplot.org/og-image.png">'); fs.copyFileSync(ogSrc, dir + 'dist/og-image.png');
+    /* Sim's code review #35 (Nov 29): head.html itself now names og-image.png, so hosted builds (the artifact) point at the file the public site publishes too */
+    if (!h.includes('<meta property="og:image" content="https://nastyplot.org/og-image.png">')) throw new Error('public build: og:image tag not found');
+    fs.copyFileSync(ogSrc, dir + 'dist/og-image.png');
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     /* a page's own head: title + canonical, description, og:title, og:description (callbacks, so a '$' in a value is never a pattern) */
     /* SEO fix 6 (Nov 25): og:url = the canonical address, written with it */

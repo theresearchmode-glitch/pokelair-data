@@ -1,6 +1,6 @@
 # pokelair-data
 
-Daily Pokémon Champions (Reg M-C, VGC doubles) data for NastyPlot. A scheduled GitHub Action runs each morning (about 6:17 AM New York time); NastyPlot's 6:52 AM refresh copies `out/` into the page.
+Daily Pokémon Champions (Reg M-C, VGC doubles) data for NastyPlot. A scheduled GitHub Action runs each morning (its schedule is 09:07 UTC: 4:07 AM New York time in winter, 5:07 AM in summer; GitHub often starts it later, sometimes hours later) (if the Limitless step fails, the job stops there, so that day's official events, calendar and news wait for the next run too; Sim's code review #29); NastyPlot's 6:52 AM refresh copies `out/` into the page.
 
 | Step | Script | Output |
 |---|---|---|
