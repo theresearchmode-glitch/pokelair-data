@@ -13,7 +13,11 @@ import {chromium} from 'playwright'; import path from 'node:path'; import fs fro
 const PAGE = path.resolve(process.env.PAGE || 'app/dist/v2.html'), root = path.resolve(import.meta.dirname, '../..');
 const fails = [], ok = (c, msg) => { console.log((c ? '  pass  ' : '  FAIL  ') + msg); if (!c) fails.push(msg); };
 const src = fs.readFileSync(path.join(root, 'app/src/data/post.js'), 'utf8'), ctx = {}; vm.runInNewContext(src + ';this.POST = POST;', ctx); const POST = ctx.POST;
-const newest = POST.news.slice().sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0];
+/* the newest story the front page leads with: maintenance notices stay off the front by design (dispatch.js V2.dpMaint, same rule
+   here); Nov 30: the daily news step added a 'Maintenance Notice' as the newest item and this test, which took the newest of all,
+   failed on main (GitHub run 46466815598) while the page was right */
+const isMaint = x => !/balance/i.test(x.title || '') && (/^maintenance$/i.test(x.type || '') || /^maintenance( completion)? notice$/i.test(String(x.title || '').trim()));
+const newest = POST.news.filter(x => !isMaint(x)).sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0];
 const FAKE = 'Made-Up Test Headline 7731 For The Daily Document', FAKE_GIFT = 'Test Parcel 4417';
 ok(!src.includes(FAKE) && !src.includes(FAKE_GIFT), 'the made-up headline and gift are not in post.js (so only the document can show them)');
 const day = 864e5, iso = t => new Date(t).toISOString().replace('.000Z', 'Z'), now = Date.now();
