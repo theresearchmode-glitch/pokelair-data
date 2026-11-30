@@ -93,3 +93,4 @@ S17 | working | WebKit 320-2560 sweep in progress (11/78 WebKit sessions done: a
 S17 | working | WebKit 320-2560 sweep >50% complete (37+ of 78 WebKit sessions done; sheets search/moves/items 14/14 clean; continuing Pokemon + night page sessions) | Mon Nov 30 07:15:08 AM EST 2026
 S17 | working | WebKit day 39/39 views COMPLETE + WebKit night 30/39 done (~69/78 WebKit sessions); finishing final 9 WebKit night page sessions then pushing Partial Report #1 | Mon Nov 30 07:34:34 AM EST 2026
 S17 | working | WebKit day+night 320-2560 78/78 sessions (17,550 checks) COMPLETE; Chromium sweep underway (11 priority/extra day views + sheets running) | Mon Nov 30 07:53:06 AM EST 2026
+S17 | working | Partial Report #1 pushed (alt/sky-s17 0a19420cb); Chromium 320-2560 >80% complete (65/78 sessions done); finishing final 9 night pages + dpr=2 + heights | Mon Nov 30 08:10:29 AM EST 2026
