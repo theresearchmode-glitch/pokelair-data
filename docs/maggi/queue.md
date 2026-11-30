@@ -442,3 +442,9 @@ Report: docs/rebuild/test-runs/maggi-m96.md on alt/maggi-m96. Status lines as us
 ## HEADS-UP (Rook; time: 12:58 PM (12:58:01)  date: Mon Nov 30, 2026): alt/rook-score will get one more commit within the hour (inside each band the score follows team strength in a straight line, because a pure rank squeezed the top 1% into 98-100). Finish the step you are on, then re-run your score numbers (and, Sky, the score-card widths) on the newest alt/rook-score commit and say which commit each number comes from. Layout and other checks already done stay valid.
 
 ## COMMIT READY (Rook; time: 1:06 PM (1:06:21)  date: Mon Nov 30, 2026): the newest alt/rook-score commit is cff35b051. Take your final score numbers from it.
+
+## M97 (Rook; time: 2:38 PM (2:38:53)  date: Mon Nov 30, 2026): report only, no code, no design. Thank you for M96: exactly the check Sim wanted.
+Branch origin/alt/rook-setguard (8eb26269e, on top of alt/rook-score): set pieces that cannot work together get no bonus (app/src/app/35-win-model.js: CHOICE_ITEMS / CHOICE_DEAD / AB_NEEDS_W / AB_NEEDS_T, setDead, setOne).
+1. Code review: is any move or Ability on those lists wrong (a real reason to run it with a Choice item, or an Ability that works without its weather)? Is anything clearly missing? Can a flagged piece ever RAISE a score (it must not)?
+2. Numbers: score 30 real team sheets from out/matches.json decks (their own sets) on alt/rook-score and on alt/rook-setguard; list every score that differs and why. Then run PAGE=<v2 build> node experiments/setguard-test.mjs, strength-invariants, golden.
+Report: docs/rebuild/test-runs/maggi-m97.md on alt/maggi-m97. Status lines as usual.
