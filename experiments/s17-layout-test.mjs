@@ -1,7 +1,8 @@
 // Sky's S17 findings (Nov 30), fixed by Rook. Fails if:
 //   M1a: About's source list goes back to a hard 240px column minimum (at 960-1000px it ran past the right edge and cut off
 //        "Pokémon Champions Battle Data");
-//   M2:  under 360px the Usage team-count column is narrower than 76px again ("3,065 teams" ran into the trend badge: "▲13,065 teams").
+//   M2:  under 360px the Usage trend badge and team count stop sharing one cell across the last two columns ("3,065 teams" ran into the
+//        badge: "▲13,065 teams"; widening the count column instead made long names wrap).
 // With PAGE=<a v2 build made with --preview-data> it also measures both in Chromium (a 4px gap or more between trend badge and team count at 320/340/350; every source inside
 // the page at 960-1000). Usage: node experiments/s17-layout-test.mjs   [PAGE=app/dist/v2.html]
 import fs from 'node:fs'; import path from 'node:path';
@@ -9,8 +10,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 let fail = 0, pass = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL  ' + m); } };
 const css = fs.readFileSync(path.join(root, 'app/src/v2/css/pages.css'), 'utf8');
 ok(/\.inf-fine \.abtsrcs\{[^}]*minmax\(min\(100%,\s*240px\),\s*1fr\)/.test(css), 'M1a: About sources use a hard 240px minimum (overflows at 960px)');
-const narrow = css.match(/@media \(max-width:359\.98px\)\{[^\n]*\.us-axis,\.us-ln\{grid-template-columns:40px minmax\(0,1fr\) (\d+)px (\d+)px\}/);
-ok(narrow && +narrow[2] >= 76, `M2: under 360px the team-count column is ${narrow ? narrow[2] + 'px' : 'missing'} (needs 76px)`);
+ok(/\.us-ln\{grid-template-areas:"a t t u" "a b m m"\}[^\n]*\.us-ln \.us-tr\{grid-area:m;justify-self:start\}/.test(css), 'M2: under 360px the trend badge and the team count no longer share one wide cell (the count ran into the badge)');
 if (process.env.PAGE) { const {chromium} = await import('playwright'); const b = await chromium.launch(); const page = path.resolve(process.env.PAGE);
   for (const w of [320, 340, 350]) { const p = await b.newPage({viewport: {width: w, height: 900}}); await p.addInitScript(() => { window.__PL_TEST = 1; });
     await p.goto('file://' + page + '#usage'); await p.waitForTimeout(2500);

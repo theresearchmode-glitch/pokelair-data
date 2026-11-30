@@ -3968,7 +3968,11 @@ button.k-link{margin:0;padding:0;border:0;background:none;font-family:var(--b);t
 .us-tagl .gs-tag.u{font-size:var(--t15)}
 @media (min-width:700px) and (max-width:1099.98px){.us-axis,.us-ln{grid-template-columns:40px minmax(0,232px) minmax(0,1fr) 80px 96px}}
 @media (max-width:699.98px){.us-ln{grid-template-areas:"a t t u" "a b r m"}.us-nob .us-ln{grid-template-areas:"a t t u" "a t r m"}}
-@media (max-width:359.98px){.us-ln .us-tx b{font-size:var(--t15)}.us-ln .us-u{font-size:var(--t17)}.us-axis,.us-ln{grid-template-columns:40px minmax(0,1fr) 28px 76px}.us-ln .us-rk{min-width:28px}}
+@media (max-width:359.98px){.us-ln .us-tx b{font-size:var(--t15)}.us-ln .us-u{font-size:var(--t17)}.us-axis,.us-ln{grid-template-columns:40px minmax(0,1fr) 28px 64px}.us-ln .us-rk{min-width:28px}
+  /* Sky S17 M2 (Nov 30): "3,065 teams" is wider than the 64px column and ran into the trend badge ("▲13,065 teams"). Under 360px the
+     badge and the count share one cell across the last two columns (100px): badge at its start, count at its end. Widening the
+     column instead squeezed the names (Mega Charizard Y wrapped at 320; GitHub run 46429890470). */
+  .us-ln{grid-template-areas:"a t t u" "a b m m"}.us-nob .us-ln{grid-template-areas:"a t t u" "a t m m"}.us-ln .us-tr{grid-area:m;justify-self:start}.us-ln .us-tm{justify-self:end}}
 /* Usage at 1440 and up (Sim's desktop length rule, Nov 22): the top ten and "How X is played" side by side, so the page uses the width
    instead of running 3+ screens; step 2's number circle sits at its own column's left edge, the plan line runs down the first column */
 @media (min-width:1440px){
