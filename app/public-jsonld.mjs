@@ -10,6 +10,8 @@ export function websiteJsonLd(homeRow = null) {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'NastyPlot',
+    /* Sim, Dec 1: Google 'corrects' nastyplot to 'nasty plot' (the move); tell it both spellings are this site */
+    alternateName: ['Nasty Plot', 'nastyplot.org'],
     url: SITE_ORIGIN + '/',
     description: desc,
   };
@@ -51,7 +53,10 @@ export function organizationJsonLd() {
     '@type': 'Organization',
     '@id': SITE_ORIGIN + '/#organization',
     name: 'NastyPlot',
+    alternateName: 'Nasty Plot',
     url: SITE_ORIGIN + '/',
+    /* Sim, Dec 1: our official accounts (Dos read the exact addresses, 10:39 AM), so Google ties the brand together */
+    sameAs: ['https://x.com/NastyPlotHQ', 'https://www.youtube.com/@NastyPlotHQ'],
     logo: {
       '@type': 'ImageObject',
       url: SITE_ORIGIN + '/og-image.png',

@@ -88,6 +88,11 @@ ok(!!homeWs && homeWs.url === 'https://nastyplot.org/', 'Home JSON-LD includes W
 ok(!!homeOrg && homeOrg.name === 'NastyPlot' && homeOrg.url === 'https://nastyplot.org/' && homeOrg.logo && /^https:\/\/nastyplot\.org\/.+\.png$/.test(homeOrg.logo.url || homeOrg.logo),
   `Home JSON-LD includes Organization with url + logo (${homeOrg ? JSON.stringify(homeOrg.logo) : 'missing'})`);
 
+// Sim, Dec 1: brand signals: both spellings and our two official accounts (exact list, nothing else)
+ok(!!homeOrg && homeOrg.alternateName === 'Nasty Plot' && JSON.stringify(homeOrg.sameAs) === JSON.stringify(['https://x.com/NastyPlotHQ', 'https://www.youtube.com/@NastyPlotHQ']),
+  `Home Organization has alternateName "Nasty Plot" and sameAs = our X + YouTube (${homeOrg ? JSON.stringify([homeOrg.alternateName, homeOrg.sameAs]) : 'missing'})`);
+ok(!!homeWs && Array.isArray(homeWs.alternateName) && homeWs.alternateName.includes('Nasty Plot'), `Home WebSite alternateName includes "Nasty Plot" (${homeWs ? JSON.stringify(homeWs.alternateName) : 'missing'})`);
+
 // Check all 346 Pokémon pages have WebPage with dateModified + primaryImageOfPage
 const pkDir = path.join(dist, 'pokemon');
 const pkFiles = fs.readdirSync(pkDir).filter(f => f.endsWith('.html') && f !== '404.html').sort();
