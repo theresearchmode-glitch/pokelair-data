@@ -1,6 +1,6 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 5:11 PM (5:11:38)  date: Tue Dec 1, 2026
-NOW: Rook: test fix GitHub 15/15; merge-check onto main 61a06af62 as 9bcf57856 (pid in .main-running), pushes itself if clean.
+Updated: time: 5:33 PM (5:33:50)  date: Tue Dec 1, 2026
+NOW: Rook: test fix in main 9bcf57856; watching GitHub + promote + deploy (pid in .main-running). Then 9 PM Reg M-D night.
 NOW (helper): none (hwflake report done).
 NEXT: 9 PM Reg M-D night per docs/rebuild/md-start-night-plan.md; then FAST_DATA via Dos; Mega Darkrai rumour unconfirmed (needs sprite if real).
 NEXT: 8:30 AM summary to Sim; 9:25 AM data-landed check.
