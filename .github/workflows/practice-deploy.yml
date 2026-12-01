@@ -39,8 +39,12 @@ jobs:
         run: |
           npm ci && npx playwright install --with-deps chromium
           node public-site.mjs site
+          # #33: this build's own mark; the smoke test waits until the site answers it (written here, not in public-site.mjs, because
+          # the deploy builds the live branch, which can be behind this workflow file)
+          printf '%s\n' "$BUILD_TOKEN" | grep -qE '^[0-9]+-[0-9]+$' && printf '%s\n' "$BUILD_TOKEN" > site/build.txt || { echo "::error::BUILD_TOKEN not set"; exit 1; }
         env:
           CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
+          BUILD_TOKEN: ${{ github.run_id }}-${{ github.run_attempt }}
       - name: Practice config (separate Worker on workers.dev; no routes; no prod D1; PRACTICE=1; noindex on every answer)
         run: |
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::variable CLOUDFLARE_ACCOUNT_ID is missing"; exit 1; }
@@ -64,8 +68,15 @@ jobs:
       - name: Smoke checks (the same as deploy.yml, against the practice copy)
         env:
           CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
+          BUILD_TOKEN: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
-          sleep 20; bad=0
+          bad=0
+          # #33: wait for THIS build (the build step wrote BUILD_TOKEN to site/build.txt) instead of a fixed sleep; up to 120 s.
+          # Maggi M95 (Nov 30): the token must look right before it is compared (an empty one would match an empty answer), each read is
+          # capped at 10 s and asks past any cache (a query string plus no-cache), so a cached old build.txt can't pass or stall the wait.
+          want="$BUILD_TOKEN"; got=""; printf '%s' "$want" | grep -qE '^[0-9]+-[0-9]+$' || { echo "::error::BUILD_TOKEN is missing or malformed in the smoke step"; want="(missing)"; }
+          for i in $(seq 1 24); do got=$(curl -s --max-time 10 -H 'Cache-Control: no-cache' "$PRACTICE/build.txt?t=$i" | tr -d '[:space:]'); [ "$got" = "$want" ] && break; sleep 5; done
+          if [ "$got" = "$want" ]; then echo "ok this build is live after about $(( (i - 1) * 5 )) s"; else echo "::error::the new build never answered on /build.txt in 120 s (last: '${got:0:40}')"; bad=1; fi
           chk() { got=$(curl -s -o /tmp/body -w '%{http_code}' "$PRACTICE$1"); if [ "$got" != "$2" ] || ! grep -q -- "$3" /tmp/body; then echo "::error::$1 answered $got (want $2 with '$3')"; bad=1; else echo "ok $1 $got"; fi; }
           chk / 200 'NastyPlot'
           chk /pokemon/garchomp 200 'Garchomp in Pokémon Champions'
