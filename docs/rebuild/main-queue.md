@@ -1,6 +1,6 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 10:04 AM (10:04:08)  date: Tue Dec 1, 2026
-NOW: Rook: batch 3 (layout + title + Pokémon links) on GitHub as alt/rook-batch3 89e553b9e, then merge-check -> main; today's data job 46667265958 running (started by hand 9:25).
+Updated: time: 10:42 AM (10:42:52)  date: Tue Dec 1, 2026
+NOW: Rook: batch 3 (layout + title + Pokémon links + brand fields) on GitHub as 405b8489c (pid in .main-running), then merge-check -> main -> live before 9 PM. Data Dec 1 live; Preview v284.
 NOW (helper): none (seolinks report done).
 NEXT: internal links between Pokémon pages for Google (waiting Sim's go); Preview retry 10:15 AM.
 NEXT: 8:30 AM summary to Sim; 9:25 AM data-landed check.
