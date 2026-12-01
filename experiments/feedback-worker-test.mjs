@@ -142,6 +142,12 @@ check('W5-accept-valid', !!validateFeedback({text: 'Calc off on Mega Sol', page:
 { const toml = fs.readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8'), sql = fs.readFileSync(new URL('../worker/schema.sql', import.meta.url), 'utf8');
   check('K78-require-origin-in-wrangler', /\n\[vars\][^\[]*\nREQUIRE_ORIGIN = "1"/.test(toml), 'wrangler.toml [vars] REQUIRE_ORIGIN = "1"');
   check('K78-no-origin-refused-when-required', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST'}), {REQUIRE_ORIGIN: '1'}) === false);
+  /* Rook, Dec 1: no Origin, but the browser says same-origin or the Referer is ours -> allowed; a foreign Referer or nothing -> refused */
+  check('D1-no-origin-same-origin-allowed', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: {'Sec-Fetch-Site': 'same-origin'}}), {REQUIRE_ORIGIN: '1'}) === true);
+  check('D1-no-origin-our-referer-allowed', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: {Referer: 'https://nastyplot.org/team'}}), {REQUIRE_ORIGIN: '1'}) === true);
+  check('D1-no-origin-foreign-referer-refused', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: {Referer: 'https://evil.example/x'}}), {REQUIRE_ORIGIN: '1'}) === false);
+  check('D1-no-origin-cross-site-refused', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: {'Sec-Fetch-Site': 'cross-site', Referer: 'https://nastyplot.org/team'}}), {REQUIRE_ORIGIN: '1'}) === false);
+  check('D1-no-origin-bad-referer-refused', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: {Referer: 'not a url'}}), {REQUIRE_ORIGIN: '1'}) === false);
   check('K78-same-origin-still-allowed', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: {Origin: 'https://nastyplot.org', 'Sec-Fetch-Site': 'same-origin'}}), {REQUIRE_ORIGIN: '1'}) === true);
   check('K78-purge-index', /CREATE INDEX IF NOT EXISTS idx_feedback_at ON feedback\(at\)/.test(sql)); }
 // M18 (Nov 28, outside audit M-1): strict page tag allow-list + contact scrub -> 'other' (never 400); split-routes keeps V2.FB.from

@@ -19,7 +19,16 @@ export function originAllowed(request, env = {}) {
     ? env.ALLOWED_ORIGINS.split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean) : DEFAULT_ORIGINS;
   const origin = request.headers.get('Origin'), site = request.headers.get('Sec-Fetch-Site');
   if (site && site !== 'same-origin' && site !== 'none') return false; // a browser says another site sent it
-  if (origin == null || origin === '') return env.REQUIRE_ORIGIN !== '1';
+  if (origin == null || origin === '') {
+    if (env.REQUIRE_ORIGIN !== '1') return true;
+    /* Rook, Dec 1 (NP Watch: 403s on /api/count from real Firefox and Safari, 0 of their counts got through): some browsers send a
+       same-origin beacon with no Origin header. Let it through when the browser itself says same-origin (Sec-Fetch-Site, which a page
+       cannot set) or its Referer is one of our pages. Bare scripts send neither and stay refused; the rate limits stay the main guard. */
+    if (site === 'same-origin') return true;
+    const ref = request.headers.get('Referer');
+    try { if (ref && list.includes(new URL(ref).origin)) return true; } catch (e) { /* not a URL: refused below */ }
+    return false;
+  }
   return list.includes(origin.replace(/\/+$/, ''));
 }
 // Privacy page row 3 (Sim's approved words): feedback is deleted after 180 days. Runs once a day (wrangler.toml [triggers]);
