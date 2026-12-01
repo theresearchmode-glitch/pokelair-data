@@ -31,3 +31,32 @@ Every visual decision HH made under design authority, as logged in docs/rebuild/
   - 6:35 AM: Home tools section option D (receipts that Play and Read). Sim's pick: "love it. lets do it." Sim also OK'd Home up to 4.5 screens at 1440, More tools 3+3 on tablets, and dropping the "Pick 4" tag.
   - 12:02 PM: tools D rows 20px apart at 1380+ (was 32), so Home stays within 4.5 screens (main measured 4.508).
   - 4:10 PM: a tool slip with no data shows a family-colour receipt stub (never an empty spot, never a random Pokémon); long next-event names fit 2 lines at 13px, cut at a whole word; cross-month dates fit.
+
+## Final part: Sat Nov 28, 8:11 PM to the launch (Mon Nov 30, 6:55 PM). Written by Rook, Tue Dec 1, from decisions.md lines 3103-3283
+Authority: full (Sim, Sat 8:11 PM) until launch; colours anywhere (Sim, Sat 9:30 PM). It ended at the silent launch, Mon Nov 30 6:55 PM.
+
+### Visual decisions (each sent to Sim with before/after pictures at the time)
+- Sat 9:01 PM: decoration behind text: Home "New here?" on a solid plate; readability spots only (Sim's rule for before launch).
+- Sat 9:28 PM-10:12 PM, colours: Ratings #1 badge, night set-card buttons, Reg M-D stamp ink, Fighting chip, Top tier, My Team band stripes (AA contrast; axe 0).
+- Sat 9:51-10:00 PM: Home receipt shows both types (stripe hand-off; Sim loved it) and bars end at their true rating (Sim: "why does 92 look longer than 94").
+- Sun 1:01 AM: footer link gap 700-799 px; receipt score under 360 px.
+- Sun 1:34 AM: phone Home news lead for long headlines; phone Home cap 8.05 screens.
+- Sun 1:55 AM: Pokémon page verdict line in night mode (all 18 types 5.3:1+).
+- Sun 7:13 AM: narrow move cards keep the type word alone in the coloured tab.
+- Sun 8:42 AM: batch 8 from Sim's split-screen list (Usual suspects and more).
+- Sun 8:56 AM: Get the App page (nastyplot.org/install).
+- Sun 9:44-10:04 AM: names never break at hyphens site-wide (keepNames); Home top 10 one column under 420.
+- Mon 8:35 AM: Sky S17 M1a (About sources at 960 px) and M2 (Usage badge under 360 px).
+- Mon 12:06 PM: "Tournament ready" fits the score card at 380-399 px (Sim's screenshot).
+
+### Big non-visual decisions
+- Launch plan: Sim's full audit only after everything was done; launch moved to Tue Dec 1, then to Mon Nov 30 silent launch (Sim).
+- 9 merge batches through the gate into design6 and main (Kip, Maggi, Sky jobs reviewed before each merge; 2 Reg M-D night blockers and 6 day-1 crashes found and fixed).
+- Sim's 36-item code review: 29 fixed with a test each (op.gg replaced by Pokémon Champions Battle Data with credit; saved teams private; VR Pastes terms; and more); #33/#34 after launch (live Dec 1).
+- Strength Score fix (Sim, Mon 11:16 AM, A + C1): bands by rank among real tournament teams (top 10% = 90+), real record shown on My Team; set guard for impossible set combos. Checked: 7,903 real sixes keep their order; Maggi M96 and Sky S19/S20 found nothing new.
+- Launch: DEPLOY_ENABLED by Dos 6:50 PM; nastyplot.org live 6:55 PM; Bot Fight Mode off (it blocked our deploy checks); sitemap of 370 pages to Google.
+
+### Mistakes I owned at the time
+- Guessed times twice in the log (fixed: log-decision.sh now refuses them).
+- Frozen test data staged into a commit twice (fixed forward, same files as before).
+- Preview not refreshed after a design6 merge once (fixed; gate2 now rebuilds it).
