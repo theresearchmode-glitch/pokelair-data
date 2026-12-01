@@ -1,0 +1,87 @@
+// Reg M-D day one: new names and data must not break the pages (Dec 1, Sim's maintenance rule: "if new names break formatting, design or
+// code"). A day-one simulation (apply-dec2-patch + md-roster-step with Mega Heatran and the three Tatsugiri Megas, no M-D set data yet)
+// found these; this test adds the same day-one Pokémon to today's page (as md-roster-step / gen-roster.mjs write them, Ability of an
+// unannounced Mega = "not announced yet") and checks each:
+//   1. names: "Tatsugiri-Stretchy-Mega" reads "Mega Tatsugiri (Stretchy)" (it read "Mega Tatsugiri-Stretchy", which never wraps and ran
+//      84-125px past the screen); the page's disp() and app/shared/disp.mjs agree on every name; every other Mega keeps its name
+//   2. a Mega Stone we have no real name for is never made up: no "Heatranite"/"Tatsugiriite" guess; the page says "its Mega Stone" and
+//      Copy for Showdown leaves the item line out; My Team says "Its Mega Stone", not "No item"
+//   3. a Mega with no set data says "No tournament or ladder sets yet", not "Typical set: the one players run most" (its fixed stone
+//      counted as a set); Megas with real sets (Mega Charizard Y, Mega Gengar) still say "Typical set"
+//   4. an Ability not announced yet is plain text, capitalised, never a link or a "tool" in the verdict line
+//   5. the Pokémon page h1 fits at 320-414 for EVERY name (Squawkabilly (Yellow), Crabominable, Meowscarada ran 5-58px past): the h1
+//      steps down the type scale (V2.pkNameFit); names that fit keep the display size
+// Can fail: on origin/main 89615ccf7 (before the fix) checks 1, 2, 3, 4 and 5 each fail (run Dec 1).
+// Exit 1 on any failure.   PAGE=app/dist/v2.html node app/test/v2-mdnames.mjs   (a --v2 --preview-data build)
+import {chromium} from 'playwright'; import path from 'node:path'; import {fileURLToPath, pathToFileURL} from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const PAGE = path.resolve(process.env.PAGE || 'app/dist/v2.html');
+const {disp: sharedDisp} = await import(pathToFileURL(path.join(ROOT, 'app/shared/disp.mjs')).href);
+const b = await chromium.launch(); const fails = [], ok = (c, m) => { console.log((c ? '  pass  ' : '  FAIL  ') + m); if (!c) fails.push(m); };
+/* the day-one Pokémon, as experiments/md-roster-step.mjs adds them (stats and types from Showdown's data; Tatsugiri Megas' Ability unannounced) */
+const DAY1 = [
+  {n: 'Heatran', t: ['Fire', 'Steel'], a: ['Flash Fire', 'Flame Body'], m: 0, b: 'Heatran', st: [91, 90, 106, 130, 106, 77]},
+  {n: 'Heatran-Mega', t: ['Fire', 'Steel'], a: ['Water Compaction'], m: 1, b: 'Heatran', st: [91, 120, 106, 175, 141, 67]},
+  {n: 'Tatsugiri', t: ['Dragon', 'Water'], a: ['Commander', 'Storm Drain'], m: 0, b: 'Tatsugiri', st: [68, 50, 60, 120, 95, 82]},
+  {n: 'Tatsugiri-Stretchy', t: ['Dragon', 'Water'], a: ['Commander', 'Storm Drain'], m: 0, b: 'Tatsugiri', st: [68, 50, 60, 120, 95, 82]},
+  {n: 'Tatsugiri-Curly-Mega', t: ['Dragon', 'Water'], a: ['not announced yet'], m: 1, b: 'Tatsugiri', st: [68, 65, 90, 135, 125, 92]},
+  {n: 'Tatsugiri-Droopy-Mega', t: ['Dragon', 'Water'], a: ['not announced yet'], m: 1, b: 'Tatsugiri', st: [68, 65, 90, 135, 125, 92]},
+  {n: 'Tatsugiri-Stretchy-Mega', t: ['Dragon', 'Water'], a: ['not announced yet'], m: 1, b: 'Tatsugiri', st: [68, 65, 90, 135, 125, 92]}];
+const ADD = `(D => { for (const x of D) { if (byName.has(x.n)) continue; const p = {...x, u: 0, s: x.st.reduce((a, c) => a + c, 0), us: 0, sp: x.st[5]}; p.d = disp(p.n);
+  p.k = norm(p.d) + ' ' + norm(p.n) + (p.m ? ' mega' : ''); p.tok = [norm(p.d), norm(p.n)]; ROSTER.push(p); byName.set(p.n, p); V2.byName.set(p.n, p); }
+  if (typeof ABIL === 'object' && !ABIL['not announced yet']) ABIL['not announced yet'] = 'Not announced yet.'; })(${JSON.stringify(DAY1)})`;
+const open = async (W, hash) => { const c = await b.newContext({viewport: {width: W, height: 900}, ...(W < 700 ? {isMobile: true, hasTouch: true} : {})}), p = await c.newPage();
+  await p.addInitScript(() => { window.__PL_TEST = 1; }); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + PAGE + '#home', {timeout: 90000}); await p.waitForTimeout(2500); await p.evaluate(s => window.__ev(s), ADD);
+  if (hash) { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForTimeout(1500); }
+  return {p, c, errs}; };
+/* the h1's widest line against the h1's own right edge, and the page's sideways scroll */
+const h1 = p => p.evaluate(() => { const h = document.querySelector('.pkf .k-h1'); if (!h) return null; const rg = document.createRange(); rg.selectNodeContents(h);
+  const right = Math.max(...[...rg.getClientRects()].map(r => r.right)); return {txt: h.textContent.trim(), over: Math.round(right - h.getBoundingClientRect().right), fs: getComputedStyle(h).fontSize, side: document.documentElement.scrollWidth - innerWidth}; });
+
+// 1. names
+{ const {p, c, errs} = await open(390);
+  const names = await p.evaluate(() => window.__ev('ROSTER').map(q => [q.n, window.__ev('disp')(q.n)]));
+  const differ = names.filter(([n, d]) => sharedDisp(n) !== d);
+  ok(!differ.length, `1a the page's disp() and app/shared/disp.mjs agree on all ${names.length} names${differ.length ? ': ' + differ.slice(0, 5).map(x => x.join(' -> ')).join(', ') : ''}`);
+  const want = {'Tatsugiri-Stretchy-Mega': 'Mega Tatsugiri (Stretchy)', 'Tatsugiri-Droopy-Mega': 'Mega Tatsugiri (Droopy)', 'Tatsugiri-Curly-Mega': 'Mega Tatsugiri (Curly)', 'Tatsugiri-Stretchy': 'Tatsugiri (Stretchy)',
+    'Heatran-Mega': 'Mega Heatran', 'Charizard-Mega-Y': 'Mega Charizard Y', 'Absol-Mega-Z': 'Mega Absol Z', 'Meowstic-M-Mega': 'Mega Meowstic (M)', 'Meowstic-F-Mega': 'Mega Meowstic (F)', 'Floette-Mega': 'Mega Floette', 'Kommo-o': 'Kommo-o', 'Tauros-Paldea-Combat': 'Paldean Tauros (Combat)', 'Squawkabilly-Yellow': 'Squawkabilly (Yellow)'};
+  const got = Object.fromEntries(Object.keys(want).map(n => [n, sharedDisp(n)])), bad = Object.keys(want).filter(n => got[n] !== want[n]);
+  ok(!bad.length, `1b names: ${bad.length ? bad.map(n => `${n} -> "${got[n]}" (want "${want[n]}")`).join(', ') : Object.values(want).slice(0, 4).join(', ') + ', and the other Megas unchanged'}`);
+  const kn = await p.evaluate(() => ['Tatsugiri-Stretchy-Mega', 'Tatsugiri-Stretchy'].map(n => V2.kName(n)));
+  ok(kn[0].name === 'Tatsugiri' && kn[0].form === 'Mega · Stretchy' && kn[1].name === 'Tatsugiri', `1c the A-to-Z groups Mega Tatsugiri (Stretchy) under Tatsugiri (form "${kn[0].form}", name "${kn[0].name}")`);
+  ok(!errs.length, `1d no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
+
+// 2-4. Mega Stone, set line and Ability on the day-one pages
+for (const W of [320, 390]) {
+  { const {p, c, errs} = await open(W, '#pokemon=heatran-mega'); const x = await p.evaluate(() => ({stone: window.__ev('stoneFor')(window.__ev('byName').get('Heatran-Mega')), basics: (document.querySelector('.pk-basics') || {}).textContent || '', kv: (document.querySelector('.pk-kv') || {}).textContent || '', sub: (document.querySelector('.pk-sub') || {}).textContent || '', paste: window.__ev('slotsPaste')([{n: 'Heatran-Mega', a: null, lock: false}])}));
+    ok(x.stone === '' && /Holds its Mega Stone/.test(x.basics) && !/ite\b/.test(x.basics + x.kv), `2a ${W}: no made-up stone for Mega Heatran (stoneFor "${x.stone}"; "${x.basics.trim().slice(-30)}")`);
+    ok(!/ @ /.test(x.paste.split('\n')[0]), `2b ${W}: Copy for Showdown leaves the unknown stone out ("${x.paste.split('\n')[0]}")`);
+    ok(/^No tournament or ladder sets yet/.test(x.sub.trim()), `3a ${W}: Mega Heatran with no sets says so ("${x.sub.trim().slice(0, 50)}")`);
+    const t = await h1(p); ok(t && t.over <= 1 && t.side <= 0, `5a ${W}: "${t && t.txt}" fits (${t && t.over}px past at ${t && t.fs})`);
+    const nw = await p.evaluate(() => !V2.noItemWord ? ['No item (no V2.noItemWord)', 'No item'] : [V2.noItemWord({p: window.__ev('byName').get('Heatran-Mega')}), V2.noItemWord({p: window.__ev('byName').get('Heatran')})]);
+    ok(nw[0] === 'Its Mega Stone' && nw[1] === 'No item', `2e ${W}: My Team says "${nw[0]}" for a Mega with no stone name ("${nw[1]}" for others)`);
+    ok(!errs.length, `2c ${W}: no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
+  { const {p, c, errs} = await open(W, '#pokemon=tatsugiri-stretchy-mega'); const x = await p.evaluate(() => ({stone: window.__ev('stoneFor')(window.__ev('byName').get('Tatsugiri-Stretchy-Mega')), basics: (document.querySelector('.pk-basics') || {}).textContent || '', verdict: (document.querySelector('.pk-verdict') || {}).textContent || '', abil: (document.querySelector('.pk-abil') || {}).textContent || '', link: !!document.querySelector('[data-v2infon="not announced yet"]'), sub: (document.querySelector('.pk-sub') || {}).textContent || ''}));
+    const t = await h1(p);
+    ok(t && /Mega Tatsugiri \(Stretchy\)/.test(t.txt) && t.over <= 1 && t.side <= 0, `1e ${W}: "${t && t.txt}" fits (${t && t.over}px past at ${t && t.fs}; page ${t && t.side}px sideways)`);
+    ok(x.stone === '' && /Holds its Mega Stone/.test(x.basics) && !/Tatsugiriite/.test(x.basics), `2d ${W}: no made-up "Tatsugiriite" ("${x.basics.trim().slice(-30)}")`);
+    ok(/^No tournament or ladder sets yet/.test(x.sub.trim()), `3b ${W}: Mega Tatsugiri (Stretchy) with no sets says so ("${x.sub.trim().slice(0, 50)}")`);
+    ok(!/not announced yet/.test(x.verdict) && !x.link && /Ability not announced yet/.test(x.abil), `4 ${W}: the unannounced Ability is plain text (verdict "${x.verdict.trim()}"; link ${x.link}; "${x.abil.trim().slice(0, 40)}")`);
+    ok(!errs.length, `4b ${W}: no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
+}
+// 3c. Megas with real set data are unchanged
+{ const {p, c} = await open(1440);
+  for (const n of ['Charizard-Mega-Y', 'Gengar-Mega']) { await p.evaluate(h => { location.hash = h; }, '#pokemon=' + n.toLowerCase()); await p.waitForTimeout(1200);
+    const sub = await p.evaluate(() => ((document.querySelector('.pk-sub') || {}).textContent || '').trim()); ok(/^Typical set: the one players run most/.test(sub), `3c ${n} keeps its set line ("${sub.slice(0, 60)}")`); }
+  await c.close(); }
+// 5. every name's h1 fits, at phone widths (the page's own h1 with each name in turn, fitted as the page fits it)
+for (const W of [320, 340, 360, 375, 390, 414]) { const {p, c} = await open(W, '#pokemon=squawkabilly-yellow');
+  const t = await h1(p); ok(t && t.over <= 1, `5b ${W}: "${t && t.txt}" fits (${t && t.over}px past at ${t && t.fs})`);
+  const r = await p.evaluate(() => { const h = document.querySelector('.pkf .k-h1'), nm = h.querySelector('.pk-nm'), keep = nm.innerHTML, bad = [], sizes = {};
+    for (const q of window.__ev('ROSTER')) { nm.innerHTML = V2.keepHy(V2.nameHtml(V2.disp(q.n))) + '.'; if (V2.pkNameFit) V2.pkNameFit(); const rg = document.createRange(); rg.selectNodeContents(h);
+      const over = Math.max(...[...rg.getClientRects()].map(x => x.right)) - h.getBoundingClientRect().right; if (over > 1) bad.push(q.n + ' +' + Math.round(over)); const fs = getComputedStyle(h).fontSize; sizes[fs] = (sizes[fs] || 0) + 1; }
+    nm.innerHTML = keep; if (V2.pkNameFit) V2.pkNameFit(); return {bad, sizes, n: window.__ev('ROSTER').length}; });
+  ok(!r.bad.length, `5c ${W}: all ${r.n} names fit the h1 (${r.bad.length ? r.bad.join(', ') : 'sizes ' + JSON.stringify(r.sizes)})`); await c.close(); }
+await b.close();
+console.log(fails.length ? `v2-mdnames: ${fails.length} FAILED` : 'v2-mdnames: all passed'); process.exit(fails.length ? 1 : 0);

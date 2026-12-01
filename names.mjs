@@ -21,28 +21,44 @@ export function mapMon(species, item) {
   else if (/(wash|heat|frost|fan|mow) rotom/.test(F)) n = 'Rotom-' + F.match(/(wash|heat|frost|fan|mow)/)[1].replace(/^./, c => c.toUpperCase());
   else if (/dusk/.test(F)) n += '-Dusk'; else if (/midnight/.test(F)) n += '-Midnight'; else if (/low key/.test(F)) n += '-Low-Key';
   else if (/eternal/.test(F)) n += '-Eternal';
+  /* Dec 1 (Reg M-D): Tatsugiri's forms on official sheets ("Tatsugiri [Stretchy Form]"); plain Tatsugiri is the Curly form (Showdown's baseForme),
+     so only its Mega needs the word: Tatsugiri + Tatsugirinite -> Tatsugiri-Curly-Mega */
+  else if (n === 'Tatsugiri' && /^(droopy|stretchy|curly)\b/.test(F)) n += '-' + F.match(/^(\w+)/)[1].replace(/^./, c => c.toUpperCase());
   const st = item && item !== 'Eviolite' ? item.match(STONE) : null;
   if (st && item !== 'Eviolite') { const s = st[2] ? st[2].trim() : ''; const base = n.replace(/-F$/, '');
-    for (const c of [n + '-Mega' + (s ? '-' + s : ''), base + '-Mega' + (s ? '-' + s : ''), base + '-F-Mega', n + '-Mega', n.split('-')[0] + '-Mega' + (s ? '-' + s : '')]) if (ROSTER.has(c)) return c; }
+    for (const c of [n + '-Mega' + (s ? '-' + s : ''), base + '-Mega' + (s ? '-' + s : ''), base + '-F-Mega', n + '-Mega', ...(n === 'Tatsugiri' ? ['Tatsugiri-Curly-Mega'] : []), n.split('-')[0] + '-Mega' + (s ? '-' + s : '')]) if (ROSTER.has(c)) return c; }
   if (ROSTER.has(n)) return n; const b = n.split('-')[0]; return ROSTER.has(b) ? b : null; }
 // An item must look like an item: not a field label, not empty, a sane length; checked against the Reg M-C item list
 // (data/regmc-items.txt) when that file exists. Bad parses become '' (unknown) and are counted.
 // the item list's file comes from the regulation profile (regulation.json "items"); if missing on disk, fall back to M-C's list and say so
 const _act = activeReg(), ITEMS_FILE = (regProfile(_act.id) || {}).items || null;
+let FELL_BACK = false;
 const ITEMS = new Set((() => {
   const readList = f => fs.readFileSync(f, 'utf8').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
   if (!ITEMS_FILE) return [];
   try { return readList(ITEMS_FILE); } catch (e) {
     const fb = (regProfile(LEGACY_REG) || {}).items;
     if (fb && fb !== ITEMS_FILE) {
-      try { const xs = readList(fb); console.log(`names: ${ITEMS_FILE} not found for ${_act.name}; falling back to ${fb}`); return xs; } catch (e2) {}
+      try { const xs = readList(fb); FELL_BACK = true; console.log(`names: ${ITEMS_FILE} not found for ${_act.name}; falling back to ${fb} (Mega Stones of the roster's Megas kept too)`); return xs; } catch (e2) {}
     }
     return [];
   }
 })());
+/* Dec 1 (Reg M-D day one): with the new regulation's item list missing, the old list blanked every new Mega Stone (Heatranite, Tatsugirinite)
+   on every sheet, so Mega Heatran read as plain Heatran. While on the fallback list, an item it lacks is still kept when it is a known Mega Stone
+   (app/shared/mega-stones.json) or a stone that turns a Pokémon on the roster into its Mega (mapMon finds a roster Mega for it). Nothing is
+   invented: the item is the sheet's own text. Each such stone is logged once. */
+const KNOWN_STONES = new Set(Object.values(readJSON('app/shared/mega-stones.json', {})));
+const ROSTER_MEGAS = [...ROSTER].filter(n => /-Mega(-[XYZ])?$/.test(n));
+const fold0 = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+export const keptStones = new Set();
+function rosterStone(s) { const m = s.match(STONE); if (!m || s === 'Eviolite') return false; const pre = fold0(m[1]), suf = (m[2] || '').trim();
+  return pre.length >= 4 && ROSTER_MEGAS.some(n => fold0(n.split('-')[0]).startsWith(pre) && (n.match(/-Mega-([XYZ])$/) || [])[1] === (suf || undefined)); }
+export function stoneOK(s) { if (!(KNOWN_STONES.has(s) || rosterStone(s))) return false;
+  if (!keptStones.has(s)) { keptStones.add(s); console.log(`names: kept Mega Stone "${s}" (not on the fallback item list)`); } return true; }
 export const bad = {items: 0};
 export function validItem(it) { const s = String(it || '').trim(); if (!s) return '';
-  if (/:\s*$/.test(s) || /Alignment|Ability|Held Item|Nature/i.test(s) || s.length > 30 || (ITEMS.size && !ITEMS.has(s))) { bad.items++; return ''; } return s; }
+  if (/:\s*$/.test(s) || /Alignment|Ability|Held Item|Nature/i.test(s) || s.length > 30 || (ITEMS.size && !ITEMS.has(s) && !(FELL_BACK && stoneOK(s)))) { bad.items++; return ''; } return s; }
 
 // ---------- one spelling per item, Ability and move (Nov 18 data audit, docs/rebuild/research/data-integrity-nov17.md, finding 4)
 // Players type their sheets, so the same thing arrives as "Protect", "protect", "Protect " or "Lucarionite-Z" (2% of game sides),

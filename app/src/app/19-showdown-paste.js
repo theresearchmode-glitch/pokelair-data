@@ -14,8 +14,9 @@ function stoneFor(p) {
   if (typeof SETS === 'object') for (const f of ['D', 'S']) { const r = SETS[f][gameKey(p)]; if (!r) continue;
     for (let i = 0; i < r[1].length; i += 2) { const it = SETS.IT[r[1][i]]; if (it && fits(it)) return it; } }
   if (MEGA_STONE[p.n]) return MEGA_STONE[p.n];   // the game's own stone names (Dragoninite, Heracronite, Sablenite...)
-  const suf = (p.n.match(/-Mega-([XYZ])$/) || [])[1];
-  return p.b + 'ite' + (suf ? ' ' + suf : '');
+  /* Dec 1 (Reg M-D day one): a stone we have no real name for is unknown (''), never made up (base + 'ite' showed "Holds Tatsugiriite");
+     pages then say "its Mega Stone" and Copy for Showdown leaves the item line out */
+  return '';
 }
 function exportPaste() {
   return members().map(m => {
