@@ -1,7 +1,7 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 8:23 AM (8:23:27)  date: Tue Dec 1, 2026
-NOW: Rook: counter fix in main d0d8156d8, watching GitHub + promote + deploy (pid in .main-running); layout fixes alt/rook-layout2 re-testing on GitHub.
-NOW (helper): none (layout report done, fixes built by Rook).
+Updated: time: 9:07 AM (9:07:53)  date: Tue Dec 1, 2026
+NOW: Rook: waiting for GitHub on layout2 + title + seolinks (pid in .main-running), then one batch -> merge-check -> main -> live. Counter fix LIVE d0d8156d8.
+NOW (helper): none (seolinks report done).
 NEXT: internal links between Pokémon pages for Google (waiting Sim's go); Preview retry 10:15 AM.
 NEXT: 8:30 AM summary to Sim; 9:25 AM data-landed check.
 NEXT: 9 PM Reg M-D night (patch, roster, data, live), then FAST_DATA via Dos.
