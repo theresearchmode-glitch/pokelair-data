@@ -1,8 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 2:58 PM (2:58:34)  date: Tue Dec 1, 2026
-NOW: Rook: M-D name fixes in main 61a06af62; watching GitHub + promote + deploy (pid in .main-running). Then: M-D night prep (9 PM).
-NOW (helper): none. M-D fixes alt/rook-mdfix 994c8c883 on GitHub, waiting Sim's OK.
-NEXT: internal links between Pokémon pages for Google (waiting Sim's go); Preview retry 10:15 AM.
+Updated: time: 3:54 PM (3:54:56)  date: Tue Dec 1, 2026
+NOW: Rook: everything for today LIVE (61a06af62). Reg M-D night rehearsal on current main running (pid in .main-running).
+NOW (helper): flaky host-wrapper pixel test fix (alt/rook-hwflake).
+NEXT: 9 PM Reg M-D night per docs/rebuild/md-start-night-plan.md; then FAST_DATA via Dos; Mega Darkrai rumour unconfirmed (needs sprite if real).
 NEXT: 8:30 AM summary to Sim; 9:25 AM data-landed check.
 NEXT: 9 PM Reg M-D night (patch, roster, data, live), then FAST_DATA via Dos.
 NEXT: Early Hints off in Cloudflare (Sim/Dos), then confirm the 504s stop.
