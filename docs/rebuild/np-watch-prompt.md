@@ -97,6 +97,5 @@ REPORT it (to me, and in your log for Rook); Rook or I act.
    session, write a short handoff (open problems, last run, the task id) and disable your scheduled task only when he says so.
 2. Create the log branch alt/np-watch-log with docs/watch/log.md (one line per run: time, all good / the problems).
 3. Run the checklist once now and show me the full result.
-4. Tell me the scheduled task's id, its next run time, and which model its runs will use (Sim wants Sonnet for the watcher;
-   set it if the scheduled task has a model option, and say plainly if it doesn't).
+4. Tell me the scheduled task's id and its next run time (it runs in this chat, on this chat's model).
 ```
