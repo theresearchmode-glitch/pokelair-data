@@ -1,7 +1,7 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 1:10 PM (1:10:28)  date: Tue Dec 1, 2026
-NOW: Rook: main 2b4a7c274 (batch 3) 14/15; flaky host-wrapper job re-running, then promote + deploy (pid in .main-running).
-NOW (helper): M-D name fixes on alt/rook-mdfix (Tatsugiri Mega names, guessed stones, fake typical sets, items fallback, forms, test, Squawkabilly).
+Updated: time: 1:53 PM (1:53:51)  date: Tue Dec 1, 2026
+NOW: Rook: main 2b4a7c274 red on host-wrapper pixel test (2 runs; flaky across commits: batch3 tip passed, title-only failed); 2nd re-run (pid in .main-running); if red again, make the test tolerate renderer noise (<=0.1%, small delta) with Sim told. main red = live frozen, must be green before 9 PM.
+NOW (helper): none. M-D fixes alt/rook-mdfix 994c8c883 on GitHub, waiting Sim's OK.
 NEXT: internal links between Pokémon pages for Google (waiting Sim's go); Preview retry 10:15 AM.
 NEXT: 8:30 AM summary to Sim; 9:25 AM data-landed check.
 NEXT: 9 PM Reg M-D night (patch, roster, data, live), then FAST_DATA via Dos.
