@@ -1,6 +1,6 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 4:42 PM (4:42:21)  date: Tue Dec 1, 2026
-NOW: Rook: all today's fixes LIVE (61a06af62); NastyPlot artifact v174. Flaky-test fix alt/rook-hwflake 52b89acc0 on GitHub (pid in .main-running), then merge-check -> main before 9 PM.
+Updated: time: 5:11 PM (5:11:38)  date: Tue Dec 1, 2026
+NOW: Rook: test fix GitHub 15/15; merge-check onto main 61a06af62 as 9bcf57856 (pid in .main-running), pushes itself if clean.
 NOW (helper): none (hwflake report done).
 NEXT: 9 PM Reg M-D night per docs/rebuild/md-start-night-plan.md; then FAST_DATA via Dos; Mega Darkrai rumour unconfirmed (needs sprite if real).
 NEXT: 8:30 AM summary to Sim; 9:25 AM data-landed check.
