@@ -1,6 +1,6 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 3:54 PM (3:54:56)  date: Tue Dec 1, 2026
-NOW: Rook: everything for today LIVE (61a06af62). Reg M-D night rehearsal on current main running (pid in .main-running).
+Updated: time: 3:55 PM (3:55:33)  date: Tue Dec 1, 2026
+NOW: Rook: M-D rehearsal 15/16 (expected 1). Rebuilding the Claude-hosted NastyPlot artifact from main 61a06af62 to publish today's fixes there too (pid in .main-running).
 NOW (helper): flaky host-wrapper pixel test fix (alt/rook-hwflake).
 NEXT: 9 PM Reg M-D night per docs/rebuild/md-start-night-plan.md; then FAST_DATA via Dos; Mega Darkrai rumour unconfirmed (needs sprite if real).
 NEXT: 8:30 AM summary to Sim; 9:25 AM data-landed check.
