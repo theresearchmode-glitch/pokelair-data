@@ -21,7 +21,8 @@ const check = (id, ok, detail) => results.push({id, ok: !!ok, detail: String(det
     const [page, addr, title, desc] = c;
     if (addr.includes('{')) continue;
     count++;
-    if (title.length > 60) badTitle.push(`${page} (${title.length} chars): ${title}`);
+    /* Sim, Dec 1: Home's title is his exact wording, 62 chars ("NastyPlot · Pokémon Champions Team Builder & Damage Calculator"); every other page stays <= 60 */
+    if (title.length > (page === 'home' ? 62 : 60)) badTitle.push(`${page} (${title.length} chars): ${title}`);
     if (desc.length > 155) badDesc.push(`${page} (${desc.length} chars)`);
   }
   check('PUB-1', count >= 20 && badTitle.length === 0 && badDesc.length === 0,
