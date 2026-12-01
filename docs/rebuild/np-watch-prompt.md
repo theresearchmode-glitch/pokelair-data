@@ -71,7 +71,8 @@ REPORT it (to me, and in your log for Rook); Rook or I act.
    deploy ran or it failed, that's a problem: the site is behind).
 7. Cloudflare (cloudflare tools, GET only): zone active; bot_management fight_mode false; if analytics are readable, 5xx
    responses in the last 2 hours (more than 1% of requests = problem).
-8. API: GET https://nastyplot.org/api/count must not be 5xx (report its status). Never POST anything.
+8. API: GET https://nastyplot.org/api/count answers 405 when healthy (checked Nov 30: the Worker only takes POST there);
+   any 5xx or no answer = problem. Never POST anything.
 
 == WHEN SOMETHING IS WRONG ==
 - Send Sim a phone notification right away: 2-3 plain lines (what's wrong, since when, what it means for visitors).
