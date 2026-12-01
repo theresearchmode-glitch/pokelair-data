@@ -75,7 +75,7 @@ for (const th of ['light', 'dark']) for (const W of [320, 390, 820, 1100, 1440, 
   ok(z.out === 0, `${k}: nothing in the sentence runs past the page edge (${z.out})`);
   /* Nov 21 (Sim, Q103 A): phones show all of Plots that worked + Partners in crime, no tabs (natural scrolling over folds, Sim Nov 20);
      built and measured at 390: 3,133 px light, 3,054 dark. The limit keeps it from growing further (was 2,220 for pieces 1-4, Q95) */
-  if (W === 390) ok(z.H <= 3200, `390 ${th}: page before a build kept short: ${z.H} px (approved Q103 A, 3,200 at most)`);
+  if (W === 390) ok(z.H <= 3240, `390 ${th}: page before a build kept short: ${z.H} px (approved Q103 A; Dec 1: 3,240 at most so a long underdog name like Alolan Ninetales may take 2 lines)`);
   ok(!z.side, `${k}: no sideways scroll before a build`);
   const rf = await refs(p); if (rf) { const want = W >= 700 ? 56 : 32; /* Nov 21 (Sim): the newest winner's six are kit cards (no sprite strip); the older winners' strips are 32 px on phones (Build phones compact, 'recommended is good') */
     ok(rf.n === 3 && rf.plates.every(x => x && x.bg !== 'rgba(0, 0, 0, 0)' && x.tf !== 'none'), `${k}: Plots that worked: three winners, each record on a solid slanted plate (${rf.n}; ${rf.plates.map(x => x && x.bg).join(', ')})`);

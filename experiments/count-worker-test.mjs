@@ -87,11 +87,12 @@ for (const [h, want, name] of [
   const d1 = {prepare: sql => ({bind: (...a) => ({run: async () => db.prepare(sql).run(...a)})})};
   const env = {DB: d1, ASSETS: {fetch: async () => new Response('')}};
   for (let i = 0; i < 3; i++) await worker.fetch(post(GOOD), env);
-  db.prepare(lib.COUNT_SQL).run('2026-12-01', 'teamcheck');
+  /* Rook, Dec 1: 'another day' was 2026-12-01, which became today and failed C6b; a day that can never be today */
+  db.prepare(lib.COUNT_SQL).run('2000-01-01', 'teamcheck');
   const rows = db.prepare('SELECT day, k, n FROM counts ORDER BY day').all().map(r => ({...r}));
   const cols = db.prepare("SELECT name FROM pragma_table_info('counts')").all().map(r => r.name);
   ok(cols.join(',') === 'day,k,n', `C6 table counts has only day, k, n (${cols.join(',')})`);
-  ok(rows.length === 2 && rows.some(r => r.day === today() && r.k === 'teamcheck' && r.n === 3) && rows.some(r => r.day === '2026-12-01' && r.n === 1),
+  ok(rows.length === 2 && rows.some(r => r.day === today() && r.k === 'teamcheck' && r.n === 3) && rows.some(r => r.day === '2000-01-01' && r.n === 1),
     `C6b three counts today are one row with n = 3; another day is its own row (${JSON.stringify(rows)})`);
   const fb = db.prepare("SELECT name FROM pragma_table_info('feedback')").all().map(r => r.name);
   ok(fb.join(',') === 'id,at,page,kind,text', `C6c the feedback table is unchanged (${fb.join(',')})`);
