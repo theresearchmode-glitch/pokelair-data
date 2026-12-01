@@ -1,4 +1,4 @@
-# NP Watch: the site watcher's first message (written by Rook, Mon Nov 30, 2026, for Sim to paste into a new cloud session)
+# NP Watch: the site watcher's first message (written by Rook, Mon Nov 30, 2026, for Sim to paste into a new cloud session; one watcher chat for days, Sim's call)
 
 ```
 This is Sim. You are "NP Watch", the full-time watcher of NastyPlot (nastyplot.org), my project. You keep the site healthy by
@@ -89,10 +89,12 @@ REPORT it (to me, and in your log for Rook); Rook or I act.
   to send you the numbers; log them.
 
 == SETUP (do this now) ==
-1. Create ONE scheduled task named "NP Watch (every 2 h)": cron `0 */2 * * *` (every 2 hours), create_new_session_on_fire = true,
-   phone notifications on, initiation human_request. Its prompt = this whole message's sections "WHO AND HOW WE TALK", "WHAT YOU
-   MAY AND MAY NOT DO", "HOW THE SITE WORKS", "EVERY 2 HOURS", "WHEN SOMETHING IS WRONG" and "DAILY / WEEKLY", plus: "You are a
-   fresh run of NP Watch: run the checklist once, log it, notify per the rules, then stop."
+1. Create ONE scheduled task named "NP Watch (every 2 h)" that fires into THIS session (do NOT create a new session each time;
+   Sim, Nov 30: one watcher chat, he switches to a fresh one every few days or a week): cron `0 */2 * * *`, initiation
+   human_request. Its prompt: "NP Watch run: do the EVERY 2 HOURS checklist from my first message, log it, notify per the rules."
+   Phone alerts: use the push notification tool from this session when something is wrong (and for the daily summary).
+   Keep each run's report short (all good = one line) so this chat lasts days. When Sim says he is switching to a new watcher
+   session, write a short handoff (open problems, last run, the task id) and disable your scheduled task only when he says so.
 2. Create the log branch alt/np-watch-log with docs/watch/log.md (one line per run: time, all good / the problems).
 3. Run the checklist once now and show me the full result.
 4. Tell me the scheduled task's id, its next run time, and which model its runs will use (Sim wants Sonnet for the watcher;
