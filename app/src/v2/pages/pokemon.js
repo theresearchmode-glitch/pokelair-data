@@ -151,7 +151,8 @@ V2.pkWins = p => { const E = typeof META === 'object' && META.events && META.eve
   const me = t => t.mons.find(x => x.n === p.n || (stone && x.n === base && x.i === stone)), out = [];
   for (const ev of E) (ev.top || []).forEach((t, k) => { const m = t.place === 1 && me(t); if (m) out.push({ev, t, m, key: ev.id + '#' + k}); });
   return out.sort((a, b) => (b.ev.date > a.ev.date) - (b.ev.date < a.ev.date) || b.ev.players - a.ev.players).slice(0, 3); };
-V2.pkPartners = p => { const E = V2.esc, bw = RES && RES.tc && RES.tc.bw ? (RES.tc.bw[brKeyOf(p)] || []).filter(x => byName.get(x[0])).slice(0, 4) : [], W = V2.pkWins(p);
+V2.pkBw = p => RES && RES.tc && RES.tc.bw ? (RES.tc.bw[brKeyOf(p)] || []).filter(x => byName.get(x[0])).slice(0, 4) : [];
+V2.pkPartners = p => { const E = V2.esc, bw = V2.pkBw(p), W = V2.pkWins(p);
   if (!bw.length && !W.length) return '';
   const cards = bw.map(x => { const q = byName.get(x[0]); return `<li><a class="pk-pc" href="#pokemon=${V2.monSlug(q.n)}" aria-label="${E(V2.disp(q.n))} ${E(pctFmt(x[1]))} — brought together in ${(+x[2]).toLocaleString('en-US')} games (open its page)">${V2.kCard(q.n, {size: 'small', score: pctFmt(x[1]), fact: (+x[2]).toLocaleString('en-US') + ' games'})}</a></li>`; }).join('');
   const left = bw.length ? `<div><h3 class="pk-lbl u">Brought with it most</h3><ul class="k-roster pk-fan" data-n="${bw.length}">${cards}</ul><p class="fine">% = brought together when both are on the team, from Showdown replays.</p></div>` : '';
@@ -194,6 +195,16 @@ V2.pkHits = p => { const E = V2.esc, K = V2.pkKO(p), pc = x => Math.round(100 * 
   const body = K.mine.length || K.theirs.length ? `<div class="pk-fights">${list(K.mine, false, 'It takes down')}${list(K.theirs, true, 'It goes down to')}</div>` : `<p class="fine">Top threats for ${E(regName())} appear after the next data refresh.</p>`;
   return V2.pkStep(3, 'pk-s3', "Hit list. And who's hunting it.", 'matchups: real damage against the top 30, each with its usual set', body + types, {label: 'Damage Calc', attrs: {href: '#calc'}}); };
 
+/* SEO (Dec 1, Sim approved): links from one Pokémon page to others in its static HTML, so a search engine can walk the pages before any
+   script runs. The same names the page draws (Known associates' partners, then the Hit list both ways), each once, only Pokémon with their
+   own page (ROSTER), never itself, at most 12. The public build (app/build.mjs) writes it into #main as a visually hidden block
+   (data-v2pre), which the first draw with today's data removes, exactly as the tool pages' word blocks: nothing a player sees changes.
+   Checked by experiments/pokemon-links-test.mjs. */
+V2.pkLinksBlock = p => { if (!p) return ''; const E = V2.esc, K = V2.pkKO(p), seen = new Set([V2.pubSlug(p.n)]), own = new Set(typeof ROSTER === 'object' ? ROSTER.map(q => q.n) : []);
+  let left = 12; const parts = [['Brought with it most', V2.pkBw(p).map(x => byName.get(x[0]).n)], ['It takes down', K.mine.slice(0, 5).map(b => b.n)], ['It goes down to', K.theirs.slice(0, 5).map(b => b.n)]].map(([h, L]) => {
+    const ns = []; for (const n of L) { const s = n && own.has(n) ? V2.pubSlug(n) : ''; if (!s || seen.has(s) || left <= 0) continue; seen.add(s); left--; ns.push(n); }
+    return ns.length ? `<p>${h}: ${ns.map(n => `<a href="#pokemon=${V2.monSlug(n)}">${E(V2.disp(n))}</a>`).join(', ')}.</p>` : ''; }).join('');
+  return parts ? V2.pubLinks(`<section class="vh" data-v2pre aria-label="Pokémon linked to ${E(V2.disp(p.n))}"><h2>${E(V2.disp(p.n))}: partners and matchups</h2>${parts}</section>`) : ''; };
 /* audit Nov 29: the steps are numbered by what is shown: with no Known associates (no partners, no wins) the page read 1, 3 */
 V2.pkSteps = parts => { let n = 0; return parts.filter(Boolean).map(h => h.replace(/<span class="k-n" aria-hidden="true">\d+<\/span>/, () => `<span class="k-n" aria-hidden="true">${++n}</span>`)).join(''); };
 V2.pkFocusName = () => { if (!V2.pkFocus) return; V2.pkFocus = 0; const h = document.querySelector('#pk-name'); if (h) { h.setAttribute('tabindex', '-1'); h.setAttribute('data-pgfocus', ''); h.focus({preventScroll: true}); h.addEventListener('blur', () => { h.removeAttribute('tabindex'); h.removeAttribute('data-pgfocus'); }, {once: true}); } }; /* tabindex only while focused (a lasting one reads as a control) */

@@ -336,7 +336,7 @@ if (process.argv.includes('--v2')) {
   /* Job W (Nov 26, SEO) + Job 64 (speed program): in one Playwright session with today's out/ data, ask V2.preBlock for every page's SEO words
      (PRE) and, on --split --public, also its visible above-the-fold first screen (SCR for Home/tools, PK_SCR for all Pokémon) so each page's
      LCP element paints from static HTML before v2.js runs, with inline pruned critical CSS and CSP-safe async /v2.css. */
-  const PRE = {}, SCR = {}, PK_SCR = {};
+  const PRE = {}, SCR = {}, PK_SCR = {}, PK_LINKS = {};
   const rosterForPre = PUBLIC ? (() => { const ln = fs.readFileSync(dir + 'src/data/data.js', 'utf8').split('\n')[0]; return JSON.parse(ln.slice(ln.indexOf('['), ln.lastIndexOf(']') + 1)); })() : [];
   if (PUBLIC && !process.argv.includes('--no-static')) { let chromium = null; try { ({chromium} = await import('playwright')); } catch (e) {}
     if (chromium) { const cwd = process.cwd(); let docs = null;
@@ -367,7 +367,7 @@ if (process.argv.includes('--v2')) {
           await pg.addInitScript(D => { const snap = v => ({exists: v != null, data: () => v}); window.__NP_CLAUDE = {use: async n => n === 'db' ? {doc: p => ({onSnapshot: cb => { const k = p.startsWith('meta/') ? p.slice(5) : ''; setTimeout(() => cb(snap(k && !k.endsWith('_2') ? D[k] : null)), 0); return () => {}; }, get: async () => snap(null), set: async () => {}, update: async () => {}})} : null}; }, docs);
           await pg.goto(srv ? `http://127.0.0.1:${srv.address().port}/` : 'file://' + dir + 'dist/v2.html#home');
           await pg.waitForFunction(() => window.V2 && V2._dataOk && document.querySelector('#main h1'), null, {timeout: 30000});
-          const keys = seoRows.map(r => r.key), toolKeys = ownFileRows.map(r => r.key), pkNames = SPLIT ? rosterForPre.map(p => p.n) : [];
+          const keys = seoRows.map(r => r.key), toolKeys = ownFileRows.map(r => r.key), pkNames = rosterForPre.map(p => p.n);
           const res = await pg.evaluate(async ({keys, toolKeys, pkNames, split}) => {
             const load = async rk => { if (!window.__NP_ROUTES || !window.__NP_ROUTES[rk]) return; const set = V2.routeSet ? V2.routeSet(rk) : [rk]; await Promise.all(set.map(k => V2.routeJs ? V2.routeJs(k).catch(() => {}) : Promise.resolve())); };
             const pre = Object.fromEntries(keys.map(k => [k, V2.preBlock ? V2.preBlock(k) : '']));
@@ -378,10 +378,12 @@ if (process.argv.includes('--v2')) {
               await load('pokemon');
               for (const n of pkNames) pk[n] = V2.preBlock('pokemon', {screenOnly: true, mon: n});
             }
-            return {pre, scr, pk};
+            /* SEO (Dec 1): each Pokémon page's links to related Pokémon pages (pages/pokemon.js V2.pkLinksBlock), split build or not */
+            const lk = {}; if (V2.pkLinksBlock) for (const n of pkNames) { try { lk[n] = V2.pkLinksBlock(ROSTER.find(q => q.n === n)); } catch (e) { lk[n] = ''; } }
+            return {pre, scr, pk, lk};
           }, {keys, toolKeys, pkNames, split: SPLIT});
-          Object.assign(PRE, res.pre); Object.assign(SCR, res.scr); Object.assign(PK_SCR, res.pk);
-          console.log(`public: static words for ${Object.values(PRE).filter(Boolean).length} pages (home: ${(String(PRE.home || '').match(/<h1>([^<]*)/) || [])[1] || 'none'})${SPLIT ? `; first screens: home=${SCR.home ? 'yes' : 'no'}, ${Object.values(SCR).filter(Boolean).length - (SCR.home ? 1 : 0)} tools, ${Object.values(PK_SCR).filter(Boolean).length} Pokémon` : ''}`);
+          Object.assign(PRE, res.pre); Object.assign(SCR, res.scr); Object.assign(PK_SCR, res.pk); Object.assign(PK_LINKS, res.lk);
+          console.log(`public: static words for ${Object.values(PRE).filter(Boolean).length} pages (home: ${(String(PRE.home || '').match(/<h1>([^<]*)/) || [])[1] || 'none'})${SPLIT ? `; first screens: home=${SCR.home ? 'yes' : 'no'}, ${Object.values(SCR).filter(Boolean).length - (SCR.home ? 1 : 0)} tools, ${Object.values(PK_SCR).filter(Boolean).length} Pokémon` : ''}; related-Pokémon links on ${Object.values(PK_LINKS).filter(Boolean).length} Pokémon pages`);
         } catch (e) { console.log('public: static words skipped (' + String(e.message).slice(0, 80) + ')'); } finally { await b.close(); if (srv) srv.close(); } } } }
   const addPre = (html, key) => PRE[key] ? html.replace('<main class="np-main" id="main">', m => m + (/<h1\b/i.test(html.replace(/<script[\s\S]*?<\/script>/gi, '')) ? PRE[key].replace(/<h1\b/gi, '<h2').replace(/<\/h1>/gi, '</h2>') : PRE[key])) : html;
   /* Public site, Nov 25 (Sim: quiet launch Dec 2-3; Kip job 31: one page per Pokémon is the fastest Google win).
@@ -441,6 +443,9 @@ if (process.argv.includes('--v2')) {
       const imageUrl = sid == null || sid === '' ? null : `https://nastyplot.org/art/${encodeURIComponent(String(sid))}.webp`;
       let page = ownHead(ph, title, desc, `https://nastyplot.org/pokemon/${s}`).replace(/<script type="application\/ld\+json" id="np-jsonld">[\s\S]*?<\/script>/, () => pokemonLd(s, name, {title, desc, dateModified: dataDate, imageUrl})).replace('</head>', () => pre + '</head>');
       if (SPLIT && PK_SCR[p.n]) page = applyCritCss(putScreen(page, PK_SCR[p.n], false), pkCrit);
+      /* SEO (Dec 1): real links to related Pokémon pages, visually hidden, first in #main as the tool pages' word blocks are (at the end its
+         1 px box made the page 1 px taller); the first draw with data removes them (data-v2pre) */
+      if (PK_LINKS[p.n]) page = page.replace('<main class="np-main" id="main">', m => m + PK_LINKS[p.n]);
       fs.writeFileSync(dir + `dist/pokemon/${s}.html`, page);
     }
     /* SEO fix 2 (Nov 25): one file per tool page (dist/team.html at /team) with its own words from the SEO map, on the shared stylesheet */
