@@ -9,6 +9,8 @@
 // below the fold under a drop-shadow differed by timing when art was present; 3 of 10 runs failed before, 0 of 10 after).
 // The sprites are linked from app/src/v2/art(-s) beside PAGE when missing; any broken image (naturalWidth 0) at shot time fails.
 // Each viewport gets up to 3 fresh pairs; it fails only if every pair differs (renderer noise is printed, never hidden).
+// Dec 1: an attempt whose only differences are small (maxDelta <= 32, <= 0.1%) and all inside identical image boxes counts as
+// renderer noise (two-state sprite painting that no Chromium flag removed); it is printed as a NOTE every time.
 // Fails on any style difference, and on a screenshot difference that repeats.
 // Usage: node experiments/host-wrapper-test.mjs  (or PAGE=app/dist/v2.html node experiments/host-wrapper-test.mjs)
 import fs from 'node:fs';
@@ -112,34 +114,43 @@ try {
     if (settle.broken) errs.push(`${settle.broken}/${settle.imgs} images broken (naturalWidth 0) at shot time, e.g. ${settle.brokenSrc.join(', ')}`);
     if (!settle.loaded) errs.push('no image loaded at all');
     const styles = await p.evaluate(readStyles);
+    // page-coordinate boxes of every drawn image, grown by 1px for resampling bleed (used only to place renderer noise, below)
+    const imgBoxes = await p.evaluate(() => [...document.images].map(i => i.getBoundingClientRect()).filter(r => r.width && r.height)
+      .map(r => [Math.floor(r.left + scrollX) - 1, Math.floor(r.top + scrollY) - 1, Math.ceil(r.right + scrollX) + 1, Math.ceil(r.bottom + scrollY) + 1]));
     // the first full-page capture rasterizes the off-screen part of the page; the second one is the one compared
     await p.screenshot({fullPage: true, animations: 'disabled'});
     const png = await p.screenshot({fullPage: true, animations: 'disabled'});
     await ctx.close();
-    return {styles, png, errs, settle};
+    return {styles, png, errs, settle, imgBoxes};
   };
 
-  const diffPngs = async (pngA, pngB) => {
+  const diffPngs = async (pngA, pngB, boxes) => {
     const p = await b.newPage();
     try {
-      return await p.evaluate(async ([a64, b64]) => {
+      return await p.evaluate(async ([a64, b64, boxes]) => {
         const loadImg = s => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = 'data:image/png;base64,' + s; });
         const [ia, ib] = await Promise.all([loadImg(a64), loadImg(b64)]);
         if (ia.width !== ib.width || ia.height !== ib.height) return {sizeDiff: `${ia.width}x${ia.height} vs ${ib.width}x${ib.height}`, diffPx: -1, totalPx: ia.width * ia.height};
         const W = ia.width, H = ia.height;
         const get = img => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0); return g.getImageData(0, 0, W, H).data; };
         const da = get(ia), db = get(ib);
-        let diffPx = 0, maxDelta = 0, first = null;
+        const inImg = new Uint8Array(W * H);
+        for (const [x0, y0, x1, y1] of boxes) for (let y = Math.max(0, y0); y < Math.min(H, y1); y++) inImg.fill(1, y * W + Math.max(0, x0), y * W + Math.min(W, x1));
+        let diffPx = 0, maxDelta = 0, first = null, outsideImg = 0, firstOutside = null, x0 = W, y0 = H, x1 = -1, y1 = -1;
         for (let i = 0; i < da.length; i += 4) {
           const d = Math.max(Math.abs(da[i] - db[i]), Math.abs(da[i + 1] - db[i + 1]), Math.abs(da[i + 2] - db[i + 2]), Math.abs(da[i + 3] - db[i + 3]));
           if (d > 0) {
             diffPx++;
             if (d > maxDelta) maxDelta = d;
-            if (!first) { const px = i / 4; first = {x: px % W, y: Math.floor(px / W), a: [da[i], da[i + 1], da[i + 2]], b: [db[i], db[i + 1], db[i + 2]]}; }
+            const px = i / 4, x = px % W, y = Math.floor(px / W);
+            if (!first) first = {x, y, a: [da[i], da[i + 1], da[i + 2]], b: [db[i], db[i + 1], db[i + 2]]};
+            if (!inImg[px]) { outsideImg++; if (!firstOutside) firstOutside = {x, y}; }
+            if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
           }
         }
-        return {w: W, h: H, diffPx, totalPx: W * H, pct: +(100 * diffPx / (W * H)).toFixed(4), maxDelta, first};
-      }, [pngA.toString('base64'), pngB.toString('base64')]);
+        return {w: W, h: H, diffPx, totalPx: W * H, pct: +(100 * diffPx / (W * H)).toFixed(4), maxDelta, first, outsideImg, firstOutside,
+          bbox: diffPx ? `${x0},${y0}-${x1},${y1}` : ''};
+      }, [pngA.toString('base64'), pngB.toString('base64'), boxes]);
     } finally { await p.close(); }
   };
 
@@ -149,24 +160,41 @@ try {
     // rasterizes a few sprites differently on a fresh load (measured: the UNWRAPPED page alone gave 2 different PNGs in 12 loads),
     // so one odd pair is renderer noise; a real wrapper difference repeats on every attempt and still fails. Every differing
     // attempt is printed, so the noise stays visible.
-    let u, w, px, attempt = 0;
+    // Dec 1 flake fix: Chromium paints a few sprites in one of two exact states per load (measured on the UNWRAPPED page alone,
+    // fresh context each time: 390x844 light gave 2 different PNGs in 10 loads, 5/5 with --disable-checker-imaging; the states
+    // differ by 2098-3913 px, maxDelta 21-26, only inside sprite boxes, e.g. sprite 10087 drawn at 36px and 143px on Home).
+    // Neither --num-raster-threads=1 nor --disable-checker-imaging removed it, and on GitHub all 3 pairs sometimes landed on
+    // different states. So an attempt also passes as RENDERER NOISE, printed every time, only when ALL of these hold:
+    //   every image box is identical in both pages (any moved/resized/missing image = a real difference),
+    //   every differing pixel lies inside an image box (a colour, font or layout change outside images fails),
+    //   maxDelta <= 32 (a hidden or swapped image changes pixels by far more), and at most 0.1% of the page differs.
+    const NOISE_MAX_DELTA = 32, NOISE_MAX_PCT = 0.1;
+    let u, w, px, attempt = 0, tolerated = '';
     const noisy = [];
     while (attempt < 3) {
       attempt++;
       u = await capture(PAGE, c);
       w = await capture(WRAPPED, c);
-      px = Buffer.compare(u.png, w.png) === 0 ? {diffPx: 0, pct: 0, maxDelta: 0} : await diffPngs(u.png, w.png);
+      px = Buffer.compare(u.png, w.png) === 0 ? {diffPx: 0, pct: 0, maxDelta: 0} : await diffPngs(u.png, w.png, u.imgBoxes);
       if (px.diffPx === 0) break;
-      noisy.push(`attempt ${attempt}: ${px.sizeDiff || `${px.diffPx} px, maxDelta=${px.maxDelta}, first=${JSON.stringify(px.first)}`}`);
+      const sameBoxes = JSON.stringify(u.imgBoxes) === JSON.stringify(w.imgBoxes);
+      const desc = px.sizeDiff || `${px.diffPx} px (${px.pct}%), maxDelta=${px.maxDelta}, ${px.outsideImg} outside image boxes${px.firstOutside ? ' e.g. ' + JSON.stringify(px.firstOutside) : ''}, bbox ${px.bbox}, image boxes ${sameBoxes ? 'identical' : 'DIFFER'}`;
+      if (!px.sizeDiff && sameBoxes && px.outsideImg === 0 && px.maxDelta <= NOISE_MAX_DELTA && px.pct <= NOISE_MAX_PCT) {
+        tolerated = `attempt ${attempt}: ${desc}`;
+        console.log(`  NOTE  ${c.w}x${c.h} ${c.scheme} renderer noise tolerated (inside sprite boxes only): ${tolerated}`);
+        break;
+      }
+      noisy.push(`attempt ${attempt}: ${desc}`);
     }
+    const shotOk = px.diffPx === 0 || !!tolerated;
     const styleDiffs = [];
     for (const k of Object.keys(u.styles)) {
       if (u.styles[k] !== w.styles[k]) styleDiffs.push(`${k}: unwrapped=${JSON.stringify(u.styles[k])} vs wrapped=${JSON.stringify(w.styles[k])}`);
     }
     ok(!u.errs.length && !w.errs.length && !styleDiffs.length,
       `${label} styles match (${styleDiffs.length ? styleDiffs.join('; ') : `bodyBg=${w.styles.bodyBg}, rootScheme=${w.styles.rootScheme}`}, images loaded ${u.settle.loaded}/${u.settle.imgs} and ${w.settle.loaded}/${w.settle.imgs}${u.errs.length || w.errs.length ? '; errs=' + [...u.errs, ...w.errs].join('|') : ''})`);
-    ok(px.diffPx === 0,
-      `${label} full-page screenshot pixel-identical (${px.diffPx === 0 ? `${u.png.length} B, 0 differing pixels on attempt ${attempt}` : `all 3 attempts differ; last: ${px.sizeDiff || `${px.diffPx}/${px.totalPx} px (${px.pct}%), maxDelta=${px.maxDelta}, first=${JSON.stringify(px.first)}`}`}${noisy.length && px.diffPx === 0 ? `; renderer noise before: ${noisy.join('; ')}` : ''})`);
+    ok(shotOk,
+      `${label} full-page screenshot pixel-identical (${px.diffPx === 0 ? `${u.png.length} B, 0 differing pixels on attempt ${attempt}` : tolerated ? `only renderer noise inside sprite boxes on ${tolerated}` : `all 3 attempts differ; last: ${px.sizeDiff || `${px.diffPx}/${px.totalPx} px (${px.pct}%), maxDelta=${px.maxDelta}, ${px.outsideImg} px outside image boxes, first=${JSON.stringify(px.first)}`}`}${noisy.length && shotOk ? `; differing attempts before: ${noisy.join('; ')}` : ''}${noisy.length && !shotOk ? `; every attempt: ${noisy.join('; ')}` : ''})`);
   }
 } finally {
   await b.close();
