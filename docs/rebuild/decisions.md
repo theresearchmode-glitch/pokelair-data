@@ -3284,3 +3284,11 @@ Sim's own decisions are marked "Sim". Newest first.
 - 7:18 PM: Herald asked (via message): smoke passed? main = live? does 9 PM M-D change scores? Rook's answer (paste box to Sim; direct send blocked): smoke passed run 46541802989; main = live = 26eebd7a; M-D is Tue Dec 1 9 PM ET, not tonight; scores stay graded vs M-C until M-D results, the patch can move some numbers, recapture after the patch.
 - 7:18 PM: Sim: home PC fixed with Dos; nastyplot.org opens at home. Next: Sim starts a new cloud session as the 2-hour site watcher (Rook gives its first message).
 - 7:54 PM: Rook: Game Plan rewritten fresh after the quiet launch (road 4 stops, Right now, For Sim 7, Reg M-D night, December polish list of 13 to talk through with Sim)
+- 8:28 PM: Rook: 2 date bugs found (GitHub red on alt/rook-tests, reproduced on main 26eebd7af): count-worker-test C6b used 2026-12-01 as 'another day' (fixed, alt/rook-datefix bd4b58142, 40/40); v2-q83 Build page 3204 px > 3200 cap at 390 because today's underdog Alolan Ninetales wraps to 2 lines. Asked Sim (pictures sent).
+- 10:09 PM: Rook: Sim asked for the whole project as one HTML file; sent NastyPlot-full-site-Nov30.html (20 MB, main 26eebd7af code + Nov 30 data, 529 art files and 7 font files packed in); offline check 0 errors, 0 broken images, 0 outside requests
+- 10:43 PM: Rook: date-bug test fixes merged into main e90c684d0 (Sim's yes A + B1): merge-check ALL PASSED for main (56 PASS, 0 FAIL); GitHub run on main next
+- 11:30 PM: Rook: main e90c684d0 GitHub all green (18 success, 0 fail); promote + deploy success; live = e90c684d0
+- 12:42 AM: Rook: #33/#34 branch alt/rook-tests 03291e889 (main's date fixes merged in): GitHub 15/15 green; waiting for Sim's go to main
+- 4:50 AM: Sim's go on #33 + #34 (4:50 AM). Rook: merged locally onto main e90c684d0 as 3e246039b; merge-check running
+- 5:15 AM: Rook: #33/#34 merge-check ALL PASSED for main (56 PASS); pushed main 3e246039b; watching GitHub + promote + first deploy with the build.txt wait
+- 6:02 AM: Rook: #33/#34 live: main=live 3e246039b, GitHub all green, promote + deploy success; deploy's new wait found this build on /build.txt; nastyplot.org / and /pokemon/garchomp 200
