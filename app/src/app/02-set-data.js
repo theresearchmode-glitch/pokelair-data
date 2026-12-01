@@ -63,7 +63,7 @@ function setFor(p,fmt,pref){fmt=fmt||S.format;pref=fmt==='singles'?'ingame':(pre
   // few leftover items as tiny bars (Sim, Oct 31: Golisopod's items added up to about 1%)
   if(!p.m&&out.src.it){const row=(C.find(([src])=>src===out.src.it)||[])[1];if(row&&row.it){const sts=mergeIt(row.it).filter(([n])=>STONE_RE.test(n)&&n!=='Eviolite'),st=sts.reduce((a,[,v])=>a+(+v||0),0);if(st>0){out.itStone=Math.min(100,Math.round(st*10)/10);out.itStones=sts}}}
   if(!p.m&&out.mv.length&&out.src.mv!=='sd')out.mv=dropMegaMoves(p,out.mv);
-  if(p.m){out.it=[[stoneFor(p),null]];out.src.it='mega';out.ab=[[p.a[0],null]];out.src.ab='mega'}
+  if(p.m){const stn=stoneFor(p);out.it=stn?[[stn,null]]:[];out.src.it='mega';out.ab=[[p.a[0],null]];out.src.ab='mega'}
   if(gm&&gm.partial&&out.src.mv!=='sd')out.partial=true;
   bucket.set(p.n,out);return out}
 // Words for where a field came from.

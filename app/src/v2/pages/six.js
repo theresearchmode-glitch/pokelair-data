@@ -9,7 +9,7 @@ V2.noteWord = n => n === 'most run' ? 'most used' : n;
 // sheet's ms-card) in Lead / Back / Bench, each with its rating plate and, under it, the item, the Ability and the four moves as bars.
 // Tapping a Card picks it (data-tmsel, as today's tiles). Teams of one to five keep today's tiles until Sim has seen pictures (brief s7).
 V2.handHtml = (D, sel, strip) => { const {ms, L} = D, E = V2.esc, F = V2.mvFitOf(ms) /* the move lists' last fit (review Nov 18, C7; monsheet.js) */, role = m => ms.length < 6 ? `spot ${m.i + 1}` : L.lead.includes(m) ? 'Lead' : L.back.includes(m) ? 'Back' : 'Bench'; /* no role is said until all six are in */
-  const card = m => { const k = ms.indexOf(m), on = m === sel, lk = !!(S.slots[m.i] && S.slots[m.i].lock), R = monRating(m.p), it = m.heldItem || m.item || 'No item';
+  const card = m => { const k = ms.indexOf(m), on = m === sel, lk = !!(S.slots[m.i] && S.slots[m.i].lock), R = monRating(m.p), it = m.heldItem || m.item || V2.noItemWord(m);
     const lock = lk ? '<svg class="sx-lk" viewBox="0 0 24 24" role="img" aria-label="Locked"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>' : '';
     const mv = m.moves.filter(Boolean).map(v => { const ty = V2.TYPES.includes(v.type) ? v.type : 'Normal'; return `<li style="--tc:var(--ty-${ty})"${F.b.includes(v.name) ? ' class="np-brk"' : ''}>${E(v.name)}</li>`; }).join('');
     return `<div class="sx-slot mh-slot${on ? ' on' : ''}${lk ? ' locked' : ''}"><button type="button" class="tm-pick mh-pick" data-tmsel="${k}" aria-pressed="${on}" aria-label="${E(m.d)}, ${role(m)}${R ? `, rated ${R.n}${R.tier ? ' ' + E(R.tier) + ' tier' : ''}` : ''}, ${E(it)}${lk ? ', locked' : ''}">
@@ -45,7 +45,7 @@ V2.sixHtml = (D, sel) => { const {ms, L} = D, E = V2.esc;
   const ord = [...L.lead, ...L.back, ...L.bench], role = m => L.lead.includes(m) ? 'Lead' : L.back.includes(m) ? 'Back' : 'Bench';
   const tile = m => { const k = ms.indexOf(m), on = m === sel;
     const lk = !!(S.slots[m.i] && S.slots[m.i].lock); // a locked Pokémon shows a small padlock before its item, so the tile keeps its height (Sim, Nov 11: no controls on the art)
-    return `<div class="sx-slot${on ? ' on' : ''}${lk ? ' locked' : ''}"><button type="button" class="tm-pick" data-tmsel="${k}" aria-pressed="${on}" aria-label="${E(m.d)}, ${role(m)}${lk ? ', locked' : ''}">${lk ? V2.mon(m.p.n, {sel: on, sub: V2.keepForm(m.heldItem || m.item || 'No item')}).replace('<small>', '<small><svg class="sx-lk" viewBox="0 0 24 24" role="img" aria-label="Locked"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>') : V2.mon(m.p.n, {sel: on, sub: V2.keepForm(m.heldItem || m.item || 'No item')})}</button></div>`; };
+    return `<div class="sx-slot${on ? ' on' : ''}${lk ? ' locked' : ''}"><button type="button" class="tm-pick" data-tmsel="${k}" aria-pressed="${on}" aria-label="${E(m.d)}, ${role(m)}${lk ? ', locked' : ''}">${lk ? V2.mon(m.p.n, {sel: on, sub: V2.keepForm(m.heldItem || m.item || V2.noItemWord(m))}).replace('<small>', '<small><svg class="sx-lk" viewBox="0 0 24 24" role="img" aria-label="Locked"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>') : V2.mon(m.p.n, {sel: on, sub: V2.keepForm(m.heldItem || m.item || V2.noItemWord(m))})}</button></div>`; };
   // empty spots (TEAM-20): "+ Add a Pokémon" tiles after the team, each opens the name box for its own spot (as today)
   const used = new Set(ms.map(m => m.i)), open = [0, 1, 2, 3, 4, 5].filter(i => !used.has(i)).slice(0, 6 - ord.length);
   // Sim, Nov 13 (Empty My Team Q1 B): the tile says "Add" with "Spot N" under it (six two-line "Add a Pokémon" read as a wrap); the spoken label keeps "Add a Pokémon to slot N"
@@ -87,7 +87,7 @@ V2.setSecHtml = (D, sel) => { const m = sel, P = m.p, E = V2.esc, L = D.ms.lengt
   const row = (k, v, note) => `<div><dt>${k}</dt><dd>${v}${note ? ` <small>${note}</small>` : ''}</dd></div>`;
   return `<section class="tm-sec tm-set" id="tm-set"><h2 class="u">Set</h2><div class="tm-setgrid sx-noart"><div>
     <h3 class="u">${V2.nameHtml(m.d)}</h3><div class="tm-types">${(P.t || []).map(V2.typeChip).join('')}${R ? `<span class="sx-rate2"><b class="u">${R.n}</b> ${R.tier ? E(R.tier) + ' tier rating' : 'Rating'}</span>` : ''}</div>
-    <dl class="sx-kv">${row('Item', E(m.heldItem || m.item || 'No item'))}${row('Ability', E(m.ability || 'None'))}${N.nat ? row('Nature', E(N.nat), V2.noteWord(N.natNote)) : ''}${N.words ? row('Stat points', E(N.words), V2.noteWord(N.ptsNote)) : ''}</dl>
+    <dl class="sx-kv">${row('Item', E(m.heldItem || m.item || V2.noItemWord(m)))}${row('Ability', E(m.ability || 'None'))}${N.nat ? row('Nature', E(N.nat), V2.noteWord(N.natNote)) : ''}${N.words ? row('Stat points', E(N.words), V2.noteWord(N.ptsNote)) : ''}</dl>
     <div class="tm-moves">${m.moves.filter(Boolean).map(v => `<span class="np-type" style="--tc:var(--ty-${V2.TYPES.includes(v.type) ? v.type : 'Normal'});--tcn:var(--tyn-${V2.TYPES.includes(v.type) ? v.type : 'Normal'})">${E(v.name)}</span>`).join('')}</div>
     <div class="tm-setacts"><button type="button" class="np-btn2 k-btn" data-v2edit="${m.i}"><span>Edit Set</span></button>${lead}<button type="button" class="np-link sx-info" data-v2mon="${E(P.n)}">Pokémon Page ›</button></div></div></div></section>`; };
 

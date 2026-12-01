@@ -35,7 +35,7 @@ V2.pkWeeks = p => { const E = typeof META === 'object' && META.events && META.ev
 // the verdict line, from data only: how common it is (its share of tournament teams), then its usual tools (top move, its Ability, the next two moves)
 V2.pkVerdict = p => { const E = V2.esc, H = lairHead(p), u = H.hU, st = V2.pkTry(() => defSet(p), {}) || {}, mv = (st.mv || []).slice(0, 3).map(x => x[0]), ab = metaAbility(p) || bestAbility(p);
   const one = u == null ? null : u >= 45 ? 'On about every other tournament team.' : u >= 9 ? `On about one tournament team in ${Math.round(100 / u)}.` : u >= 1 ? `On ${V2.pkPct(u)} of tournament teams.` : 'A rare pick at tournaments.';
-  const tools = [mv[0], ab, ...mv.slice(1)].filter(Boolean);
+  const tools = [mv[0], V2.abUnknown && V2.abUnknown(ab) ? '' : ab, ...mv.slice(1)].filter(Boolean); /* an Ability not announced yet is no tool (Dec 1) */
   return `<p class="pk-verdict u">${E(one || 'Not on tournament teams yet.')}${tools.length ? ` <em>${E(tools.join(', '))}.</em>` : ''}</p>`; };
 
 // the hero: the kit card (score + tier in its name row, the rank line above the name, its types), its weekly bars behind the art, the
@@ -83,7 +83,7 @@ V2.pkBuild = p => { const E = V2.esc, n = p.n, st = V2.pkTry(() => defSet(p), {}
   const sbI = V2.pkTry(() => setBasis(p, st, 'it'), null); /* Nov 18 (audit #1): every share names its base, Items too (the card's sub line names it when it is the same) */
   const also = mvMore.length || itLine ? `<p class="pk-also">${mvMore.length ? `<span><b>Also runs</b> ${mvMore.join(', ')}</span>` : ''}${itLine ? `<span class="pk-alsoit"><b>Items</b> ${itLine}${sbI && !(sbM && V2.txt(sbM.html) === V2.txt(sbI.html)) ? ` · ${E(V2.txt(sbI.html))}` : ''}</span>` : ''}</p>` : '';
   const stoneLine = stn.mg && stn.stn >= 50 ? `<p class="pk-also"><span>${Math.round(stn.stn)}% hold ${stn.megas.length > 1 ? 'a Mega Stone' : stoneFor(stn.mg) ? V2.kItem(stoneFor(stn.mg)) : 'its Mega Stone'} to Mega Evolve${stn.megas.length > 1 && stn.top ? `, most often ${V2.kItem(stn.top[0])}` : ''}.${stn.rest >= 5 && st.it && st.it[0] ? ' The rest mostly run ' + V2.kItem(st.it[0][0]) + '.' : ''}</span> ${V2.kLink('See ' + stn.mg.d, {href: '#pokemon=' + V2.monSlug(stn.mg.n)})}</p>` : '';
-  const noSets = !(st.mv && st.mv.length) && !(st.it && st.it.length);
+  const noSets = !(st.mv && st.mv.length) && !(st.it && st.it.length && !(st.src && st.src.it === 'mega')); /* a Mega's stone alone is no set (Dec 1, Reg M-D day one) */
   const add = V2.addState ? V2.addState(n) : 'ok', addLine = add === 'have' ? '<p class="fine ms-add ms-on">On your team ✓</p>' : add === 'full' ? '<p class="fine ms-add">Your team is full: remove one on My Team to add it.</p>' : '';
   const acts = `<div class="pk-acts">${V2.kGo('USE THIS SET.', {'data-v2add': n, 'aria-label': `Use this set: add ${V2.disp(n)} to My Team`})}<button type="button" class="pk-ink u" data-hmaround="${E(n)}">Build Around It</button>
     <span class="pk-qlinks"><button type="button" class="k-link pk-q" data-sdcopy="core:${E(n)}" aria-label="Copy for Showdown — ${E(V2.disp(n))}'s set">Copy for Showdown</button><button type="button" class="k-link pk-q" data-mssets="${E(n)}">Popular Sets</button></span></div>${addLine}`;
@@ -99,7 +99,7 @@ V2.pkStats = p => { const E = V2.esc, bf = SHT.baseForm(p), tot = p.st.reduce((a
   return `<div class="pk-stats"><h3 class="pk-lbl u" id="pk-bs">Base stats · total ${tot}${bf ? ` ${dif(tot, btot)}` : ''}</h3><dl class="pk-bs${bf ? ' pk-bsd' : ''}">${rows}</dl>${bf ? `<p class="fine">Mega Evolved stats; the small numbers are the change from ${E(bf.d)}.</p>` : ''}</div>${V2.pkAbilities(p)}`; };
 V2.pkAbilities = p => { const E = V2.esc, st = V2.pkTry(() => setFor(p), {}) || {}, bf = SHT.baseForm(p);
   const abSh = new Map((st.ab || []).map(([a, v]) => [a, v])), abTop = (st.ab || [])[0], list = [...new Set(p.a)].sort((x, y) => (+(abSh.get(y) ?? -1)) - (+(abSh.get(x) ?? -1)));
-  const one = a => { const v = abSh.get(a), top = abTop && abTop[0] === a && p.a.length > 1; return `<b>${V2.kAbil(a)}</b>${top ? ` (most used${v != null ? ', ' + E(pctFmt(+v)) : ''})` : v != null && p.a.length > 1 ? ` (${E(pctFmt(+v))})` : ''}: ${E(SHT.abDesc(a))}`; };
+  const one = a => { if (V2.abUnknown(a)) return '<b>Ability not announced yet.</b>'; /* Dec 1: no "Not announced yet: Not announced yet." */ const v = abSh.get(a), top = abTop && abTop[0] === a && p.a.length > 1; return `<b>${V2.kAbil(a)}</b>${top ? ` (most used${v != null ? ', ' + E(pctFmt(+v)) : ''})` : v != null && p.a.length > 1 ? ` (${E(pctFmt(+v))})` : ''}: ${E(SHT.abDesc(a))}`; };
   const note = p.m && bf ? ` Its Mega's Ability. Before Mega Evolving, ${E(bf.d)} has ${[...new Set(bf.a)].map(V2.kAbil).join(' or ')}.` : p.a.length === 1 ? ' Its only Ability.' : abTop ? " Shares are of players' sets." : '';
   /* phones: the Abilities after the first keep their name and share; their text is in the full file */
   return `<p class="pk-abil" id="pk-s5">${list.map((a, i) => i ? one(a).replace(/: (.*)$/, '<span class="pk-more">: $1</span>') : one(a)).join(' ')}${note}</p>`; };
@@ -208,7 +208,7 @@ V2.pkLinksBlock = p => { if (!p) return ''; const E = V2.esc, K = V2.pkKO(p), se
 /* audit Nov 29: the steps are numbered by what is shown: with no Known associates (no partners, no wins) the page read 1, 3 */
 V2.pkSteps = parts => { let n = 0; return parts.filter(Boolean).map(h => h.replace(/<span class="k-n" aria-hidden="true">\d+<\/span>/, () => `<span class="k-n" aria-hidden="true">${++n}</span>`)).join(''); };
 V2.pkFocusName = () => { if (!V2.pkFocus) return; V2.pkFocus = 0; const h = document.querySelector('#pk-name'); if (h) { h.setAttribute('tabindex', '-1'); h.setAttribute('data-pgfocus', ''); h.focus({preventScroll: true}); h.addEventListener('blur', () => { h.removeAttribute('tabindex'); h.removeAttribute('data-pgfocus'); }, {once: true}); } }; /* tabindex only while focused (a lasting one reads as a control) */
-V2.pages.pokemon = {place: 'meta', after() { V2.pkFocusName(); }, draw() { const p = V2.monFromHash(), E = V2.esc;
+V2.pages.pokemon = {place: 'meta', after() { V2.pkFocusName(); V2.pkNameFit(); }, draw() { const p = V2.monFromHash(), E = V2.esc;
   if (!p) { try { document.title = 'No Pokémon here · NastyPlot'; } catch (e) {} } /* design review #20: the tab kept the previous Pokémon's title */
   /* Wave 2 part 5 (Sim chose A, Nov 22): the approved Page-not-found shape (V2.nfHtml): kit header, the pink way out, today's underdog card */
   if (!p) return `<div class="ra gsp nf-pg nf2" data-v2pknf><div class="nf2-two"><div class="k-head"><p class="k-kicker np-eyebrow">POKÉMON · NOT FOUND</p><h1 class="k-h1 u">No Pokémon <em>here.</em></h1><p class="k-lead">This address doesn't match a Pokémon in ${V2.esc(regName())}.</p>${V2.kGo('EVERY POKÉMON, BY TIER.', {href: '#meta', class: 'pk-404'})}</div>${V2.nfDog()}</div></div>`; /* scan S33: today's underdog; scan S3 A (Sim, Nov 20): the way out is the slanted outline button on its own line, so it never breaks inside its name */
@@ -225,3 +225,12 @@ V2.pages.pokemon = {place: 'meta', after() { V2.pkFocusName(); }, draw() { const
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pkview]'); if (!b) return; const k = b.getAttribute('data-pkview'), r = b.closest('.k-step'); if (!r) return;
   r.querySelectorAll('[data-pkview]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); r.querySelectorAll('.pk-pane').forEach(x => { x.hidden = x.id !== 'pk-p' + k; });
   try { localStorage.setItem('np2.pkview', k); } catch (x) {} });
+/* Dec 1 (Reg M-D day one, Sim's maintenance rule): a name with one long word ("Squawkabilly", "Crabominable", "Meowscarada") is wider than a
+   phone, and a word never breaks, so the h1 ran 5-58px past the screen at 320-414. As the Plot sentence is fitted (V2.plotFit), the h1 steps
+   down the type scale (34, 28, 24, 20) until its widest line fits; names that fit keep the display size */
+V2.pkFitSteps = ['pk-fit0', 'pk-fit1', 'pk-fit2', 'pk-fit3'];
+V2.pkNameFit = () => { const h = document.querySelector('.pkf .k-h1'); if (!h) return; h.classList.remove(...V2.pkFitSteps);
+  const over = () => { const right = h.getBoundingClientRect().right, rg = document.createRange(); rg.selectNodeContents(h); return [...rg.getClientRects()].some(r => r.right > right + 1); };
+  for (const c of V2.pkFitSteps) { if (!over()) return; h.classList.remove(...V2.pkFitSteps); h.classList.add(c); } };
+addEventListener('resize', () => requestAnimationFrame(() => { if (document.querySelector('.pkf .k-h1')) V2.pkNameFit(); }));
+try { document.fonts.ready.then(() => V2.pkNameFit()); document.fonts.addEventListener('loadingdone', () => requestAnimationFrame(() => V2.pkNameFit())); } catch (e) {}

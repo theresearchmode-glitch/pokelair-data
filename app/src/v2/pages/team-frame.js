@@ -16,7 +16,7 @@ V2.mtfSplit = d => { const q = []; let mg = false; if (d.startsWith('Mega ')) { 
 // (V2.kCard: the art bursts out of the top, the score in the name row, never on the art) inside the Night frame; no corner digits
 // (review hV: noise). The card is the tap: same hooks as the old rows (data-tmsel, aria-pressed, the aria-label "Name, spot N, rated ..."),
 // and keeps the classes the tests read (.mtf-row .tm-pick, .on, .locked, the lock mark .lkm).
-V2.mtfRow = (D, m, sel) => { const E = V2.esc, k = D.ms.indexOf(m), on = m === sel, R = monRating(m.p), it = m.heldItem || m.item || 'No item', lk = !!(S.slots[m.i] && S.slots[m.i].lock), d = V2.disp(m.p.n);
+V2.mtfRow = (D, m, sel) => { const E = V2.esc, k = D.ms.indexOf(m), on = m === sel, R = monRating(m.p), it = m.heldItem || m.item || V2.noItemWord(m), lk = !!(S.slots[m.i] && S.slots[m.i].lock), d = V2.disp(m.p.n);
   const dsk = V2._tmk ? ` ${(m.p.t || []).join(' ')} ${it}${m.ability ? ' ' + m.ability : ''} ${(m.moves || []).filter(Boolean).map(v => v.name).join(' ')}` : '';
   const c = V2.kCard(m.p.n, {score: R ? R.n : null, tier: R && R.tier ? R.tier + ' tier' : '', sel: on, attrs: {'data-tmsel': k, 'aria-pressed': on ? 'true' : 'false', 'aria-label': `${d}, ${R ? `${R.n}${R.tier ? ' ' + R.tier + ' tier' : ''}` : ''}${dsk} — spot ${m.i + 1}${R ? `, rated ${R.n}` : ''}, ${it}${lk ? ', locked' : ''}`}});
   /* My Team 'The Party' (Sim, Nov 22): each party row also shows its types, item and Ability, its four moves and a rating bar (the card's own
@@ -29,7 +29,7 @@ V2.mtfAdd = i => `<button type="button" class="mtf-row mtf-add k-card" data-v2ad
 // the one you tapped (mock B): ‹ name, k of n ›, its types and rating, Item / Ability / Nature / Stat points (today's editing panel),
 // the four moves as slanted slabs, then Edit Set / Replace / Remove / Lock / Pokémon Page as quiet links (the page's one pink move is
 // in step 2). The card above is its picture, so the big stage picture is gone (phone length).
-V2.mtfDetail = (D, sel) => { const E = V2.esc, {ms} = D; if (!sel || !ms.includes(sel)) return ''; const k = ms.indexOf(sel), R = monRating(sel.p), N = natInfo(sel), lk = !!(S.slots[sel.i] && S.slots[sel.i].lock), d = V2.disp(sel.p.n), t = sel.p.t || [], it = sel.heldItem || sel.item || 'No item';
+V2.mtfDetail = (D, sel) => { const E = V2.esc, {ms} = D; if (!sel || !ms.includes(sel)) return ''; const k = ms.indexOf(sel), R = monRating(sel.p), N = natInfo(sel), lk = !!(S.slots[sel.i] && S.slots[sel.i].lock), d = V2.disp(sel.p.n), t = sel.p.t || [], it = sel.heldItem || sel.item || V2.noItemWord(sel);
   const mv = sel.moves.filter(Boolean).map(v => `<li>${V2.kMove(v.name)}</li>`).join(''); /* the kit move ticket (Sim chose A, Nov 21) */
   return `<section class="mtf-sum" id="tm-set" aria-label="${E(d)}, ${V2.MTF_W.of(k + 1, ms.length)}">${V2._tmk ? V2.mtfImg(sel.p.n, 'pty2-art') : ''}
     <div class="mtf-sl"><div class="mtf-bar mtf-nav"><button type="button" class="mtf-step" data-mtfstep="-1" aria-label="Previous Pokémon"${ms.length < 2 ? ' disabled' : ''}>‹</button><h2 class="u">${V2.nameHtml(d)}</h2><span>${V2.MTF_W.of(k + 1, ms.length)}</span><button type="button" class="mtf-step" data-mtfstep="1" aria-label="Next Pokémon"${ms.length < 2 ? ' disabled' : ''}>›</button></div>

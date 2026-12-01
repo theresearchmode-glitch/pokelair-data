@@ -107,7 +107,10 @@ V2.openAbilitySheet = n => { const E = V2.esc, txt = (typeof INFO_TEXT === 'obje
   const links = `<div class="is-sec is-links">${V2.kLink('Winning Teams With It', {href: '#tournaments', 'data-v2close': '', 'data-v2term': 'ability', 'data-v2termv': n})}</div>`;
   V2.sheet(`<div class="is2 kd-ability">${V2.isTab('ability', n, '<span>Ability</span><span class="is-tof u">TRAIT ON FILE</span>', V2.isShare(U), V2.IS_FP, V2.isPhoto(users))}<p class="is-lead">${E(V2.IS_LEAD.ab[n] || txt)}</p>${V2.isStats(stats)}${V2.isLines(V2.IS_HAND.ab[n] || [])}${V2.isUsers(U, users)}${V2.isMore(has, users, 'can have it')}${links}${V2.isCredit('Ability')}</div>`, {label: n}); V2.isFit(); };
 // an Ability name anywhere: a blue word (the site's "blue words are buttons") that opens its sheet
-V2.kAbil = n => n && (typeof INFO_TEXT === 'object' ? INFO_TEXT.ab[n] : typeof ABIL === 'object' && ABIL[n]) ? `<button type="button" class="is-w" data-v2info="ab" data-v2infon="${V2.esc(n)}" aria-haspopup="dialog">${V2.esc(n)}</button>` : V2.esc(n || '');
+/* Dec 1 (Reg M-D day one): a new Mega's Ability can be the roster's placeholder "not announced yet" (gen-roster.mjs); it is no
+   Ability, so it gets no sheet and reads as plain "Not announced yet" */
+V2.abUnknown = n => /^not announced yet$/i.test(String(n || '').trim());
+V2.kAbil = n => V2.abUnknown(n) ? 'Not announced yet' : n && (typeof INFO_TEXT === 'object' ? INFO_TEXT.ab[n] : typeof ABIL === 'object' && ABIL[n]) ? `<button type="button" class="is-w" data-v2info="ab" data-v2infon="${V2.esc(n)}" aria-haspopup="dialog">${V2.esc(n)}</button>` : V2.esc(n || '');
 // the ITEM sheet, "the evidence tag" (approved round 3): a manila tag with a punched hole, a string and a dashed tear line, a red EVIDENCE
 // stamp (hidden under 700 wide); manila with dark ink in both themes. Items not in Pokémon Champions (HANDOFF) get no sheet.
 V2.IS_NOT_IN = ['Safety Goggles', 'Covert Cloak', 'Clear Amulet', 'Loaded Dice', 'Choice Band', 'Choice Specs', 'Assault Vest'];
@@ -125,6 +128,8 @@ V2.openItemSheet = n => { const E = V2.esc, txt = (typeof INFO_TEXT === 'object'
   const links = `<div class="is-sec is-links">${V2.kLink('Winning Teams With It', {href: '#tournaments', 'data-v2close': '', 'data-v2term': 'item', 'data-v2termv': n})}</div>`;
   const tab = `<div class="is-tagw"><svg class="str" viewBox="0 0 70 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M57 54 C 40 40, 20 30, 4 2"/></svg>${V2.isTab('item', n, '<span>Held item</span>', V2.isShare(U), '<span class="ev u" aria-hidden="true">EVIDENCE</span>', V2.isBag(n))}</div>`;
   V2.sheet(`<div class="is2 kd-item">${tab}<p class="is-lead">${E(V2.IS_LEAD.it[n] || txt)}</p>${V2.isStats(stats)}${V2.isLines(V2.IS_HAND.it[n] || [])}${V2.isUsers(U, users)}${links}${V2.isCredit('Item')}</div>`, {label: n}); V2.isFit(); };
+/* Dec 1 (Reg M-D day one): a team member with no item; a Mega whose stone has no real name yet (stoneFor '') holds "Its Mega Stone", never "No item" */
+V2.noItemWord = m => m && m.p && m.p.m ? 'Its Mega Stone' : 'No item';
 // an item name anywhere: a blue word that opens its sheet (no button for 'No item' or an item without a sheet); a Mega letter stays with its name
 V2.kItem = n => { const t = V2.keepForm(V2.esc(n || '')).replace(/ (\S{1,2})$/, '\u00a0$1');
   return n && (typeof INFO_TEXT === 'object' ? INFO_TEXT.it[n] : typeof ITEM_IMG === 'object' && ITEM_IMG[n]) && !V2.IS_NOT_IN.includes(n) ? `<button type="button" class="is-w" data-v2info="it" data-v2infon="${V2.esc(n)}" aria-haspopup="dialog">${t}</button>` : t; };

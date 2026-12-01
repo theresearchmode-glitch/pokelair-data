@@ -3633,6 +3633,7 @@ a.ra-row,a.gs-mon{color:inherit;text-decoration:none} /* the public site's links
 .pkf{display:block;min-width:0}
 .pkf .k-kicker{margin-top:var(--s4)}
 .pkf .k-h1 .pk-nm{color:var(--k-plot-text);font-style:inherit}
+.pkf .k-h1.pk-fit0{font-size:var(--t34)}.pkf .k-h1.pk-fit1{font-size:var(--t28)}.pkf .k-h1.pk-fit2{font-size:var(--t24)}.pkf .k-h1.pk-fit3{font-size:var(--t20)} /* Dec 1: a long one-word name steps the h1 down the scale until it fits (V2.pkNameFit, pokemon.js) */
 .pkf .k-hero{align-items:start;margin-top:120px}
 .pkf .pk-forms{margin-top:var(--s10)}
 /* the hero card: a flat tint of type 1 over the art, its own top-cut share per week behind the art as slanted bars on an ink baseline */

@@ -39,7 +39,7 @@ const bxTierC = k => `var(--tier-${String(k || 'f').toLowerCase()})`;
 const bxTierChip = k => `<span class="mb-tier u" style="--tc:${bxTierC(k)}">${V2.esc(k)}&nbsp;tier</span>`;
 // Your Six: the team in its order, each row tinted with its first type, its real item · Ability (the team's set) and its rating
 V2.bxSix = ms => { const E = V2.esc;
-  const row = m => { const id = SPRITE_ID[m.p.n], k = V2.kName(m.p.n), R = monRating(m.p), it = m.heldItem || m.item || 'No item', t = (m.p.t || [])[0];
+  const row = m => { const id = SPRITE_ID[m.p.n], k = V2.kName(m.p.n), R = monRating(m.p), it = m.heldItem || m.item || V2.noItemWord(m), t = (m.p.t || [])[0];
     return `<li class="mb-pm" style="--ac:var(--ty-${V2.TYPES.includes(t) ? t : 'Normal'})"><img src="${V2.art(id)}" alt="" loading="lazy" decoding="async"><span class="mb-pn"><small${k.form ? '' : ' aria-hidden="true"'}>${k.form ? E(k.form) : '&nbsp;'}</small><b class="u" data-kmax="3">${E(k.name).replace(/ (\S)$/, '&nbsp;$1')}</b><em><span data-kmax="2">${V2.keepForm(E(it))}</span>${m.ability ? `<span data-kmax="2"><span class="vh">, </span>${E(m.ability)}</span>` : ''}</em></span>${R ? `<span class="mb-pr"><b class="u">${R.n}</b>${bxTierChip(R.tier)}</span>` : ''}</li>`; };
   const empty = Array.from({length: Math.max(0, 6 - ms.length)}, () => '<li class="mb-pm mb-pe"><span>Empty spot</span></li>').join('');
   return `<ol class="mb-six" aria-label="Your Six">${ms.map(row).join('')}${empty}</ol>`; };

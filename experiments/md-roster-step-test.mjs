@@ -30,6 +30,7 @@ if (!fs.existsSync(path.join(PS_DIR, 'dist'))) {
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'md-roster-test-'));
 const cpDir = (src, dst) => fs.cpSync(src, dst, {recursive: true});
 cpDir(path.join(ROOT, 'app/src'), path.join(scratch, 'app/src'));
+cpDir(path.join(ROOT, 'app/shared'), path.join(scratch, 'app/shared')); /* Dec 1: build.mjs imports app/shared/disp.mjs and mega-stones.json (it failed: Cannot find module) */
 fs.mkdirSync(path.join(scratch, 'app/dist'), {recursive: true});
 fs.symlinkSync(path.join(ROOT, 'app/test'), path.join(scratch, 'app/test'));
 fs.symlinkSync(path.join(ROOT, 'docs'), path.join(scratch, 'docs'));

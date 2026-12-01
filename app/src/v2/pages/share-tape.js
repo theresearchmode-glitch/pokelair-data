@@ -47,7 +47,7 @@ V2.tapeImage = async (ms, dark) => { ms = (ms || members()).slice(0, 6); if (!ms
   const rule = (y, strong) => { x.fillStyle = strong ? P.blue : P.rule; x.fillRect(M + (strong ? LW : 0), y, W - 2 * M - (strong ? LW : 0), strong ? 3 : 1); };
   let y = cy + ch + 88; rule(y, true);
   const txtRow = (lab, get, h) => { label(lab, y + h / 2 + 8); ms.forEach((m, i) => { const t = get(m, i); x.textAlign = 'center'; fit(t, CW - 10, ['600 #px "Instrument Sans", sans-serif', 18], 12); x.fillStyle = P.ink; x.fillText(t, colX(i), y + h / 2 + 7); }); x.textAlign = 'left'; y += h; rule(y); };
-  txtRow('Item', m => m.heldItem || m.item || 'No item', 44); txtRow('Ability', m => m.ability || '—', 44);
+  txtRow('Item', m => m.heldItem || m.item || V2.noItemWord(m), 44); txtRow('Ability', m => m.ability || '—', 44);
   label('Nature', y + 38); ms.forEach((m, i) => { const d = D[i], X = colX(i); x.textAlign = 'center'; fit(d.nat || '—', CW - 10, ['700 #px "Instrument Sans", sans-serif', 18], 12); x.fillStyle = P.ink; x.fillText(d.nat || '—', X, y + 28);
     if (d.up && d.dn && d.up !== d.dn) { ARB.fnt(x, '700 15px "Instrument Sans", sans-serif'); const a = '+' + d.up, b = '−' + d.dn, wa = x.measureText(a + ' ').width, wb = x.measureText(b).width; x.textAlign = 'left'; x.fillStyle = up; x.fillText(a, X - (wa + wb) / 2, y + 50); x.fillStyle = red; x.fillText(b, X - (wa + wb) / 2 + wa, y + 50); } });
   x.textAlign = 'left'; y += 64; rule(y);
