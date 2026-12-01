@@ -9,7 +9,7 @@ import fs from 'node:fs'; import path from 'node:path';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 let fail = 0, pass = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL  ' + m); } };
 const css = fs.readFileSync(path.join(root, 'app/src/v2/css/pages.css'), 'utf8');
-ok(/\.inf-fine \.abtsrcs\{[^}]*minmax\(min\(100%,\s*240px\),\s*1fr\)/.test(css), 'M1a: About sources use a hard 240px minimum (overflows at 960px)');
+ok(/\.inf-fine \.abtsrcs\{[^}]*minmax\(min\(100%,\s*(240px|max\(240px,)/.test(css), /* Dec 1: M1b caps it at 3 columns (max(240px, a third)); still never wider than 100% */ 'M1a: About sources use a hard 240px minimum (overflows at 960px)');
 ok(/\.us-ln\{grid-template-areas:"a t t u" "a b m m"\}[^\n]*\.us-ln \.us-tr\{grid-area:m;justify-self:start\}/.test(css), 'M2: under 360px the trend badge and the team count no longer share one wide cell (the count ran into the badge)');
 if (process.env.PAGE) { const {chromium} = await import('playwright'); const b = await chromium.launch(); const page = path.resolve(process.env.PAGE);
   for (const w of [320, 340, 350]) { const p = await b.newPage({viewport: {width: w, height: 900}}); await p.addInitScript(() => { window.__PL_TEST = 1; });

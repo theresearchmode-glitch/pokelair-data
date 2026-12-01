@@ -3357,7 +3357,11 @@ a.ra-row,a.gs-mon{color:inherit;text-decoration:none} /* the public site's links
 /* About's parts (Nov 15): today's full texts inside the rows; its source list, licence box and email line in the new look */
 .inf-fine{min-width:0;padding:0 0 var(--s5);font:400 var(--t15)/1.5 var(--b)}.inf-fine p{margin:0 0 var(--s3)}.inf-fine a{color:var(--plot-text)}
 .inf-fine .abth{margin:var(--s5) 0 var(--s2);font:700 var(--t16)/1.4 var(--b)}
-.inf-fine .abtsrcs{list-style:none;margin:var(--s4) 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:var(--s4) var(--s6)}
+.inf-fine .abtsrcs{list-style:none;margin:var(--s4) 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(240px,calc((100% - 2 * var(--s6)) / 3))),1fr));gap:var(--s4) var(--s6)}
+/* Dec 1 (Sim's yes, Sky M1b): at most 3 columns (9 sources were 4+4+1 at 1920+). At 2 columns (list 504-767px: 2 x 240 + 24 gap up to
+   3 x 240 + 2 x 24) an odd last source would sit alone (2+2+2+2+1): it spans the row instead. The list is its own container for that. */
+.inf-fine .abtsrcs{container-type:inline-size}
+@container (min-width:504px) and (max-width:767.98px){.inf-fine .abtsrcs>li:last-child:nth-child(odd){grid-column:1/-1}}
 .inf-fine .abtsrc{display:grid;gap:2px;padding-top:var(--s3);border-top:1px solid var(--rule)}.inf-fine .abtsn{font-weight:700}.inf-fine .abtlic,.inf-fine .abtterm{font-size:var(--t13);color:var(--ink-2)}
 .inf-fine .abtlicense{margin:0;padding:var(--s4);max-height:240px;overflow:auto;background:var(--wash);font:400 var(--t13)/1.5 ui-monospace,monospace;white-space:pre;max-width:100%;box-sizing:border-box} /* the licence keeps its own line breaks; it scrolls inside its box */
 .inf-fine .abtmail{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s4)}

@@ -106,9 +106,14 @@ V2.pages.calc.draw = function () { let C; try { C = calcData(); } catch (e) { co
 /* polish triage #2 (Nov 24): at 1100+ the hit sentence ("Mega Charizard Y hits Sneasler with Heat Wave") missed one line by a few
    pixels and left "Heat Wave" alone on line 2. As the Plot sentence is fitted (build-plot.js V2.plotFit): when it's only a little too
    wide, its display size steps down until it sits on one line, never under 28px; longer sentences still wrap as before. Phones untouched */
-V2.calcSentFit = () => document.querySelectorAll('.dc2 > .k-sent').forEach(s => { s.style.removeProperty('font-size'); if (innerWidth < 1100) return;
-  const W = s.clientWidth, line = () => { const m = c => { const q = c.getBoundingClientRect(); return q.top + q.height / 2; }, k = [...s.children]; return k.length && k.every(c => Math.abs(m(c) - m(k[0])) < 4); };
-  for (let px = parseFloat(getComputedStyle(s).fontSize), i = 0; W > 1 && !line() && i < 8; i++) { px -= 1; if (px < 28) { s.style.removeProperty('font-size'); return; } s.style.fontSize = px + 'px'; } });
+V2.calcSentFit = () => document.querySelectorAll('.dc2 > .k-sent').forEach(s => { s.classList.remove('pc-br'); s.style.removeProperty('font-size');
+  const k = [...s.children], m = c => { const q = c.getBoundingClientRect(); return q.top + q.height / 2; }, line = () => k.length && k.every(c => Math.abs(m(c) - m(k[0])) < 4);
+  /* Dec 1 (Sim's yes, Sky M3b): when the sentence wraps with only the move button left on line 2, break it as "[A] hits [D]" / "with [Move]" */
+  const lone = () => { if (k.length === 5 && Math.abs(m(k[3]) - m(k[0])) < 4 && m(k[4]) - m(k[0]) > 4) s.classList.add('pc-br'); };
+  if (innerWidth < 1100) return lone();
+  const W = s.clientWidth;
+  for (let px = parseFloat(getComputedStyle(s).fontSize), i = 0; W > 1 && !line() && i < 8; i++) { px -= 1; if (px < 28) { s.style.removeProperty('font-size'); return lone(); } s.style.fontSize = px + 'px'; }
+  lone(); });
 (() => { const after = V2.pages.calc.after; V2.pages.calc.after = () => { try { if (after) after(); } finally { V2.calcSentFit(); } }; })();
 addEventListener('resize', () => requestAnimationFrame(() => { if (document.querySelector('.dc2 > .k-sent')) V2.calcSentFit(); }));
 try { document.fonts.ready.then(() => { if (document.querySelector('.dc2 > .k-sent')) V2.calcSentFit(); }); } catch (e) {}

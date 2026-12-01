@@ -488,8 +488,8 @@ Generated from app/src/v2/css/tokens.css: 786 tokens (783 by day, 236 changed by
 | --d-sdof | `clamp(28px,15cqi,56px)` | same |  |
 | --d-sdnp | `clamp(48px,20cqi,72px)` | same |  |
 | --d-pcbig | `clamp(48px,17cqi,112px)` | same |  |
-| --d-pcpct | `clamp(26px,8.5cqi,56px)` | same |  |
-| --d-pcbigp | `clamp(40px,14cqi,100px)` | same |  |
+| --d-pcpct | `clamp(17px,max(8.5cqi,min(26px,10.4cqi)),56px)` | same |  |
+| --d-pcbigp | `clamp(28px,max(14cqi,min(40px,16cqi)),100px)` | same |  |
 | --d-pctitle | `clamp(24px,3vw,44px)` | same |  |
 | --d-arntag | `clamp(34px,6.4cqi,64px)` | same |  |
 | --d-khead | `clamp(34px,min(10.4vw,4vw + 32px),84px)` | same |  |
