@@ -1,7 +1,7 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 12:03 PM (12:03:54)  date: Tue Dec 1, 2026
-NOW: Rook: batch 3 GitHub 15/15 green; merge-check onto main 89615ccf7 running (pid in .main-running), pushes itself if main unchanged; then GitHub + live.
-NOW (helper): Reg M-D night readiness sweep (report-only).
+Updated: time: 12:27 PM (12:27:32)  date: Tue Dec 1, 2026
+NOW: Rook: batch 3 in main 2b4a7c274; watching GitHub + promote + deploy (pid in .main-running); then pictures from the live site.
+NOW (helper): M-D name fixes on alt/rook-mdfix (Tatsugiri Mega names, guessed stones, fake typical sets, items fallback, forms, test, Squawkabilly).
 NEXT: internal links between Pokémon pages for Google (waiting Sim's go); Preview retry 10:15 AM.
 NEXT: 8:30 AM summary to Sim; 9:25 AM data-landed check.
 NEXT: 9 PM Reg M-D night (patch, roster, data, live), then FAST_DATA via Dos.
