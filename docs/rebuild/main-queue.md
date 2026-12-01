@@ -1,8 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 7:38 AM (7:38:06)  date: Tue Dec 1, 2026
-NOW: Rook: merge-check of the counter fix (alt/rook-origin) into main (pid in .main-running), then push + GitHub + live; layout fixes (alt/rook-layout2) on GitHub, then merge-check.
+Updated: time: 8:23 AM (8:23:27)  date: Tue Dec 1, 2026
+NOW: Rook: counter fix in main d0d8156d8, watching GitHub + promote + deploy (pid in .main-running); layout fixes alt/rook-layout2 re-testing on GitHub.
 NOW (helper): none (layout report done, fixes built by Rook).
-NEXT: 7:41 AM Preview daily data republish.
+NEXT: internal links between Pokémon pages for Google (waiting Sim's go); Preview retry 10:15 AM.
 NEXT: 8:30 AM summary to Sim; 9:25 AM data-landed check.
 NEXT: 9 PM Reg M-D night (patch, roster, data, live), then FAST_DATA via Dos.
 NEXT: Early Hints off in Cloudflare (Sim/Dos), then confirm the 504s stop.
