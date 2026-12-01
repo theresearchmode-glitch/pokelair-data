@@ -95,5 +95,6 @@ REPORT it (to me, and in your log for Rook); Rook or I act.
    fresh run of NP Watch: run the checklist once, log it, notify per the rules, then stop."
 2. Create the log branch alt/np-watch-log with docs/watch/log.md (one line per run: time, all good / the problems).
 3. Run the checklist once now and show me the full result.
-4. Tell me the scheduled task's id and next run time.
+4. Tell me the scheduled task's id, its next run time, and which model its runs will use (Sim wants Sonnet for the watcher;
+   set it if the scheduled task has a model option, and say plainly if it doesn't).
 ```
