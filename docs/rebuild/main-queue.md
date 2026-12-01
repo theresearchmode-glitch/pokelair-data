@@ -1,7 +1,7 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 6:57 AM (6:57:10)  date: Tue Dec 1, 2026
-NOW: Rook: Team-check counter fix (alt/rook-origin 78e621a65, Sim's go 6:55 AM): GitHub run watched (pid in .main-running), then merge-check -> main -> live.
-NOW (helper): 1 subagent, report-only: reproduce M1b/M3a/M3b layout bugs with pictures and proposed CSS.
+Updated: time: 7:38 AM (7:38:06)  date: Tue Dec 1, 2026
+NOW: Rook: merge-check of the counter fix (alt/rook-origin) into main (pid in .main-running), then push + GitHub + live; layout fixes (alt/rook-layout2) on GitHub, then merge-check.
+NOW (helper): none (layout report done, fixes built by Rook).
 NEXT: 7:41 AM Preview daily data republish.
 NEXT: 8:30 AM summary to Sim; 9:25 AM data-landed check.
 NEXT: 9 PM Reg M-D night (patch, roster, data, live), then FAST_DATA via Dos.
