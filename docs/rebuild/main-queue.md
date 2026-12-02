@@ -1,7 +1,7 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 11:04 AM  date: Wed Dec 2, 2026
+Updated: time: 11:16 AM  date: Wed Dec 2, 2026
 NOW: Rook: day-one Suggestions + Edit Set items fix (alt/rook-d1sugs 54ba86e0e) on GitHub; counter fix v2 pushed to main ece2f7010 (GitHub running).
-NOW: Rook: day-one ratings stand-in (Sim picked Estimate): branch rook-d1rates WIP; Home crash + Not-rated tests to update.
+NOW: Rook: watching GitHub for d1sugs + main (watcher pid in .main-running); ratings alt/rook-d1rates 215e042f2 pushed, pictures sent, waiting on Sim; reviewer helper on both diffs.
 NEXT: d1sugs merge-check -> main -> live; tell Sim with before/after.
 NEXT: guide alt/rook-mdguide2 merge-check -> main -> live; /reg-m-d live check; Bing.
 NEXT: noon: disable hourly M-D news task; before Dec 18: item/move/ability pages, IndexNow; FAST_DATA off ~Dec 16.
