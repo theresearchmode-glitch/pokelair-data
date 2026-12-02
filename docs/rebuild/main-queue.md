@@ -1,11 +1,11 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 9:53 PM (21:53:52)  date: Tue Dec 1, 2026
-NOW: Rook: balance patch on alt/rook-mdpatch 472f2ffc (Sim's go 9:49 PM); watching GitHub (pid in .main-running), then merge-check -> main.
-NOW (helper): alt/rook-mdroster2: Greninja (Battle Bond) name, no Mega for Bond Greninja, Serebii's 8 new M-D items.
-NEXT: merge Dos's pictures (alt/pc-md-roster) onto new main, then the roster (alt/rook-mdroster2) after main merged in + patch re-applied check.
-NEXT: data job by hand + promote to live after M-D confirmed in-game; check new pages say 'Not rated yet'.
-NEXT: hourly Serebii M-D page re-check for Mega Latias/Latios/Porygon-Z (off until a legal source lists them).
-NEXT: morning summary to Sim + FAST_DATA via Dos; counter fix v2 after M-D settles; Cloudflare rollup 503 rise.
+Updated: time: 10:40 PM (22:40:26)  date: Tue Dec 1, 2026
+NOW: Rook: watching GitHub on the balance patch alt/rook-mdpatch 472f2ffc (pid in .main-running; 12/15 green); then merge-check -> main.
+NOW (helper): alt/rook-mdextra (Mega Latias/Latios, Porygon-Z, Latiasite/Latiosite) READY BUT NOT MERGED until legal source.
+NEXT: one batch onto patched main: item pictures (alt/pc-md-items + alt/rook-mdstones), roster (alt/rook-mdroster2) + audit (alt/rook-mdaudit 82c2bbd4); GitHub; merge-check; main.
+NEXT: Toxic Boost text (Sim's A/B; silence = game wording 'doubles'); Raichu-Alola/Slowbro-Galar no-Mega fix.
+NEXT: signature moves (Mist Ball, Luster Purge, Magma Storm, Crush Grip, Thunder Cage, Dragon Energy, Order Up, Doodle) once Serebii/Showdown lists M-D moves; ~1:10 AM Showdown + Serebii check.
+NEXT: data job + promote to live after M-D confirmed in-game; 'Not rated yet' + meta description check; morning summary; FAST_DATA via Dos; counter fix v2.
 
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
