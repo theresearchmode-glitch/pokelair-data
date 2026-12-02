@@ -48,7 +48,7 @@ const spdAbNote=ab=>ab==='Stall'?' · Stall: always moves last in its priority b
 // icy, par, W}. Under Trick Room the slower one moves first, so "outspeeds" becomes "moves before".
 let spdTopC={key:null,v:null};
 function topThreatSpeeds(W,o){o=o||{};const key=metaVersion+'|'+W+'|'+!!o.tw+!!o.icy+!!o.par;if(spdTopC.key===key)return spdTopC.v;let v=[];
-  try{v=THR.threatList(30).map(t=>byName.get(t.n||(t.p&&t.p.n))).filter(p=>p&&p.st).map(p=>{const s=likelySpeed(p,null),ab=abilityOf({p});return {p,v:spdCalc(s.v,s.scarf,ab,W,{tw:!!o.tw,icy:!!o.icy,par:!!o.par,iron:!!s.iron})}})}catch(e){v=[]}
+  try{v=THR.threatList(30).filter(t=>!t.mc)/* not the Strength Score's Reg M-C stand-ins on day one (Dec 2) */.map(t=>byName.get(t.n||(t.p&&t.p.n))).filter(p=>p&&p.st).map(p=>{const s=likelySpeed(p,null),ab=abilityOf({p});return {p,v:spdCalc(s.v,s.scarf,ab,W,{tw:!!o.tw,icy:!!o.icy,par:!!o.par,iron:!!s.iron})}})}catch(e){v=[]}
   spdTopC={key,v};return v}
 function outspeedOf(v,W,o){o=o||{};const L=topThreatSpeeds(W,o);if(!L.length||!(v>0))return null;let x=0;for(const t of L)x+=t.v===v?.5:(o.tr?v<t.v:v>t.v)?1:0;
   return {pct:Math.round(100*x/L.length),n:L.length,x}}
