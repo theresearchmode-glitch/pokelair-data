@@ -1,11 +1,11 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 9:40 PM (21:40:37)  date: Tue Dec 1, 2026
-NOW: Rook: watching GitHub on alt/pc-md-roster (Dos's 22 M-D pictures; pid in .main-running); when green: merge-check + merge to main.
-NOW (helper): roster branch alt/rook-mdroster (Serebii M-D list + Greninja Battle Bond; Mega Latias/Latios/Porygon-Z OUT pending Sim/in-game).
-NEXT: ~1:10 AM M-D live check -> balance patch -> data job -> live; then roster merge.
-NEXT: hourly Serebii M-D page re-check for Mega Latias/Latios/Porygon-Z (Sim 9:40 PM: off until in-game/Serebii/official source lists them).
-NEXT: morning summary to Sim + FAST_DATA via Dos.
-NEXT: counter fix v2 (alt/rook-origin2) after M-D settles; look at the Cloudflare rollup 503 rise.
+Updated: time: 9:53 PM (21:53:52)  date: Tue Dec 1, 2026
+NOW: Rook: balance patch on alt/rook-mdpatch 472f2ffc (Sim's go 9:49 PM); watching GitHub (pid in .main-running), then merge-check -> main.
+NOW (helper): alt/rook-mdroster2: Greninja (Battle Bond) name, no Mega for Bond Greninja, Serebii's 8 new M-D items.
+NEXT: merge Dos's pictures (alt/pc-md-roster) onto new main, then the roster (alt/rook-mdroster2) after main merged in + patch re-applied check.
+NEXT: data job by hand + promote to live after M-D confirmed in-game; check new pages say 'Not rated yet'.
+NEXT: hourly Serebii M-D page re-check for Mega Latias/Latios/Porygon-Z (off until a legal source lists them).
+NEXT: morning summary to Sim + FAST_DATA via Dos; counter fix v2 after M-D settles; Cloudflare rollup 503 rise.
 
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
