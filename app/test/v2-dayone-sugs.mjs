@@ -1,0 +1,42 @@
+// Reg M-D day one: Suggestions and the item list must work with no usage of the new regulation yet (Sim, Dec 2: "why am i getting 0
+// suggestions?", "i cant change the item?", "just bc theres no game data doesnt mean we shouldnt then still be able to give suggestions
+// based on what OUR DATA SAYS IS BEST"). On live (Dec 2) the planner had 0 of 378 candidates (U() refuses the Reg M-C snapshot, so every
+// Pokémon read 0%), the Strength Score had no win-chance curve (no M-D teams, META.model.dist missing) so every swap was an Option, and
+// the item list (built from usage rows only) was empty. This test makes today's page look like that day one and checks:
+//   1. the planner finds candidates and gives at least one plan for a six with no Mega (a Fix: adds a Mega)
+//   2. a plain swap is sized in Strength Score points when there is no win-chance curve (LANE.scGain, lane sc, its line text)
+//   3. Edit Set's item list is every legal held item, not empty, and holds no Mega Stone
+// Can fail: on origin/main dcb4fbf1c (before the fix) checks 1, 2 and 3 fail.
+// Exit 1 on any failure.   PAGE=app/dist/v2.html node app/test/v2-dayone-sugs.mjs   (a --v2 --preview-data build)
+import {chromium} from 'playwright'; import path from 'node:path';
+const PAGE = path.resolve(process.env.PAGE || 'app/dist/v2.html');
+const b = await chromium.launch(); const fails = [], ok = (c, m) => { console.log((c ? '  pass  ' : '  FAIL  ') + m); if (!c) fails.push(m); };
+const c = await b.newContext({viewport: {width: 1440, height: 900}}), p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.addInitScript(() => { window.__PL_TEST = 1; });
+await p.goto('file://' + PAGE + '#home', {timeout: 90000}); await p.waitForTimeout(2500);
+/* day one: a new regulation id, no live usage, no top cut, no usage rows for items, no score distribution */
+const DAY1 = `(() => { META.reg = {id: 'M-D'}; if (META.perf) META.perf.reg = {id: 'M-D'}; liveUsage = () => null; for (const k in usageCache) delete usageCache[k];
+  try { RES.tc = null; } catch (e) {} for (const k of ['doubles_ingame', 'doubles', 'singles', 'doubles_tour']) META[k] = null;
+  if (META.model) delete META.model.dist; metaVersion++; if (typeof clearCaches === 'function') clearCaches();
+  S.slots = S.slots.map(() => null); ['Zangoose', 'Incineroar', 'Garchomp', 'Sinistcha', 'Kingambit', 'Whimsicott'].forEach((n, i) => { const q = byName.get(n); if (q) addMon(i, q); });
+  if (typeof clearCaches === 'function') clearCaches(); })()`;
+await p.evaluate(s => window.__ev(s), DAY1);
+const r = await p.evaluate(() => window.__ev(`(() => { const o = {}; o.d1 = builtinOk() === false; o.eNull = CH.eOfS(70) == null; const ms = members(); o.n = ms.length;
+  o.cands = suggestPool().filter(q => evidPct(q) >= 2).length; const pl = planFixes(ms, suggestPool()); o.plans = pl.length; o.lanes = pl.map(x => x._lane && x._lane.k);
+  const g0 = gradeTeam(ms); o.g0 = g0; const fake = {team: ms.slice(0, 5).concat([members()[5]]), _g: g0 + 5}; o.sc = LANE.scGain ? LANE.scGain(fake, g0) : null;
+  const L = LANE.of({team: fake.team, _g: g0 + 5, ch: [{c: {p: ms[5].p}, out: ms[5]}]}, ms, g0); o.lk = L.k; o.lsc = L.sc;
+  const lp = LANE.lineParts0({_lane: L, ch: [{out: ms[5]}]}); o.text = lp && lp.text;
+  const ip = itemPool(); o.items = ip.length; o.stone = ip.filter(n => !notStone(n)); o.lefties = ip.includes('Leftovers');
+  const C = itemChoices(S.slots[0], 0, ms[0]); o.edit = C.pop.length + C.rest.length; return o; })()`));
+console.log(JSON.stringify(r));
+ok(r.d1 && r.eNull && r.n === 6, `day one is simulated (builtinOk false, no win-chance curve, six members): ${r.d1}/${r.eNull}/${r.n}`);
+ok(r.cands >= 20, `1a. the planner has candidates on day one (Reg M-C stand-in usage): ${r.cands}`);
+ok(r.plans >= 1, `1b. Suggestions give at least one plan for a six with no Mega: ${r.plans} (${r.lanes})`);
+ok(r.sc === 5, `2a. with no win-chance curve a swap is sized in Strength Score points: ${r.sc}`);
+ok(r.lk === 'swap' && r.lsc === 5, `2b. +5 points clears the day-one bar and is a swap card: ${r.lk} ${r.lsc}`);
+ok(/^\+5 Strength Score/.test(r.text || '') && !/in 100 games/.test(r.text || ''), `2c. its line says Strength Score points, not wins in 100: "${r.text}"`);
+ok(r.items >= 50 && r.lefties && !r.stone.length, `3a. the item list is every legal held item (${r.items}, Leftovers ${r.lefties}, stones ${r.stone.length})`);
+ok(r.edit >= 50, `3b. Edit Set offers those items for Zangoose: ${r.edit}`);
+ok(!errs.length, `no page errors: ${errs.slice(0, 2).join(' | ')}`);
+await b.close();
+if (fails.length) { console.log(`v2-dayone-sugs: ${fails.length} FAILED`); process.exit(1); } console.log('v2-dayone-sugs: all passed');

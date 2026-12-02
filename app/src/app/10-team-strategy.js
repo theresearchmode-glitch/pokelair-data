@@ -86,7 +86,7 @@ function rawPower(p) { return Math.max(0, Math.min(60, ((p.s || 450) - 430) / 4)
 function isMetaPick(p) { return viability(p) >= 45; }
 // Normal mode: half popularity, half our rating, so strong unproven Pokémon can win a slot on fit. Off-meta search: our intrinsic score, meta picks discounted.
 function pickVia(p) { if (!OFFMETA) return Math.round(.5 * viability(p) + .5 * rating(p).total); return Math.round(.8 * rating(p).intrinsic + (isMetaPick(p) ? -12 : viability(p) < 25 ? 6 : 0)); }
-function poolOK(p, min) { return OFFMETA ? (ratingLoose(p) >= 35 || !!p.m) : viability(p) >= min || rating(p).total >= 62; }
+function poolOK(p, min) { return OFFMETA ? (ratingLoose(p) >= 35 || !!p.m) : viability(p) >= min || rating(p).total >= 62 || (typeof dayOneStandIn === 'function' && dayOneStandIn() && (+p.u || 0) >= 2); } /* day one: evidPct's note */
 // The ability most players run on p, from the meta data, if it's one p can have.
 // Tournament sheets spell abilities by hand ("Flash fire", "Competetive", "INNER Focus"): match them to the Pokémon's own
 // abilities ignoring case and spacing, then allowing a 2-letter typo. Unknown names stay as written.

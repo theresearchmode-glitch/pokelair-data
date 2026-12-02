@@ -269,8 +269,8 @@ for (const width of [1280, 390]) {
     const u = P.parsePaste(txt); const ums = load(u.slots); const urep = P.prepOf(ums), uts = P.tsOf(ums);
     const ip = P.itemProblems(ums).map(x => x.k + ':' + x.item), gp = P.gamePlan(ums.map(m => ({...m, _mv: m.moves}))), sp = gp.rows.find(x => x.k === 'speed');
     const ck = P.proChecks(ums, true), ckSpeed = ck.items.find(x => x.k === 'speed');
-    /* Reg M-D day one (Dec 2): fix plans draw only on Pokémon real players run (evidence floor); with no Reg M-D usage there are none,
-       by design (no Reg M-C usage borrowed). The plan checks then run in off-meta mode (every Pokémon), so they still fail on a broken planner */
+    /* Reg M-D day one: fix plans draw only on Pokémon real players run (evidence floor). With no Reg M-D usage yet they now borrow the
+       Reg M-C snapshot's usage, as the Strength Score does (Sim, Dec 2: "suggestions based on what OUR DATA SAYS IS BEST"; it was 0 by design). The plan checks then run in off-meta mode (every Pokémon), so they still fail on a broken planner */
     const plans0 = day1 ? (P.planFixes(ums, [...P.byName.values()], true) || []) : null;
     const plans = (day1 ? P.withOffMeta(() => P.planFixes(ums, [...P.byName.values()], true)) : P.planFixes(ums, [...P.byName.values()], true)) || [], planTeams = [...plans, ...(plans.more || [])].map(pl => P.assignItems(pl.team));
     const planBad = planTeams.filter(t => P.itemProblems(t).some(x => x.k === 'clause') || new Set(t.map(m => m.p.b)).size < t.length).length;
@@ -291,7 +291,7 @@ for (const width of [1280, 390]) {
   ok(r.items[1] === 'Psychic Seed' && r.items[2] === 'Leftovers' && r.items[4] === 'Sitrus Berry' && r.items[5] === 'Choice Scarf', `import keeps the pasted items (${r.items.join(', ')})`);
   ok(r.ip.some(x => /dead:Psychic Seed/.test(x)) && r.ip.some(x => /scarftr:Choice Scarf/.test(x)), `user team: dead Psychic Seed and Choice Scarf under Trick Room are flagged (${r.ip.join(', ')})`);
   ok(r.spSt === 'part' && r.ckSpeedOk === false, `user team: Trick Room with one slow attacker is only partial speed control, not a pass (${r.spSt})`);
-  if (DAY1.on) ok(r.nPlans0 === 0, `fix plans: day one, no Reg M-D usage yet, so no plans from the usual pool (no Reg M-C usage borrowed) (${r.nPlans0} plans)`);
+  if (DAY1.on) ok(r.nPlans0 >= 1, `fix plans: day one, no Reg M-D usage yet, the usual pool still gives plans (Reg M-C usage as the stand-in, Sim Dec 2) (${r.nPlans0} plans)`);
   ok(r.planFix, 'user team: a fix plan fixes an item problem' + (DAY1.on ? ' (day one: off-meta pool)' : ''));
   ok(r.nPlans > 0 && r.planBad === 0, `no plan leaves a duplicate item or species (${r.nPlans} plans)`);
   ok(r.dup === 0, 'Item Clause: two chosen Sitrus Berries read as an illegal team (0)');
