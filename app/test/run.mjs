@@ -401,7 +401,9 @@ for (const width of [1280, 390]) {
 { console.log('\n== archetypes');
   const {pg, errs, ctx} = await open(390); await pg.waitForTimeout(800); await go(pg, 'arch'); await pg.waitForTimeout(800);
   const cards = await pg.evaluate(() => [...document.querySelectorAll('#guideOut details.guide')].map(d => ({n: (d.querySelector('.pt') || {}).textContent, s: d.querySelectorAll('.gkm .spr').length})));
-  ok(cards.length >= 8 && cards.every(c => c.s >= 2), `archetypes: every card has key Pokémon sprites (${cards.map(c => c.n + ' ' + c.s).join(', ')})`);
+  /* Dec 2: Trick Room and Tailwind pick their key Pokémon from the usage list (moves run by 30%+); on Reg M-D day one it is empty and none of
+     Reg M-C's is shown, so those two may have none; every other card's key Pokémon come from Abilities and must still show */
+  ok(cards.length >= 8 && cards.every(c => c.s >= 2 || (DAY1.on && /^(Trick Room|Tailwind)$/.test(c.n) && c.s === 0)), `archetypes: every card has key Pokémon sprites${DAY1.on ? ' (day one: Trick Room / Tailwind may have none, no Reg M-D usage yet)' : ''} (${cards.map(c => c.n + ' ' + c.s).join(', ')})`);
   ok(errs.length === 0, `archetypes: no page errors${errs.length ? ': ' + errs.join(' | ') : ''}`); await ctx.close(); }{ console.log('\n== stress test loose ends');
   const {pg, errs, ctx} = await open(1280); await pg.waitForTimeout(800);
   const r = await pg.evaluate(() => { const T = window.__PL, S0 = T.getS(), keep = S0.slots;
@@ -480,7 +482,8 @@ for (const width of [1280, 390]) {
   ok(/EVs: 2 HP \/ 32 Atk \/ 32 Spe/.test(ex) && /Adamant Nature/.test(ex), 'spread editor: export writes your spread');
   await go(pg, 'calc'); await pg.waitForTimeout(300);
   const cal = await pg.evaluate(() => { const T = window.__PL; T.dc().a = 'Garchomp'; T.dc().d = 'Incineroar'; T.dc().inv = {}; T.renderCalc(); const h = [...document.querySelectorAll('#dcOut .dccol h3')].map(x => x.innerText); return h; });
-  ok(cal.length === 2 && !/assumed|estimated/.test(cal[0]) && /assumed|estimated/.test(cal[1]), `calc: your spread untagged, theirs tagged (${cal.join(' | ')})`);
+  /* Dec 2: on Reg M-D day one the opponent's spread is the carried Reg M-C one, tagged "Reg M-C spread" */
+  ok(cal.length === 2 && !/assumed|estimated|Reg M-C/.test(cal[0]) && /assumed|estimated|Reg M-C spread/.test(cal[1]), `calc: your spread untagged, theirs tagged (${cal.join(' | ')})`);
   await pg.evaluate(() => { window.__PL.getS().slots = window.__keep; });
   // Mold Breaker ignores the target's partner's Friend Guard (Showdown marks Friend Guard breakable; found by the simulator)
   const fg = await pg.evaluate(() => { const T = window.__PL, A = n => ({p: T.byName.get('Ampharos-Mega'), sp: 32, nat: 'Modest', ability: n, item: '', boost: 0}),

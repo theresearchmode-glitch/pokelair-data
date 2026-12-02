@@ -1,8 +1,10 @@
 // Stress test: the checklist, item problems, game plan rows, archetype labels and the legality header on crafted teams
 // where the right answer is known. Every case states what must be true; any mismatch is a failure.
 // Usage: node experiments/stress-checks.mjs   (exit 1 on any failure)
-import {openPage} from './stress-lib.mjs';
-const {ev, errs, close} = await openPage();
+import {openPage, baseDocs, OUT} from './stress-lib.mjs'; import {withFixtures, regDayOne} from './md-fixtures.mjs';
+/* Reg M-D day one (Dec 2): no events yet, so the event checks read the fixture teams (md-fixtures.mjs); the real-teams counts are unknown */
+const DAY1 = regDayOne(OUT), DOCS = baseDocs(); if (DAY1.on) { withFixtures(DOCS); console.log(`day one: ${DAY1.why}; event checks use the fixture teams`); }
+const {ev, errs, close} = await openPage(DOCS);
 const res = await ev(`(()=>{
   const T=(arr)=>arr.map(x=>typeof x==='string'?{n:x}:x);
   const mv=(n,moves,item,ab)=>{const s={n,mv:{doubles:moves}};if(item)s.it={doubles:item};if(ab)s.a=ab;return s};
@@ -81,7 +83,7 @@ must(r.electricStack.ck.stack === 'no', '4 Electric types: major weak spot (Grou
 must(/Perish/.test(r.perish.arch || ''), 'Perish Song + Shadow Tag is Perish Trap: ' + r.perish.arch);
 must(r.empty.ck == null && r.empty.arch == null && r.empty.ts == null && r.empty.ip === 0, 'empty team: no checklist, no archetype, no readiness');
 must(!r.scarfTailroom.ip.length, 'Choice Scarf on a Tailwind team with a backup Trick Room setter is fine: ' + r.scarfTailroom.ip);
-must(r.realScarfTR.n >= 20 && r.realScarfTR.tw >= 5 && r.realScarfTR.n - r.realScarfTR.tw >= 5 && !r.realScarfTR.wrong.length, 'real top-cut Trick Room + Scarf teams: flagged exactly when Trick Room is the only speed mode (no Tailwind, no weather speed, no Imprison Trick Room): ' + JSON.stringify(r.realScarfTR).slice(0, 600));
+must((DAY1.on || (r.realScarfTR.n >= 20 && r.realScarfTR.tw >= 5 && r.realScarfTR.n - r.realScarfTR.tw >= 5)) && !r.realScarfTR.wrong.length, (DAY1.on ? '(day one: fixture teams only, so how many is unknown; every one must still be judged right) ' : '') + 'real top-cut Trick Room + Scarf teams: flagged exactly when Trick Room is the only speed mode (no Tailwind, no weather speed, no Imprison Trick Room): ' + JSON.stringify(r.realScarfTR).slice(0, 600));
 console.log(`real top-cut teams with Trick Room + Choice Scarf: ${r.realScarfTR.n}, ${r.realScarfTR.tw} also run Tailwind or weather speed, or Imprison Trick Room (not flagged), ${r.realScarfTR.flagged} flagged\n  not flagged e.g. ${r.realScarfTR.exTw}\n  flagged e.g. ${r.realScarfTR.exTr}`);
 must(r.canon.join() === 'Make It Rain,U-turn,Kowtow Cleave,Last Respects,Psychic Fangs,Earth Power,Fake Out,Thunder', 'move names resolve: ' + r.canon.join());
 must(!r.evMovesBad.length, 'every event sheet move resolves: ' + r.evMovesBad.slice(0, 8).join(', '));
