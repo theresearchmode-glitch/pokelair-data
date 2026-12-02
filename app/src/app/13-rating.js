@@ -166,16 +166,19 @@ function bringLead(p) { let res = null; try { res = RES; } catch (e) {} const br
    and the totals above are stats-led (Gyarados 97 with no results). A Pokémon with no results still gets the same rough floor as below,
    never above the bottom of C; the few with results keep the fallback blend. With 30+ (every day of Reg M-C) this never runs. */
 /* Reg M-D day one (Sim, Dec 2: "we should have some idea ... of how good a pokemon is so we can rate it now"; his pick: Estimate): in a new
-   regulation's early days (fewer than 30 Pokémon with results, or its first 28 days) a Pokémon with no results of its own gets a stand-in.
+   regulation's early days (fewer than 30 Pokémon with results) every Pokémon gets a stand-in.
    One rated in the old regulation keeps its last rating there (RATINGS_MC, gen-ratings-mc.mjs): standIn 'mc'. One it never rated gets an
    estimate from its stats, typing and tools (the intrinsic rank above), set on the old ratings' scale by a straight-line fit of old rating
    on intrinsic over every Pokémon rated there: standIn 'est'. Results of its own replace either at once. Returns false when none applies. */
 function rateStandIn(map, E) { try { const S0 = typeof RATINGS_MC === 'object' && RATINGS_MC, id = typeof regInfo === 'function' ? (regInfo() || {}).id : null;
     if (!S0 || !S0.r || !id || id === S0.reg) return false;
-    if (!(E.size < 30 || (typeof V2 === 'object' && typeof V2.regYoung === 'function' && V2.regYoung()))) return false;
+    /* only while fewer than 30 Pokémon have results (review, Dec 2): then every Pokémon takes a stand-in, the few with thin results too
+       (they showed "Not rated yet" otherwise), and at 30 the whole list switches to the new regulation's own ratings at once, so one list
+       never mixes the two scales */
+    if (E.size >= 30) return false;
     let n0 = 0, sx = 0, sy = 0, sxx = 0, sxy = 0; for (const [n, v] of map) { const y = S0.r[n]; if (y == null) continue; const x = v.intrinsic || 0; n0++; sx += x; sy += y; sxx += x * x; sxy += x * y; }
     const b = n0 > 2 && n0 * sxx - sx * sx > 0 ? (n0 * sxy - sx * sy) / (n0 * sxx - sx * sx) : 0, a = n0 ? (sy - b * sx) / n0 : 30;
-    for (const [n, v] of map) { if (E.has(n)) continue; const y = S0.r[n]; v.formula = v.formula != null ? v.formula : v.total; v.tc = null; v.parts = null; v.band = 18;
+    for (const [n, v] of map) { const y = S0.r[n]; v.formula = v.formula != null ? v.formula : v.total; v.tc = null; v.parts = null; v.band = 18;
       if (y != null) { v.total = Math.max(1, Math.min(99, Math.round(y))); v.standIn = 'mc'; }
       else { v.total = Math.max(1, Math.min(95, Math.round(a + b * (v.intrinsic || 0)))); v.standIn = 'est'; } }
     return true; } catch (e) { return false; } }
@@ -190,8 +193,7 @@ function v3Apply(map) { const E = v3Evidence(map); if (E.size < 30) { if (rateSt
       v.exact = +Math.max(1, Math.min(99, w * t + (1 - w) * Math.max(t, fl))).toFixed(4); v.total = Math.round(v.exact); v.tc = e; /* exact: the rating before rounding, kept to break ties in the rank (Sim, Nov 25) */ v.band = Math.round(3 + 15 * (1 - e.g / (e.g + R.K)));
       v.parts = {top: pTop.get(n), rw: pRw.get(n), lift: e.full ? pLift.get(n) : null, wr: pWr.get(n)}; }
     // no tournament results: a rough floor from stats, typing and tools, never above the bottom of C
-    else { v.total = Math.max(1, Math.min(30, Math.round(6 + .24 * (v.intrinsic || 0)))); v.tc = null; v.band = 18; v.parts = null; } }
-  rateStandIn(map, E); }
+    else { v.total = Math.max(1, Math.min(30, Math.round(6 + .24 * (v.intrinsic || 0)))); v.tc = null; v.band = 18; v.parts = null; } } }
 // The "not junk" floor for box-only and off-meta suggestions: the older, lenient score (stats, typing and tools count
 // there), so a Pokémon that simply hasn't been tried at events isn't shut out of your own box. The tier list uses total.
 function ratingLoose(p) { const r = rating(p); return r.formula != null ? Math.max(r.total, r.formula) : r.total; }

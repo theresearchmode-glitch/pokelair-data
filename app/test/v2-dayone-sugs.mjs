@@ -34,6 +34,10 @@ const r = await p.evaluate(() => window.__ev(`(() => { const o = {}; o.d1 = buil
   const C = itemChoices(S.slots[0], 0, ms[0]); o.edit = C.pop.length + C.rest.length;
   const inc = byName.get('Incineroar'), ri = rating(inc); o.inc = [ri.total, ri.standIn, typeof RATINGS_MC === 'object' ? RATINGS_MC.r.Incineroar : null, V2.unrated(inc), V2.standInWord ? V2.standInWord(inc) : '', V2.standInLead ? V2.standInLead(inc) : ''];
   const RM = typeof RATINGS_MC === 'object' ? RATINGS_MC.r : {}, nw = ROSTER.find(q => RM[q.n] == null && !q.m), rn = nw && rating(nw); o.nw = nw ? [nw.n, rn.total, rn.standIn, V2.unrated(nw), V2.standInWord ? V2.standInWord(nw) : ''] : null;
+  /* a few Pokémon with thin results of their own (fewer than 30): they take a stand-in too; at 30 none does (review findings 1 and 3) */
+  const cp = () => new Map([...ratings()].map(([k, v]) => [k, {...v}])), few = new Map(ROSTER.slice(0, 10).map(q => [q.n, {}])), m1 = cp(), a1 = typeof rateStandIn === 'function' && rateStandIn(m1, few);
+  const m30 = cp(), a30 = typeof rateStandIn === 'function' && rateStandIn(m30, new Map(ROSTER.slice(0, 30).map(q => [q.n, {}])));
+  o.few = [a1, ROSTER.slice(0, 10).every(q => m1.get(q.n).standIn), a30];
   o.rated = V2.ratedRows().length; o.roster = ROSTER.length; return o; })()`));
 console.log(JSON.stringify(r));
 ok(r.d1 && r.eNull && r.n === 6, `day one is simulated (builtinOk false, no win-chance curve, six members): ${r.d1}/${r.eNull}/${r.n}`);
@@ -49,6 +53,7 @@ ok(r.inc[1] === 'mc' && r.inc[0] === Math.round(r.inc[2]) && r.inc[3] === false,
 ok(/^Reg\u00a0M\u2011C rating$/.test(r.inc[4]) && /its Reg\u00a0M\u2011C rating stands in/.test(r.inc[5]), `4b. its card and lead say so: "${r.inc[4]}" / "${r.inc[5]}"`);
 ok(r.nw && r.nw[2] === 'est' && r.nw[3] === false && r.nw[1] >= 1 && r.nw[1] <= 95 && r.nw[4] === 'Estimate', `4c. a Pokémon never rated in Reg M-C gets a labelled estimate: ${r.nw}`);
 ok(r.rated === r.roster, `4d. every Pokémon is rated on day one (no "Not rated yet"): ${r.rated} of ${r.roster}`);
+ok(r.few[0] === true && r.few[1] === true && r.few[2] === false, `4e. with thin results for 10 Pokémon they take a stand-in too; at 30 with results there are none: ${r.few}`);
 ok(!errs.length, `no page errors: ${errs.slice(0, 2).join(' | ')}`);
 await b.close();
 if (fails.length) { console.log(`v2-dayone-sugs: ${fails.length} FAILED`); process.exit(1); } console.log('v2-dayone-sugs: all passed');
