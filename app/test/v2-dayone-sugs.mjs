@@ -26,6 +26,9 @@ const r = await p.evaluate(() => window.__ev(`(() => { const o = {}; o.d1 = buil
   const g0 = gradeTeam(ms); o.g0 = g0; const fake = {team: ms.slice(0, 5).concat([members()[5]]), _g: g0 + 5}; o.sc = LANE.scGain ? LANE.scGain(fake, g0) : null;
   const L = LANE.of({team: fake.team, _g: g0 + 5, ch: [{c: {p: ms[5].p}, out: ms[5]}]}, ms, g0); o.lk = L.k; o.lsc = L.sc;
   const lp = LANE.lineParts0({_lane: L, ch: [{out: ms[5]}]}); o.text = lp && lp.text;
+  /* a thin first results file (10 top-cut rows) and a few usage rows (12 Pokémon) keep the stand-in on (review finding 4) */
+  RES = RES || {}; RES.tc = {rows: Object.fromEntries(ROSTER.slice(0, 10).map(q => [q.n, [1, 1, 1, 50, 10]]))}; const lu0 = liveUsage; liveUsage = () => new Map(ROSTER.slice(0, 12).map(q => [q.n, 5]));
+  o.thin = dayOneStandIn(); RES.tc = {rows: Object.fromEntries(ROSTER.slice(0, 60).map(q => [q.n, [1, 1, 1, 50, 10]]))}; o.full = dayOneStandIn(); RES.tc = null; liveUsage = lu0;
   const ip = itemPool(); o.items = ip.length; o.stone = ip.filter(n => !notStone(n)); o.lefties = ip.includes('Leftovers');
   const C = itemChoices(S.slots[0], 0, ms[0]); o.edit = C.pop.length + C.rest.length; return o; })()`));
 console.log(JSON.stringify(r));
@@ -34,7 +37,8 @@ ok(r.cands >= 20, `1a. the planner has candidates on day one (Reg M-C stand-in u
 ok(r.plans >= 1, `1b. Suggestions give at least one plan for a six with no Mega: ${r.plans} (${r.lanes})`);
 ok(r.sc === 5, `2a. with no win-chance curve a swap is sized in Strength Score points: ${r.sc}`);
 ok(r.lk === 'swap' && r.lsc === 5, `2b. +5 points clears the day-one bar and is a swap card: ${r.lk} ${r.lsc}`);
-ok(/^\+5 Strength Score/.test(r.text || '') && !/in 100 games/.test(r.text || ''), `2c. its line says Strength Score points, not wins in 100: "${r.text}"`);
+ok(/^\+5 Strength Score; not tested against real games$/.test(r.text || '') && !/in 100 games/.test(r.text || ''), `2c. its line says Strength Score points, not wins in 100: "${r.text}"`);
+ok(r.thin === true && r.full === false, `1c. the stand-in stays on with a thin first results file and a few usage rows, and goes off at 50 top-cut rows: ${r.thin}/${r.full}`);
 ok(r.items >= 50 && r.lefties && !r.stone.length, `3a. the item list is every legal held item (${r.items}, Leftovers ${r.lefties}, stones ${r.stone.length})`);
 ok(r.edit >= 50, `3b. Edit Set offers those items for Zangoose: ${r.edit}`);
 ok(!errs.length, `no page errors: ${errs.slice(0, 2).join(' | ')}`);

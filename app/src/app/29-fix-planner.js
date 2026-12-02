@@ -24,7 +24,10 @@ function tourSyn(a,b){const r=pairRes(a,b);if(!r)return 0;return Math.min(14,3*M
    OUR DATA SAYS IS BEST"): a new regulation with no usage, no top cut and no live ladder yet. U() refuses the built-in Reg M-C snapshot,
    so every Pokémon read 0% and the planner had 0 of 378 candidates (live, Dec 2). The Strength Score already grades against Reg M-C's
    teams until Reg M-D results arrive (V2.scoreSrc), so suggestions use the same stand-in: the snapshot's usage (p.u). Live data takes over. */
-function dayOneStandIn(){try{return typeof builtinOk==='function'&&!builtinOk()&&!(typeof RES==='object'&&RES&&RES.tc)&&!(typeof liveUsage==='function'&&liveUsage(S.format))}catch(e){return false}}
+/* "enough of its own" (review, Dec 2): the same bar the ratings use, 50+ top-cut rows (v3Evidence), or usage for 30+ Pokémon. A thin first
+   results file or a handful of ladder rows must not switch the stand-in off (that brought back 0 suggestions) */
+function dayOneStandIn(){try{if(typeof builtinOk!=='function'||builtinOk())return false;const tc=typeof RES==='object'&&RES&&RES.tc&&RES.tc.rows;if(tc&&Object.keys(tc).length>=50)return false;
+  const lu=typeof liveUsage==='function'?liveUsage(S.format):null;return !(lu&&lu.size>=30)}catch(e){return false}}
 function evidPct(p){const u=Math.max(U(p)||0,dayOneStandIn()?(+p.u||0):0);const r=RES&&RES.mons&&RES.mons[p.n];const t=r&&RES.teams?100*(+r[0]||0)/RES.teams:0;return Math.max(u,t)}
 // How a Pokémon did in real tournaments, above or below the field (doubles; shrunk, so rare picks stay near 0).
 function monSuccess(p){if(!RES)return 0;const r=RES.mons[p.n];return r?(r[1]-RES.base)*100*(+r[0]||0)/((+r[0]||0)+50):0}

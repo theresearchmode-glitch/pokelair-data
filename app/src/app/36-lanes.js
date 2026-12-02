@@ -47,7 +47,7 @@ const LANE = {
     if (L.k === 'fix') { const f = L.fixes[0], w = {clause: 'two of your Pokémon hold the same item, so the team can’t be registered; this frees it',
         mega: `adds a Mega: teams with no Mega won about ${L.fixes[0].pts} fewer games in 100`, reach: `answers more of the top threats (Matchups): teams that answer them win about ${Math.round(LANE.PTS.reach)} more games in 100`}[f.k];
       return {k: 'fix', tag: 'Fix', text: w}; }
-    if (L.k === 'swap') return L.sc != null ? {k: 'swap', tag: 'Small edge', text: `+${L.sc} Strength Score; not yet tested in real games this regulation`}
+    if (L.k === 'swap') return L.sc != null ? {k: 'swap', tag: 'Small edge', text: `+${L.sc} Strength Score; not tested against real games`}
       : {k: 'swap', tag: 'Small edge', text: `about ${L.real} more win${L.real === 1 ? "" : "s"} in 100 games in real play`};
     // audit Nov 19 #3: a plan that fills an empty spot (a team of 1-5) is not a sideways swap: the Option words below compare one six with
     // another ("can't tell it apart from what you have", "no clear edge either way"), which is untrue of adding a Pokémon. No line until
