@@ -30,6 +30,7 @@ const OVR = {
     'Run Away': 'This Pokémon can always switch out: moves and Abilities that trap don\'t hold it.', // champions mod: onTrapPokemon/onMaybeTrapPokemon clear trapped (Showdown text said 'No competitive use')
     'Regenerator': 'This Pokémon restores 1/3 of its max HP when it switches out.', // champions mod heals baseMaxhp/3; 'rounded down' dropped (not checked)
     'Shadow Tag': 'Prevents foes from choosing to switch unless they also have this Ability. Ghost-type Pokémon are unaffected.', // Ghosts escape trapping since Gen 6 (Showdown does it); the 1.3.0 game text adds the sentence (datamine posted on r/PokemonChampions, Dec 1)
+    'Toxic Boost': 'While this Pokémon is poisoned, its physical attacks have 2× power.', // Champions: 2× (the 1.3.0 game text "Doubles the power"; Showdown a3f2e8a "Champions: Implement ability changes" chainModify(2)); mainline 1.5×
     'Special Order': 'When this Pokémon enters battle, its Sp. Atk is raised by 1 stage.', // Mega Tatsugiri (Reg M-D): not in Showdown yet; Serebii AbilityDex (read Dec 1, 10:45 PM ET): 'When the Pokémon enters a battle, its Sp. Atk stat is boosted by 1 stage.'
     'Water Compaction': 'This Pokémon\'s Defense is raised by 2 stages when it\'s hit by a Water-type move.' // Mega Heatran (Reg M-D): Serebii M-D news 'boosts its Defense by 2 Stages when hit by a Water-type Move'
   },

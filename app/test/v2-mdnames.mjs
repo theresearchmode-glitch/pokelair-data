@@ -73,7 +73,7 @@ for (const W of [320, 390]) {
         return [f(g('Tatsugiri'), st('Tatsugirinite')).n, f(g('Tatsugiri-Droopy'), st('Tatsugirinite')).n, f(g('Tatsugiri-Stretchy'), st('Tatsugirinite')).n,
           f(g('Heatran'), st('Heatranite')).n, f(g('Heatran'), st('Garchompite')).n, f(g('Garchomp'), st('Garchompite Z')).n, f(g('Garchomp'), st('Garchompite')).n,
           f(g('Charizard'), st('Charizardite X')).n, f(g('Greninja-Bond'), st('Greninjite')).n]; });
-      ok(mf.join() === 'Tatsugiri-Curly-Mega,Tatsugiri-Droopy-Mega,Tatsugiri-Stretchy-Mega,Heatran-Mega,Heatran,Garchomp-Mega-Z,Garchomp-Mega,Charizard-Mega-X,Greninja-Bond', `2f ${W}: each stone makes the right Mega (${mf.join(', ')})`); }
+      ok(mf.join() === 'Tatsugiri-Curly-Mega,Tatsugiri-Droopy-Mega,Tatsugiri-Stretchy-Mega,Heatran-Mega,Heatran,Garchomp-Mega-Z,Garchomp-Mega,Charizard-Mega-X,Greninja-Mega', `2f ${W}: each stone makes the right Mega (${mf.join(', ')})`); }
     ok(/^No tournament or ladder sets yet/.test(x.sub.trim()), `3b ${W}: Mega Tatsugiri (Stretchy) with no sets says so ("${x.sub.trim().slice(0, 50)}")`);
     // Dec 1, 10:45 PM ET: the Ability was announced (Special Order, Serebii AbilityDex), so the real data now carries it; the
     // check becomes: the page shows it, with its text, and "not announced yet" appears nowhere.
@@ -88,8 +88,9 @@ for (const W of [390, 1440]) {
     return {basics: ((document.querySelector('.pk-basics') || {}).textContent || '').trim(), h: ((document.querySelector('.pkf .k-h1') || {}).textContent || '').trim(),
       ff: E('megaFormFor')(g, st).n, ff0: E('megaFormFor')(g0, st).n, lm: E('lairStones')(g, {it: []}).megas.length, lm0: E('lairStones')(g0, {it: []}).megas.length,
       mo: (() => { try { return E('megasOf')(g).length; } catch (e) { return 'no megasOf'; } })(), mo0: (() => { try { return E('megasOf')(g0).map(q => q.n).join(); } catch (e) { return 'no megasOf'; } })()}; });
-  ok(/No Mega$/.test(x.basics) && !/Has a Mega/.test(x.basics), `6a ${W}: Greninja (Battle Bond) page says "No Mega" ("${x.basics.slice(-24)}")`);
-  ok(x.ff === 'Greninja-Bond' && x.lm === 0 && x.mo === 0, `6b ${W}: Greninjite leaves Greninja-Bond as it is (${x.ff}); no Mega Stone line (${x.lm} Megas); megasOf empty (${x.mo})`);
+  /* Dec 2, 4:45 AM ET: Showdown 0f3a631 lets Greninja-Bond Mega Evolve (Greninjite -> Greninja-Mega); the earlier "No Mega" was our guess */
+  ok(/Has a Mega$/.test(x.basics), `6a ${W}: Greninja (Battle Bond) page says "Has a Mega" ("${x.basics.slice(-24)}")`);
+  ok(x.ff === 'Greninja-Mega' && x.lm === 1 && x.mo === 1, `6b ${W}: Greninjite makes Greninja-Bond Mega Greninja (${x.ff}); a Mega Stone line (${x.lm} Megas); megasOf (${x.mo})`);
   ok(x.ff0 === 'Greninja-Mega' && x.lm0 === 1 && x.mo0 === 'Greninja-Mega', `6c ${W}: plain Greninja keeps its Mega (Greninjite -> ${x.ff0}; megasOf ${x.mo0})`);
   const t = await h1(p); ok(t && /Greninja \(Battle Bond\)/.test(t.txt) && t.over <= 1 && t.side <= 0, `6d ${W}: "${t && t.txt}" fits (${t && t.over}px past at ${t && t.fs}; page ${t && t.side}px sideways)`);
   await p.evaluate(h => { location.hash = h; }, '#pokemon=greninja'); await p.waitForTimeout(1200);
