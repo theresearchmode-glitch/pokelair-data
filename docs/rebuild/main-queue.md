@@ -1,10 +1,10 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 2:57 AM (02:57:37)  date: Wed Dec 2, 2026
-NOW: Rook: watching GitHub on alt/rook-dayone 793cf63d (batch + day-one fixes); live held at 9bcf578 (Dec 1 data, safe) until day-one data checks pass.
-NEXT: Sim's decisions (morning): keep M-C sets until M-D sets; carry M-C ladder spreads until M-D ladder; results-dependent checks 'unknown' on day one.
-NEXT: then finish day-one checks -> GitHub -> merge-check -> main -> Promote -> live; Mega redirects + guide rebased; FAST_DATA via Dos.
-NEXT: hourly news; 09:07Z daily data run (Vigil reports); Google + Bing indexing of new pages once live.
-NEXT: morning summary to Sim (written ~3 AM, posted in chat).
+Updated: time: 3:49 AM (03:49:48)  date: Wed Dec 2, 2026
+NOW: Rook: GitHub on batch alt/rook-mdbatch 3dc730e4 (move lists = Showdown's, redirects, export fix); live held at 9bcf578 (Dec 1 data) until day-one decisions.
+NEXT: merge batch into alt/rook-dayone; Sim's 3 day-one decisions + metaThreats rule; finish day-one checks; merge-check -> main -> Promote -> live.
+NEXT: 09:07Z daily data run (Vigil reports); hourly news until noon (then disable the scan task).
+NEXT: Reg M-D guide rebased for Sim's picture review; FAST_DATA via Dos; indexing boxes once live.
+NEXT: morning summary posted; answer Sim first thing.
 
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
