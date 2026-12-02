@@ -1,7 +1,7 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 6:22 PM (6:22:52)  date: Tue Dec 1, 2026
-NOW: Rook: main = live 9bcf57856 (everything for today live). Rebuilding the Preview from main (rule 28: after merged batches) (pid in .main-running). 8:40 PM: M-D night task fires.
-NOW (helper): none (hwflake report done).
+Updated: time: 8:51 PM (8:51:44)  date: Tue Dec 1, 2026
+NOW: Rook: M-D night. Step 1 OK (main = live 9bcf57856 green). Dry-running the patch steps on branch rook-mdpatch (pid in .main-running); 9:02 PM: real patch after M-D confirmed live.
+NOW (helper): counter fix v2 for Safari/Firefox (alt/rook-origin2).
 NEXT: 9 PM Reg M-D night per docs/rebuild/md-start-night-plan.md; then FAST_DATA via Dos; Mega Darkrai rumour unconfirmed (needs sprite if real).
 NEXT: 8:30 AM summary to Sim; 9:25 AM data-landed check.
 NEXT: 9 PM Reg M-D night (patch, roster, data, live), then FAST_DATA via Dos.
