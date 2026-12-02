@@ -1,10 +1,10 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 7:31 AM (07:31:14)  date: Wed Dec 2, 2026
-NOW: Rook: tracking main/live (pid in .main-running). alt/rook-dayone2 3947547a GREEN 15/15; helper runs the local merge-check.
-NOW (helper): merge-check of alt/rook-dayone2 onto main; reports, Rook pushes main.
-NEXT: push main -> Promote -> live; check live: new pages, pictures, day-one labels, /reg-m-d not yet (Sim's picture yes).
-NEXT: tell Herald 'every new Pokemon has its page AND picture live'; Google + Bing indexing box for Dos; close watchdog issue #58.
-NEXT: guide pictures for Sim; counter fix v2; hourly news until noon then disable; FAST_DATA off ~Dec 16.
+Updated: time: 8:46 AM (08:46:41)  date: Wed Dec 2, 2026
+NOW: Rook: Preview daily data refresh (pid in .main-running). Reg M-D LIVE since 8:45 AM (main dcb4fbf1c; 32 pages + pictures checked 200).
+NEXT: watch the next FAST_DATA run publish cleanly (13:07Z/17:07Z); Dos indexing reports (Google + Bing).
+NEXT: counter fix v2 (alt/rook-origin2) through the gate; day-one wording for 'Nothing to fix'; M-C/M-D hyphen labels.
+NEXT: Reg M-D guide (alt/rook-mdguide2) pictures for Sim's yes; Game Plan + summary update; hourly news until noon then disable.
+NEXT: item/move/ability pages (before Dec 18); IndexNow on deploy; FAST_DATA off ~Dec 16.
 
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
