@@ -2802,3 +2802,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 4:35 PM: Hourly: disk 7 GB, Game Plan v103 (adds the open question: Final 3 on the Claude-hosted Home too?).
 - 5:03 PM: Keeper: maintenance mode (Sim, Dec 2): no approved build work; stop-check off
 - 5:07 PM: Keeper check: all good. update.yml success 16:37Z; main 0aeb90d tests green; live = main, data 16:55Z; 6 pages 200 under 1 s; stand-ins ON. Issue #58 (watchdog 11:21Z) is stale: tests/promote since passed. Issue #57 live-data audit: suggest-gaps.mjs 2 FAILs (Trick Room plan with a slow attacker; speed-control sheet check), not blocking live, not investigated yet.
+- 5:37 PM: Keeper: Sim asked for 3 checks a day; added afternoon check 2:19 PM ET (trig_014hkrHQfLsb2kZ8pBZoQN3c). Checks now 8:23 AM, 2:19 PM, 8:17 PM ET.
