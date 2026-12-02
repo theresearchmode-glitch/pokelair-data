@@ -42,17 +42,17 @@ Use `gh api` (REST) for GitHub. Repo: theresearchmode-glitch/pokelair-data.
    A dispatched run can cancel a push run on the same branch (one run per branch): don't dispatch while one runs.
    A real failure: see "Fixing".
 3. **Live moved.** The `live` branch must reach main's tip after Test -> "Promote to live" ->
-   "Deploy nastyplot.org". Check `gh api repos/.../branches/live`, and that
+   "Deploy nastyplot.org". Check `gh api repos/theresearchmode-glitch/pokelair-data/branches/live --jq .commit.sha`, and that
    https://raw.githubusercontent.com/theresearchmode-glitch/pokelair-data/live/out/limitless.json
    "updated" is under ~12 hours old.
 4. **Site up.** curl -s -o /dev/null -w "%{http_code} %{time_total}" for: https://nastyplot.org/,
-   /meta, /pokemon/incineroar, /team, /reg-m-d (if live), /sitemap.xml. All 200, each under 3 s.
+   /meta, /pokemon/incineroar, /team, /reg-m-d, /sitemap.xml. All 200, each under 3 s.
 5. **Watchdog.** Open GitHub issues from the watchdog/md-watch workflows: read the newest; note it.
 6. **Day-one stand-ins switch off by themselves.** While Reg M-D has fewer than 30 Pokémon with
    results, ratings are Reg M-C stand-ins or labelled Estimates, and suggestions use Reg M-C usage.
    The page builds that line in the browser, so curl can't see it. Check with Playwright:
    `node -e "const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto('https://nastyplot.org/meta');await p.waitForTimeout(5000);console.log(/Until Reg.M.D has enough results/.test(await p.evaluate(()=>document.body.innerText))?'STAND-INS ON':'STAND-INS OFF');await b.close()})()"`
-   (with PLAYWRIGHT_BROWSERS_PATH set as above). The first time it prints STAND-INS OFF, tell Sim in one line
+   (run it from the repo folder, with PLAYWRIGHT_BROWSERS_PATH set as above; on Dec 2 it printed STAND-INS ON). The first time it prints STAND-INS OFF, tell Sim in one line
    (good news, no action).
 7. **Log** one line: `bash docs/rebuild/log-decision.sh "Keeper check: <all good | what's wrong>"` (it appends to
    docs/rebuild/decisions.md), commit it to your session's own branch and push (no model names, no clock times in
@@ -86,7 +86,7 @@ Use `gh api` (REST) for GitHub. Repo: theresearchmode-glitch/pokelair-data.
 
 ## Context you can trust (Dec 2, 2026)
 - Reg M-D started Dec 2, 02:00 UTC, with the Dec 2 balance patch; both are live on the site.
-- Shipped Dec 2: suggestions + Edit Set items work with no M-D usage yet; day-one ratings
+- Shipped and checked live Dec 2: the Reg M-D guide page /reg-m-d; suggestions + Edit Set items work with no M-D usage yet; day-one ratings
   stand-ins; Team-check counter works on Safari (POST /api/count 204; it counts Team checks, not visits).
 - The "NastyPlot data refresh" scheduled task (5x a day) feeds the old artifact; leave it alone.
 - Sim's Cloudflare permission and the old helpers' rules do NOT carry over to you: Cloudflare is
