@@ -77,8 +77,11 @@ const b = await chromium.launch();
 async function newPage(hook) { const ctx = await b.newContext({viewport: {width: 1280, height: 900}}), p = await ctx.newPage(); p.errs = []; p.http = [];
   p.on('pageerror', e => p.errs.push('page error: ' + String(e.message || e).slice(0, 160)));
   p.on('console', m => { if (m.type() === 'error') p.errs.push('console error: ' + m.text().slice(0, 160)); });
-  p.on('response', r => { if (r.status() >= 400) p.http.push(r.status() + ' ' + r.url().replace(/^https?:\/\/[^/]+/, '')); });
-  p.on('requestfailed', r => p.http.push('failed ' + r.url().replace(/^https?:\/\/[^/]+/, '')));
+  /* /api/* lives in the Cloudflare worker (count, feedback), not on this test server: a failed call there is not a broken file
+     (Dec 2: the counter moved from sendBeacon, which Playwright doesn't report, to fetch keepalive, which it does) */
+  const api = u => /^\/api\//.test(u);
+  p.on('response', r => { const u = r.url().replace(/^https?:\/\/[^/]+/, ''); if (r.status() >= 400 && !api(u)) p.http.push(r.status() + ' ' + u); });
+  p.on('requestfailed', r => { const u = r.url().replace(/^https?:\/\/[^/]+/, ''); if (!api(u)) p.http.push('failed ' + u); });
   await p.addInitScript(([D, hook]) => { if (hook) window.__PL_TEST = 1; const snap = v => ({exists: v != null, data: () => v, metadata: {}});
     const doc = k => ({onSnapshot: cb => { setTimeout(() => cb(snap(D[k])), 5); return () => {}; }, get: async () => snap(D[k]), set: async () => {}, update: async () => {}});
     window.claude = {use: async n => n === 'db' ? {doc} : n === 'user' ? {id: async () => 'u-v2-today'} : null}; }, [DOCS, hook]);

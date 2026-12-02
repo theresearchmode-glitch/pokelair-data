@@ -148,6 +148,20 @@ check('W5-accept-valid', !!validateFeedback({text: 'Calc off on Mega Sol', page:
   check('D1-no-origin-foreign-referer-refused', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: {Referer: 'https://evil.example/x'}}), {REQUIRE_ORIGIN: '1'}) === false);
   check('D1-no-origin-cross-site-refused', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: {'Sec-Fetch-Site': 'cross-site', Referer: 'https://nastyplot.org/team'}}), {REQUIRE_ORIGIN: '1'}) === false);
   check('D1-no-origin-bad-referer-refused', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: {Referer: 'not a url'}}), {REQUIRE_ORIGIN: '1'}) === false);
+  /* Rook, Dec 2: Firefox and WebKit send `Origin: null` on a same-origin sendBeacon when the page's Referrer-Policy is no-referrer
+     (Fetch spec "append a request Origin header", step 3.1, for a no-cors POST). null is treated like a missing Origin, so the same
+     two fallbacks apply; anything else about it stays refused, with or without REQUIRE_ORIGIN. */
+  const nul = (h, env = {REQUIRE_ORIGIN: '1'}) => originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: {Origin: 'null', ...h}}), env);
+  check('D2-origin-null-same-origin-allowed', nul({'Sec-Fetch-Site': 'same-origin'}) === true);
+  check('D2-origin-null-our-referer-allowed', nul({Referer: 'https://www.nastyplot.org/team'}) === true);
+  check('D2-origin-null-nothing-refused', nul({}) === false);
+  check('D2-origin-null-nothing-refused-even-without-require', nul({}, {}) === false);
+  check('D2-origin-null-cross-site-refused', nul({'Sec-Fetch-Site': 'cross-site'}) === false);
+  check('D2-origin-null-same-site-refused', nul({'Sec-Fetch-Site': 'same-site'}) === false);
+  check('D2-origin-null-fetch-site-none-refused', nul({'Sec-Fetch-Site': 'none'}) === false);
+  check('D2-origin-null-foreign-referer-refused', nul({Referer: 'https://evil.example/x'}) === false);
+  check('D2-origin-null-cross-site-with-our-referer-refused', nul({'Sec-Fetch-Site': 'cross-site', Referer: 'https://nastyplot.org/team'}) === false);
+  check('D2-foreign-origin-same-origin-claim-refused', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: {Origin: 'https://evil.example', 'Sec-Fetch-Site': 'same-origin'}}), {REQUIRE_ORIGIN: '1'}) === false);
   check('K78-same-origin-still-allowed', originAllowed(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: {Origin: 'https://nastyplot.org', 'Sec-Fetch-Site': 'same-origin'}}), {REQUIRE_ORIGIN: '1'}) === true);
   check('K78-purge-index', /CREATE INDEX IF NOT EXISTS idx_feedback_at ON feedback\(at\)/.test(sql)); }
 // M18 (Nov 28, outside audit M-1): strict page tag allow-list + contact scrub -> 'other' (never 400); split-routes keeps V2.FB.from
