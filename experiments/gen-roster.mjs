@@ -96,7 +96,9 @@ for (const k of extraKeys) LEARN[k] = [...learnOf(D.species.get(k)).map(id => D.
 const ROSTER = entries.map(e => { const o = oldBy.get(e.n), v = {n: e.n, t: e.t, a: e.a, m: e.m, u: o ? o.u : 0, s: e.st.reduce((x, y) => x + y, 0), us: o ? o.us : 0, b: e.b, sp: e.st[5], st: e.st};
   const keys = o ? Object.keys(o) : ['n', 't', 'a', 'm', 'u', 's', 'us', 'b', 'sp', 'st']; return Object.fromEntries(keys.filter(k => k in v).map(k => [k, v[k]])); });
 // ---- ABIL (first use in roster order; our text kept by name, Showdown's short text for a new one)
-const ABIL = {}; for (const p of ROSTER) for (const a of p.a) if (!(a in ABIL)) { if (a in OLD.ABIL) ABIL[a] = OLD.ABIL[a]; else { const d = D.abilities.get(a); ABIL[a] = d.exists ? (d.shortDesc || d.desc || '').replace(/(\d)x\b/g, '$1×') : 'Not announced yet.'; } }
+/* the built Showdown leaves shortDesc empty on Dex.abilities.get(); its text lives in data/text (Dex.loadTextData), so read it there (Dec 2: 9 new Abilities came out "") */
+const TEXT_AB = (typeof Dex.loadTextData === 'function' && Dex.loadTextData().Abilities) || {};
+const ABIL = {}; for (const p of ROSTER) for (const a of p.a) if (!(a in ABIL)) { if (a in OLD.ABIL) ABIL[a] = OLD.ABIL[a]; else { const d = D.abilities.get(a), tx = TEXT_AB[toId(a)] || {}; ABIL[a] = d.exists ? (d.shortDesc || tx.shortDesc || d.desc || tx.desc || '').replace(/(\d)x\b/g, '$1×') : 'Not announced yet.'; } }
 
 // ---- write the new file: the four generated consts, everything else copied as it is
 const outFile = path.resolve(arg('out', ROOT + 'experiments/out/data.generated.js')), gen = {ROSTER, ABIL, MOVES, LEARN};
