@@ -9,8 +9,11 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL  ' + m); } };
-const {activeReg} = await import(path.join(root, 'formats.mjs')); const FMT = activeReg().id;
-const day = new Date(Date.now() - 5 * 864e5).toISOString();
+/* update.mjs runs in a fresh folder (no out/reg.json), so it uses the site's regulation: read it the same way (a missing file),
+   not from this checkout's out/reg.json, and date the event inside that regulation (5 days ago, or just after it started:
+   on Dec 2 the site moved to M-D, which started at 02:00 UTC that day). */
+const {activeReg} = await import(path.join(root, 'formats.mjs')); const ACT = activeReg(path.join(os.tmpdir(), 'pairings-no-reg.json')), FMT = ACT.id;
+const day = new Date(Math.min(Date.now() - 60e3, Math.max(Date.now() - 5 * 864e5, Date.parse(ACT.since + 'T02:01:00Z')))).toISOString();
 const T = {id: 'fake-event-1', name: 'Fake Cup', date: day, players: 8, format: FMT, game: 'VGC'};
 const names = ['Garchomp', 'Incineroar', 'Rillaboom', 'Sneasler', 'Kingambit', 'Whimsicott'];
 const deck = names.map(n => ({name: n, item: 'Sitrus Berry', ability: '', attacks: ['Protect']}));
