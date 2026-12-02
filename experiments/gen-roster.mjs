@@ -19,11 +19,11 @@
 // in move-id order. LEARN keeps extra entries for battle-only forms the old file had (Castform weathers, Aegislash-Blade).
 //
 // CARRIED OVER BY NAME, NOT FROM SHOWDOWN: u / us (the built-in usage fallback), each existing Ability's text in ABIL (ours was edited:
-// "×" not "x"; a new Ability gets Showdown's short text with x -> ×), DEFAULT_BOX, SETS, RESULTS, PERF_RAW (copied as they are), and
+// "×" not "x"; a new Ability gets Showdown's short text with x -> ×), DEFAULT_BOX, RESULTS, PERF_RAW (copied as they are; SETS too, its ROSTER/MOVES indexes re-pointed by name), and
 // each existing entry's key order (so an unchanged entry is byte-identical). New Pokémon get u 0, us 0.
 // --add <json>: extra species for a dry run when Showdown doesn't have them yet: [{n, b, t, st, a?, m?, learnFrom?}] where a missing
 // Ability becomes "not announced yet" and learnFrom names an existing entry whose moves it copies (else no moves).
-import fs from 'node:fs'; import path from 'node:path'; import {createRequire} from 'node:module'; import {fileURLToPath} from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import {remapSets} from './sets-remap.mjs'; import {createRequire} from 'node:module'; import {fileURLToPath} from 'node:url';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; }, has = k => process.argv.includes('--' + k);
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), DATA = ROOT + 'app/src/data/data.js';
 const psArg = arg('ps', process.env.PS_DIR || ROOT); let psDir = path.resolve(psArg);
@@ -101,7 +101,10 @@ const TEXT_AB = (typeof Dex.loadTextData === 'function' && Dex.loadTextData().Ab
 const ABIL = {}; for (const p of ROSTER) for (const a of p.a) if (!(a in ABIL)) { if (a in OLD.ABIL) ABIL[a] = OLD.ABIL[a]; else { const d = D.abilities.get(a), tx = TEXT_AB[toId(a)] || {}; ABIL[a] = d.exists ? (d.shortDesc || tx.shortDesc || d.desc || tx.desc || '').replace(/(\d)x\b/g, '$1×') : 'Not announced yet.'; } }
 
 // ---- write the new file: the four generated consts, everything else copied as it is
-const outFile = path.resolve(arg('out', ROOT + 'experiments/out/data.generated.js')), gen = {ROSTER, ABIL, MOVES, LEARN};
+/* SETS holds ROSTER and MOVES indexes: re-pointed by name to the new lists (Dec 2: copied as it was, every teammate list from the first
+   new entry on named the wrong Pokémon; experiments/sets-remap.mjs) */
+const SETS_RM = remapSets(val('SETS'), {roster: OLD.ROSTER.map(p => p.n), moves: OLD.MOVES.map(m => m[0])}, {roster: ROSTER.map(p => p.n), moves: MOVES.map(m => m[0])});
+const outFile = path.resolve(arg('out', ROOT + 'experiments/out/data.generated.js')), gen = {ROSTER, ABIL, MOVES, LEARN, SETS: SETS_RM.SETS};
 const text = src.slice(0, decl[0].at) + decl.map(d => gen[d.k] ? `const ${d.k}=${JSON.stringify(gen[d.k])};\n` + raw[d.k].slice(cut(d.k)) : raw[d.k]).join('');
 fs.mkdirSync(path.dirname(outFile), {recursive: true}); fs.writeFileSync(outFile, text);
 if (has('write')) fs.writeFileSync(DATA, text);

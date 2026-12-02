@@ -44,7 +44,7 @@ fs.copyFileSync(path.join(ROOT, 'roster.json'), path.join(scratch, 'roster.json'
 /* the repo-root modules the build imports (static-pages.mjs reads ../split-docs.mjs); only read, never changed by the roster step */
 for (const f of fs.readdirSync(ROOT).filter(f => /\.mjs$/.test(f))) if (!fs.existsSync(path.join(scratch, f))) fs.copyFileSync(path.join(ROOT, f), path.join(scratch, f));
 fs.mkdirSync(path.join(scratch, 'experiments'), {recursive: true});
-for (const f of ['gen-roster.mjs', 'md-roster-step.mjs', 'rules-fixes-test.mjs', 'unrated-test.mjs', 'pokemon-pages-test.mjs', 'add-sprites.mjs']) {
+for (const f of ['gen-roster.mjs', 'sets-remap.mjs', 'md-roster-step.mjs', 'rules-fixes-test.mjs', 'unrated-test.mjs', 'pokemon-pages-test.mjs', 'add-sprites.mjs']) {
   if (fs.existsSync(path.join(ROOT, 'experiments', f))) fs.copyFileSync(path.join(ROOT, 'experiments', f), path.join(scratch, 'experiments', f));
 }
 fs.mkdirSync(path.join(scratch, 'data'), {recursive: true});
@@ -127,6 +127,15 @@ const snapHashes = () => TARGETS.map(sha);
   ok(r.status === 0 && r.stdout.includes('md-roster-step: DONE'), `3a --write succeeds (exit=${r.status})`);
   ok(dataTxt.includes('"n":"Zeraora"') && dataTxt.includes('"n":"Spinda"') && dataTxt.includes('"n":"Zeraora-Mega"') && dataTxt.includes('"n":"Meowstic-F"'),
     '3b data.js has Spinda, Zeraora, Zeraora-Mega, and preserves Meowstic-F');
+  /* 3b2 (Dec 2): SETS stores ROSTER/MOVES indexes; after the roster changes every in-game teammate and move still names the same
+     Pokémon and move as before (a Pokémon or move the new roster doesn't have is dropped), as experiments/sets-remap.mjs re-points them */
+  { const val = (src, k) => JSON.parse(src.match(new RegExp(`^const ${k}=([\\s\\S]*?);\\n`, 'm'))[1]);
+    const dec = src => { const R = val(src, 'ROSTER').map(p => p.n), M = val(src, 'MOVES').map(m => m[0]), S = val(src, 'SETS'), o = {};
+      for (const [k, t] of [['D', 4], ['S', 4], ['MD', 2], ['MS', 2]]) for (const [n, r] of Object.entries(S[k] || {})) o[k + n] = [r[0].filter((_, i) => i % 2 === 0).map(i => M[i]), r[t].map(i => R[i])];
+      return {o, R: new Set(R), M: new Set(M)}; };
+    const a = dec(fs.readFileSync(path.join(ROOT, 'app/src/data/data.js'), 'utf8')), b = dec(dataTxt), bad = [];
+    for (const k of Object.keys(a.o)) { const want = [a.o[k][0].filter(n => b.M.has(n)), a.o[k][1].filter(n => b.R.has(n))]; if (JSON.stringify(want) !== JSON.stringify(b.o[k])) bad.push(k); }
+    ok(Object.keys(a.o).length > 600 && !bad.length, `3b2 in-game set data (SETS) names the same teammates and moves after the roster update (${Object.keys(a.o).length} rows; wrong: ${bad.slice(0, 5).join(', ') || 'none'})`); }
   ok(rosterArr.includes('Zeraora') && rosterArr.includes('Spinda') && rosterArr.includes('Zeraora-Mega') && rosterArr.length === 349, /* Showdown's Reg M-C roster (346) + the 3 fixtures: gen-roster rebuilds from Showdown + --add only, so the real M-D --add entries are not in it */
     `3c roster.json updated (${rosterArr.length} names)`);
   ok(helpTxt.includes('"Zeraora":807') && helpTxt.includes('"Spinda":327') && helpTxt.includes('"Zeraora-Mega":10999'),

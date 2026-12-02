@@ -397,7 +397,11 @@ V2.dataNote = () => { const E = V2.esc, out = [];
   if (window.__NP_PVFAIL) out.push(`<b>This Preview couldn't read today's data</b> (preview.json: ${E(window.__NP_PVFAIL)}). The numbers shown are the built-in copy and may be out of date. Reload to try again.`);
   try { const r = typeof regInfo === 'function' && regInfo();
     if (r && r.now) out.push(`<b>New regulation: Reg ${E(r.now.id)} started ${E(regDay(r.now.since))}.</b> Numbers are from Reg ${E(r.id)} until there's enough Reg ${E(r.now.id)} data; the two are never mixed. ${r.now.events ? `${r.now.events.toLocaleString('en-US')} Reg ${E(r.now.id)} event${r.now.events === 1 ? '' : 's'} so far${r.now.need ? `, switches at ${r.now.need}` : ''}.` : `Seen on the Showdown ladder; no Reg ${E(r.now.id)} tournaments yet.`}`); /* known-bug SHELL-05 (Nov 17): how far along it is, as today's page says */
-    else if (r && r.id !== PAGE_REG) out.push(`<b>Numbers are from Reg ${E(r.id)}.</b> Anything new in Reg ${E(r.id)} may be missing until NastyPlot is updated for it.`); } catch (e) {}
+    /* data on a NEWER regulation than this page is built for: say so. Data on an OLDER one (the page switched to Reg M-D before the next
+       data run: Dec 2) gets no line here: Home's hero line says "Reg M-D has started: our numbers switch to it at the next data update"
+       for up to 2 days (V2.mdCountdown), then the staleness line takes over. Before Dec 2 this read "Anything new in Reg M-C" on an M-D
+       page with M-C data (the wrong regulation named, and an extra note the Nov 25 plan didn't have) */
+    else if (r && r.id !== PAGE_REG && r.id > PAGE_REG) out.push(`<b>Numbers are from Reg ${E(r.id)}.</b> Anything new in Reg ${E(r.id)} may be missing until NastyPlot is updated for it.`); } catch (e) {}
   try { const st = typeof healthStale === 'function' ? healthStale() : [];
     if (st.length && window.__NP_PREVIEW) out.push(`<b>This Preview uses a saved copy of the data</b> from ${E(st[0].day)}; the live site updates every morning.`);
     else if (st.length) { const by = {}; st.forEach(x => { (by[x.day] = by[x.day] || []).push(x.label.charAt(0).toLowerCase() + x.label.slice(1)); });
