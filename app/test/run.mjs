@@ -259,7 +259,7 @@ for (const width of [1280, 390]) {
 { console.log('\n== Threat preparation');
   const {pg, errs, ctx} = await open(1280); await pg.waitForTimeout(300);
   const USER97 = `Raichu @ Raichunite X\nAbility: Lightning Rod\nLevel: 50\nEVs: 2 HP / 32 Atk / 32 Spe\nJolly Nature\n- Fake Out\n- Protect\n- Volt Tackle\n- Volt Switch\n\nSneasler @ Psychic Seed\nAbility: Unburden\nLevel: 50\nEVs: 2 HP / 32 Atk / 32 Spe\nAdamant Nature\n- Close Combat\n- Dire Claw\n- Protect\n- Fake Out\n\nPrimarina @ Leftovers\nAbility: Liquid Voice\nLevel: 50\nEVs: 32 HP / 32 SpA / 2 SpD\nModest Nature\n- Hyper Voice\n- Protect\n- Moonblast\n- Calm Mind\n\nCharizard @ Charizardite Y\nAbility: Blaze\nLevel: 50\nEVs: 2 HP / 32 SpA / 32 Spe\nTimid Nature\n- Heat Wave\n- Protect\n- Weather Ball\n- Solar Beam\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nLevel: 50\nEVs: 27 HP / 20 Def / 19 SpD\nBold Nature\n- Trick Room\n- Helping Hand\n- Psychic\n- Thunderbolt\n\nHydreigon @ Choice Scarf\nAbility: Levitate\nLevel: 50\nEVs: 2 HP / 32 SpA / 32 Spe\nModest Nature\n- Dark Pulse\n- Draco Meteor\n- Earth Power\n- Snarl`;
-  const r = await pg.evaluate(txt => { const P = window.__PL, S = P.getS(); S.format = 'doubles';
+  const r = await pg.evaluate(([txt, day1]) => { const P = window.__PL, S = P.getS(); S.format = 'doubles';
     const load = slots => { S.slots = P.normSlots(slots); return P.members(); };
     const sl = (ns, extra) => ns.map((n, i) => ({n, a: null, lock: false, ...((extra || {})[i] || {})}));
     // event winners with the sets they registered
@@ -269,7 +269,10 @@ for (const width of [1280, 390]) {
     const u = P.parsePaste(txt); const ums = load(u.slots); const urep = P.prepOf(ums), uts = P.tsOf(ums);
     const ip = P.itemProblems(ums).map(x => x.k + ':' + x.item), gp = P.gamePlan(ums.map(m => ({...m, _mv: m.moves}))), sp = gp.rows.find(x => x.k === 'speed');
     const ck = P.proChecks(ums, true), ckSpeed = ck.items.find(x => x.k === 'speed');
-    const plans = P.planFixes(ums, [...P.byName.values()], true) || [], planTeams = [...plans, ...(plans.more || [])].map(pl => P.assignItems(pl.team));
+    /* Reg M-D day one (Dec 2): fix plans draw only on Pokémon real players run (evidence floor); with no Reg M-D usage there are none,
+       by design (no Reg M-C usage borrowed). The plan checks then run in off-meta mode (every Pokémon), so they still fail on a broken planner */
+    const plans0 = day1 ? (P.planFixes(ums, [...P.byName.values()], true) || []) : null;
+    const plans = (day1 ? P.withOffMeta(() => P.planFixes(ums, [...P.byName.values()], true)) : P.planFixes(ums, [...P.byName.values()], true)) || [], planTeams = [...plans, ...(plans.more || [])].map(pl => P.assignItems(pl.team));
     const planBad = planTeams.filter(t => P.itemProblems(t).some(x => x.k === 'clause') || new Set(t.map(m => m.p.b)).size < t.length).length;
     const planFix = [...plans].some(pl => P.itemProblems(P.assignItems(pl.team)).length < P.itemProblems(ums).length);
     const dup = P.tsOf(load(sl(['Incineroar', 'Rillaboom', 'Sneasler', 'Kingambit', 'Charizard-Mega-Y', 'Whimsicott'], {0: {it: {doubles: 'Sitrus Berry'}}, 1: {it: {doubles: 'Sitrus Berry'}}})));
@@ -277,7 +280,7 @@ for (const width of [1280, 390]) {
     const nms = load(sl(['Annihilape', 'Kommo-o', 'Scrafty', 'Venusaur-Mega', 'Hydreigon', 'Charizard-Mega-Y'])), niche = P.tsOf(nms);
     let nDbg = ''; try { const ck = P.proChecks(nms, true); nDbg = 'checks ' + ck.items.filter(x => !x.skip).map(x => (x.ok ? '+' : '-') + x.k).join(' '); } catch (e) { nDbg = 'dbg ' + e.message; }
     const mir = (() => { const ms = load(sl(['Incineroar', 'Rillaboom', 'Sneasler', 'Kingambit', 'Charizard-Mega-Y', 'Whimsicott'])); const g = P.gauntletPrep(ms, ms.map(m => m.p.n)); return [g.yN, g.tN]; })();
-    return {med, n: wins.length, items: u.slots.map(s => s.it && s.it.doubles), uts, un: urep.rows.filter(x => x.level === 0).map(x => x.t.n), ip, spSt: sp && sp.st, ckSpeedOk: ckSpeed && ckSpeed.ok, planBad, planFix, nPlans: planTeams.length, dup, dItems, niche, nDbg, mir}; }, USER97);
+    return {med, n: wins.length, items: u.slots.map(s => s.it && s.it.doubles), uts, un: urep.rows.filter(x => x.level === 0).map(x => x.t.n), ip, spSt: sp && sp.st, ckSpeedOk: ckSpeed && ckSpeed.ok, planBad, planFix, nPlans: planTeams.length, nPlans0: plans0 ? plans0.length + (plans0.more || []).length : null, dup, dItems, niche, nDbg, mir}; }, [USER97, DAY1.on]);
   console.log('   NICHE', r.nDbg);
   console.log('   winners median', r.med, `(${r.n})`, '| user team', r.uts, 'unanswered', r.un.join(', '), '| items', r.ip.join(', '), '| niche', r.niche, '| mirror', r.mir.join('/'));
   /* day one: the only "events" are the fixture teams (md-fixtures.mjs), one winner */
@@ -288,7 +291,8 @@ for (const width of [1280, 390]) {
   ok(r.items[1] === 'Psychic Seed' && r.items[2] === 'Leftovers' && r.items[4] === 'Sitrus Berry' && r.items[5] === 'Choice Scarf', `import keeps the pasted items (${r.items.join(', ')})`);
   ok(r.ip.some(x => /dead:Psychic Seed/.test(x)) && r.ip.some(x => /scarftr:Choice Scarf/.test(x)), `user team: dead Psychic Seed and Choice Scarf under Trick Room are flagged (${r.ip.join(', ')})`);
   ok(r.spSt === 'part' && r.ckSpeedOk === false, `user team: Trick Room with one slow attacker is only partial speed control, not a pass (${r.spSt})`);
-  ok(r.planFix, 'user team: a fix plan fixes an item problem');
+  if (DAY1.on) ok(r.nPlans0 === 0, `fix plans: day one, no Reg M-D usage yet, so no plans from the usual pool (no Reg M-C usage borrowed) (${r.nPlans0} plans)`);
+  ok(r.planFix, 'user team: a fix plan fixes an item problem' + (DAY1.on ? ' (day one: off-meta pool)' : ''));
   ok(r.nPlans > 0 && r.planBad === 0, `no plan leaves a duplicate item or species (${r.nPlans} plans)`);
   ok(r.dup === 0, 'Item Clause: two chosen Sitrus Berries read as an illegal team (0)');
   ok(new Set(r.dItems).size === r.dItems.length, 'default items never clash (each member gets a different item)');
@@ -344,8 +348,13 @@ for (const width of [1280, 390]) {
     // names fit: no cut-off Pokémon names on ratings tiles or team grids
     for (const [v, sel] of [['ratings', '.ltn'], ['top', '.tgn'], ['auto', '.tgn']]) { await go(pg, v); await pg.waitForTimeout(400);
       const cut = await pg.evaluate(sel => [...document.querySelectorAll(`[data-pane]:not([hidden]) ${sel}`)].filter(x => x.offsetParent && (x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 1)).map(x => x.textContent), sel);
-      ok(cut.length === 0, `${v}: names fit (${width}px)${cut.length ? ': ' + cut.slice(0, 5).join(', ') : ''}`); } await pg.evaluate(() => document.querySelector('[data-dcdir="theirs"]').click()); await pg.waitForTimeout(400);
-    ok(await pg.evaluate(() => /best hit on your team/i.test(document.getElementById('dcOut').innerText)), 'calc: their hits on you');
+      ok(cut.length === 0, `${v}: names fit (${width}px)${cut.length ? ': ' + cut.slice(0, 5).join(', ') : ''}`); }
+    /* Dec 2: on Reg M-D day one there are no threats (none of Reg M-C's either), so no direction buttons: the table says when they come.
+       Not day one, a missing button still fails (as before, now as a FAIL line, not a crash) */
+    const dirB = await pg.evaluate(() => !!document.querySelector('[data-dcdir="theirs"]'));
+    if (DAY1.on && !dirB) ok(await pg.evaluate(() => { const o = document.getElementById('dcOut'); return !!o && /Top threats appear after the next data refresh/.test(o.textContent) && !o.querySelector('.dctab'); }), 'calc: day one, no Reg M-D threats yet, so no hit table and a note saying when they come');
+    else { if (dirB) await pg.evaluate(() => document.querySelector('[data-dcdir="theirs"]').click()); await pg.waitForTimeout(400);
+      ok(dirB && await pg.evaluate(() => /best hit on your team/i.test(document.getElementById('dcOut').innerText)), 'calc: their hits on you'); }
     ok(errs.length === 0, `no page errors${errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''}`); await ctx.close(); } }
 // Found by the stress test (Oct 28): pasted and linked teams follow the game's rules; corrupt data never shows NaN
 { console.log('\n== stress test');

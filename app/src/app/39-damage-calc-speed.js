@@ -569,7 +569,7 @@ function moveAcc(mv,ab,weather,def,item,userTypes,moved){if(!mv)return 100;if(ab
   if(ab==='Compound Eyes')a*=1.3;if(item==='Wide Lens')a*=1.1;if(item==='Zoom Lens'&&moved)a=a*4915/4096;if(ab==='Hustle'&&mv.cat===1)a*=.8;
   if(def&&((def.ability==='Sand Veil'&&weather==='sand')||(def.ability==='Snow Cloak'&&weather==='snow')))a*=.8;if(def&&def.item==='Bright Powder')a*=.9;
   return Math.min(100,Math.round(a))}
-function renderHitTable(ms){if(!ms.length)return '';let thr=[];try{/* 30 (Nov 13): today the shared cache always handed this table the 30-list; kept so the live table does not change */thr=metaThreats(30).map(x=>x.p||x).filter(p=>p&&p.st)}catch(e){}if(!thr.length)return '';
+function renderHitTable(ms){if(!ms.length)return '';let thr=[];try{/* 30 (Nov 13): today the shared cache always handed this table the 30-list; kept so the live table does not change */thr=metaThreats(30).map(x=>x.p||x).filter(p=>p&&p.st)}catch(e){}if(!thr.length)return '<p class="fine dcnothr">Top threats appear after the next data refresh.</p>'; /* a new regulation's first days (Dec 2): no threats of its own yet, and none of the old one's */
   const cell=b=>{if(!b)return '<td class="dcz">–</td>';const p=100*b.r.max/b.r.hp,lo=100*b.r.min/b.r.hp,c=lo>=100?'k1':p>=100?'k1m':lo>=50?'k2':p>=50?'k2m':'k3';const nt=hitNote(b),ks=koShort(b.r);return `<td class="${c}" data-ko="${esc(ks)}" title="${esc(b.mv.name)}: ${dmgRange(b.r)} · ${esc(koText(b.r))}${nt?' ('+nt+')':''}">${dmgP(p)}%<span>${esc(b.mv.name)}${nt?' *':''}</span></td>`};
   const thH=p=>`<th title="${esc(p.d||p.n)}">${sprite(p,'dcth')}<span>${esc((p.d||p.n).replace(/^Mega /,'M-'))}</span></th>`,rowH=(p,d)=>`<th>${sprite(p,'dcth')}<span>${esc(d||p.d||p.n)}</span></th>`;
   const theirs=dc.dir==='theirs';
