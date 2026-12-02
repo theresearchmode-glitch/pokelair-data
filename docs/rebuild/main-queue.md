@@ -1,10 +1,10 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 12:21 PM  date: Wed Dec 2, 2026
-NOW: Rook: watcher (pid in .main-running) on alt/rook-d1sugs 4de245908 re-run (BR-C1 flake) and alt/rook-d1rates 9b7183725; counter fix LIVE (ece2f7010); hand-started data run f0a28bf7a, Vigil confirming.
-NEXT: d1sugs green -> merge-check -> main -> live; tell Sim with before/after.
-NEXT: ratings: on Sim's "ship ratings" -> merge-check -> main -> live.
-NEXT: guide alt/rook-mdguide2 merge-check -> main -> live; /reg-m-d check; Bing.
-NEXT: then MAINTENANCE MODE (Sim, Dec 2). Item/move/Ability pages: before Dec 18 but NOT now (Sim). FAST_DATA off ~Dec 16. Hourly news scan disabled.
+Updated: time: 1:07 PM  date: Wed Dec 2, 2026
+NOW: Rook: watcher (pid in .main-running) on GitHub run 46934228796 (alt/rook-d1rates 2b856e0b9 = suggestions + items + ratings; Sim said "ship it").
+NOW: counter fix LIVE and confirmed on iPhone Safari (204). Main test 46932830546 on data commit f0a28bf running (hand-started).
+NEXT: green -> local --no-ff merge onto origin/main -> merge-check -> push main -> Test -> Promote -> Deploy (ETA live ~2:45-3:00 PM); check Zangoose suggestions, items, ratings live; tell Sim.
+NEXT: guide alt/rook-mdguide2 -> merge-check -> main -> live (/reg-m-d is 404 now).
+NEXT: give Sim the Keeper prompt (docs/rebuild/maintenance-chat-prompt.md); on his word disable Vigil's NP Watch + Preview daily data tasks (disable, never delete). Then maintenance mode.
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
 - NOW: GitHub run 1516 on main c565e865 (threat-check fix) -> Promote to live.
