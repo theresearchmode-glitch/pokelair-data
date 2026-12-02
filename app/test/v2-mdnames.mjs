@@ -57,8 +57,9 @@ const h1 = p => p.evaluate(() => { const h = document.querySelector('.pkf .k-h1'
 // 2-4. Mega Stone, set line and Ability on the day-one pages
 for (const W of [320, 390]) {
   { const {p, c, errs} = await open(W, '#pokemon=heatran-mega'); const x = await p.evaluate(() => ({stone: window.__ev('stoneFor')(window.__ev('byName').get('Heatran-Mega')), basics: (document.querySelector('.pk-basics') || {}).textContent || '', kv: (document.querySelector('.pk-kv') || {}).textContent || '', sub: (document.querySelector('.pk-sub') || {}).textContent || '', paste: window.__ev('slotsPaste')([{n: 'Heatran-Mega', a: null, lock: false}])}));
-    ok(x.stone === '' && /Holds its Mega Stone/.test(x.basics) && !/ite\b/.test(x.basics + x.kv), `2a ${W}: no made-up stone for Mega Heatran (stoneFor "${x.stone}"; "${x.basics.trim().slice(-30)}")`);
-    ok(!/ @ /.test(x.paste.split('\n')[0]), `2b ${W}: Copy for Showdown leaves the unknown stone out ("${x.paste.split('\n')[0]}")`);
+    // Dec 1, 11 PM ET: the stones' real names are known (Heatranite, Tatsugirinite: Serebii ItemDex, PokéAPI, the 1.3.0 item list)
+    ok(x.stone === 'Heatranite' && /Heatranite/.test(x.basics), `2a ${W}: Mega Heatran holds Heatranite (stoneFor "${x.stone}"; "${x.basics.trim().slice(-30)}")`);
+    ok(/ @ Heatranite/.test(x.paste.split('\n')[0]), `2b ${W}: Copy for Showdown names the stone ("${x.paste.split('\n')[0]}")`);
     ok(/^No tournament or ladder sets yet/.test(x.sub.trim()), `3a ${W}: Mega Heatran with no sets says so ("${x.sub.trim().slice(0, 50)}")`);
     const t = await h1(p); ok(t && t.over <= 1 && t.side <= 0, `5a ${W}: "${t && t.txt}" fits (${t && t.over}px past at ${t && t.fs})`);
     const nw = await p.evaluate(() => !V2.noItemWord ? ['No item (no V2.noItemWord)', 'No item'] : [V2.noItemWord({p: window.__ev('byName').get('Heatran-Mega')}), V2.noItemWord({p: window.__ev('byName').get('Heatran')})]);
@@ -67,7 +68,12 @@ for (const W of [320, 390]) {
   { const {p, c, errs} = await open(W, '#pokemon=tatsugiri-stretchy-mega'); const x = await p.evaluate(() => ({stone: window.__ev('stoneFor')(window.__ev('byName').get('Tatsugiri-Stretchy-Mega')), basics: (document.querySelector('.pk-basics') || {}).textContent || '', verdict: (document.querySelector('.pk-verdict') || {}).textContent || '', abil: (document.querySelector('.pk-abil') || {}).textContent || '', link: !!document.querySelector('[data-v2infon="not announced yet"]'), sub: (document.querySelector('.pk-sub') || {}).textContent || ''}));
     const t = await h1(p);
     ok(t && /Mega Tatsugiri \(Stretchy\)/.test(t.txt) && t.over <= 1 && t.side <= 0, `1e ${W}: "${t && t.txt}" fits (${t && t.over}px past at ${t && t.fs}; page ${t && t.side}px sideways)`);
-    ok(x.stone === '' && /Holds its Mega Stone/.test(x.basics) && !/Tatsugiriite/.test(x.basics), `2d ${W}: no made-up "Tatsugiriite" ("${x.basics.trim().slice(-30)}")`);
+    ok(x.stone === 'Tatsugirinite' && /Tatsugirinite/.test(x.basics) && !/Tatsugiriite/.test(x.basics), `2d ${W}: Mega Tatsugiri (Stretchy) holds Tatsugirinite ("${x.basics.trim().slice(-30)}")`);
+    { const mf = await p.evaluate(() => { const f = window.__ev('megaFormFor'), g = n => window.__ev('byName').get(n), st = it => ({it: [[it, 100]]});
+        return [f(g('Tatsugiri'), st('Tatsugirinite')).n, f(g('Tatsugiri-Droopy'), st('Tatsugirinite')).n, f(g('Tatsugiri-Stretchy'), st('Tatsugirinite')).n,
+          f(g('Heatran'), st('Heatranite')).n, f(g('Heatran'), st('Garchompite')).n, f(g('Garchomp'), st('Garchompite Z')).n, f(g('Garchomp'), st('Garchompite')).n,
+          f(g('Charizard'), st('Charizardite X')).n, f(g('Greninja-Bond'), st('Greninjite')).n]; });
+      ok(mf.join() === 'Tatsugiri-Curly-Mega,Tatsugiri-Droopy-Mega,Tatsugiri-Stretchy-Mega,Heatran-Mega,Heatran,Garchomp-Mega-Z,Garchomp-Mega,Charizard-Mega-X,Greninja-Bond', `2f ${W}: each stone makes the right Mega (${mf.join(', ')})`); }
     ok(/^No tournament or ladder sets yet/.test(x.sub.trim()), `3b ${W}: Mega Tatsugiri (Stretchy) with no sets says so ("${x.sub.trim().slice(0, 50)}")`);
     // Dec 1, 10:45 PM ET: the Ability was announced (Special Order, Serebii AbilityDex), so the real data now carries it; the
     // check becomes: the page shows it, with its text, and "not announced yet" appears nowhere.
