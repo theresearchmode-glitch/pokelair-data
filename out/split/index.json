@@ -1,22 +1,22 @@
 {
  "limit": 200000,
  "hard": 262144,
- "made": "2026-12-02T17:00:03.350Z",
+ "made": "2026-12-02T23:05:50.920Z",
  "split": {},
  "sizes": {
-  "results": 194,
-  "doubles_tour": 258,
-  "teams": 126,
-  "history": 23,
-  "model": 404,
+  "results": 18053,
+  "doubles_tour": 53122,
+  "teams": 974,
+  "history": 1336,
+  "model": 602,
   "doubles": 297,
-  "doubles_ingame": 5823,
-  "events": 168,
-  "track": 185,
-  "practice": 222,
-  "weekly": 345,
-  "calendar": 6140,
+  "doubles_ingame": 7794,
+  "events": 4199,
+  "track": 201,
+  "practice": 2675,
+  "weekly": 1678,
+  "calendar": 6442,
   "post": 24656,
-  "info": 142
+  "info": 24357
  }
 }
