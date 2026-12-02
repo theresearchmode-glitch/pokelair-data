@@ -51,7 +51,7 @@ V2.pkTop = p => { const E = V2.esc, n = p.n, r = rating(p), rs = RS(r.total), T 
   const f = x => V2.pkPct(x), a = W[0], b = W[W.length - 1];
   const trend = ok ? (() => { const d = b.v - a.v, rel = a.v ? Math.abs(d) / a.v : 1, kind = Math.abs(d) >= 1 && rel >= .15 ? (d < 0 ? 'fall' : 'rise') : 'flat';
     return `<p class="pk-trend">${kind === 'fall' ? V2.kTag('bad', '▼ Falling') : kind === 'rise' ? V2.kTag('good', '▲ Rising') : V2.kTag('neutral', 'Steady')}<span>Top-cut teams ${f(a.v)} → ${f(b.v)} in ${W.length} weeks: the bars behind it.</span></p>`; })() : '';
-  const megaF = ROSTER.some(q => q.b === p.b && q.m && q.n !== p.n);
+  const megaF = megasOf(p).length > 0; /* Dec 2: Greninja-Bond can't Mega Evolve (NO_MEGA in 00-main.js) */
   const basics = `<p class="pk-basics"><span>Legal in ${E(regName())}</span><span>Level 50</span><span>Points 0–32</span><span>${p.m ? 'Holds ' + (V2.pkTry(() => stoneFor(p), '') ? V2.kItem(V2.pkTry(() => stoneFor(p), '')) : 'its Mega Stone') : megaF ? 'Has a Mega' : 'No Mega'}</span></p>`;
   // four facts: share of tournament teams, win rate with games, brought from preview, leads the game (Showdown replays); without
   // replay numbers, its Speed as players run it and its base stat total

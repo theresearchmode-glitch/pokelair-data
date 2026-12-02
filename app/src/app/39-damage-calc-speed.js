@@ -177,7 +177,8 @@ function formTypes(p,ab,weather,terrain){if(!p)return null;
 // Every other legal item flings at 10; a Mega Stone can't be thrown by its Mega and Normal Gem can't be flung at all.
 const FLING_BP={'Iron Ball':130,'Hard Stone':100,'Quick Claw':80,'Dragon Fang':70,'Poison Barb':70,'Damp Rock':60,'Heat Rock':60,Leek:60,'Rocky Helmet':60,'Terrain Extender':60,'Sharp Beak':50,'Icy Rock':40,
   'Binding Band':30,'Black Belt':30,'Black Glasses':30,Charcoal:30,'Eject Button':30,"King's Rock":30,'Life Orb':30,'Light Ball':30,'Light Clay':30,Magnet:30,'Metal Coat':30,Metronome:30,'Miracle Seed':30,
-  'Mystic Water':30,'Never-Melt Ice':30,'Scope Lens':30,'Shell Bell':30,'Spell Tag':30,'Twisted Spoon':30,'Normal Gem':0};
+  'Mystic Water':30,'Never-Melt Ice':30,'Scope Lens':30,'Shell Bell':30,'Spell Tag':30,'Twisted Spoon':30,'Normal Gem':0,
+  /* Reg M-D items (Dec 2; values from Showdown's champions mod, checked by fields-audit) */'Assault Vest':80,'Weakness Policy':80,'Toxic Orb':30,'Flame Orb':30,'Adrenaline Orb':30,'Mirror Herb':30};
 const flingBp=it=>!it||STONE_RE.test(it)?0:FLING_BP[it]??10;
 // Beat Up (Gen 5+): one hit per healthy Pokémon in the party, each with 5 + its base Attack / 10 power (the species on the
 // team sheet, so a Mega counts with its base form's Attack). party: the Pokémon brought (user included).
@@ -189,7 +190,9 @@ const NOT_COUNTED={"Blaze":["only below ⅓ HP","a"],"Torrent":["only below ⅓ 
   "Marvel Scale":["only with a status condition","d"],"Quick Feet":["only with a status condition","b"],"Moxie":["only after it KOs something","a"],
   "Berserk":["only after a hit drops it below half HP","a"],"Stakeout":["only on a Pokémon that just switched in","a"],"Battle Bond":["only after it KOs something","a"],
   "Electromorphosis":["only after it's been hit","a"],"Metronome":["only when it uses the same move again","a"],"Rivalry":["depends on genders","a"],
-  "Merciless":["only on a poisoned target","a"],"Hunger Switch":["form changes every turn","a"],"Spit Up":["needs Stockpile first","a"]};
+  "Merciless":["only on a poisoned target","a"],
+  "Toxic Boost":["only while it's poisoned","a"],"Slow Start":["Attack and Speed are halved for its first 5 turns","a"],"Water Compaction":["only after a Water hit (+2 Defense)","d"],
+  "Color Change":["its type changes after it's hit","d"],"Costar":["copies its ally's stat changes when it comes in","a"],"Special Order":["+1 Sp. Atk when it comes in; set the boost to count it","a"],"Hunger Switch":["form changes every turn","a"],"Spit Up":["needs Stockpile first","a"]};
 // Crit chance by stage (Gen 9): +0 = 1/24, +1 = 1/8, +2 = 1/2, +3 or more = always
 function critStage(A,mv){const x=MMETA(mv.name)||{};if(ALWAYS_CRIT.includes(mv.name)||x.cr>=9)return 3;let s=(x.cr||1)-1;
   if(A.ability==='Super Luck')s++;const it=A.ability==='Klutz'?'':A.item;if(it==='Scope Lens')s++;if(it==='Leek'&&/^(Farfetch|Sirfetch)/.test((A.p&&(A.p.b||A.p.n))||''))s+=2;return Math.min(3,s)}
@@ -382,9 +385,9 @@ function sideDefaults(p,role,mem){const nat=topNature(p),it=topItem(p);let ab;tr
   return role==='atk'?{nat:nat||(phys?'Adamant':'Modest'),sp:32,spDef:st[2]>=100?32:0,item,ability:ab,boost:0,src:'estimated'}
     :{nat:nat||'Hardy',hpSp:32,defSp:0,spdSp:0,atkSp:phys?32:0,item,ability:ab,boost:0,src:'estimated'}}
 let dc={dir:'mine',a:null,d:null,mv:null,weather:'',terrain:'',screen:false,hh:false,fg:false,crit:false,spread:null,inv:{}};
-// Choice Band, Choice Specs and Assault Vest are not in Champions (missing from Showdown's Champions item list, and no
-// player in any of our usage data runs them), so the calc doesn't offer them; their math stays in damage().
-const CALC_ITEMS=['','Life Orb','Choice Scarf','Expert Belt','Muscle Band','Wise Glasses','Normal Gem','Light Ball','Electric Seed','Grassy Seed','Psychic Seed','Misty Seed','Air Balloon','Iron Ball','Scope Lens','Leek','Wide Lens','Zoom Lens','Bright Powder','Rocky Helmet','Focus Band',"King's Rock",'Focus Sash','Sitrus Berry','Leftovers',...Object.keys(TYPE_ITEM),...Object.keys(RESIST_BERRY)];
+// Choice Band, Choice Specs and Assault Vest were not in Champions before Reg M-D (missing from Showdown's Champions item list, and no
+// player in any of our usage data ran them); Dec 2: the calc offers them when the regulation's item list has them (M-D does). Their math is in damage().
+const CALC_ITEMS=['','Life Orb','Choice Scarf',...['Choice Band','Choice Specs','Assault Vest'].filter(n=>typeof REGMC_ITEMS==='object'&&REGMC_ITEMS.includes(n)),'Expert Belt','Muscle Band','Wise Glasses','Normal Gem','Light Ball','Electric Seed','Grassy Seed','Psychic Seed','Misty Seed','Air Balloon','Iron Ball','Scope Lens','Leek','Wide Lens','Zoom Lens','Bright Powder','Rocky Helmet','Focus Band',"King's Rock",'Focus Sash','Sitrus Berry','Leftovers',...Object.keys(TYPE_ITEM),...Object.keys(RESIST_BERRY)];
 const NATURES=['Hardy','Adamant','Jolly','Modest','Timid','Brave','Quiet','Bold','Impish','Calm','Careful','Relaxed','Sassy','Lonely','Naughty','Mild','Rash','Hasty','Naive','Gentle','Lax'];
 // Nov 15 (code review A5): the cached side is rebuilt when that team member's set changes (item, ability, spread); it went stale before
 function dcSide(role,n){const p=byName.get(n);if(!p)return null;const key=role+':'+n;let mem=null;try{mem=members().find(m=>m.p.n===n)}catch(e){}

@@ -1,0 +1,647 @@
+[
+ {
+  "n": "Grumpig",
+  "b": "Grumpig",
+  "num": 326,
+  "sprite": 326,
+  "t": [
+   "Psychic"
+  ],
+  "st": [
+   80,
+   45,
+   65,
+   90,
+   110,
+   80
+  ],
+  "a": [
+   "Thick Fat",
+   "Own Tempo",
+   "Gluttony"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Flygon",
+  "b": "Flygon",
+  "num": 330,
+  "sprite": 330,
+  "t": [
+   "Ground",
+   "Dragon"
+  ],
+  "st": [
+   80,
+   100,
+   80,
+   80,
+   80,
+   100
+  ],
+  "a": [
+   "Levitate"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Zangoose",
+  "b": "Zangoose",
+  "num": 335,
+  "sprite": 335,
+  "t": [
+   "Normal"
+  ],
+  "st": [
+   73,
+   115,
+   60,
+   60,
+   60,
+   90
+  ],
+  "a": [
+   "Immunity",
+   "Toxic Boost"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Seviper",
+  "b": "Seviper",
+  "num": 336,
+  "sprite": 336,
+  "t": [
+   "Poison"
+  ],
+  "st": [
+   73,
+   100,
+   60,
+   100,
+   60,
+   65
+  ],
+  "a": [
+   "Shed Skin",
+   "Infiltrator"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Kecleon",
+  "b": "Kecleon",
+  "num": 352,
+  "sprite": 352,
+  "t": [
+   "Normal"
+  ],
+  "st": [
+   60,
+   90,
+   70,
+   60,
+   120,
+   40
+  ],
+  "a": [
+   "Color Change",
+   "Protean"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Regirock",
+  "b": "Regirock",
+  "num": 377,
+  "sprite": 377,
+  "t": [
+   "Rock"
+  ],
+  "st": [
+   80,
+   100,
+   200,
+   50,
+   100,
+   50
+  ],
+  "a": [
+   "Clear Body",
+   "Sturdy"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Regice",
+  "b": "Regice",
+  "num": 378,
+  "sprite": 378,
+  "t": [
+   "Ice"
+  ],
+  "st": [
+   80,
+   50,
+   100,
+   100,
+   200,
+   50
+  ],
+  "a": [
+   "Clear Body",
+   "Ice Body"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Registeel",
+  "b": "Registeel",
+  "num": 379,
+  "sprite": 379,
+  "t": [
+   "Steel"
+  ],
+  "st": [
+   80,
+   75,
+   150,
+   75,
+   150,
+   50
+  ],
+  "a": [
+   "Clear Body",
+   "Light Metal"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Latias",
+  "b": "Latias",
+  "num": 380,
+  "sprite": 380,
+  "t": [
+   "Dragon",
+   "Psychic"
+  ],
+  "st": [
+   80,
+   80,
+   90,
+   110,
+   130,
+   110
+  ],
+  "a": [
+   "Levitate"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Latios",
+  "b": "Latios",
+  "num": 381,
+  "sprite": 381,
+  "t": [
+   "Dragon",
+   "Psychic"
+  ],
+  "st": [
+   80,
+   90,
+   80,
+   130,
+   110,
+   110
+  ],
+  "a": [
+   "Levitate"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Greninja-Bond",
+  "b": "Greninja",
+  "num": 658,
+  "sprite": 658,
+  "t": [
+   "Water",
+   "Dark"
+  ],
+  "st": [
+   72,
+   95,
+   67,
+   103,
+   71,
+   122
+  ],
+  "a": [
+   "Battle Bond"
+  ],
+  "m": 0,
+  "learnFrom": "Greninja"
+ },
+ {
+  "n": "Heatran",
+  "num": 485,
+  "sprite": 485,
+  "t": [
+   "Fire",
+   "Steel"
+  ],
+  "st": [
+   91,
+   90,
+   106,
+   130,
+   106,
+   77
+  ],
+  "a": [
+   "Flash Fire",
+   "Flame Body"
+  ],
+  "m": 0,
+  "b": "Heatran"
+ },
+ {
+  "n": "Heatran-Mega",
+  "b": "Heatran",
+  "num": 485,
+  "sprite": 10311,
+  "t": [
+   "Fire",
+   "Steel"
+  ],
+  "st": [
+   91,
+   120,
+   106,
+   175,
+   141,
+   67
+  ],
+  "a": [
+   "Water Compaction"
+  ],
+  "m": 1
+ },
+ {
+  "n": "Regigigas",
+  "b": "Regigigas",
+  "num": 486,
+  "sprite": 486,
+  "t": [
+   "Normal"
+  ],
+  "st": [
+   110,
+   160,
+   110,
+   80,
+   110,
+   100
+  ],
+  "a": [
+   "Slow Start"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Cryogonal",
+  "b": "Cryogonal",
+  "num": 615,
+  "sprite": 615,
+  "t": [
+   "Ice"
+  ],
+  "st": [
+   80,
+   50,
+   50,
+   95,
+   135,
+   105
+  ],
+  "a": [
+   "Levitate"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Cobalion",
+  "b": "Cobalion",
+  "num": 638,
+  "sprite": 638,
+  "t": [
+   "Steel",
+   "Fighting"
+  ],
+  "st": [
+   91,
+   90,
+   129,
+   90,
+   72,
+   108
+  ],
+  "a": [
+   "Justified"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Terrakion",
+  "b": "Terrakion",
+  "num": 639,
+  "sprite": 639,
+  "t": [
+   "Rock",
+   "Fighting"
+  ],
+  "st": [
+   91,
+   129,
+   90,
+   72,
+   90,
+   108
+  ],
+  "a": [
+   "Justified"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Virizion",
+  "b": "Virizion",
+  "num": 640,
+  "sprite": 640,
+  "t": [
+   "Grass",
+   "Fighting"
+  ],
+  "st": [
+   91,
+   90,
+   72,
+   90,
+   129,
+   108
+  ],
+  "a": [
+   "Justified"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Regieleki",
+  "b": "Regieleki",
+  "num": 894,
+  "sprite": 894,
+  "t": [
+   "Electric"
+  ],
+  "st": [
+   80,
+   100,
+   50,
+   100,
+   50,
+   200
+  ],
+  "a": [
+   "Transistor"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Regidrago",
+  "b": "Regidrago",
+  "num": 895,
+  "sprite": 895,
+  "t": [
+   "Dragon"
+  ],
+  "st": [
+   200,
+   100,
+   50,
+   100,
+   50,
+   80
+  ],
+  "a": [
+   "Dragon's Maw"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Grafaiai",
+  "b": "Grafaiai",
+  "num": 945,
+  "sprite": 945,
+  "t": [
+   "Poison",
+   "Normal"
+  ],
+  "st": [
+   63,
+   95,
+   65,
+   80,
+   72,
+   110
+  ],
+  "a": [
+   "Unburden",
+   "Poison Touch",
+   "Prankster"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Flamigo",
+  "b": "Flamigo",
+  "num": 973,
+  "sprite": 973,
+  "t": [
+   "Flying",
+   "Fighting"
+  ],
+  "st": [
+   82,
+   115,
+   74,
+   75,
+   64,
+   90
+  ],
+  "a": [
+   "Scrappy",
+   "Tangled Feet",
+   "Costar"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Dondozo",
+  "num": 977,
+  "sprite": 977,
+  "t": [
+   "Water"
+  ],
+  "st": [
+   150,
+   100,
+   115,
+   65,
+   65,
+   35
+  ],
+  "a": [
+   "Unaware",
+   "Oblivious",
+   "Water Veil"
+  ],
+  "m": 0,
+  "b": "Dondozo"
+ },
+ {
+  "n": "Tatsugiri",
+  "num": 978,
+  "sprite": 978,
+  "t": [
+   "Dragon",
+   "Water"
+  ],
+  "st": [
+   68,
+   50,
+   60,
+   120,
+   95,
+   82
+  ],
+  "a": [
+   "Commander",
+   "Storm Drain"
+  ],
+  "m": 0,
+  "b": "Tatsugiri"
+ },
+ {
+  "n": "Tatsugiri-Droopy",
+  "b": "Tatsugiri",
+  "num": 978,
+  "sprite": 10258,
+  "t": [
+   "Dragon",
+   "Water"
+  ],
+  "st": [
+   68,
+   50,
+   60,
+   120,
+   95,
+   82
+  ],
+  "a": [
+   "Commander",
+   "Storm Drain"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Tatsugiri-Stretchy",
+  "b": "Tatsugiri",
+  "num": 978,
+  "sprite": 10259,
+  "t": [
+   "Dragon",
+   "Water"
+  ],
+  "st": [
+   68,
+   50,
+   60,
+   120,
+   95,
+   82
+  ],
+  "a": [
+   "Commander",
+   "Storm Drain"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Tatsugiri-Curly-Mega",
+  "b": "Tatsugiri",
+  "num": 978,
+  "sprite": 10322,
+  "t": [
+   "Dragon",
+   "Water"
+  ],
+  "st": [
+   68,
+   65,
+   90,
+   135,
+   125,
+   92
+  ],
+  "m": 1,
+  "a": [
+   "Special Order"
+  ]
+ },
+ {
+  "n": "Tatsugiri-Droopy-Mega",
+  "b": "Tatsugiri",
+  "num": 978,
+  "sprite": 10323,
+  "t": [
+   "Dragon",
+   "Water"
+  ],
+  "st": [
+   68,
+   65,
+   90,
+   135,
+   125,
+   92
+  ],
+  "m": 1,
+  "a": [
+   "Special Order"
+  ]
+ },
+ {
+  "n": "Tatsugiri-Stretchy-Mega",
+  "b": "Tatsugiri",
+  "num": 978,
+  "sprite": 10324,
+  "t": [
+   "Dragon",
+   "Water"
+  ],
+  "st": [
+   68,
+   65,
+   90,
+   135,
+   125,
+   92
+  ],
+  "m": 1,
+  "a": [
+   "Special Order"
+  ]
+ }
+]

@@ -28,7 +28,10 @@ const OVR = {
     'Unseen Fist': 'Contact moves hit through protection, for 1/4 of their damage.', // RESEARCH 2: Champions = contact only, 1/4 damage through protection (Showdown/ABIL text says otherwise)
     'Healer': 'Each turn, 50% chance to cure an adjacent ally\'s status.', // RESEARCH 2: 50% in Champions (ours said 30%)
     'Run Away': 'This Pokémon can always switch out: moves and Abilities that trap don\'t hold it.', // champions mod: onTrapPokemon/onMaybeTrapPokemon clear trapped (Showdown text said 'No competitive use')
-    'Regenerator': 'This Pokémon restores 1/3 of its max HP when it switches out.' // champions mod heals baseMaxhp/3; 'rounded down' dropped (not checked)
+    'Regenerator': 'This Pokémon restores 1/3 of its max HP when it switches out.', // champions mod heals baseMaxhp/3; 'rounded down' dropped (not checked)
+    'Shadow Tag': 'Prevents foes from choosing to switch unless they also have this Ability. Ghost-type Pokémon are unaffected.', // Ghosts escape trapping since Gen 6 (Showdown does it); the 1.3.0 game text adds the sentence (datamine posted on r/PokemonChampions, Dec 1)
+    'Special Order': 'When this Pokémon enters battle, its Sp. Atk is raised by 1 stage.', // Mega Tatsugiri (Reg M-D): not in Showdown yet; Serebii AbilityDex (read Dec 1, 10:45 PM ET): 'When the Pokémon enters a battle, its Sp. Atk stat is boosted by 1 stage.'
+    'Water Compaction': 'This Pokémon\'s Defense is raised by 2 stages when it\'s hit by a Water-type move.' // Mega Heatran (Reg M-D): Serebii M-D news 'boosts its Defense by 2 Stages when hit by a Water-type Move'
   },
   mv: {
     'Milk Drink': 'Heals the user or an adjacent ally by 50% of its max HP.', // champions mod: target adjacentAllyOrSelf
