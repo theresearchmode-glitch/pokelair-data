@@ -1,10 +1,10 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 11:16 AM  date: Wed Dec 2, 2026
-NOW: Rook: day-one Suggestions + Edit Set items fix (alt/rook-d1sugs 54ba86e0e) on GitHub; counter fix v2 pushed to main ece2f7010 (GitHub running).
-NOW: Rook: watching GitHub for d1sugs + main (watcher pid in .main-running); ratings alt/rook-d1rates 215e042f2 pushed, pictures sent, waiting on Sim; reviewer helper on both diffs.
-NEXT: d1sugs merge-check -> main -> live; tell Sim with before/after.
-NEXT: guide alt/rook-mdguide2 merge-check -> main -> live; /reg-m-d live check; Bing.
-NEXT: noon: disable hourly M-D news task; before Dec 18: item/move/ability pages, IndexNow; FAST_DATA off ~Dec 16.
+Updated: time: 12:21 PM  date: Wed Dec 2, 2026
+NOW: Rook: watcher (pid in .main-running) on alt/rook-d1sugs 4de245908 re-run (BR-C1 flake) and alt/rook-d1rates 9b7183725; counter fix LIVE (ece2f7010); hand-started data run f0a28bf7a, Vigil confirming.
+NEXT: d1sugs green -> merge-check -> main -> live; tell Sim with before/after.
+NEXT: ratings: on Sim's "ship ratings" -> merge-check -> main -> live.
+NEXT: guide alt/rook-mdguide2 merge-check -> main -> live; /reg-m-d check; Bing.
+NEXT: then MAINTENANCE MODE (Sim, Dec 2). Item/move/Ability pages: before Dec 18 but NOT now (Sim). FAST_DATA off ~Dec 16. Hourly news scan disabled.
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
 - NOW: GitHub run 1516 on main c565e865 (threat-check fix) -> Promote to live.
