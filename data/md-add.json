@@ -67,6 +67,7 @@
    "Lunge",
    "Mirror Coat",
    "Mud Shot",
+   "Mud-Slap",
    "Nasty Plot",
    "Night Shade",
    "Payback",
@@ -105,7 +106,7 @@
    "Whirlwind",
    "Zen Headbutt"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/grumpig/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/grumpig/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Flygon",
@@ -145,6 +146,7 @@
    "Bulldoze",
    "Crunch",
    "Dig",
+   "Double-Edge",
    "Draco Meteor",
    "Dragon Cheer",
    "Dragon Claw",
@@ -175,6 +177,7 @@
    "Iron Tail",
    "Mega Kick",
    "Mud Shot",
+   "Mud-Slap",
    "Outrage",
    "Protect",
    "Psychic Noise",
@@ -202,10 +205,11 @@
    "Tailwind",
    "Throat Chop",
    "Thunder Punch",
+   "U-turn",
    "Uproar",
    "Vacuum Wave"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/flygon/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/flygon/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Zangoose",
@@ -245,6 +249,7 @@
    "Dig",
    "Disable",
    "Double Hit",
+   "Double-Edge",
    "Endeavor",
    "Endure",
    "Facade",
@@ -304,9 +309,10 @@
    "Thunder Wave",
    "Thunderbolt",
    "Upper Hand",
+   "X-Scissor",
    "Zen Headbutt"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/zangoose/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/zangoose/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Seviper",
@@ -344,6 +350,7 @@
    "Curse",
    "Dark Pulse",
    "Dig",
+   "Double-Edge",
    "Earthquake",
    "Endeavor",
    "Endure",
@@ -403,9 +410,10 @@
    "Trailblaze",
    "Venoshock",
    "Wrap",
+   "X-Scissor",
    "Zen Headbutt"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/seviper/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/seviper/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Kecleon",
@@ -488,7 +496,7 @@
    "Trick Room",
    "Wonder Room"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/kecleon/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/kecleon/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Regirock",
@@ -521,6 +529,7 @@
    "Counter",
    "Curse",
    "Dig",
+   "Double-Edge",
    "Drain Punch",
    "Earth Power",
    "Earthquake",
@@ -541,6 +550,7 @@
    "Ice Punch",
    "Iron Defense",
    "Iron Head",
+   "Lock-On",
    "Mega Kick",
    "Meteor Beam",
    "Power Gem",
@@ -554,6 +564,7 @@
    "Safeguard",
    "Sand Tomb",
    "Sandstorm",
+   "Self-Destruct",
    "Sleep Talk",
    "Smack Down",
    "Snore",
@@ -569,7 +580,7 @@
    "Thunderbolt",
    "Zap Cannon"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/regirock/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/regirock/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Regice",
@@ -622,6 +633,7 @@
    "Icicle Spear",
    "Icy Wind",
    "Iron Head",
+   "Lock-On",
    "Mega Kick",
    "Mirror Coat",
    "Protect",
@@ -632,6 +644,7 @@
    "Rock Tomb",
    "Round",
    "Safeguard",
+   "Self-Destruct",
    "Sleep Talk",
    "Snore",
    "Snowscape",
@@ -644,7 +657,7 @@
    "Thunderbolt",
    "Zap Cannon"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/regice/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/regice/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Registeel",
@@ -676,6 +689,7 @@
    "Bulldoze",
    "Charge Beam",
    "Curse",
+   "Double-Edge",
    "Earthquake",
    "Endure",
    "Explosion",
@@ -694,6 +708,7 @@
    "Ice Spinner",
    "Iron Defense",
    "Iron Head",
+   "Lock-On",
    "Mega Kick",
    "Metal Burst",
    "Metal Sound",
@@ -708,6 +723,7 @@
    "Safeguard",
    "Sand Tomb",
    "Sandstorm",
+   "Self-Destruct",
    "Shadow Claw",
    "Sleep Talk",
    "Snore",
@@ -724,7 +740,7 @@
    "Thunderbolt",
    "Zap Cannon"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/registeel/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/registeel/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Latias",
@@ -763,6 +779,7 @@
    "Charm",
    "Chilling Water",
    "Dive",
+   "Double-Edge",
    "Draco Meteor",
    "Dragon Cheer",
    "Dragon Claw",
@@ -829,7 +846,7 @@
    "Wish",
    "Zen Headbutt"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/latias/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/latias/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Latios",
@@ -867,6 +884,7 @@
    "Charge Beam",
    "Chilling Water",
    "Dive",
+   "Double-Edge",
    "Draco Meteor",
    "Dragon Cheer",
    "Dragon Claw",
@@ -933,7 +951,7 @@
    "Wonder Room",
    "Zen Headbutt"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/latios/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/latios/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Greninja-Bond",
@@ -1026,6 +1044,7 @@
    "Sandstorm",
    "Scary Face",
    "Scorching Sands",
+   "Self-Destruct",
    "Sleep Talk",
    "Snore",
    "Solar Beam",
@@ -1036,9 +1055,10 @@
    "Substitute",
    "Sunny Day",
    "Taunt",
-   "Uproar"
+   "Uproar",
+   "Will-O-Wisp"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/heatran/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/heatran/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Heatran-Mega",
@@ -1107,6 +1127,7 @@
    "Sandstorm",
    "Scary Face",
    "Scorching Sands",
+   "Self-Destruct",
    "Sleep Talk",
    "Snore",
    "Solar Beam",
@@ -1117,9 +1138,10 @@
    "Substitute",
    "Sunny Day",
    "Taunt",
-   "Uproar"
+   "Uproar",
+   "Will-O-Wisp"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/heatran/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/heatran/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Regigigas",
@@ -1150,6 +1172,7 @@
    "Confuse Ray",
    "Crush Grip",
    "Darkest Lariat",
+   "Double-Edge",
    "Drain Punch",
    "Earth Power",
    "Earthquake",
@@ -1197,7 +1220,7 @@
    "Wide Guard",
    "Zen Headbutt"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/regigigas/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/regigigas/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Cryogonal",
@@ -1234,6 +1257,7 @@
    "Explosion",
    "Facade",
    "Flash Cannon",
+   "Freeze-Dry",
    "Frost Breath",
    "Giga Impact",
    "Haze",
@@ -1255,6 +1279,7 @@
    "Rest",
    "Round",
    "Scary Face",
+   "Self-Destruct",
    "Sheer Cold",
    "Slash",
    "Sleep Talk",
@@ -1265,7 +1290,7 @@
    "Triple Axel",
    "Water Pulse"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/cryogonal/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/cryogonal/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Cobalion",
@@ -1299,6 +1324,7 @@
    "Calm Mind",
    "Close Combat",
    "Coaching",
+   "Double-Edge",
    "Endure",
    "Facade",
    "Flash Cannon",
@@ -1342,9 +1368,10 @@
    "Upper Hand",
    "Vacuum Wave",
    "Volt Switch",
+   "X-Scissor",
    "Zen Headbutt"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/cobalion/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/cobalion/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Terrakion",
@@ -1377,6 +1404,7 @@
    "Calm Mind",
    "Close Combat",
    "Coaching",
+   "Double-Edge",
    "Earth Power",
    "Earthquake",
    "Endure",
@@ -1418,9 +1446,10 @@
    "Swords Dance",
    "Taunt",
    "Upper Hand",
+   "X-Scissor",
    "Zen Headbutt"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/terrakion/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/terrakion/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Virizion",
@@ -1454,6 +1483,7 @@
    "Calm Mind",
    "Close Combat",
    "Coaching",
+   "Double-Edge",
    "Endure",
    "Energy Ball",
    "Facade",
@@ -1497,9 +1527,10 @@
    "Trailblaze",
    "Upper Hand",
    "Vacuum Wave",
+   "X-Scissor",
    "Zen Headbutt"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/virizion/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/virizion/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Regieleki",
@@ -1541,6 +1572,7 @@
    "Giga Impact",
    "Hyper Beam",
    "Light Screen",
+   "Lock-On",
    "Magnet Rise",
    "Protect",
    "Rain Dance",
@@ -1551,6 +1583,7 @@
    "Round",
    "Safeguard",
    "Screech",
+   "Self-Destruct",
    "Sleep Talk",
    "Snore",
    "Substitute",
@@ -1564,7 +1597,7 @@
    "Wild Charge",
    "Zap Cannon"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/regieleki/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/regieleki/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Regidrago",
@@ -1618,13 +1651,14 @@
    "Round",
    "Safeguard",
    "Scale Shot",
+   "Self-Destruct",
    "Sleep Talk",
    "Snore",
    "Substitute",
    "Thrash",
    "Thunder Fang"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/regidrago/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/regidrago/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Grafaiai",
@@ -1658,6 +1692,7 @@
    "Cross Poison",
    "Dig",
    "Doodle",
+   "Double-Edge",
    "Encore",
    "Endeavor",
    "Endure",
@@ -1672,6 +1707,7 @@
    "Low Kick",
    "Low Sweep",
    "Mud Shot",
+   "Mud-Slap",
    "Nasty Plot",
    "Parting Shot",
    "Poison Fang",
@@ -1700,9 +1736,11 @@
    "Toxic",
    "Toxic Spikes",
    "Trailblaze",
-   "Venoshock"
+   "U-turn",
+   "Venoshock",
+   "X-Scissor"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/grafaiai/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/grafaiai/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Flamigo",
@@ -1773,11 +1811,12 @@
    "Taunt",
    "Thief",
    "Throat Chop",
+   "U-turn",
    "Upper Hand",
    "Water Pulse",
    "Wide Guard"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/flamigo/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/flamigo/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Dondozo",
@@ -1811,6 +1850,7 @@
    "Crunch",
    "Curse",
    "Dive",
+   "Double-Edge",
    "Earthquake",
    "Endure",
    "Facade",
@@ -1842,7 +1882,7 @@
    "Wave Crash",
    "Zen Headbutt"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/dondozo/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/dondozo/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Tatsugiri",
@@ -1900,7 +1940,7 @@
    "Water Pulse",
    "Whirlpool"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/tatsugiri/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/tatsugiri/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Tatsugiri-Droopy",
@@ -1958,7 +1998,7 @@
    "Water Pulse",
    "Whirlpool"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/tatsugiri/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/tatsugiri/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Tatsugiri-Stretchy",
@@ -2016,7 +2056,7 @@
    "Water Pulse",
    "Whirlpool"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/tatsugiri/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/tatsugiri/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Tatsugiri-Curly-Mega",
@@ -2073,7 +2113,7 @@
    "Water Pulse",
    "Whirlpool"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/tatsugiri/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/tatsugiri/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Tatsugiri-Droopy-Mega",
@@ -2130,7 +2170,7 @@
    "Water Pulse",
    "Whirlpool"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/tatsugiri/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/tatsugiri/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Tatsugiri-Stretchy-Mega",
@@ -2187,7 +2227,7 @@
    "Water Pulse",
    "Whirlpool"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/tatsugiri/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/tatsugiri/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Porygon-Z",
@@ -2218,8 +2258,10 @@
    "Charge Beam",
    "Confuse Ray",
    "Conversion",
+   "Conversion 2",
    "Dark Pulse",
    "Discharge",
+   "Double-Edge",
    "Eerie Impulse",
    "Electroweb",
    "Endure",
@@ -2232,6 +2274,7 @@
    "Ice Beam",
    "Icy Wind",
    "Iron Tail",
+   "Lock-On",
    "Magnet Rise",
    "Metal Sound",
    "Nasty Plot",
@@ -2244,6 +2287,7 @@
    "Recycle",
    "Rest",
    "Round",
+   "Self-Destruct",
    "Shadow Ball",
    "Sleep Talk",
    "Snore",
@@ -2264,7 +2308,7 @@
    "Zap Cannon",
    "Zen Headbutt"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/porygon-z/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/porygon-z/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Latias-Mega",
@@ -2303,6 +2347,7 @@
    "Charm",
    "Chilling Water",
    "Dive",
+   "Double-Edge",
    "Draco Meteor",
    "Dragon Cheer",
    "Dragon Claw",
@@ -2369,7 +2414,7 @@
    "Wish",
    "Zen Headbutt"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/latias/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/latias/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  },
  {
   "n": "Latios-Mega",
@@ -2407,6 +2452,7 @@
    "Charge Beam",
    "Chilling Water",
    "Dive",
+   "Double-Edge",
    "Draco Meteor",
    "Dragon Cheer",
    "Dragon Claw",
@@ -2473,6 +2519,6 @@
    "Wonder Room",
    "Zen Headbutt"
   ],
-  "movesSource": "Serebii Champions Pokédex /pokedex-champions/latios/ (read Dec 2, 2:45 AM ET)"
+  "movesSource": "Serebii Champions Pokédex /pokedex-champions/latios/ (read Dec 2, 3:45 AM ET); matches Showdown champions learnsets (smogon/pokemon-showdown 273d6e7, Implement Champions v1.3.0 data) move for move"
  }
 ]
