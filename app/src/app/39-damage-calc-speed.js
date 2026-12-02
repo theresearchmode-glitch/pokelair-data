@@ -191,7 +191,7 @@ const NOT_COUNTED={"Blaze":["only below ⅓ HP","a"],"Torrent":["only below ⅓ 
   "Berserk":["only after a hit drops it below half HP","a"],"Stakeout":["only on a Pokémon that just switched in","a"],"Battle Bond":["only after it KOs something","a"],
   "Electromorphosis":["only after it's been hit","a"],"Metronome":["only when it uses the same move again","a"],"Rivalry":["depends on genders","a"],
   "Merciless":["only on a poisoned target","a"],
-  "Toxic Boost":["only while it's poisoned","a"],"Slow Start":["Attack and Speed are halved for its first 5 turns","a"],"Water Compaction":["only after a Water hit (+2 Defense)","d"],
+  "Toxic Boost":["only while it's poisoned (then 2× physical power in Champions)","a"],"Slow Start":["Attack and Speed are halved for its first 5 turns","a"],"Water Compaction":["only after a Water hit (+2 Defense)","d"],
   "Color Change":["its type changes after it's hit","d"],"Costar":["copies its ally's stat changes when it comes in","a"],"Special Order":["+1 Sp. Atk when it comes in; set the boost to count it","a"],"Hunger Switch":["form changes every turn","a"],"Spit Up":["needs Stockpile first","a"]};
 // Crit chance by stage (Gen 9): +0 = 1/24, +1 = 1/8, +2 = 1/2, +3 or more = always
 function critStage(A,mv){const x=MMETA(mv.name)||{};if(ALWAYS_CRIT.includes(mv.name)||x.cr>=9)return 3;let s=(x.cr||1)-1;
