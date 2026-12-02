@@ -1,0 +1,112 @@
+/* The Reg M-D guide (/reg-m-d, Dec 2; app/reg-guide.mjs). One idea: the regulation's ticket, a receipt with the dates and a plot bar
+   of how far into M-D we are; the rest is the site's own parts (kit cards, move tickets, item pictures, the About receipt's paper).
+   Receipt paper is white in both themes (the About receipt's --rc-* tokens); everything else uses the kit's day/night tokens. */
+.rg{padding-bottom:var(--s16)}
+.rg .k-h1{max-width:none}
+.rg .k-sec{padding-left:0}
+@media (min-width:700px){.rg .rg-sec>.k-sec{margin-top:var(--s12)}} /* 48px between sections (kit: 64), so 1440x900 keeps the page within 4 screens */
+
+/* ===== first screen: the words beside the ticket ===== */
+.rg-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);align-items:center;gap:var(--s8) var(--s16)}
+.rg-top>*{min-width:0}
+.rg-tix,.rg-rc{position:relative;padding:var(--s8) var(--s6) var(--s10);background:var(--rc-paper);color:var(--rc-ink);filter:drop-shadow(0 8px 16px var(--rc-shadow));
+  -webkit-mask:linear-gradient(var(--rc-ink) 0 0) top/100% calc(100% - 12px) no-repeat,conic-gradient(from -45deg at bottom,transparent,var(--rc-ink) 1deg 89deg,transparent 90deg) bottom/16px 12px repeat-x;
+  mask:linear-gradient(var(--rc-ink) 0 0) top/100% calc(100% - 12px) no-repeat,conic-gradient(from -45deg at bottom,transparent,var(--rc-ink) 1deg 89deg,transparent 90deg) bottom/16px 12px repeat-x}
+.rg-tix{margin-top:var(--s8);rotate:1.5deg}
+.rg-tix::before,.rg-rc::before{content:"";position:absolute;top:0;left:50%;width:120px;height:var(--s6);margin-left:-60px;background:var(--rc-tape)}
+.rg-rn{margin:0;text-align:center;font-size:var(--t28);line-height:1.2;color:var(--rc-ink)}
+.rg-rk{margin:var(--s1) 0 var(--s3);text-align:center;font:700 var(--t13)/1.5 var(--b);letter-spacing:.12em;text-transform:uppercase;color:var(--rc-ink2)}
+.rg-dates{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 var(--s3);margin:0;padding:var(--s3) 0;border-top:2px dashed var(--rc-rule);border-bottom:2px dashed var(--rc-rule);font-size:var(--t28);color:var(--rc-good)}
+.rg-dates i{font-style:normal;color:var(--rc-ink2)}
+.rg-tl{margin:0;padding:var(--s2) 0 0;list-style:none}
+.rg-tl li{display:flex;align-items:baseline;gap:var(--s2);padding:var(--s1) 0;font-size:var(--t15);line-height:1.5}
+.rg-tl li i,.rg-abl i{flex:1 1 var(--s4);min-width:var(--s4);border-bottom:2px dotted var(--rc-rule);translate:0 -4px}
+.rg-tl li b{font-weight:700;text-align:right}
+.rg-day{margin-top:var(--s4)}
+.rg-dayl{display:flex;align-items:baseline;gap:var(--s2);margin:0 0 var(--s2);font-size:var(--t15);color:var(--rc-ink2)}
+.rg-dayl b{font-size:var(--t26);color:var(--rc-bad)}
+.rg-note{margin:var(--s3) 0 0;font-size:var(--t13);line-height:1.5;color:var(--rc-ink2)}
+
+/* the plot bar: a slanted track, the value filled; up = blue gained past the old (ink) mark; down = pink, the lost part hatched */
+.rg-bar{position:relative;display:block;height:12px;background:var(--k-rule);transform:skewX(-20deg);overflow:hidden}
+.rg-bar>*{position:absolute;top:0;bottom:0;left:0}
+.rg-bar>b{width:calc(var(--b) * 1%)}
+.rg-bar>i{width:calc(var(--a) * 1%)}
+.rg-run{background:var(--rc-rule)}
+.rg-run>b{background:var(--rc-good)}
+.rg-up>b{background:var(--k-plot)}
+.rg-up>i{background:var(--k-ink)}
+.rg-down>i{background:repeating-linear-gradient(-45deg,var(--k-nasty) 0 2px,transparent 2px 6px)}
+.rg-down>b{background:var(--k-nasty)}
+
+/* ===== the new Pokémon: 8 across (4 rows of 8), 4 across below 1200 ===== */
+.rg ul.rg-mons{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--s10) var(--s3);margin:0;padding:var(--s12) 0 0;list-style:none}
+.rg-mons>li{min-width:0}
+.rg-mons .k-card{text-decoration:none}
+.rg-mons .k-card .k-form{white-space:nowrap} /* one line; kFit (data-kmax) steps it down instead, so a row's names stay level */
+.rg-mons.k-roster{padding-bottom:0} /* k-roster only so kFit gives every name in the list one size (kit.js); the grid is this file's */
+.rg-mons .k-card:hover .k-name{color:var(--k-plot-text)}
+
+/* ===== the new items: a slanted card each, the real item picture ===== */
+.rg-h3{display:flex;align-items:center;gap:var(--s2);margin:var(--s8) 0 var(--s4);font:900 var(--t20)/1.2 var(--u);font-style:italic;color:var(--k-ink)}
+.rg-h3 small{display:inline-block;padding:0 var(--s2);background:var(--k-chip);color:var(--k-on-chip);font:800 var(--t13)/1.5 var(--u);font-style:italic;transform:skewX(-10deg)}
+.rg-sec>.k-sec+div>.rg-h3:first-child,.rg-patch>.rg-h3:first-child{margin-top:0}
+.rg-its{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);margin:0;padding:0;list-style:none}
+.rg-it{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);align-items:start;gap:var(--s3);padding:var(--s3) var(--s4);background:var(--k-card);filter:drop-shadow(0 6px 12px var(--k-card-shadow));clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+.rg-itp{display:block;width:56px;height:56px;object-fit:contain}
+.rg-itn{margin:0;font-size:var(--t17);line-height:1.2;color:var(--k-ink)}
+.rg-itt{margin:var(--s1) 0 0;font-size:var(--t13);line-height:1.5;color:var(--k-ink2)}
+.rg-itm,.rg-lw{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);margin:var(--s2) 0 0}
+
+/* ===== Abilities (a receipt) beside the patch ===== */
+.rg-two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start;gap:0 var(--s16)}
+.rg-two>*{min-width:0}
+.rg-rc{rotate:-.6deg}
+.rg-abs,.rg-pab,.rg-prsl,.rg-learn{margin:0;padding:0;list-style:none}
+.rg-abs{border-top:2px dashed var(--rc-rule)}
+.rg-abs li{padding:var(--s2) 0;border-bottom:1px dotted var(--rc-rule)}
+.rg-abl{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 var(--s2);margin:0}
+.rg-abn{font-size:var(--t16);font-weight:700;line-height:1.5}
+.rg-abw{max-width:100%;margin-left:auto;font-size:var(--t15);font-weight:600;line-height:1.5;text-align:right}
+.rg-abw a{color:var(--rc-good);text-underline-offset:3px}
+.rg-abt{margin:0;font-size:var(--t15);line-height:1.5;color:var(--rc-ink2)}
+.rg-rtot{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);margin:var(--s4) 0 0;font-weight:700}
+.rg-rtot b{font-size:var(--t28);color:var(--rc-bad)}
+.rg-pab li{padding:var(--s3) 0;border-top:1px solid var(--k-rule)}
+.rg-pab li:last-child{border-bottom:1px solid var(--k-rule)}
+.rg-pab .rg-abt{color:var(--k-ink2)}
+.rg-prsl{display:grid;gap:var(--s3)}
+.rg-pr,.rg-lr{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);align-items:center;gap:var(--s2) var(--s6)}
+.rg-lr{align-items:start;padding:var(--s1) 0}
+.rg-lr .rg-lw{margin:0}
+.rg-prs{display:grid;gap:var(--s1)}
+.rg-prl{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);margin:0;font-size:var(--t13);color:var(--k-ink2)}
+.rg-prl b{font-size:var(--t17);color:var(--k-plot-text)}
+.rg-prl b.rg-down{color:var(--k-nasty-text)}
+.rg-prl i{font-style:normal}
+.rg-src{margin:var(--s10) 0 0;padding-top:var(--s4);border-top:1px solid var(--k-rule);font-size:var(--t13);line-height:1.5;color:var(--k-ink2)}
+.rg-src a{color:var(--k-plot-text);text-underline-offset:3px}
+
+@media (max-width:1199.98px){
+  .rg-top{grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:var(--s8)}
+  .rg ul.rg-mons{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rg-its{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rg-two{gap:0 var(--s10)}
+  .rg-pr,.rg-lr{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:959.98px){.rg-two{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:700px) and (max-width:959.98px){.rg-abs{columns:2;column-gap:var(--s8)}.rg-abs li{break-inside:avoid}}
+@media (max-width:859.98px){.rg-top{grid-template-columns:minmax(0,1fr)}.rg-tix{justify-self:start;width:min(100%,440px);rotate:none}}
+@media (max-width:699.98px){
+  .rg ul.rg-mons{gap:var(--s10) var(--s2);padding-top:var(--s10)}
+  .rg .rg-mons .k-plate{padding:64px var(--s1) var(--s2) 6px}
+  .rg .rg-mons .k-art{top:-36px;height:96px}
+  .rg-its{grid-template-columns:minmax(0,1fr)}
+  .rg-it{grid-template-columns:48px minmax(0,1fr);padding:var(--s3)}
+  .rg-itp{width:48px;height:48px}
+  .rg-tix,.rg-rc{padding:var(--s6) var(--s4) var(--s8);rotate:none}
+  .rg-dates{font-size:var(--t24)}
+  .rg-pr,.rg-lr{grid-template-columns:minmax(0,1fr)}
+  .rg-abw{margin-left:0;text-align:left}
+}
+@media (max-width:359.98px){.rg-mons .k-card .k-form{white-space:normal}} /* 320: "Mega · Stretchy" can't fit one line in a quarter of the width */

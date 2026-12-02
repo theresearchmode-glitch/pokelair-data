@@ -106,6 +106,19 @@ export function pokemonPageGraphJsonLd(name, displayName = '', homeRow = null, o
   };
 }
 
+/* the Reg M-D guide (/reg-m-d, app/reg-guide.mjs): the page, its trail and the new Pokémon as a list of their pages */
+export function regGuideJsonLd({title, desc, dateModified, mons}) {
+  const url = SITE_ORIGIN + '/reg-m-d';
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {'@type': 'WebPage', '@id': url + '#webpage', url, name: title, description: desc, dateModified: String(dateModified || ''), isPartOf: {'@type': 'WebSite', name: 'NastyPlot', url: SITE_ORIGIN + '/'}, about: {'@type': 'Thing', name: 'Pokémon Champions Regulation M-D'}},
+      {'@type': 'BreadcrumbList', itemListElement: [{'@type': 'ListItem', position: 1, name: 'NastyPlot', item: SITE_ORIGIN + '/'}, {'@type': 'ListItem', position: 2, name: 'Regulation M-D', item: url}]},
+      {'@type': 'ItemList', name: 'New Pokémon in Regulation M-D', numberOfItems: mons.length, itemListElement: mons.map(([name, path], i) => ({'@type': 'ListItem', position: i + 1, name, url: SITE_ORIGIN + path}))},
+    ],
+  };
+}
+
 export function jsonLdScriptTag(obj) {
   const json = JSON.stringify(obj).replace(/</g, '\\u003c');
   return `<script type="application/ld+json" id="np-jsonld">${json}</script>`;
