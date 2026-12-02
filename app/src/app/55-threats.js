@@ -331,7 +331,13 @@ const THR = (() => {
     const key = metaVersion + '|' + (tc ? 'tc' : 'u') + '|' + n; if (thCache.key === key) return thCache.list;
     let list = tc ? Object.entries(tc).filter(([k, r]) => byName.has(k) && Array.isArray(r) && isFinite(+r[1]) && +r[1] > 0).sort((a, b) => +b[1][1] - +a[1][1]).slice(0, n).map(([k, r]) => ({n: k, w: +r[1], src: 'top cut'}))
       : ROSTER.map(p => ({n: p.n, w: U(p)})).filter(x => isFinite(x.w) && x.w > 0).sort((a, b) => b.w - a.w).slice(0, n).map(x => ({...x, src: 'usage'}));
-    const sides = []; for (const x of list) { try { const s = side({n: x.n, top: true}); sides.push({...s, w: x.w, src: x.src, setSrc: s.spec && s.spec.sets ? `top-cut sets (${s.spec.sets})` : 'all tournament teams'}); } catch (e) {} }
+    /* a new regulation's first days (Reg M-D, Dec 2; Sim, Nov 25, 6:52 AM): no top cut and no usage of its own yet, and U() refuses the
+       built-in Reg M-C snapshot (builtinOk, Nov 7). The Strength Score is promised to stay, "Graded against Reg M-C's teams until Reg M-D
+       results arrive" (V2.scoreSrc), so the threats are the built-in snapshot's most used, as before the switch. Without this the list
+       was empty, so My Team showed no score, no threats and no Matchups on day one. Live usage or top-cut rows take over as they arrive. */
+    if (!list.length && !tc && typeof builtinOk === 'function' && !builtinOk()) list = ROSTER.map(p => ({n: p.n, w: +p.u || 0})).filter(x => isFinite(x.w) && x.w > 0).sort((a, b) => b.w - a.w).slice(0, n).map(x => ({...x, src: 'usage', mc: true}));
+    /* mc: the Strength Score's own Reg M-C stand-ins; the Speed page's shares and the other day-one lists leave them out (Dec 2, Sim's OK) */
+    const sides = []; for (const x of list) { try { const s = side({n: x.n, top: true}); sides.push({...s, w: x.w, src: x.src, mc: !!x.mc, setSrc: s.spec && s.spec.sets ? `top-cut sets (${s.spec.sets})` : 'all tournament teams'}); } catch (e) {} }
     thCache = {key, list: sides}; return sides; }
   // report for spec arrays (tests, real sheets) or ready-made sides
   /* speed (Nov 18, pre-launch 2d): one report is worked out by one generator that pauses after each threat. reportSides runs it

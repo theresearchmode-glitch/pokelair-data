@@ -142,7 +142,10 @@ try {
   unstamp(); mergeInto('main', 'alt/sat-switch');
   r = gate('alt/sat-switch');
   ok(r.code === 0 && stampOf() === `${must('git rev-parse HEAD')} main`, `5a. Saturday merge into main (test.yml has v2-public.mjs): exit ${r.code}, stamp "${stampOf()}"`);
-  ok(same(r.ran, [...MAIN_WORDS, ...MAIN_FROZEN, ...MAIN_TODAY, ...D6]), `5b. Saturday merge runs words + BOTH lists (main + design6) ${firstDiff(r.ran, [...MAIN_WORDS, ...MAIN_FROZEN, ...MAIN_TODAY, ...D6])}`);
+  /* Dec 2 (Reg M-D day one): for main, the design6 list runs on the frozen out/, as GitHub's "new site code checks (frozen data)" job does;
+     the data checks and accuracy gate stay on today's out/ */
+  const D6F = D6.map(s => s.replace(/ @today$/, ' @frozen'));
+  ok(same(r.ran, [...MAIN_WORDS, ...MAIN_FROZEN, ...MAIN_TODAY, ...D6F]), `5b. Saturday merge runs words + BOTH lists (main on frozen + today's out/, design6 on frozen) ${firstDiff(r.ran, [...MAIN_WORDS, ...MAIN_FROZEN, ...MAIN_TODAY, ...D6F])}`);
   ok(clean(), '5c. after Saturday merge run the tree is clean');
   unstamp(); mergeInto('main', 'alt/sat-switch');
   r = gate('alt/sat-switch', {GATE_FAIL: 'app/test/v2-public.mjs'});

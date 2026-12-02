@@ -15,16 +15,26 @@ function topItem(p){try{const st=setFor(p,'doubles','tour');return st.it&&st.it.
 const BOOST=s=>s>=0?(2+s)/2:2/(2-s);
 // Likely speed from what players run: a +Spe nature means full speed, a −Spe nature means none, else full speed if fast, none if slow.
 // The most common real spread for p on the Showdown ladder (Smogon stats): {nat, hp, atk, def, spa, spd, spe, pct}
-function commonSpread(p){const d=META.doubles;if(!d)return null;const row=[...(d.top||[]),...(d.more||[])].find(t=>t.n===p.n);if(!row||!row.sp||!row.sp.length)return null;
+/* Reg M-D day one (Dec 2, Sim's OK): the new regulation's ladder has no spreads until Smogon's first monthly file, so the last Reg M-C
+   ladder spreads (data/spreads-mc.js, generated from the last Reg M-C ladder file) stand in, marked mc so every place that shows one says
+   it's Reg M-C's. Only while the regulation has moved on (builtinOk, or the ladder file names another regulation) and the live ladder
+   file has no spread at all; its first spread switches them off. */
+let spMcC={d:0,r:0,v:false};
+function ladderSpreadsMC(){const d=META.doubles,r=(META.perf&&META.perf.reg)||META.reg;if(spMcC.d===d&&spMcC.r===r)return spMcC.v;let v=false;
+  try{v=typeof SPREADS_MC==='object'&&!!SPREADS_MC&&((typeof builtinOk==='function'&&!builtinOk())||!!(d&&typeof d.reg==='string'&&d.reg!==SPREADS_MC.reg))&&!(d&&[...(d.top||[]),...(d.more||[])].some(t=>t&&Array.isArray(t.sp)&&t.sp.length))}catch(e){v=false}
+  spMcC={d,r,v};return v}
+function spreadRow(p){if(ladderSpreadsMC()){const sp=SPREADS_MC.sp[p.n];return sp?{n:p.n,sp,mc:SPREADS_MC.reg}:null}
+  const d=META.doubles;if(!d)return null;return [...(d.top||[]),...(d.more||[])].find(t=>t.n===p.n)||null}
+function commonSpread(p){const row=spreadRow(p);if(!row||!row.sp||!row.sp.length)return null;
   const [k,pct]=row.sp[0];const [nat,pts]=k.split(':');const v=pts.split('/').map(Number);if(v.length!==6||v.some(x=>!(x>=0&&x<=32)))return null;
-  return {nat,hp:v[0],atk:v[1],def:v[2],spa:v[3],spd:v[4],spe:v[5],pct}}
+  return row.mc?{nat,hp:v[0],atk:v[1],def:v[2],spa:v[3],spd:v[4],spe:v[5],pct,mc:row.mc}:{nat,hp:v[0],atk:v[1],def:v[2],spa:v[3],spd:v[4],spe:v[5],pct}}
 const spreadText=s=>`${s.nat} ${s.hp}/${s.atk}/${s.def}/${s.spa}/${s.spd}/${s.spe}`;
 // mem: your own team member, so its real item and (if you set one) its own spread are used instead of the usual ones
 // Iron Ball halves the holder's Speed (applied on top of the stat; Scarf is handled by each caller)
 function likelySpeed(p,mem){const r=likelySpeed0(p,mem);if(mem&&mem.item==='Iron Ball')return {...r,v:Math.floor(r.v/2),v0:r.v,iron:true,label:r.label+', Iron Ball halves it'}; /* v stays halved for the callers that read it directly (Battle, Compare, turn-1, matchups: Scout's review); spdCalc callers pass v0 + iron, so the halving lands after stat stages like Showdown */
   if(mem&&mem.item==='Quick Claw')return {...r,label:r.label+', Quick Claw: 20% chance to move first in its bracket'};return r}
 function likelySpeed0(p,mem){const it=topItem(p),cs=(mem&&mem.spread)||commonSpread(p);const scarf=mem?mem.item==='Choice Scarf':it&&it[0]==='Choice Scarf'&&(it[1]==null||it[1]>=25);
-  if(cs){const v=calcStat(p,'Spe',cs.spe,natMul(cs.nat,'Spe'));return {v,scarf,label:`${cs.spe} Speed points, ${cs.nat}${cs.assumed?' (your nature, most common spread)':cs.mine?' (your spread)':' (most common spread)'}`,nat:cs.nat,real:true}}
+  if(cs){const v=calcStat(p,'Spe',cs.spe,natMul(cs.nat,'Spe'));return {v,scarf,label:`${cs.spe} Speed points, ${cs.nat}${cs.assumed?' (your nature, most common spread)':cs.mine?' (your spread)':cs.mc?` (most common Reg ${cs.mc} spread)`:' (most common spread)'}`,nat:cs.nat,real:true}}
   const nat=topNature(p);const up=(NAT_UP.Spe).includes(nat),dn=(NAT_DN.Spe).includes(nat);
   const sp=dn?0:(up||p.st[5]>=70)?32:0,mul=up?1.1:dn?.9:1;
   const v=calcStat(p,'Spe',sp,mul);return {v,scarf,label:(dn?'0 Speed points, Speed-lowering nature':up?'32 Speed points, Speed-boosting nature':sp?'32 Speed points':'0 Speed points')+(nat?`, ${nat} (estimated)`:' (estimated)'),nat}}
@@ -48,7 +58,7 @@ const spdAbNote=ab=>ab==='Stall'?' · Stall: always moves last in its priority b
 // icy, par, W}. Under Trick Room the slower one moves first, so "outspeeds" becomes "moves before".
 let spdTopC={key:null,v:null};
 function topThreatSpeeds(W,o){o=o||{};const key=metaVersion+'|'+W+'|'+!!o.tw+!!o.icy+!!o.par;if(spdTopC.key===key)return spdTopC.v;let v=[];
-  try{v=THR.threatList(30).map(t=>byName.get(t.n||(t.p&&t.p.n))).filter(p=>p&&p.st).map(p=>{const s=likelySpeed(p,null),ab=abilityOf({p});return {p,v:spdCalc(s.v,s.scarf,ab,W,{tw:!!o.tw,icy:!!o.icy,par:!!o.par,iron:!!s.iron})}})}catch(e){v=[]}
+  try{v=THR.threatList(30).filter(t=>!t.mc)/* not the Strength Score's Reg M-C stand-ins on day one (Dec 2) */.map(t=>byName.get(t.n||(t.p&&t.p.n))).filter(p=>p&&p.st).map(p=>{const s=likelySpeed(p,null),ab=abilityOf({p});return {p,v:spdCalc(s.v,s.scarf,ab,W,{tw:!!o.tw,icy:!!o.icy,par:!!o.par,iron:!!s.iron})}})}catch(e){v=[]}
   spdTopC={key,v};return v}
 function outspeedOf(v,W,o){o=o||{};const L=topThreatSpeeds(W,o);if(!L.length||!(v>0))return null;let x=0;for(const t of L)x+=t.v===v?.5:(o.tr?v<t.v:v>t.v)?1:0;
   return {pct:Math.round(100*x/L.length),n:L.length,x}}
@@ -378,8 +388,8 @@ function sideDefaults(p,role,mem){const nat=topNature(p),it=topItem(p);let ab;tr
   if(mem&&mem.ability&&p.a.includes(mem.ability))ab=mem.ability;
   // your own member: your spread if you set one (paste/link), and its item (your pick, or the team-aware default)
   const st=p.st,phys=st[1]>=st[3],cs=(mem&&mem.spread)||commonSpread(p),item=mem&&mem.item&&!STONE_RE.test(mem.item)?mem.item:mem&&mem.heldItem?mem.heldItem:it&&!STONE_RE.test(it[0])?it[0]:'';
-  if(cs)return role==='atk'?{nat:cs.nat,sp:phys?cs.atk:cs.spa,spA:cs.atk,spS:cs.spa,spDef:cs.def,hpSp:cs.hp,speSp:cs.spe,item,ability:ab,boost:0,real:true,src:cs.mine&&!cs.assumed?'yours':'assumed'}
-    :{nat:cs.nat,hpSp:cs.hp,defSp:cs.def,spdSp:cs.spd,atkSp:cs.atk,speSp:cs.spe,item,ability:ab,boost:0,real:true,src:cs.mine&&!cs.assumed?'yours':'assumed'}; /* Nov 15 (code review A5): speSp, read by Gyro Ball and Electro Ball, was never set (always 0 Speed points) */
+  if(cs)return role==='atk'?{nat:cs.nat,sp:phys?cs.atk:cs.spa,spA:cs.atk,spS:cs.spa,spDef:cs.def,hpSp:cs.hp,speSp:cs.spe,item,ability:ab,boost:0,real:true,src:cs.mine&&!cs.assumed?'yours':'assumed',...(cs.mc&&!(cs.mine&&!cs.assumed)?{mc:cs.mc}:{})}
+    :{nat:cs.nat,hpSp:cs.hp,defSp:cs.def,spdSp:cs.spd,atkSp:cs.atk,speSp:cs.spe,item,ability:ab,boost:0,real:true,src:cs.mine&&!cs.assumed?'yours':'assumed',...(cs.mc&&!(cs.mine&&!cs.assumed)?{mc:cs.mc}:{})}; /* Nov 15 (code review A5): speSp, read by Gyro Ball and Electro Ball, was never set (always 0 Speed points) */
   // no spread data: assume full Defense for Body Press on Pokémon built around their Defense (base 100+);
   // a defender's Attack points (for Foul Play) are full on physical attackers
   return role==='atk'?{nat:nat||(phys?'Adamant':'Modest'),sp:32,spDef:st[2]>=100?32:0,item,ability:ab,boost:0,src:'estimated'}
@@ -401,7 +411,7 @@ function monOptions(sel){const mine=members().map(m=>m.p);let thr=[];try{thr=met
   const seen=new Set();const grp=(lab,list)=>{const o=list.filter(p=>p&&!seen.has(p.n)&&seen.add(p.n)).map(p=>`<option value="${esc(p.n)}"${p.n===sel?' selected':''}>${esc(p.d||p.n)}</option>`).join('');return o?`<optgroup label="${lab}">${o}</optgroup>`:''};
   return grp('Your team',mine)+grp('Top of the meta',thr)+grp('Everyone',ROSTER.slice().sort((a,b)=>(a.d||a.n).localeCompare(b.d||b.n)))}
 // where a side's points and nature come from: your own spread, or an assumption (the most common spread, or an estimate)
-const dcSrc=X=>X&&X.src&&X.src!=='yours'?`<span class="asm" title="${X.src==='estimated'?'No spread data: points and nature are estimated':'Most common spread (or your nature on it); change the boxes to match yours'}">${X.src==='estimated'?'estimated':'assumed'} spread</span>`:'';
+const dcSrc=X=>X&&X.src&&X.src!=='yours'?`<span class="asm" title="${X.src==='estimated'?'No spread data: points and nature are estimated':X.mc?`Most common Reg ${X.mc} ladder spread (or your nature on it), until the new regulation's ladder has its own; change the boxes to match yours`:'Most common spread (or your nature on it); change the boxes to match yours'}">${X.src==='estimated'?'estimated':X.mc?'Reg '+X.mc:'assumed'} spread</span>`:'';
 // Turn order between the two calc sides (for Analytic and Zoom Lens): each side's likely Speed (your spread for your own
 // Pokémon), the item picked here (Choice Scarf ×1.5, Iron Ball ×0.5) and weather speed abilities; no Tailwind or Trick Room.
 // Stall always moves last in its bracket; a priority move goes first. last: the attacker moves after the defender.
@@ -559,7 +569,7 @@ function moveAcc(mv,ab,weather,def,item,userTypes,moved){if(!mv)return 100;if(ab
   if(ab==='Compound Eyes')a*=1.3;if(item==='Wide Lens')a*=1.1;if(item==='Zoom Lens'&&moved)a=a*4915/4096;if(ab==='Hustle'&&mv.cat===1)a*=.8;
   if(def&&((def.ability==='Sand Veil'&&weather==='sand')||(def.ability==='Snow Cloak'&&weather==='snow')))a*=.8;if(def&&def.item==='Bright Powder')a*=.9;
   return Math.min(100,Math.round(a))}
-function renderHitTable(ms){if(!ms.length)return '';let thr=[];try{/* 30 (Nov 13): today the shared cache always handed this table the 30-list; kept so the live table does not change */thr=metaThreats(30).map(x=>x.p||x).filter(p=>p&&p.st)}catch(e){}if(!thr.length)return '';
+function renderHitTable(ms){if(!ms.length)return '';let thr=[];try{/* 30 (Nov 13): today the shared cache always handed this table the 30-list; kept so the live table does not change */thr=metaThreats(30).map(x=>x.p||x).filter(p=>p&&p.st)}catch(e){}if(!thr.length)return '<p class="fine dcnothr">Top threats appear after the next data refresh.</p>'; /* a new regulation's first days (Dec 2): no threats of its own yet, and none of the old one's */
   const cell=b=>{if(!b)return '<td class="dcz">–</td>';const p=100*b.r.max/b.r.hp,lo=100*b.r.min/b.r.hp,c=lo>=100?'k1':p>=100?'k1m':lo>=50?'k2':p>=50?'k2m':'k3';const nt=hitNote(b),ks=koShort(b.r);return `<td class="${c}" data-ko="${esc(ks)}" title="${esc(b.mv.name)}: ${dmgRange(b.r)} · ${esc(koText(b.r))}${nt?' ('+nt+')':''}">${dmgP(p)}%<span>${esc(b.mv.name)}${nt?' *':''}</span></td>`};
   const thH=p=>`<th title="${esc(p.d||p.n)}">${sprite(p,'dcth')}<span>${esc((p.d||p.n).replace(/^Mega /,'M-'))}</span></th>`,rowH=(p,d)=>`<th>${sprite(p,'dcth')}<span>${esc(d||p.d||p.n)}</span></th>`;
   const theirs=dc.dir==='theirs';

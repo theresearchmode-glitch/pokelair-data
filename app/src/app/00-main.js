@@ -29,7 +29,9 @@ const byName=new Map(ROSTER.map(p=>[p.n,p]));
 // megaStone in Showdown's data lists only Greninja, so Greninja-Bond holding it stays Greninja-Bond. megasOf(p): the Megas p can become.
 /* Pokémon that can't Mega Evolve though their family can. Empty since Dec 2: Greninja-Bond CAN (Showdown 0f3a631 "Champions: Allow
    Greninja-Bond to mega evolve": Greninjite makes Greninja-Mega). The mechanism stays for any future case. */
-const NO_MEGA=new Set([]);
+/* Dec 2: Alolan Raichu and Galarian Slowbro can't: Champions' canMegaEvo reads the stone's megaStone by the exact species name
+   (data/mods/champions/scripts.ts: item.megaStone?.[species.name]), and Raichunite X / Y and Slowbronite list only Raichu and Slowbro. */
+const NO_MEGA=new Set(['Raichu-Alola','Slowbro-Galar']);
 const megasOf=p=>!p||p.m||NO_MEGA.has(p.n)?[]:ROSTER.filter(q=>q.m&&q.b===p.b);
 // Each move also carries its reference mechanics (data/move-meta.js): priority, target, flags, accuracy, secondaries.
 // Variable- and fixed-damage moves get a stand-in power so every tool considers them; damage() works out the real number.

@@ -95,8 +95,10 @@ V2.openTeamSheet = () => { const ms = members(), reg = `${V2.keepHy(V2.esc(regNa
 // Export to Showdown (today's Export panel, Nov 12: every feature kept): the same text as Copy for Showdown, shown so it can be
 // read or selected by hand when copying is blocked
 V2.openExport = () => { if (!members().length) return; let x = ''; try { x = exportPaste(); } catch (e) {}
+  /* Reg M-D day one (Dec 2): the stat points of members without their own are the carried Reg M-C ladder spreads; say so */
+  let mc = ''; try { mc = members().some(m => !m.spread && (commonSpread(m.p) || {}).mc) ? ` Stat points you haven't set are Reg\u00a0M\u2011C ladder spreads until the ${V2.esc(regName())} ladder has its own.` : ''; } catch (e) {}
   V2.sheet(`<div class="imp2"><div class="np-eyebrow">Export</div><h2 class="u">Export to Showdown</h2>
-    <p class="tm-sub">Your team as Showdown text: items, Abilities, level 50, stat points as EVs, natures and moves.</p>
+    <p class="tm-sub">Your team as Showdown text: items, Abilities, level 50, stat points as EVs, natures and moves.${mc}</p>
     <textarea class="imp2-in" data-expout rows="12" readonly spellcheck="false" aria-label="Your team as Showdown text">${V2.esc(x)}</textarea>
     <div class="imp2-acts"><button type="button" class="np-btn" data-expcopy><span>Copy</span></button></div></div>`, {label: 'Export to Showdown', small: true, focus: '[data-expcopy]'}); };
 document.addEventListener('click', async e => { if (e.target.closest('[data-v2export]')) { V2.closeSheet(true); V2.openExport(); return; }
