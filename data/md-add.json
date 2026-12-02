@@ -643,5 +643,72 @@
   "a": [
    "Special Order"
   ]
+ },
+ {
+  "n": "Porygon-Z",
+  "b": "Porygon-Z",
+  "num": 474,
+  "sprite": 474,
+  "t": [
+   "Normal"
+  ],
+  "st": [
+   85,
+   80,
+   70,
+   135,
+   75,
+   90
+  ],
+  "a": [
+   "Adaptability",
+   "Download",
+   "Analytic"
+  ],
+  "m": 0
+ },
+ {
+  "n": "Latias-Mega",
+  "b": "Latias",
+  "num": 380,
+  "sprite": 10062,
+  "t": [
+   "Dragon",
+   "Psychic"
+  ],
+  "st": [
+   80,
+   100,
+   120,
+   140,
+   150,
+   110
+  ],
+  "a": [
+   "Levitate"
+  ],
+  "m": 1
+ },
+ {
+  "n": "Latios-Mega",
+  "b": "Latios",
+  "num": 381,
+  "sprite": 10063,
+  "t": [
+   "Dragon",
+   "Psychic"
+  ],
+  "st": [
+   80,
+   130,
+   100,
+   160,
+   120,
+   110
+  ],
+  "a": [
+   "Levitate"
+  ],
+  "m": 1
  }
 ]
