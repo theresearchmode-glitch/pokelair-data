@@ -29,7 +29,7 @@ function lairSetBits(p) { let na = null, cs = null; try { const st = setFor(p); 
   // Sim, Nov 13 (Natures Q1 B): the nature shown first is the complete spread's, so it matches the points beside it (w); the next most run follows
   if (cs && cs.nat && na) na = [cs.nat, ...na.filter(x => x !== cs.nat)].slice(0, 2); const L = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'], K = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
   const w = cs ? K.map((k, j) => [cs[k], L[j]]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => `${x[0]}\u00a0${x[1]}`).join(', ') : '';
-  return {na, w}; }
+  return {na, w, mc: cs && cs.mc ? cs.mc : null /* Reg M-D day one: the stat points are the carried Reg M-C ladder spread (Dec 2) */}; }
 
 // ---------- ratings: tiers, rank and range (moved from 25-ratings-page.js, Nov 11) ----------
 const LTIERS = [{k: 'S', min: 80, show: 90, c: '#ffb400', d: 'Top of the format'}, {k: 'A', min: 70, show: 80, c: '#ff6a3d', d: 'Strong, proven picks'}, {k: 'B', min: 60, show: 70, c: '#b45cff', d: 'Solid with the right team'},

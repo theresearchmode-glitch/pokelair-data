@@ -81,7 +81,8 @@ for (const width of [1280, 390]) {
   ok(r.levitate === 0, 'Levitate is immune to Earthquake'); ok(r.ghostNormal === 0, 'Ghost moves miss Normal types'); ok(r.status === null, 'status moves do no damage');
   ok(r.intim[1] < r.intim[0], 'Intimidate lowers damage'); ok(r.spread[1] < r.spread[0], 'spread moves do 75%');
   ok(r.hp === 95 + 75 + 32, 'level 50 HP with 32 points: base + 75 + points');
-  if (DAY1.on && !rowsOf(DOCS['meta/doubles'])) ok(r.realSpread && !r.realSpread.real, `calc: day one, no ladder spreads loaded, so none is claimed as real (${JSON.stringify(r.realSpread && r.realSpread.real)})`);
+  /* Dec 2 (Sim's OK): with no Reg M-D ladder spreads the last Reg M-C ladder spreads stand in, and say so (mc): fails if none is used or it isn't marked */
+  if (DAY1.on && !rowsOf(DOCS['meta/doubles'])) ok(r.realSpread && r.realSpread.real && r.realSpread.mc === 'M-C', `calc: day one, no Reg M-D ladder spreads, so the Reg M-C one is used and marked as Reg M-C's (real ${JSON.stringify(r.realSpread && r.realSpread.real)}, mc ${JSON.stringify(r.realSpread && r.realSpread.mc)})`);
   else ok(r.realSpread && r.realSpread.real, 'calc uses real ladder spreads when loaded'); ok(r.spe < 60, 'Trick Room setters stay slow');
   await ctx.close(); }
 
@@ -197,9 +198,9 @@ for (const width of [1280, 390]) {
     const log = ['|player|p1|Me|1', '|player|p2|Them|2', ...mine.map(p => `|poke|p1|${p.n}, L50|`), ...['Garchomp', 'Incineroar', 'Rillaboom', 'Sneasler', 'Kingambit', 'Pelipper'].map(n => `|poke|p2|${n}, L50|`),
       sw('p1', 0, mine[0]), sw('p1', 1, mine[1]), '|switch|p2a: Y|Garchomp, L50|100/100', '|turn|1', sw('p1', 0, mine[2]), sw('p1', 1, mine[3]), '|win|Me'].join('\n');
     const x = T.parseReplay(log); const paste = T.exportPaste(), back = T.parsePaste(paste);
-    return {x, evs: /EVs: /.test(paste), nature: / Nature/.test(paste), back: back.slots.length, n: mine.length, realSp: T.members().filter(m => (T.sideDefaults(m.p, 'def') || {}).real).length}; });
+    return {x, evs: /EVs: /.test(paste), nature: / Nature/.test(paste), back: back.slots.length, n: mine.length, realSp: T.members().filter(m => (T.sideDefaults(m.p, 'def') || {}).real).length, mcSp: T.members().filter(m => (T.sideDefaults(m.p, 'def') || {}).mc === 'M-C').length}; });
   ok(r.x.r === 'W' && r.x.b.length === 4 && r.x.o.length === 6, 'replay: win, 4 brought, their 6 read from the log');
-  if (DAY1.on && !rowsOf(DOCS['meta/doubles'])) ok(!r.evs && r.realSp === 0, `export: day one, no ladder spreads, so the paste claims none (EVs line: ${r.evs}; members with a real spread: ${r.realSp})`);
+  if (DAY1.on && !rowsOf(DOCS['meta/doubles'])) ok(r.evs && r.nature && r.realSp > 0 && r.mcSp === r.realSp, `export: day one, the paste carries the Reg M-C ladder spreads, each marked as Reg M-C's on the page (EVs line: ${r.evs}; with a spread: ${r.realSp}; marked Reg M-C: ${r.mcSp})`);
   else ok(r.evs && r.nature, 'export: spreads and natures in the Showdown paste');
   ok(r.back === r.n, 'export: the paste imports back to the same six');
   await ctx.close(); }
@@ -352,6 +353,8 @@ for (const width of [1280, 390]) {
   /* day one: today's results document has no rows (the page drops it), so the corrupt-data case corrupts the frozen test data's results
      (test.yml's TEST_DATA), as the code tests do */
   let RSTRESS = null; if (DAY1.on && !Object.keys((DOCS['meta/results'] || {}).mons || {}).length) { const td = (fs.readFileSync(APP + '../.github/workflows/test.yml', 'utf8').match(/TEST_DATA: *([0-9a-f]{40})/) || [])[1];
+    /* Dec 2: the data-checks job checks out only the branch (depth 1), so TEST_DATA isn't there: fetch it first (the code tests job does the same) */
+    try { execFileSync('git', ['cat-file', '-e', `${td}:out/limitless.json`], {cwd: APP, stdio: 'ignore'}); } catch (e) { try { execFileSync('git', ['fetch', '-q', '--depth=1', 'origin', td], {cwd: APP, stdio: 'ignore', timeout: 120000}); } catch (e2) {} }
     try { RSTRESS = JSON.parse(execFileSync('git', ['show', `${td}:out/limitless.json`], {cwd: APP, encoding: 'utf8', maxBuffer: 1 << 28})).results; console.log(`  day one: the corrupt-results case uses the results of TEST_DATA ${String(td).slice(0, 8)}`); } catch (e) { console.log('  day one: no frozen results (' + e.message.slice(0, 80) + ')'); } }
   const r = await pg.evaluate(RS => { const T = window.__PL, b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const link = T.decodeTeam('#team=' + b64(JSON.stringify({v: 1, s: [['Incineroar', 'Huge Power', 0, 'Covert Cloak', 'Careful:32/32/32/0/0/0'], ['Incineroar'], ['Garchomp', '', 0, 'Charizardite Y'], ['Sneasler', '', 0, '<img src=x>'], ['Kingambit', 'Defiant', 0, 'Black Glasses', 'Adamant:32/32/2/0/0/0']]})));
@@ -360,7 +363,8 @@ for (const width of [1280, 390]) {
     const S0 = T.getS(); const keep = S0.slots; S0.slots = T.normSlots(fem.slots); const ex = T.exportPaste(); S0.slots = keep;
     const male = T.parsePaste('Meowstic @ Meowsticite\nAbility: Prankster\n- Protect');
     const over = T.parsePaste('Garchomp @ Life Orb\nAbility: Rough Skin\nEVs: 32 HP / 32 Atk / 32 Def / 32 SpA / 32 SpD / 32 Spe\nJolly Nature\n- Earthquake');
-    const R = RS || T.META.results, bad = JSON.parse(JSON.stringify(R)), k = Object.keys(bad.mons);
+    const R = RS || T.META.results; if (!R || !R.mons) return {names: [], its: [], sps: [], fem: [], male: [], over: [true, ''], clean: false, noR: true}; /* no results to corrupt: a FAIL, never a crash */
+    const bad = JSON.parse(JSON.stringify(R)), k = Object.keys(bad.mons);
     bad.mons[k[0]] = [null, 'x']; bad.mons[k[1]] = ['abc', .5]; bad.pairs[Object.keys(bad.pairs)[0]] = [{}, 99999]; bad.tc.rows[Object.keys(bad.tc.rows)[0]] = ['x', 1, 2, 3, 4, 5];
     const c = T.cleanResults(bad);
     return {names: link.slots.map(s => s.n), ab: link.slots[0].a, its: link.slots.map(s => s.it && s.it.doubles || ''), sps: ns.filter(s => s.sp).map(s => s.n),
@@ -373,7 +377,7 @@ for (const width of [1280, 390]) {
   ok(r.fem.join() === 'Meowstic-F-Mega' && r.femEx === 'Meowstic-F @ Meowsticite', `paste: female Mega Meowstic imports and exports (${r.fem}, "${r.femEx}")`);
   ok(r.male.join() === 'Meowstic-M-Mega', 'paste: Meowstic with its stone becomes Mega Meowstic');
   ok(!r.over[0] && /66/.test(r.over[1]), 'paste: stat points over 66 in total are skipped with a note');
-  ok(r.clean, 'corrupt results data: bad rows dropped, no NaN');
+  ok(r.clean, `corrupt results data: bad rows dropped, no NaN${r.noR ? ' (no results data to corrupt: neither today\'s nor TEST_DATA\'s)' : ''}`);
   ok(errs.length === 0, `no page errors${errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''}`); await ctx.close(); }
 // Loose ends from the stress test (Oct 28): team sheets without stat points, the item lists, Megas in the calc
 // Bottom bar (Oct 28): My team sits dead centre (±1 px), labels visible, More reachable from the header

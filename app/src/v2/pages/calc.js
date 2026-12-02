@@ -8,7 +8,7 @@
 // The long verdict and the short one are today's koText / koShort put in plain words; anything not listed (Focus Sash, Sturdy, Focus
 // Band) keeps today's words.
 V2.ARN_W = {
-  clear: 'Clear', none: 'None', allMoves: 'All moves', mostUsed: 'most used set', estimated: 'estimated set', yours: 'your set',
+  clear: 'Clear', none: 'None', allMoves: 'All moves', mostUsed: 'most used set', mostUsedMC: 'most used Reg M\u2011C set', estimated: 'estimated set', yours: 'your set',
   report: 'Report a Mistake', how: 'How the Calc Works', notes: 'Notes on this hit',
   kbMine: 'KO Board: your six against the top 30', kbTheirs: 'KO Board: the top 30 against your six', kbEmpty: 'KO Board: add your six on My Team',
   hpLeft: 'HP left', pts: 'pts', stage: 'stage', attacker: 'Attacker', defender: 'Defender', pick: 'Pick a damaging move',
@@ -241,7 +241,7 @@ const ids = s => s.replace(/ id="([^"]+)"/g, ' id="arn$1"').replace(/url\(#([^)]
 // the rows' icons (Nov 21 mock-up): one per option, in that weather's / terrain's colour (--arn-k-*)
 V2.ARN_IC = {"": "<circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M7 17L17 7\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"currentColor\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1\"/>", "rain": "<path d=\"M7 14.5a4 4 0 0 1 .6-7.9A5.5 5.5 0 0 1 18 8a3.3 3.3 0 0 1-.6 6.5Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3\"/>", "sand": "<path d=\"M3 8.5h11a2.5 2.5 0 1 0-2.5-2.5M3 12.5h15a2.5 2.5 0 1 1-2.5 2.5M3 16.5h8\"/>", "snow": "<path d=\"M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5\"/>", "grassy": "<path d=\"M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z\" fill=\"currentColor\" stroke=\"none\"/>", "electric": "<path d=\"M13.5 2.5L5 13.5h6l-1.5 8 9-11.5h-6Z\" fill=\"currentColor\" stroke=\"none\"/>", "psychic": "<path d=\"M12 12.2a1.2 1.2 0 1 1 1.6-1.2 2.8 2.8 0 1 1-3.6 3.2 4.6 4.6 0 1 1 6.8-5.4 6.6 6.6 0 1 1-10.4 2\"/>", "misty": "<path d=\"M12 3.5c3.2 4 5.5 7 5.5 9.8a5.5 5.5 0 0 1-11 0c0-2.8 2.3-5.8 5.5-9.8Z\" fill=\"currentColor\" stroke=\"none\"/>"};
 V2.arnIc = v => `<svg class="arn-ic" viewBox="0 0 24 24" aria-hidden="true">${V2.ARN_IC[v] || V2.ARN_IC['']}</svg>`;
-V2.arnSide = (X, role) => { const W = V2.ARN_W; return X.src === 'yours' ? W.yours : X.src === 'estimated' ? W.estimated : W.mostUsed; };
+V2.arnSide = (X, role) => { const W = V2.ARN_W; return X.src === 'yours' ? W.yours : X.src === 'estimated' ? W.estimated : X.mc ? W.mostUsedMC /* Reg M-D day one: the carried Reg M-C spread (Dec 2) */ : W.mostUsed; };
 V2.arnImg = (n, cls) => { const id = typeof SPRITE_ID === 'object' ? SPRITE_ID[n] : null; return id ? `<img class="${cls || ''}" src="${V2.art(id, true)}" alt="" decoding="async">` : ''; };
 // the defender's plate: name (tap = today's Pokémon picker), the HP bar (green left, pink damage, stripes the roll's part), "x–y% HP left"
 V2.arnHp = r => { if (!r || !r.hp) return {bar: '<span class="arn-hprow" aria-hidden="true"><span class="arn-hpl">HP</span><span class="arn-hpb"><i class="l" style="width:100%"></i></span></span>', txt: ''};

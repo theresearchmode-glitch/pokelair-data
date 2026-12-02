@@ -11,11 +11,12 @@ function memberOf(s,i){const p=byName.get(s.n);if(!p)return null;const ab=s.a&&p
 // your own spread, your nature on the most common points, or the most common spread; the nature falls back to the most common one.
 function memberSpread(m){const own=m.spread,sp=own||(typeof commonSpread==='function'?commonSpread(m.p):null);
   let nat=sp&&sp.nat?sp.nat:'';if(!nat){try{nat=((setFor(m.p).na||[])[0]||[])[0]||''}catch(e){}}
-  return {sp,nat,src:own?(own.assumed?'Your nature, most common points':'Your spread'):sp?'Most common spread':'No spread data yet'}}
+  const mc=sp&&sp.mc?` Reg\u00a0${String(sp.mc).replace('-','\u2011')}`:''; /* Reg M-D day one: the carried Reg M-C ladder spreads say so (Dec 2) */
+  return {sp,nat,src:own?(own.assumed?`Your nature, most common${mc} points`:'Your spread'):sp?`Most common${mc} spread`:'No spread data yet'}}
 // Your nature and stat points (from a paste or link), in the same shape as commonSpread(): {nat,hp,atk,def,spa,spd,spe,mine:true}
 function slotSpread(s,p){const x=s.sp&&s.sp[S.format];if(!x)return null;const cs=typeof commonSpread==='function'?commonSpread(p):null;
   // a team sheet gives a nature but no stat points: your nature on the most common spread, marked as assumed
-  if(x.assumed){if(!cs)return null;return {nat:x.nat||cs.nat||null,hp:cs.hp,atk:cs.atk,def:cs.def,spa:cs.spa,spd:cs.spd,spe:cs.spe,mine:true,assumed:true}}
+  if(x.assumed){if(!cs)return null;return {nat:x.nat||cs.nat||null,hp:cs.hp,atk:cs.atk,def:cs.def,spa:cs.spa,spd:cs.spd,spe:cs.spe,mine:true,assumed:true,...(cs.mc?{mc:cs.mc}:{})}}
   if(!Array.isArray(x.v))return null;const v=x.v;
   return {nat:x.nat||(cs&&cs.nat)||null,hp:v[0],atk:v[1],def:v[2],spa:v[3],spd:v[4],spe:v[5],mine:true}}
 // Held item: a Mega's stone is fixed; otherwise your pick for this format (s.it[format]) or the item most players run.

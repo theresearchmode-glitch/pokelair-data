@@ -15,9 +15,19 @@ function topItem(p){try{const st=setFor(p,'doubles','tour');return st.it&&st.it.
 const BOOST=s=>s>=0?(2+s)/2:2/(2-s);
 // Likely speed from what players run: a +Spe nature means full speed, a −Spe nature means none, else full speed if fast, none if slow.
 // The most common real spread for p on the Showdown ladder (Smogon stats): {nat, hp, atk, def, spa, spd, spe, pct}
-function commonSpread(p){const d=META.doubles;if(!d)return null;const row=[...(d.top||[]),...(d.more||[])].find(t=>t.n===p.n);if(!row||!row.sp||!row.sp.length)return null;
+/* Reg M-D day one (Dec 2, Sim's OK): the new regulation's ladder has no spreads until Smogon's first monthly file, so the last Reg M-C
+   ladder spreads (data/spreads-mc.js, generated from the last Reg M-C ladder file) stand in, marked mc so every place that shows one says
+   it's Reg M-C's. Only while the regulation has moved on (builtinOk, or the ladder file names another regulation) and the live ladder
+   file has no spread at all; its first spread switches them off. */
+let spMcC={d:0,r:0,v:false};
+function ladderSpreadsMC(){const d=META.doubles,r=(META.perf&&META.perf.reg)||META.reg;if(spMcC.d===d&&spMcC.r===r)return spMcC.v;let v=false;
+  try{v=typeof SPREADS_MC==='object'&&!!SPREADS_MC&&((typeof builtinOk==='function'&&!builtinOk())||!!(d&&typeof d.reg==='string'&&d.reg!==SPREADS_MC.reg))&&!(d&&[...(d.top||[]),...(d.more||[])].some(t=>t&&Array.isArray(t.sp)&&t.sp.length))}catch(e){v=false}
+  spMcC={d,r,v};return v}
+function spreadRow(p){if(ladderSpreadsMC()){const sp=SPREADS_MC.sp[p.n];return sp?{n:p.n,sp,mc:SPREADS_MC.reg}:null}
+  const d=META.doubles;if(!d)return null;return [...(d.top||[]),...(d.more||[])].find(t=>t.n===p.n)||null}
+function commonSpread(p){const row=spreadRow(p);if(!row||!row.sp||!row.sp.length)return null;
   const [k,pct]=row.sp[0];const [nat,pts]=k.split(':');const v=pts.split('/').map(Number);if(v.length!==6||v.some(x=>!(x>=0&&x<=32)))return null;
-  return {nat,hp:v[0],atk:v[1],def:v[2],spa:v[3],spd:v[4],spe:v[5],pct}}
+  return row.mc?{nat,hp:v[0],atk:v[1],def:v[2],spa:v[3],spd:v[4],spe:v[5],pct,mc:row.mc}:{nat,hp:v[0],atk:v[1],def:v[2],spa:v[3],spd:v[4],spe:v[5],pct}}
 const spreadText=s=>`${s.nat} ${s.hp}/${s.atk}/${s.def}/${s.spa}/${s.spd}/${s.spe}`;
 // mem: your own team member, so its real item and (if you set one) its own spread are used instead of the usual ones
 // Iron Ball halves the holder's Speed (applied on top of the stat; Scarf is handled by each caller)
@@ -378,8 +388,8 @@ function sideDefaults(p,role,mem){const nat=topNature(p),it=topItem(p);let ab;tr
   if(mem&&mem.ability&&p.a.includes(mem.ability))ab=mem.ability;
   // your own member: your spread if you set one (paste/link), and its item (your pick, or the team-aware default)
   const st=p.st,phys=st[1]>=st[3],cs=(mem&&mem.spread)||commonSpread(p),item=mem&&mem.item&&!STONE_RE.test(mem.item)?mem.item:mem&&mem.heldItem?mem.heldItem:it&&!STONE_RE.test(it[0])?it[0]:'';
-  if(cs)return role==='atk'?{nat:cs.nat,sp:phys?cs.atk:cs.spa,spA:cs.atk,spS:cs.spa,spDef:cs.def,hpSp:cs.hp,speSp:cs.spe,item,ability:ab,boost:0,real:true,src:cs.mine&&!cs.assumed?'yours':'assumed'}
-    :{nat:cs.nat,hpSp:cs.hp,defSp:cs.def,spdSp:cs.spd,atkSp:cs.atk,speSp:cs.spe,item,ability:ab,boost:0,real:true,src:cs.mine&&!cs.assumed?'yours':'assumed'}; /* Nov 15 (code review A5): speSp, read by Gyro Ball and Electro Ball, was never set (always 0 Speed points) */
+  if(cs)return role==='atk'?{nat:cs.nat,sp:phys?cs.atk:cs.spa,spA:cs.atk,spS:cs.spa,spDef:cs.def,hpSp:cs.hp,speSp:cs.spe,item,ability:ab,boost:0,real:true,src:cs.mine&&!cs.assumed?'yours':'assumed',...(cs.mc&&!(cs.mine&&!cs.assumed)?{mc:cs.mc}:{})}
+    :{nat:cs.nat,hpSp:cs.hp,defSp:cs.def,spdSp:cs.spd,atkSp:cs.atk,speSp:cs.spe,item,ability:ab,boost:0,real:true,src:cs.mine&&!cs.assumed?'yours':'assumed',...(cs.mc&&!(cs.mine&&!cs.assumed)?{mc:cs.mc}:{})}; /* Nov 15 (code review A5): speSp, read by Gyro Ball and Electro Ball, was never set (always 0 Speed points) */
   // no spread data: assume full Defense for Body Press on Pokémon built around their Defense (base 100+);
   // a defender's Attack points (for Foul Play) are full on physical attackers
   return role==='atk'?{nat:nat||(phys?'Adamant':'Modest'),sp:32,spDef:st[2]>=100?32:0,item,ability:ab,boost:0,src:'estimated'}
@@ -401,7 +411,7 @@ function monOptions(sel){const mine=members().map(m=>m.p);let thr=[];try{thr=met
   const seen=new Set();const grp=(lab,list)=>{const o=list.filter(p=>p&&!seen.has(p.n)&&seen.add(p.n)).map(p=>`<option value="${esc(p.n)}"${p.n===sel?' selected':''}>${esc(p.d||p.n)}</option>`).join('');return o?`<optgroup label="${lab}">${o}</optgroup>`:''};
   return grp('Your team',mine)+grp('Top of the meta',thr)+grp('Everyone',ROSTER.slice().sort((a,b)=>(a.d||a.n).localeCompare(b.d||b.n)))}
 // where a side's points and nature come from: your own spread, or an assumption (the most common spread, or an estimate)
-const dcSrc=X=>X&&X.src&&X.src!=='yours'?`<span class="asm" title="${X.src==='estimated'?'No spread data: points and nature are estimated':'Most common spread (or your nature on it); change the boxes to match yours'}">${X.src==='estimated'?'estimated':'assumed'} spread</span>`:'';
+const dcSrc=X=>X&&X.src&&X.src!=='yours'?`<span class="asm" title="${X.src==='estimated'?'No spread data: points and nature are estimated':X.mc?'Most common Reg M-C ladder spread (or your nature on it), until the new regulation\'s ladder has its own; change the boxes to match yours':'Most common spread (or your nature on it); change the boxes to match yours'}">${X.src==='estimated'?'estimated':X.mc?'Reg M-C':'assumed'} spread</span>`:'';
 // Turn order between the two calc sides (for Analytic and Zoom Lens): each side's likely Speed (your spread for your own
 // Pokémon), the item picked here (Choice Scarf ×1.5, Iron Ball ×0.5) and weather speed abilities; no Tailwind or Trick Room.
 // Stall always moves last in its bracket; a priority move goes first. last: the attacker moves after the defender.
