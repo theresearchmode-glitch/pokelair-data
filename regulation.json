@@ -26,7 +26,7 @@
       "sources": {
         "showdowntier": null,
         "pikalytics": null,
-        "official": null
+        "official": "M-D"
       },
       "items": "data/regmd-items.txt",
       "rules": {"format": "VGC doubles", "bring": 6, "pick": 4, "level": 50, "points": [0, 32], "itemClause": true}

@@ -17,7 +17,10 @@ const OLD_DAY = '2026-11-20';
 const TODAY = new Date().toISOString().slice(0, 10);
 // The "recent event" must fall inside the active regulation's window, or official.mjs rightly ignores it (Dec 2: on M-C's
 // last day an event dated today counts for M-D, so the test lost its event). Today if it is in the window, else the latest day that is.
-const RECENT_DAY = (() => { const act = activeReg(); const d = new Date(TODAY + 'T12:00:00Z');
+// official.mjs runs in a fresh workspace with no out/reg.json, so it uses the site's regulation (regulation.json "site"):
+// read it the same way here, not from this checkout's out/reg.json.
+const NO_REG = path.join(os.tmpdir(), 'stale-date-no-reg.json'), ACT_ID = activeReg(NO_REG).id;
+const RECENT_DAY = (() => { const act = activeReg(NO_REG); const d = new Date(TODAY + 'T12:00:00Z');
   for (let i = 0; i < 400; i++, d.setUTCDate(d.getUTCDate() - 1)) { const s = d.toISOString().slice(0, 10); if (inRegWindow(s, act)) return s; }
   return TODAY; })();
 let fails = 0;
@@ -127,13 +130,13 @@ function makeOfficialWorkspace({recentEvent = false} = {}) {
   // For page-fail test, mark liquipedia as already fetched today so it doesn't hit Liquipedia; for lq-fail test, leave empty so it tries Liquipedia
   fs.writeFileSync(path.join(dir, 'data/official/liquipedia.json'), JSON.stringify(recentEvent ? {} : {'2026-test-regional': {missing: true, title: '2026_Test_Regional_Championships'}}));
   const prevOff = {
-    reg: 'M-C', updated: OLD_ISO,
+    reg: ACT_ID, updated: OLD_ISO,
     source: 'Victory Road + VR Pastes · official VGC events (Masters top 64) · checked against Liquipedia',
     events: [{name: 'Test Regional', date: evDate, players: 500, teams: [{player: p1, st: 1, mons}]}],
     checks: []
   };
   fs.writeFileSync(path.join(dir, 'out/official.json'), JSON.stringify(prevOff));
-  fs.writeFileSync(path.join(dir, 'out/teams.json'), JSON.stringify({reg: 'M-C', updated: OLD_ISO, teams: []}));
+  fs.writeFileSync(path.join(dir, 'out/teams.json'), JSON.stringify({reg: ACT_ID, updated: OLD_ISO, teams: []}));
   return dir;
 }
 
