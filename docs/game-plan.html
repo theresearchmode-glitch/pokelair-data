@@ -263,11 +263,13 @@ const PLAN = {
       {s: 'doing', t: 'Patch ready and waiting', d: 'Built and tested on its own branch, word for word from the official page: 44 new move pairings (Mega forms too), 5 accuracies, Rock Slide flinch 20%, Flash Fire + Stalwart. 103 checks pass. Lands right after M-D starts.', tag: 'HH, Nov 25'}
     ]},
     {h: 'Wed Dec 2: Reg M-D + balance patch', items: [
-      {s: 'next', t: 'Apply the patch, run every check', d: '', tag: 'HH'},
-      {s: 'done', t: 'Roster generator', d: 'One command rebuilds every Pokémon, move and Ability, and lists what changed (proved identical on M-C).', tag: 'Nov 24'},
-      {s: 'next', t: 'Run it on the M-D roster → change list for Sim', d: '', tag: 'HH'},
-      {s: 'doing', t: 'Switch to M-D by date (Sim, Nov 7)', d: 'Built: the site switches on Dec 2 by itself, even with 0 M-D events. Tests pass; waiting to merge.', tag: 'HH'},
-      {s: 'next', t: 'Data every 4 hours for 2 weeks; "Reg M-D is here" note', d: '', tag: 'HH'}
+      {s: 'done', t: 'Patch applied, every check run', d: 'Reg M-D and the Dec 2 patch are live (32 new Pokémon incl. Latios/Latias; moves checked against Serebii and Showdown).', tag: 'Dec 2'},
+      {s: 'done', t: 'Roster generator run on the M-D roster', d: 'Change list given to Sim; Mega Latias/Latios added on his word.', tag: 'Dec 2'},
+      {s: 'done', t: 'Switch to M-D by date', d: 'Live since the morning of Dec 2.', tag: 'Dec 2'},
+      {s: 'done', t: 'Faster data (FAST_DATA) on', d: 'Turns off about Dec 16.', tag: 'Dec 2'},
+      {s: 'doing', t: 'Day one: Suggestions and Edit Set items', d: 'Sim found 0 suggestions and no item choice on a Zangoose team. Fixed: suggestions use our M-C data as the stand-in, every legal item. Test fails 7/7 before, passes after; on GitHub.', tag: 'Rook'},
+      {s: 'sim', t: 'Day one: ratings for every Pokémon', d: 'Sim picked Estimate: M-C rating as the stand-in, an estimate for new ones, labelled. Built and tested; pictures sent, waiting on Sim\'s yes.', tag: 'today'},
+      {s: 'doing', t: 'Reg M-D guide page and visit counter fix', d: 'Counter fix on main; guide on GitHub, then live.', tag: 'Rook'}
     ]}
   ],
   december: [
