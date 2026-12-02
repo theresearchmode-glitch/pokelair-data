@@ -1,9 +1,7 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 3:08 PM  date: Wed Dec 2, 2026
-NOW: Rook: watcher (pid in .main-running) on main 0aeb90d82 test run 46951216629 (all checks pass; A-team hung -> re-run only that job) -> Promote -> Deploy. ETA live ~4 PM.
-NEXT: check live: Zangoose suggestions, Edit Set items, ratings labels, /reg-m-d, stand-in browser check says ON; tell Sim.
-NEXT: paste Sim the Keeper prompt (docs/rebuild/maintenance-chat-prompt.md, reviewer fixes in); on his word disable NP Watch (2 h + Tue extra) and Preview daily data tasks (disable, never delete).
-NEXT: then maintenance mode; this chat stops.
+Updated: time: 3:55 PM  date: Wed Dec 2, 2026
+NOW: nothing approved: all Dec 2 work is LIVE and checked (main 0aeb90d82). Maintenance mode (Sim). .no-approved-work set.
+NEXT: Sim starts Keeper with docs/rebuild/maintenance-chat-prompt.md; on his "turn them off", disable NP Watch (2 h + Tue extra) and Preview daily data (disable, never delete).
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
 - NOW: GitHub run 1516 on main c565e865 (threat-check fix) -> Promote to live.
