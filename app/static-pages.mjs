@@ -71,6 +71,9 @@ export async function staticPages({dir, h, ph, ownHead, esc, pages, lastmod}) {
       const idx = `<div class="ra gsp pd">${V2.kHead({kicker: `POKÉMON A TO Z · ${PAGES.length} PAGES`, h1Html: 'Every Pokémon. <em>One page each.</em>', lead: 'Each page has its best tournament set, its rating and its best partners, from real tournament results. Pick one.'})}${jump}${topHtml}<h2 class="k-h2 u pd-azh">A to Z</h2>${board}</div>`;
       return {head, foot, bar, nf, idx, dog, asOf: V2.asOf ? V2.asOf() : '', html: document.documentElement.className, body: document.body.className};
     }, pages);
+    /* 4. the Reg M-D guide (/reg-m-d, Dec 2): app/reg-guide.mjs draws it from the data files in this same page */
+    { const {regGuideInput, drawRegGuide} = await import('./reg-guide.mjs');
+      got.rg = await pg.evaluate(drawRegGuide, regGuideInput(root, pages, lastmod)); }
     if (errs.length) throw new Error('public build: page errors while drawing the static pages: ' + errs.join(' | '));
   } finally { await b.close(); srv.close(); }
 
@@ -112,7 +115,15 @@ export async function staticPages({dir, h, ph, ownHead, esc, pages, lastmod}) {
     pokHtml = pokHtml.replace(/<link rel="stylesheet" href="\/v2\.css\?v=[^"]+">/, () => `<style id="np-crit">${pokCss}</style>`);
     nfHtml = nfHtml.replace(/href="\/v2\.css\?v=[^"]+"/, `href="${staticRef}"`);
   }
+  /* 4. /reg-m-d: own title, description, canonical, JSON-LD (WebPage + BreadcrumbList + the new Pokémon as an ItemList), its CSS inline like /pokemon */
+  const {regGuideJsonLd} = await import('./public-jsonld.mjs'), rf = got.rg.facts;
+  const rgTitle = 'Pokémon Champions Regulation M-D: What\'s New · NastyPlot'; /* 56 characters (seo-check: 15-65); the numbers are in the description */
+  const rgDesc = `Reg M-D runs ${new Date(rf.start).toLocaleDateString('en-US', {timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric'})} to ${new Date(rf.end).toLocaleDateString('en-US', {timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric'})}: ${rf.mons.length} new Pokémon incl. ${rf.megas.length} Megas, ${rf.items.length} new items, ${rf.abilities.length} new Abilities and the Dec 2 balance patch.`;
+  let rgHtml = withHtmlClass(docOf(ownHead(baseHead, rgTitle, rgDesc, 'https://nastyplot.org/reg-m-d'), got.rg.html, JSON.stringify(regGuideJsonLd({title: rgTitle, desc: rgDesc, dateModified: lastmod, mons: rf.mons}))));
+  if (fs.existsSync(dist + 'v2.css')) { const {pruneCss} = await import('./crit-css.mjs');
+    rgHtml = rgHtml.replace(/<link rel="stylesheet" href="\/v2\.css\?v=[^"]+">/, () => `<style id="np-crit">${pruneCss(fs.readFileSync(dist + 'v2.css', 'utf8'), rgHtml + '\n' + fit)}</style>`); }
+  fs.writeFileSync(dist + 'reg-m-d.html', rgHtml);
   fs.writeFileSync(dist + 'pokemon.html', pokHtml);
   fs.writeFileSync(dist + '404.html', nfHtml);
-  return {underdog: got.dog, asOf: got.asOf, sitemap: `  <url><loc>https://nastyplot.org/pokemon</loc><lastmod>${lastmod}</lastmod></url>`, size404: fs.statSync(dist + '404.html').size, sizeIndex: fs.statSync(dist + 'pokemon.html').size};
+  return {underdog: got.dog, asOf: got.asOf, sitemap: `  <url><loc>https://nastyplot.org/pokemon</loc><lastmod>${lastmod}</lastmod></url>\n  <url><loc>https://nastyplot.org/reg-m-d</loc><lastmod>${lastmod}</lastmod></url>`, regGuide: {size: fs.statSync(dist + 'reg-m-d.html').size, mons: rf.mons.length, items: rf.items.length, abilities: rf.abilities.length, day: rf.dayN}, size404: fs.statSync(dist + '404.html').size, sizeIndex: fs.statSync(dist + 'pokemon.html').size};
 }

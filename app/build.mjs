@@ -476,7 +476,8 @@ if (process.argv.includes('--v2')) {
     { const {staticPages} = await import('./static-pages.mjs');
       const sp = await staticPages({dir, h, ph, ownHead, esc, pages: [...seen].map(([s, n]) => ({s, n})), lastmod});
       fs.writeFileSync(dir + 'dist/sitemap.xml', fs.readFileSync(dir + 'dist/sitemap.xml', 'utf8').replace('</urlset>', sp.sitemap + '\n</urlset>'));
-      fs.appendFileSync(dir + 'dist/_redirects', '/pokemon/ /pokemon 301\n');
+      fs.appendFileSync(dir + 'dist/_redirects', '/pokemon/ /pokemon 301\n/reg-m-d/ /reg-m-d 301\n');
+      console.log(`public: /reg-m-d, the Reg M-D guide (${(sp.regGuide.size / 1024).toFixed(0)} KB: ${sp.regGuide.mons} new Pokémon, ${sp.regGuide.items} items, ${sp.regGuide.abilities} Abilities; day ${sp.regGuide.day})`);
       console.log(`public: /pokemon (${(sp.sizeIndex / 1024).toFixed(0)} KB, ${seen.size} links) and a light 404 (${(sp.size404 / 1024).toFixed(1)} KB, underdog ${sp.underdog}; ${sp.asOf || 'no data date'})`); }
     /* the item pictures as external files beside the public build (art/items/*.webp, loaded only when an item picture is shown) */
     const itemArtDir = dir + 'src/v2/art/items/';
