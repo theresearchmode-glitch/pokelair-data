@@ -37,7 +37,8 @@ ok(pre instanceof Error && pre.stale, 'a list dated before the active regulation
 const post = build(api(100, '2026-12-02T15:00:00Z'), roster, Date.parse('2026-12-02T18:00:00Z'), R);
 ok(!(post instanceof Error) && post.file.reg === 'M-D', 'a list from the active regulation is not stamped with it');
 ok(mapName({name: 'Maushold-Four'}, roster) === 'Maushold', 'Maushold-Four does not map to Maushold');
-ok(mapName({name: 'Meowstic-F'}, roster) === 'Meowstic', 'Meowstic-F does not map to Meowstic');
+/* Dec 2: roster.json, rebuilt by md-roster-step from data.js, now lists Meowstic-F (its own page since Nov 26), so its usage lands on its own page */
+ok(mapName({name: 'Meowstic-F'}, roster) === 'Meowstic-F', 'Meowstic-F does not map to its own page (Meowstic-F)');
 
 // (b) no op.gg left in the page code, the built page, or the data job
 ok(!fs.existsSync(path.join(root, 'opgg.mjs')), 'opgg.mjs still exists');
