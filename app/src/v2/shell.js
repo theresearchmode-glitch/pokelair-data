@@ -385,10 +385,15 @@ V2.scoreSrc = G => { try { if (!G || G.v !== 1) return ''; const id = ((typeof r
    the same test). On a regulation past day 28 with results (Reg M-C today) both are false for every Pokémon, so nothing changes. */
 V2.NOT_RATED = 'Not rated yet';
 V2._nr = {R: null, none: false};
-V2.noRatings = () => { try { const R = ratings(); if (V2._nr.R !== R) { let none = true; for (const v of R.values()) if (v && v.tc) { none = false; break; } V2._nr = {R, none}; } return V2._nr.none; } catch (e) { return false; } };
+V2.noRatings = () => { try { const R = ratings(); if (V2._nr.R !== R) { let none = true; for (const v of R.values()) if (v && (v.tc || v.standIn)) { none = false; break; } V2._nr = {R, none}; } return V2._nr.none; } catch (e) { return false; } };
 V2.regYoung = (now = Date.now()) => { try { const r = typeof regInfo === 'function' && regInfo(); if (!r || r.now || !r.since || !isFinite(now)) return false;
   return Math.floor((now - Date.parse(r.since + 'T00:00:00Z')) / 864e5) + 1 <= 28; } catch (e) { return false; } };
-V2.unrated = p => { try { if (!p) return false; const r = ratings().get(p.n); if (r && r.tc) return false; return V2.noRatings() || V2.regYoung(); } catch (e) { return false; } };
+/* a day-one stand-in (rateStandIn, 13-rating.js; Sim, Dec 2) is a rating: it shows, with its words (V2.standInWord) in place of the rank */
+V2.standInWord = p => { try { const r = p && ratings().get(p.n), nb = x => String(x).replace('-', '\u2011'); if (!r || !r.standIn) return '';
+  return r.standIn === 'mc' ? `Reg\u00a0${nb(RATINGS_MC.reg)} rating` : 'Estimate'; } catch (e) { return ''; } };
+V2.standInLead = p => { try { const r = p && ratings().get(p.n), nb = x => String(x).replace('-', '\u2011'), id = (regInfo() || {}).id; if (!r || !r.standIn) return '';
+  return r.standIn === 'mc' ? `No Reg\u00a0${nb(id)} results yet: its Reg\u00a0${nb(RATINGS_MC.reg)} rating stands in.` : `No tournament teams yet: an estimate from its stats, typing and tools.`; } catch (e) { return ''; } };
+V2.unrated = p => { try { if (!p) return false; const r = ratings().get(p.n); if (r && (r.tc || r.standIn)) return false; return V2.noRatings() || V2.regYoung(); } catch (e) { return false; } };
 /* lairRows() without the unrated (the same list, same order, on a rated regulation) */
 V2.ratedRows = () => lairRows().filter(x => !V2.unrated(x.p));
 V2.dataNote = () => { const E = V2.esc, out = [];
@@ -486,7 +491,7 @@ V2.preScreen = (route, mon) => {
       const p = typeof ROSTER === 'object' ? ROSTER.find(q => q.n === mon) : null;
       if (!p || !V2.pkTop || !V2.pkDex || !V2.kHead) return '';
       const E = V2.esc, H = lairHead(p), dex = V2.pkDex(p);
-      const lead = `Pokémon Champions · VGC doubles, ${regName().replace(/ /g, '\u00a0').replace(/-/g, '\u2011')}. ${H.tot ? `Rated from ${basisNum(H.tot, true)} real tournament teams.` : V2.unrated(p) ? 'No tournament teams yet: not rated yet.' : 'No tournament teams yet: rated from its stats, typing and tools.'}${H.thinR && !V2.unrated(p) ? ' Early read: few games so far.' : ''}`;
+      const lead = `Pokémon Champions · VGC doubles, ${regName().replace(/ /g, '\u00a0').replace(/-/g, '\u2011')}. ${H.tot ? `Rated from ${basisNum(H.tot, true)} real tournament teams.` : V2.unrated(p) ? 'No tournament teams yet: not rated yet.' : V2.standInLead(p) || 'No tournament teams yet: rated from its stats, typing and tools.'}${H.thinR && !V2.unrated(p) && !V2.standInLead(p) ? ' Early read: few games so far.' : ''}`;
       const ty = (V2.byName && V2.byName.get(p.n) && V2.byName.get(p.n).t) || p.t || [];
       const c1 = V2.TYPES.includes(ty[0]) ? ty[0] : 'Normal', c2 = V2.TYPES.includes(ty[1]) ? ty[1] : c1;
       let top = V2.pkTop(p).replace('<ul class="k-facts">', '<ul class="k-facts pk-hfx">').replace('<img class="k-art"', '<img class="k-art" fetchpriority="high"');

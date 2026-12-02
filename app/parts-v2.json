@@ -44,6 +44,7 @@
     "src/data/logo-sly.js",
     "src/data/items-list.js",
     "src/data/spreads-mc.js",
+    "src/data/ratings-mc.js",
     "src/data/post.js",
     "src/data/move-acc.js",
     "src/data/move-meta.js",
