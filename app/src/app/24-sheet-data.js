@@ -29,7 +29,7 @@ function lairSetBits(p) { let na = null, cs = null; try { const st = setFor(p); 
   // Sim, Nov 13 (Natures Q1 B): the nature shown first is the complete spread's, so it matches the points beside it (w); the next most run follows
   if (cs && cs.nat && na) na = [cs.nat, ...na.filter(x => x !== cs.nat)].slice(0, 2); const L = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'], K = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
   const w = cs ? K.map((k, j) => [cs[k], L[j]]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => `${x[0]}\u00a0${x[1]}`).join(', ') : '';
-  return {na, w}; }
+  return {na, w, mc: cs && cs.mc ? cs.mc : null /* Reg M-D day one: the stat points are the carried Reg M-C ladder spread (Dec 2) */}; }
 
 // ---------- ratings: tiers, rank and range (moved from 25-ratings-page.js, Nov 11) ----------
 const LTIERS = [{k: 'S', min: 80, show: 90, c: '#ffb400', d: 'Top of the format'}, {k: 'A', min: 70, show: 80, c: '#ff6a3d', d: 'Strong, proven picks'}, {k: 'B', min: 60, show: 70, c: '#b45cff', d: 'Solid with the right team'},
@@ -108,13 +108,13 @@ function lairHead(p) { const r = rating(p), src = r.src || {};
   const tot = tOK && RES && +RES.teams > 0 ? +RES.teams : null, thinR = (hG != null && thinFor(hG, 'rating')) || r.band >= 10;
   return {tOK, tcOK, hU, hW, hG, tot, thinR}; }
 // Mega Stones: the species' Megas, the stone players pick most (for species with two, sweep Oct 31), how many hold a stone
-function lairStones(p, st) { const megas = ROSTER.filter(q => q.m && q.b === p.b && q.n !== p.n), top = (st.itStones || [])[0], mg = (top && megas.find(q => stoneFor(q) === top[0])) || megas[0], stn = st.itStone || 0, rest = (st.it || []).reduce((a, [, v]) => a + (+v || 0), 0);
+function lairStones(p, st) { const megas = typeof NO_MEGA === 'object' && NO_MEGA.has(p.n) ? [] : ROSTER.filter(q => q.m && q.b === p.b && q.n !== p.n), top = (st.itStones || [])[0], mg = (top && megas.find(q => stoneFor(q) === top[0])) || megas[0], stn = st.itStone || 0, rest = (st.it || []).reduce((a, [, v]) => a + (+v || 0), 0);
   return {megas, top, mg, stn, rest}; }
 // a Mega's key in the Showdown replay data (brought-with): its base form (moved from 60-concept-h.js, Nov 11)
 function brKeyOf(p) { return p.n === 'Floette-Mega' ? 'Floette-Eternal' : p.n.replace(/-Mega(-[XYZ])?$/, ''); }
 
 // ---------- the regulation in force (moved from 43-data-health.js, Nov 11) ----------
-const PAGE_REG = 'M-C';
+const PAGE_REG = 'M-D';
 function regInfo() { const r = (META.perf && META.perf.reg) || META.reg; /* META.reg: kept even when a thin first day of a new regulation fails cleanPerf (Nov 7) */ if (!r || typeof r !== 'object' || !/^[A-Z]-[A-Z]$/.test(r.id)) return null;
   const day = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? String(d) : '', now = r.now && typeof r.now === 'object' && /^[A-Z]-[A-Z]$/.test(r.now.id) && r.now.id !== r.id && day(r.now.since) ? r.now : null;
   return {id: r.id, since: day(r.since), now: now ? {id: now.id, since: day(now.since), events: +now.events || 0, players: +now.players || 0, need: now.need && +now.need.events > 0 ? +now.need.events : null} : null}; }

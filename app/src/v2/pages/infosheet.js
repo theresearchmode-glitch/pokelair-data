@@ -13,7 +13,7 @@ V2.IS_TARGET = {normal: 'One foe', randomNormal: 'A random foe', any: 'Any one',
 // Nov 24: fact-checked against Showdown 1242c1e (docs/rebuild/test-runs/is-hand-check-nov24.md); 2 misleading lines fixed, Intimidate completed
 V2.IS_HAND = {it: {'Focus Sash': ['Any damage first, like Fake Out, switches it off (it needs full HP)', 'Multi-hit moves can still finish it', 'Best on fast, frail Pokémon']}, ab: {'Intimidate': ['Hits both foes at once', 'Works again each time it switches back in', 'Defiant and Competitive foes still lose 1 Attack, then gain 2 Attack (Defiant) or 2 Sp. Atk (Competitive)', 'Clear Body, White Smoke, Hyper Cutter, Inner Focus, Oblivious, Own Tempo and Scrappy ignore it', 'Mirror Armor bounces it back; Guard Dog raises its Attack instead']}, mv: {'Rock Slide': ['Hits both foes at 0.75× each (full damage if one foe is left)', 'Never hits your partner', 'Blocked by Protect and Wide Guard', 'Flinch only works if it moves first']}};
 // the plain sentence, hand-written where the approved pictures wrote it (else Showdown's short text)
-V2.IS_LEAD = {it: {'Focus Sash': 'At full HP, it survives a hit that would knock it out, with 1 HP left. Then it’s used up.'}, ab: {'Intimidate': 'When it comes in, lowers both foes’ Attack by 1 stage.'}, mv: {'Rock Slide': 'Hits both foes. Each one hit has a 30% chance to flinch.'}};
+V2.IS_LEAD = {it: {'Focus Sash': 'At full HP, it survives a hit that would knock it out, with 1 HP left. Then it’s used up.'}, ab: {'Intimidate': 'When it comes in, lowers both foes’ Attack by 1 stage.'}, mv: {'Rock Slide': 'Hits both foes. Each one hit has a 20% chance to flinch.'}};
 V2.isMoveLines = (n, M) => { const t = M.t || 'normal', f = M.f || '', L = [];
   if (V2.IS_HAND.mv[n]) return V2.IS_HAND.mv[n];
   if (t === 'allAdjacentFoes') L.push('Hits both foes at 0.75× each (full damage if one foe is left)', 'Never hits your partner');
@@ -113,7 +113,8 @@ V2.abUnknown = n => /^not announced yet$/i.test(String(n || '').trim());
 V2.kAbil = n => V2.abUnknown(n) ? 'Not announced yet' : n && (typeof INFO_TEXT === 'object' ? INFO_TEXT.ab[n] : typeof ABIL === 'object' && ABIL[n]) ? `<button type="button" class="is-w" data-v2info="ab" data-v2infon="${V2.esc(n)}" aria-haspopup="dialog">${V2.esc(n)}</button>` : V2.esc(n || '');
 // the ITEM sheet, "the evidence tag" (approved round 3): a manila tag with a punched hole, a string and a dashed tear line, a red EVIDENCE
 // stamp (hidden under 700 wide); manila with dark ink in both themes. Items not in Pokémon Champions (HANDOFF) get no sheet.
-V2.IS_NOT_IN = ['Safety Goggles', 'Covert Cloak', 'Clear Amulet', 'Loaded Dice', 'Choice Band', 'Choice Specs', 'Assault Vest'];
+/* Dec 2 (Reg M-D): an item on the regulation's item list (items-list.js) is never "not in Champions" (M-D adds Choice Band, Choice Specs, Assault Vest) */
+V2.IS_NOT_IN = ['Safety Goggles', 'Covert Cloak', 'Clear Amulet', 'Loaded Dice', 'Choice Band', 'Choice Specs', 'Assault Vest'].filter(n => !(typeof REGMC_ITEMS === 'object' && REGMC_ITEMS.includes(n)));
 // the item's EVIDENCE BAG (Sim OK'd the drawings v2, Nov 23): in a clear bag, left of the name. Decorative (the name is beside it).
 // Sim, Nov 23 (9:3x PM): the REAL item picture when there is one (V2.itemImg; not slanted: the real look, only the bag tilts), else our
 // own drawing (item-art.js). The phone file (art-s/, 128px) is picked by the bag's own size (62px desktop, 40px under 700 wide).

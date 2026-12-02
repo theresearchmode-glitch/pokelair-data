@@ -52,7 +52,10 @@ const C = [
      Ball / Wide Guard, no Tailwind), so the unpinned row flipped with the data. With Tailwind it moves first and OHKOs; without it
      Zard Y is faster and its Ancient Power does 86-102%, so a high roll KOs Pelipper first: soft */
   [{n: 'Pelipper', ability: 'Drizzle', item: 'Damp Rock', moves: ['Hurricane', 'Weather Ball', 'Tailwind', 'Protect']}, 'Charizard-Mega-Y', [{n: 'Pelipper', ability: 'Drizzle', item: 'Damp Rock', moves: ['Hurricane', 'Weather Ball', 'Tailwind', 'Protect']}], 'solid', 'your rain: Weather Ball SE on Zard, Tailwind first'],
-  [{n: 'Pelipper', ability: 'Drizzle', item: 'Damp Rock', moves: ['Helping Hand', 'Hurricane', 'Weather Ball', 'Wide Guard']}, 'Charizard-Mega-Y', [{n: 'Pelipper'}], 'soft', 'no Tailwind: Zard faster, Ancient Power 86-102% can KO first'],
+  /* Dec 2: the team is this same no-Tailwind Pelipper. It was {n: 'Pelipper'} (the default set), which only lacked Tailwind while the
+     default came from tournament sheets; on Reg M-D day one the default is the built-in Reg M-C set, which runs Tailwind, so the case
+     no longer tested "no Tailwind". With Tailwind on the team it is solid (case above), so this still fails if speed order breaks. */
+  [{n: 'Pelipper', ability: 'Drizzle', item: 'Damp Rock', moves: ['Helping Hand', 'Hurricane', 'Weather Ball', 'Wide Guard']}, 'Charizard-Mega-Y', [{n: 'Pelipper', ability: 'Drizzle', item: 'Damp Rock', moves: ['Helping Hand', 'Hurricane', 'Weather Ball', 'Wide Guard']}], 'soft', 'no Tailwind: Zard faster, Ancient Power 86-102% can KO first'],
   /* Nov 24: Basculegion's set is pinned, like Pelipper's. Its most-used item flipped from Choice Scarf (28%) to Life Orb (28.1%) on Nov 22,
      so the unpinned row flipped with the data. With Scarf it moves first and OHKOs; with Life Orb Zard Y is faster and Solar Beam OHKOs first */
   [{n: 'Basculegion', ability: 'Adaptability', item: 'Choice Scarf', moves: ['Wave Crash', 'Last Respects', 'Aqua Jet', 'Flip Turn']}, 'Charizard-Mega-Y', null, 'solid', 'Scarf: Wave Crash SE, Adaptability, faster'],

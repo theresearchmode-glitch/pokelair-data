@@ -119,8 +119,14 @@ case "$TARGET" in
   main)
     tests_main
     if grep -q "app/test/v2-public.mjs" .github/workflows/test.yml 2>/dev/null; then
-      echo "  design6 tests (.github/workflows/test.yml includes app/test/v2-public.mjs):"
-      tests_design6
+      # Dec 2 (Reg M-D day one): GitHub runs these new-site checks on the frozen out/ of TEST_DATA only ("new site code checks (frozen
+      # data)"); on today's out/ they failed for day-one data, not for code (unrated "every Pokémon is rated as before", score-src...)
+      TD=$(sed -n 's/^ *TEST_DATA: *\([0-9a-f]\{40\}\).*/\1/p' .github/workflows/test.yml 2>/dev/null | head -1)
+      if [ -n "$TD" ] && git checkout -q "$TD" -- out/ 2>/dev/null; then
+        echo "  design6 tests (.github/workflows/test.yml includes app/test/v2-public.mjs), on the frozen out/ of ${TD:0:8} as GitHub runs them:"
+        tests_design6
+        put_out_back
+      else echo "  FAIL  cannot check out the frozen out/ for the design6 tests (git fetch first)"; FAILS=$((FAILS+1)); fi
     fi
     ;;
   claude/design6) tests_design6;;

@@ -19,11 +19,11 @@
 // in move-id order. LEARN keeps extra entries for battle-only forms the old file had (Castform weathers, Aegislash-Blade).
 //
 // CARRIED OVER BY NAME, NOT FROM SHOWDOWN: u / us (the built-in usage fallback), each existing Ability's text in ABIL (ours was edited:
-// "×" not "x"; a new Ability gets Showdown's short text with x -> ×), DEFAULT_BOX, SETS, RESULTS, PERF_RAW (copied as they are), and
+// "×" not "x"; a new Ability gets Showdown's short text with x -> ×), DEFAULT_BOX, RESULTS, PERF_RAW (copied as they are; SETS too, its ROSTER/MOVES indexes re-pointed by name), and
 // each existing entry's key order (so an unchanged entry is byte-identical). New Pokémon get u 0, us 0.
 // --add <json>: extra species for a dry run when Showdown doesn't have them yet: [{n, b, t, st, a?, m?, learnFrom?}] where a missing
 // Ability becomes "not announced yet" and learnFrom names an existing entry whose moves it copies (else no moves).
-import fs from 'node:fs'; import path from 'node:path'; import {createRequire} from 'node:module'; import {fileURLToPath} from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import {remapSets} from './sets-remap.mjs'; import {createRequire} from 'node:module'; import {fileURLToPath} from 'node:url';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; }, has = k => process.argv.includes('--' + k);
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), DATA = ROOT + 'app/src/data/data.js';
 const psArg = arg('ps', process.env.PS_DIR || ROOT); let psDir = path.resolve(psArg);
@@ -71,11 +71,15 @@ const learnOf = s => { for (const id of [s.id, s.changesFrom && D.species.get(s.
 const extra = has('add') ? JSON.parse(fs.readFileSync(arg('add'), 'utf8')) : [];
 const entries = order.map(s => ({num: s.num, from0: s.changesFrom, n: s.name, t: [...s.types], a: [...new Set(Object.values(s.abilities))].filter(Boolean), m: s.isMega ? 1 : 0, b: s.baseSpecies,
   st: STATS.map(k => s.baseStats[k]), moves: learnOf(s).map(id => D.moves.get(id)).filter(m => m.exists && !m.isNonstandard)}));
+/* --add's own move list (x.moves, names as the game lists them: Serebii's Champions Pokédex, Dec 2) wins over learnFrom / Showdown's.
+   Every name must be a real move in Showdown's dex (a Past move such as Mist Ball is fine: its data is there); an unknown name stops the run. */
+const xMoves = x => { if (!Array.isArray(x.moves)) return null; const bad = [], ms = x.moves.map(n => { const m = D.moves.get(n); if (!m || !m.exists) bad.push(n); return m; }).filter(m => m && m.exists);
+  if (bad.length) { console.error(`--add ${x.n}: unknown move name(s): ${bad.join(', ')}`); process.exit(2); } return ms; };
 for (const x of extra) { const at = entries.findIndex(e => e.b === x.b), base = x.learnFrom && entries.find(e => e.n === x.learnFrom);
   /* moves: --add's learnFrom entry, else Showdown's learnset for the base species filtered to moves that exist in this mod (a stand-in until
      the real data: it isn't checked against the Champions game), else none */
   const sl = !base && D.species.getLearnsetData(toId(x.b)), slMoves = sl && sl.learnset ? Object.keys(sl.learnset).map(id => D.moves.get(id)).filter(m => m.exists && !m.isNonstandard) : [];
-  const e = {num: x.num || 9999, n: x.n, t: x.t, a: x.a && x.a.length ? x.a : ['not announced yet'], m: x.m ? 1 : 0, b: x.b, st: x.st, moves: base ? base.moves : slMoves, added: true,
+  const e = {num: x.num || 9999, n: x.n, t: x.t, a: x.a && x.a.length ? x.a : ['not announced yet'], m: x.m ? 1 : 0, b: x.b, st: x.st, moves: xMoves(x) || (base ? base.moves : slMoves), added: true,
     from: base ? `copied from ${base.n}` : slMoves.length ? `stand-in: Showdown's ${x.b} learnset, ${slMoves.length} moves that exist in "${fmt.mod}" (not checked against the game)` : 'none'};
   if (at >= 0) { let j = at; while (j + 1 < entries.length && entries[j + 1].b === x.b) j++; entries.splice(j + 1, 0, e); }
   else entries.splice(afterNum(entries.map(q => q.num), e.num), 0, e); }
@@ -96,10 +100,15 @@ for (const k of extraKeys) LEARN[k] = [...learnOf(D.species.get(k)).map(id => D.
 const ROSTER = entries.map(e => { const o = oldBy.get(e.n), v = {n: e.n, t: e.t, a: e.a, m: e.m, u: o ? o.u : 0, s: e.st.reduce((x, y) => x + y, 0), us: o ? o.us : 0, b: e.b, sp: e.st[5], st: e.st};
   const keys = o ? Object.keys(o) : ['n', 't', 'a', 'm', 'u', 's', 'us', 'b', 'sp', 'st']; return Object.fromEntries(keys.filter(k => k in v).map(k => [k, v[k]])); });
 // ---- ABIL (first use in roster order; our text kept by name, Showdown's short text for a new one)
-const ABIL = {}; for (const p of ROSTER) for (const a of p.a) if (!(a in ABIL)) { if (a in OLD.ABIL) ABIL[a] = OLD.ABIL[a]; else { const d = D.abilities.get(a); ABIL[a] = d.exists ? (d.shortDesc || d.desc || '').replace(/(\d)x\b/g, '$1×') : 'Not announced yet.'; } }
+/* the built Showdown leaves shortDesc empty on Dex.abilities.get(); its text lives in data/text (Dex.loadTextData), so read it there (Dec 2: 9 new Abilities came out "") */
+const TEXT_AB = (typeof Dex.loadTextData === 'function' && Dex.loadTextData().Abilities) || {};
+const ABIL = {}; for (const p of ROSTER) for (const a of p.a) if (!(a in ABIL)) { if (a in OLD.ABIL) ABIL[a] = OLD.ABIL[a]; else { const d = D.abilities.get(a), tx = TEXT_AB[toId(a)] || {}; ABIL[a] = d.exists ? (d.shortDesc || tx.shortDesc || d.desc || tx.desc || '').replace(/(\d)x\b/g, '$1×') : 'Not announced yet.'; } }
 
 // ---- write the new file: the four generated consts, everything else copied as it is
-const outFile = path.resolve(arg('out', ROOT + 'experiments/out/data.generated.js')), gen = {ROSTER, ABIL, MOVES, LEARN};
+/* SETS holds ROSTER and MOVES indexes: re-pointed by name to the new lists (Dec 2: copied as it was, every teammate list from the first
+   new entry on named the wrong Pokémon; experiments/sets-remap.mjs) */
+const SETS_RM = remapSets(val('SETS'), {roster: OLD.ROSTER.map(p => p.n), moves: OLD.MOVES.map(m => m[0])}, {roster: ROSTER.map(p => p.n), moves: MOVES.map(m => m[0])});
+const outFile = path.resolve(arg('out', ROOT + 'experiments/out/data.generated.js')), gen = {ROSTER, ABIL, MOVES, LEARN, SETS: SETS_RM.SETS};
 const text = src.slice(0, decl[0].at) + decl.map(d => gen[d.k] ? `const ${d.k}=${JSON.stringify(gen[d.k])};\n` + raw[d.k].slice(cut(d.k)) : raw[d.k]).join('');
 fs.mkdirSync(path.dirname(outFile), {recursive: true}); fs.writeFileSync(outFile, text);
 if (has('write')) fs.writeFileSync(DATA, text);

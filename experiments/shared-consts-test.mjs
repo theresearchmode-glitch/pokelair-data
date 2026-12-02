@@ -45,10 +45,10 @@ const ok = (cond, name, detail = '') => {
   ok(kf.includes('V2.kFit = root =>'), '3c app/shared/kfit.js defines V2.kFit');
 }
 
-// 4. app/shared/mega-stones.json has all 82 Mega Stones
+// 4. app/shared/mega-stones.json has all 88 Mega Stones (82 + Latiasite, Latiosite, Heatranite and Tatsugirinite x3, Dec 2)
 {
   const ms = JSON.parse(rd('app/shared/mega-stones.json'));
-  ok(ms && Object.keys(ms).length === 82 && ms['Charizard-Mega-Y'] === 'Charizardite Y' && ms['Garchomp-Mega-Z'] === 'Garchompite Z', '4a app/shared/mega-stones.json has 82 entries');
+  ok(ms && Object.keys(ms).length === 88 && ms['Heatran-Mega'] === 'Heatranite' && ms['Tatsugiri-Droopy-Mega'] === 'Tatsugirinite' && ms['Latias-Mega'] === 'Latiasite' && ms['Charizard-Mega-Y'] === 'Charizardite Y' && ms['Garchomp-Mega-Z'] === 'Garchompite Z', '4a app/shared/mega-stones.json has 84 entries');
 }
 
 // 5. post-news.mjs load() validates POST structure loudly & writeNews tolerates reformatted indentation

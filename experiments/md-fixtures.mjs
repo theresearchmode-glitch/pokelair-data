@@ -39,3 +39,19 @@ if (process.argv[2] === '--zero') { const d = process.argv[3].replace(/\/?$/, '/
   const E = rd('events.json'); E.events = []; wr('events.json', E); const T = rd('teams.json'); T.teams = []; wr('teams.json', T);
   const M = rd('matches.json'); M.decks = []; M.m = []; wr('matches.json', M); const O = rd('official.json'); O.events = []; wr('official.json', O);
   console.log('emptied: limitless results.records + proven, events.events, teams.teams, matches.decks + m, official.events in ' + d); }
+/* A regulation's first days with no results (Reg M-D, Dec 2, 2026): out/reg.json says the data switched regulation, the switch was
+   at most 28 days before the data's own date (reg.checked; the page's V2.regDay counts the same 28 days) and out/events.json holds no
+   event of that regulation. Then the usage lists, ladder and in-game lists, the model and the ratings are empty BY DESIGN (Sim, Nov 25:
+   "Not rated yet"; the Strength Score is graded against the built-in Reg M-C teams), and the data checks test that day-one behaviour
+   instead of full lists. Read from the files, never from the page, so a broken page can't turn the day-one checks on.
+   Returns {on, reg, day, why}. node experiments/md-fixtures.mjs --day-one [out dir] prints it. */
+export function regDayOne(outDir = ROOT + 'out/') { const d = outDir.replace(/\/?$/, '/'), rd = f => { try { return JSON.parse(fs.readFileSync(d + f, 'utf8')); } catch (e) { return null; } };
+  const R = rd('reg.json'), E = rd('events.json'), no = why => ({on: false, reg: R && R.id, day: null, why});
+  if (!R || !R.id || !R.since) return no('no regulation line'); if (!R.switched || R.switched.to !== R.id) return no(`no switch to ${R.id} in reg.json`);
+  const at = Date.parse(String(R.checked || '').slice(0, 10) + 'T12:00:00Z'), day = Math.floor((at - Date.parse(R.since + 'T00:00:00Z')) / 864e5) + 1;
+  if (!(day >= 1 && day <= 28)) return no(`day ${day} of Reg ${R.id} (past the first 28)`);
+  const ev = E && Array.isArray(E.events) && (!E.reg || E.reg === R.id) ? E.events.length : null;
+  if (ev !== 0) return no(`Reg ${R.id} day ${day} already has ${ev == null ? 'an unreadable events list' : ev + ' events'}`);
+  return {on: true, reg: R.id, day, why: `day ${day} of Reg ${R.id}, no events yet`}; }
+if (process.argv[2] === '--day-one') console.log(JSON.stringify(regDayOne(process.argv[3] ? path_(process.argv[3]) : undefined)));
+function path_(p) { return p.startsWith('/') ? p : process.cwd() + '/' + p; }

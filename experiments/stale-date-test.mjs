@@ -9,11 +9,22 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {activeReg, inRegWindow} from '../formats.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OLD_ISO = '2026-11-20T00:00:00.000Z';
 const OLD_DAY = '2026-11-20';
 const TODAY = new Date().toISOString().slice(0, 10);
+// The "recent event" must fall inside the active regulation's window, or official.mjs rightly ignores it (Dec 2: on M-C's
+// last day an event dated today counts for M-D, so the test lost its event). Today if it is in the window, else the latest day that is.
+// official.mjs reads the regulation from its workspace's out/reg.json. The official-event fixtures pin Reg M-C there (a regulation
+// whose official-events id is set; M-D's stays null until its pages exist, reg-profile-test), and this test reads the same file.
+const NO_REG = path.join(os.tmpdir(), 'stale-date-reg-mc.json');
+fs.writeFileSync(NO_REG, JSON.stringify({id: 'M-C', name: 'Reg M-C', since: '2026-09-01', sd: 'gen9championsvgc2026regmc'}));
+const ACT_ID = activeReg(NO_REG).id;
+const RECENT_DAY = (() => { const act = activeReg(NO_REG); const d = new Date(TODAY + 'T12:00:00Z');
+  for (let i = 0; i < 400; i++, d.setUTCDate(d.getUTCDate() - 1)) { const s = d.toISOString().slice(0, 10); if (inRegWindow(s, act)) return s; }
+  return TODAY; })();
 let fails = 0;
 const ok = (c, m) => { console.log((c ? '  PASS  ' : '  FAIL  ') + m); if (!c) fails++; };
 
@@ -110,9 +121,10 @@ function makeUpdateWorkspace() {
 function makeOfficialWorkspace({recentEvent = false} = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stale-off-'));
   for (const sub of ['data/official', 'out', 'app/src/data']) fs.mkdirSync(path.join(dir, sub), {recursive: true});
+  fs.copyFileSync(NO_REG, path.join(dir, 'out/reg.json'));
   fs.symlinkSync(path.join(ROOT, 'roster.json'), path.join(dir, 'roster.json'));
   for (const f of ['data.js', 'items-list.js']) fs.symlinkSync(path.join(ROOT, 'app/src/data', f), path.join(dir, 'app/src/data', f));
-  const evDate = recentEvent ? TODAY : '2026-11-01';
+  const evDate = recentEvent ? RECENT_DAY : '2026-11-01';
   const mons = SIX.map(n => ({n, i: 'Leftovers', a: 'Intimidate', nt: 'Adamant', mv: ['Protect']}));
   const p1 = 'P0000000001';
   const team = {st: 1, player: p1, pk: [p1], rec: '7-1', paste: 'p1', sprites: SIX, mons};
@@ -121,13 +133,13 @@ function makeOfficialWorkspace({recentEvent = false} = {}) {
   // For page-fail test, mark liquipedia as already fetched today so it doesn't hit Liquipedia; for lq-fail test, leave empty so it tries Liquipedia
   fs.writeFileSync(path.join(dir, 'data/official/liquipedia.json'), JSON.stringify(recentEvent ? {} : {'2026-test-regional': {missing: true, title: '2026_Test_Regional_Championships'}}));
   const prevOff = {
-    reg: 'M-C', updated: OLD_ISO,
+    reg: ACT_ID, updated: OLD_ISO,
     source: 'Victory Road + VR Pastes · official VGC events (Masters top 64) · checked against Liquipedia',
     events: [{name: 'Test Regional', date: evDate, players: 500, teams: [{player: p1, st: 1, mons}]}],
     checks: []
   };
   fs.writeFileSync(path.join(dir, 'out/official.json'), JSON.stringify(prevOff));
-  fs.writeFileSync(path.join(dir, 'out/teams.json'), JSON.stringify({reg: 'M-C', updated: OLD_ISO, teams: []}));
+  fs.writeFileSync(path.join(dir, 'out/teams.json'), JSON.stringify({reg: ACT_ID, updated: OLD_ISO, teams: []}));
   return dir;
 }
 

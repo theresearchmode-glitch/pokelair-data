@@ -22,13 +22,13 @@ V2.stFig = (q, sub, on, mega) => { const E = V2.esc; return `<button type="butto
 // pr-4c (Nov 17): the 3 most used stat-point spreads with their share. Only the Showdown ladder (Smogon's 1630+ file, already in
 // META.doubles .sp) has them: tournament team lists carry no stat points (data-inventory-nov17.md), so the line says where they're from.
 // THE LOADOUT (Nov 22): step 2 "The fine-tuning." draws them as slanted plot bars (label, bar, share), one shared scale (the top spread's next 5%).
-V2.stSpreads = p => { const d = META.doubles, row = d && p ? findIn(d, p) : null, nm = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
+V2.stSpreads = p => { const mcOn = typeof ladderSpreadsMC === 'function' && ladderSpreadsMC() /* Reg M-D day one: the last Reg M-C ladder spreads (Dec 2) */, d = mcOn ? {month: SPREADS_MC.month} : META.doubles, row = mcOn ? (p ? spreadRow(p) : null) : d && p ? findIn(d, p) : null, nm = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
   const sp = (row && row.sp || []).filter(([k]) => { const v = String(k).split(':')[1]; const a = v ? v.split('/').map(Number) : []; return a.length === 6 && a.every(x => x >= 0 && x <= 32); }).slice(0, 3);
   if (!sp.length) return '';
   const lab = k => { const [nat, pts] = String(k).split(':'), v = pts.split('/').map(Number); return `${nat}: ${v.map((x, i) => x ? `${x} ${nm[i]}` : '').filter(Boolean).join(' / ') || 'no stat points'}`; };
   let mo = ''; try { mo = d.month ? new Date(d.month + '-01T12:00:00Z').toLocaleString('en-US', {month: 'long', timeZone: 'UTC'}) : ''; } catch (e) {}
   const top = Math.max(1, ...sp.map(([, v]) => +v || 0)), sc = Math.ceil((top + 0.5) / 5) * 5;
-  return `<div class="st-sp lo-sp"><ul class="lo-rows">${sp.map(([k, v]) => `<li class="lo-r"><span>${V2.esc(lab(k))}</span><i class="lo-b" aria-hidden="true"><i style="width:${Math.max(1, Math.min(100, 100 * (+v || 0) / sc)).toFixed(1)}%"></i></i><b class="u">${V2.loPct(v)}</b></li>`).join('')}</ul><p class="fine st-nonum">Stat points from the Showdown ladder 1630+${mo ? `, ${mo}` : ''}: tournament team lists don't include them.</p></div>`; };
+  return `<div class="st-sp lo-sp"><ul class="lo-rows">${sp.map(([k, v]) => `<li class="lo-r"><span>${V2.esc(lab(k))}</span><i class="lo-b" aria-hidden="true"><i style="width:${Math.max(1, Math.min(100, 100 * (+v || 0) / sc)).toFixed(1)}%"></i></i><b class="u">${V2.loPct(v)}</b></li>`).join('')}</ul><p class="fine st-nonum">${mcOn ? `Reg\u00a0M\u2011C stat points from the Showdown ladder 1630+${mo ? `, ${mo}` : ''}, until the ${V2.esc(regName())} ladder has its own` : `Stat points from the Showdown ladder 1630+${mo ? `, ${mo}` : ''}`}: tournament team lists don't include them.</p></div>`; };
 /* ---------- THE LOADOUT (Sim approved the direction, Nov 22, ~9:57 AM; docs/rebuild/pics/nov22/sets/loadout-*.png) ----------
    The kit head (META · THE LOADOUT) in the Meta frame (tabs as Usage and Ratings), the plot sentence "Show me [Pokémon ▾] from [Best data]
    [Online tournaments] [Showdown ladder]" (the Pokémon word takes you to the look-up box), the look-up and "Your team" picker, then the

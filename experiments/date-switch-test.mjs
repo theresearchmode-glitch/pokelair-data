@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {REG_END, REG_FILE, REG_SWITCH, SITE_REG, regAt, detectReg, activeReg, readReg} from '../formats.mjs';
+import {REG_END, REG_FILE, REG_SWITCH, SITE_REG, regAt, detectReg, activeReg, readReg, regProfile} from '../formats.mjs';
 import {guardOut, stampOf} from '../reg-guard.mjs';
 import {buildRegState} from '../regstate.mjs';
 
@@ -16,7 +16,8 @@ function check(name, actual, expected) {
 }
 
 const ROOT = path.dirname(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')));
-const prevMC = {id: 'M-C', since: SITE_REG.since, sd: SITE_REG.sd};
+/* Reg M-C as it was before the switch: its own profile, not the site's (the site is on M-D from Dec 2) */
+const MCP = regProfile('M-C') || {}, prevMC = {id: 'M-C', since: MCP.since || '2026-09-01', sd: MCP.sd || 'gen9championsvgc2026regmc'};
 const mkEvents = (format, n, playersEach, date) => Array.from({length: n}, () => ({format, date, players: playersEach}));
 
 // 1) Day before launch (2026-12-01) -> still M-C
@@ -58,6 +59,7 @@ const mkEvents = (format, n, playersEach, date) => Array.from({length: n}, () =>
   try {
     const prof = JSON.parse(JSON.stringify(REG_FILE));
     delete prof.regs['M-D'];
+    prof.site = 'M-C'; /* the world before M-D had a profile: the site was on M-C (since Dec 2 regulation.json's site is M-D) */
     const pf = path.join(tmp, 'regulation.json');
     fs.writeFileSync(pf, JSON.stringify(prof));
     const out = execFileSync(

@@ -22,7 +22,10 @@ await b.close(); fs.unlinkSync(page);
 // Reg M-C legal base species (regmc-legal.txt, from metavgc.com/regulations/regulationm-c, Oct 2026)
 { const id0 = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ''), legal = new Set(fs.readFileSync(new URL('./regmc-legal.txt', import.meta.url), 'utf8').split(/\r?\n/).filter(Boolean).map(id0));
   const base = p => String(p.b || p.n).replace(/-(Alola|Galar|Hisui|Paldea.*|Mega.*|F|M|Eternal|Low-Key|Amped|Small|Large|Super|Midnight|Dusk|Blue|Yellow|White|Wash|Heat|Mow|Frost|Fan|Combat|Blaze|Aqua)$/, '');
-  const ill = P.R.filter(p => !legal.has(id0(base(p))));
+  /* Reg M-D (Dec 2): the regulation's additions (data/md-add.json: Serebii's M-D list, Sim's OK) are legal too */
+  let mdAdd = []; try { mdAdd = JSON.parse(fs.readFileSync(new URL('../data/md-add.json', import.meta.url), 'utf8')); } catch (e) {}
+  for (const x of mdAdd) { legal.add(id0(x.n)); legal.add(id0(x.b || x.n)); }
+  const ill = P.R.filter(p => !legal.has(id0(base(p))) && !legal.has(id0(p.n)));
   console.log(`REG M-C: ${P.R.length} page species; ${ill.length} whose base species is not on the Reg M-C list: ${ill.map(p => p.n).join(', ')}`); globalThis.__ill = ill.length; }
 const id = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '');
 const out = [];
@@ -43,13 +46,17 @@ out.push(`species data differences (${statDiff.length}):\n  ` + statDiff.join('\
 const mvMiss = P.M.filter(m => !G0.moves.get(id(m.name)));
 out.push(`moves on the page not in Smogon's Champions move list (${mvMiss.length}): ${mvMiss.map(m => m.name).join(', ')}`);
 // items
-const itemMiss = P.ITEMS.filter(i => !G0.items.get(id(i))), calcMiss = P.CALC.filter(i => i && !G0.items.get(id(i)));
+/* Reg M-D items (data/regmd-items.txt) that @smogon/calc 0.12 doesn't list yet count as known: listed below, not failed */
+let mdItems = new Set(); try { mdItems = new Set(fs.readFileSync(new URL('../data/regmd-items.txt', import.meta.url), 'utf8').split(/\r?\n/).filter(Boolean).map(id)); } catch (e) {}
+const mdOnly = new Set(), known = i => G0.items.get(id(i)) || (mdItems.has(id(i)) && mdOnly.add(i));
+const itemMiss = P.ITEMS.filter(i => !known(i)), calcMiss = P.CALC.filter(i => i && !known(i));
 out.push(`items players register (page usage data) not in Smogon Champions items (${itemMiss.length}): ${itemMiss.join(', ')}`);
 out.push(`damage-calc item list entries not in Smogon Champions items (${calcMiss.length}): ${calcMiss.join(', ')}`);
 for (const k of ['Choice Band', 'Choice Specs', 'Assault Vest', 'Life Orb', 'Choice Scarf', 'Focus Sash', 'Rocky Helmet', 'Eviolite', 'Booster Energy', 'Clear Amulet', 'Covert Cloak', 'Safety Goggles', 'Weakness Policy', 'Mirror Herb', 'Throat Spray', 'Loaded Dice', 'Light Clay', 'Lum Berry', 'White Herb', 'Psychic Seed', 'Electric Seed', 'Grassy Seed', 'Misty Seed', 'Expert Belt', 'Leftovers', 'Sitrus Berry', 'Black Sludge', 'Heavy-Duty Boots', 'Room Service', 'Eject Button', 'Eject Pack', 'Red Card', 'Quick Claw', 'Iron Ball', 'Lagging Tail', 'Scope Lens', 'Razor Claw', 'King\'s Rock', 'Damp Rock', 'Heat Rock', 'Smooth Rock', 'Icy Rock'])
   out.push(`  item ${k}: ${G0.items.get(id(k)) ? 'in Champions' : 'NOT in Champions data'}`);
 // stones
-const stoneMiss = P.STONES.filter(([n, s]) => !s || !G0.items.get(id(s)));
+const stoneMiss = P.STONES.filter(([n, s]) => !s || !known(s));
+out.push(`Reg M-D items not in @smogon/calc 0.12 yet, taken from data/regmd-items.txt (${mdOnly.size}): ${[...mdOnly].join(', ')}`);
 out.push(`Mega stones not in Smogon Champions items (${stoneMiss.length}): ${stoneMiss.map(x => x.join('@')).join(', ')}`);
 // real tournament teams: species/items registered
 const T = withFixturesOfficial(rd('official.json')), seen = new Map(), its = new Map();

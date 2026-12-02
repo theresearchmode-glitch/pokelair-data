@@ -51,7 +51,7 @@ V2.pkTop = p => { const E = V2.esc, n = p.n, r = rating(p), rs = RS(r.total), T 
   const f = x => V2.pkPct(x), a = W[0], b = W[W.length - 1];
   const trend = ok ? (() => { const d = b.v - a.v, rel = a.v ? Math.abs(d) / a.v : 1, kind = Math.abs(d) >= 1 && rel >= .15 ? (d < 0 ? 'fall' : 'rise') : 'flat';
     return `<p class="pk-trend">${kind === 'fall' ? V2.kTag('bad', '▼ Falling') : kind === 'rise' ? V2.kTag('good', '▲ Rising') : V2.kTag('neutral', 'Steady')}<span>Top-cut teams ${f(a.v)} → ${f(b.v)} in ${W.length} weeks: the bars behind it.</span></p>`; })() : '';
-  const megaF = ROSTER.some(q => q.b === p.b && q.m && q.n !== p.n);
+  const megaF = megasOf(p).length > 0; /* NO_MEGA in 00-main.js (empty since Dec 2: Greninja-Bond can Mega Evolve) */
   const basics = `<p class="pk-basics"><span>Legal in ${E(regName())}</span><span>Level 50</span><span>Points 0–32</span><span>${p.m ? 'Holds ' + (V2.pkTry(() => stoneFor(p), '') ? V2.kItem(V2.pkTry(() => stoneFor(p), '')) : 'its Mega Stone') : megaF ? 'Has a Mega' : 'No Mega'}</span></p>`;
   // four facts: share of tournament teams, win rate with games, brought from preview, leads the game (Showdown replays); without
   // replay numbers, its Speed as players run it and its base stat total
@@ -73,7 +73,7 @@ V2.pkBuild = p => { const E = V2.esc, n = p.n, st = V2.pkTry(() => defSet(p), {}
   const ab = metaAbility(p) || bestAbility(p), abv = V2.pkTry(() => ab && abilityPct(p, ab), null);
   const itPct = ti && ti.it && ti.it[0] && ti.it[0][1] != null ? pctFmt(+ti.it[0][1]) : '';
   const kv = `<dl class="pk-kv">${ti && ti.it && ti.it.length ? `<div><dt>Item</dt><dd><b>${V2.kItem(ti.it[0][0])}</b>${itPct || ti.it.length > 1 ? `<small>${[itPct, ti.it.length > 1 ? 'or ' + ti.it.slice(1).map(x => V2.kItem(x[0])).join(' or ') : ''].filter(Boolean).join(' · ')}</small>` : ''}</dd></div>` : p.m ? `<div><dt>Item</dt><dd><b>${V2.pkTry(() => stoneFor(p), '') ? V2.kItem(V2.pkTry(() => stoneFor(p), '')) : 'Its Mega Stone'}</b></dd></div>` : ''}
-    <div><dt>Ability</dt><dd><b>${ab ? V2.kAbil(ab) : '–'}</b>${abv != null ? `<small>${E(pctFmt(+abv))}</small>` : ''}</dd></div>${SB.na ? `<div><dt>Nature</dt><dd>${two(SB.na)}</dd></div>` : ''}${SB.w ? `<div><dt>Stat points</dt><dd><b>${E(SB.w)}</b></dd></div>` : ''}</dl>`;
+    <div><dt>Ability</dt><dd><b>${ab ? V2.kAbil(ab) : '–'}</b>${abv != null ? `<small>${E(pctFmt(+abv))}</small>` : ''}</dd></div>${SB.na ? `<div><dt>Nature</dt><dd>${two(SB.na)}</dd></div>` : ''}${SB.w ? `<div><dt>Stat points</dt><dd><b>${E(SB.w)}</b>${SB.mc ? `<small>Reg\u00a0${E(String(SB.mc).replace('-', '\u2011'))} ladder, until ${E(regName())} has its own</small>` : ''}</dd></div>` : ''}</dl>`;
   const slots = pm.length ? `<div class="pk-usual"><h3 class="vh">Usually</h3>${V2.kMoves(pm.map(m => { const v = mvShare.get(m); return [m, v != null ? pctFmt(+v) : null]; }))}</div>` : '';
   const sbM = V2.pkTry(() => setBasis(p, st, 'mv'), null), stn = lairStones(p, st);
   /* length option (hQ, Nov 23): the full Moves and Items lists repeated the four move tickets and the Item above them; what they added

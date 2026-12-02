@@ -11,11 +11,12 @@ function memberOf(s,i){const p=byName.get(s.n);if(!p)return null;const ab=s.a&&p
 // your own spread, your nature on the most common points, or the most common spread; the nature falls back to the most common one.
 function memberSpread(m){const own=m.spread,sp=own||(typeof commonSpread==='function'?commonSpread(m.p):null);
   let nat=sp&&sp.nat?sp.nat:'';if(!nat){try{nat=((setFor(m.p).na||[])[0]||[])[0]||''}catch(e){}}
-  return {sp,nat,src:own?(own.assumed?'Your nature, most common points':'Your spread'):sp?'Most common spread':'No spread data yet'}}
+  const mc=sp&&sp.mc?` Reg\u00a0${String(sp.mc).replace('-','\u2011')}`:''; /* Reg M-D day one: the carried Reg M-C ladder spreads say so (Dec 2) */
+  return {sp,nat,src:own?(own.assumed?`Your nature, most common${mc} points`:'Your spread'):sp?`Most common${mc} spread`:'No spread data yet'}}
 // Your nature and stat points (from a paste or link), in the same shape as commonSpread(): {nat,hp,atk,def,spa,spd,spe,mine:true}
 function slotSpread(s,p){const x=s.sp&&s.sp[S.format];if(!x)return null;const cs=typeof commonSpread==='function'?commonSpread(p):null;
   // a team sheet gives a nature but no stat points: your nature on the most common spread, marked as assumed
-  if(x.assumed){if(!cs)return null;return {nat:x.nat||cs.nat||null,hp:cs.hp,atk:cs.atk,def:cs.def,spa:cs.spa,spd:cs.spd,spe:cs.spe,mine:true,assumed:true}}
+  if(x.assumed){if(!cs)return null;return {nat:x.nat||cs.nat||null,hp:cs.hp,atk:cs.atk,def:cs.def,spa:cs.spa,spd:cs.spd,spe:cs.spe,mine:true,assumed:true,...(cs.mc?{mc:cs.mc}:{})}}
   if(!Array.isArray(x.v))return null;const v=x.v;
   return {nat:x.nat||(cs&&cs.nat)||null,hp:v[0],atk:v[1],def:v[2],spa:v[3],spd:v[4],spe:v[5],mine:true}}
 // Held item: a Mega's stone is fixed; otherwise your pick for this format (s.it[format]) or the item most players run.
@@ -111,7 +112,7 @@ function proChecks(ms,useA,opts){if(!ms.length)return null;const PG=proGrades(ms
     const su=spreadUsers(fullMs);out.push({k:'spread',note:true,ok:su>=1,label:'Spread damage',have:su+' Pokémon with moves that hit both foes'+(su===1?' (most teams have 2)':''),miss:'No moves that hit both foes at once.',pro:CK_NOTE});
     const fi=fullMs.filter(m=>m.ability==='Intimidate'||relMove(m,ROLE.fake)[0]>=.3||relMove(m,ROLE.redir)[0]>=.3).map(m=>m.d);
     out.push({k:'fake',note:true,ok:fi.length>0,label:'Lead support',have:fi.join(', ')+' (Fake Out, Intimidate or redirection)',miss:'No Fake Out, Intimidate, Follow Me or Rage Powder.',pro:CK_NOTE});
-    const mc=megaCount(ms);if(opts&&opts.itemsUnknown&&!mc){const can=ms.filter(m=>ROSTER.some(q=>q.m&&q.b===m.p.b)).map(m=>m.d);
+    const mc=megaCount(ms);if(opts&&opts.itemsUnknown&&!mc){const can=ms.filter(m=>m.p.m||megasOf(m.p).length).map(m=>m.d);
       out.push({k:'mega',skip:true,ok:false,label:'Mega Evolution',have:'',miss:can.length?`Held items aren't listed for this team, so we can't tell which Pokémon Mega Evolved. Could Mega: ${can.join(', ')}.`:'Held items aren\'t listed, and none of these Pokémon can Mega Evolve.',pro:'Not counted'})}
     else out.push({k:'mega',ok:mc>=Math.min(1,megaGoal())||megaGoal()===0,label:'Mega Evolution',have:mc+' Mega'+(mc===1?'':'s')+(mc>1?' (you can only Mega one per game)':''),miss:'No Mega.',pro:proLine('mega','100% of event winners (81% bring 2)')});}
   const worst=a.rows.slice().sort((x,y)=>(y.w-y.r)-(x.w-x.r))[0];

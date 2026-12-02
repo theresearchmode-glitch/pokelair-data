@@ -23,5 +23,7 @@ const regDay = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString(
 function renderReg() { const el = $('regBar'); if (!el) return; const r = regInfo(); let h = '';
   if (r && r.now) h = `<b>New regulation (Reg ${esc(r.now.id)}) started ${esc(regDay(r.now.since))}</b> — data is rebuilding; numbers below are from Reg ${esc(r.id)} until there's enough.`
     + `<span class="t2">${r.now.events ? `${r.now.events.toLocaleString('en-US')} Reg ${esc(r.now.id)} event${r.now.events === 1 ? '' : 's'} so far${r.now.need ? `, switches at ${r.now.need}` : ''}` : `Seen on the Showdown ladder; no Reg ${esc(r.now.id)} tournaments yet`}. The two are never mixed.</span>`;
-  else if (r && r.id !== PAGE_REG) h = `<b>Numbers are from Reg ${esc(r.id)}</b>${r.since ? ` (started ${esc(regDay(r.since))})` : ''}.<span class="t2">Reg ${esc(PAGE_REG)} results are no longer counted. Anything new in Reg ${esc(r.id)} may be missing until NastyPlot is updated for it.</span>`;
+  /* only when the data is on a NEWER regulation than this page (as V2.dataNote): data still on the older one after the page switched
+     read "Reg M-D results are no longer counted. Anything new in Reg M-C ..." (Dec 2) */
+  else if (r && r.id !== PAGE_REG && r.id > PAGE_REG) h = `<b>Numbers are from Reg ${esc(r.id)}</b>${r.since ? ` (started ${esc(regDay(r.since))})` : ''}.<span class="t2">Reg ${esc(PAGE_REG)} results are no longer counted. Anything new in Reg ${esc(r.id)} may be missing until NastyPlot is updated for it.</span>`;
   el.hidden = !h; el.innerHTML = h; }

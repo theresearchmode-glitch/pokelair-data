@@ -66,6 +66,16 @@ try {
   ok(r3.status === 0, `moving phrase to another app/src/v2 file passes (exit=${r3.status})`);
   const rHist = spawnSync(process.execPath, [GUARD, `${baseSha}..${removedSha}`], {cwd: TMP, encoding: 'utf8'});
   ok(rHist.status === 1, `historical range base..removedSha still fails after later restore (exit=${rHist.status})`);
+
+  // 4. A test that asserts a phrase is GONE (!/.../.test) doesn't make that phrase "tested": removing it passes
+  fs.writeFileSync(usageFile, `const msg = 'Each one hit has a 30% chance to flinch.';\n`);
+  fs.writeFileSync(testFile, `const ok = text => has(text, 'No meta data loaded yet') && !/30% chance to flinch/.test(text);\n`);
+  git('add', '.'); git('commit', '-m', 'negated check');
+  const negSha = git('rev-parse', 'HEAD').trim();
+  fs.writeFileSync(usageFile, `const msg = 'Each one hit has a 20% chance to flinch.';\n`);
+  git('add', '.'); git('commit', '-m', 'patch the number');
+  const r4 = spawnSync(process.execPath, [GUARD, `${negSha}..HEAD`], {cwd: TMP, encoding: 'utf8'});
+  ok(r4.status === 0, `removing a phrase that a test asserts is absent (!/.../.test) passes (exit=${r4.status}; ${r4.stdout.trim().split('\n').pop()})`);
 } finally {
   fs.rmSync(TMP, {recursive: true, force: true});
 }
