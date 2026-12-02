@@ -1664,12 +1664,14 @@ if (part('main2')) {
       try { RES = null; const n0 = read(); RES = {teams: 0}; const z0 = read(); return {n0, z0}; } finally { RES = o; } })()`));
     ok(r.n0.includes('out of 100') && !/against 0|0 real tournament/.test(r.n0) && r.z0.includes('out of 100') && !/against 0|0 real tournament/.test(r.z0) && !r.errs,
       `F3-6 (M2 #3): when RES is null or teams is 0, the lead omits "against 0 real tournament teams" (${JSON.stringify(r)})`); }
-  // F3-7 (M2 #4): V2.f3Rate returns null for V2.unrated(p) during a new regulation's first 28 days (bar shows "–" and "not rated")
+  // F3-7 (M2 #4): V2.f3Rate returns null for V2.unrated(p) during a new regulation's first 28 days once 30+ Pokémon have results (bar shows "–")
   { const r = await f3(1440, 900, () => window.__ev(`(() => { const P = META.perf, o1 = META.reg, o2 = P && P.reg, on = Date.now;
       META.reg = {id: 'M-D', since: '2026-12-02', now: null}; if (P) P.reg = META.reg; Date.now = () => Date.parse('2026-12-03T12:00:00Z');
       try { const un = ROSTER.find(q => { const x = ratings().get(q.n); return x && !x.tc; }), rd = ROSTER.find(q => { const x = ratings().get(q.n); return x && x.tc; });
         return {unMon: un && un.n, isUn: !!(un && V2.unrated(un)), unRate: un ? V2.f3Rate(un.n) : 'none', rdMon: rd && rd.n, rdRate: rd ? V2.f3Rate(rd.n) : null}; }
       finally { META.reg = o1; if (P) P.reg = o2; Date.now = on; } })()`));
+    /* this page has 30+ Pokémon with results, so the day-one stand-ins are off (rateStandIn, Dec 2: they run only under 30, so one list
+       never mixes scales) and a Pokémon with no results of its own is unrated in the first 28 days, as before; v2-dayone-sugs covers under 30 */
     ok(r.isUn && r.unRate === null && typeof r.rdRate === 'number' && !r.errs,
       `F3-7 (M2 #4): V2.f3Rate returns null for V2.unrated(p) while keeping numeric ratings for rated Pokémon (${JSON.stringify(r)})`); }
   // F3-8 (M3): Final 3 hero contrast (day and night): slogan, Reg M-D line, lead, receipt text and bar numbers meet WCAG thresholds

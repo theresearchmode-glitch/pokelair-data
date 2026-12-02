@@ -1,12 +1,12 @@
-// Not rated yet (Sim, Nov 25, 6:52 AM): on a new regulation's early days (Reg M-D from Dec 2), a Pokémon with no tournament results for
-// that regulation shows "Not rated yet": no number, no tier, no rank, until it has results. Before this, with no results ratings() fell back
-// to stats and Gyarados showed "97 S tier #1 right now".
-// Two parts:
+// Day-one ratings. Nov 25 (Sim): a Pokémon with no results in a new regulation showed "Not rated yet" (stats alone had Gyarados "97 S tier
+// #1"). Dec 2 (Sim: "we should have some idea ... of how good a pokemon is so we can rate it now"; his pick: Estimate): it now shows a stand-in
+// instead (rateStandIn, 13-rating.js): its last Reg M-C rating, or for one never rated there a labelled estimate. Two parts:
 //  1. day one: the page is put in Reg M-D's first day with no results (META.reg / META.perf.reg = {id: 'M-D', since: '2026-12-02'}; the
 //     built-in M-C snapshot is then refused by builtinOk(), and RES is emptied), then #meta, #home, #pokemon=Gyarados, #box and #sets are
-//     visited at 390 and 1440. Fails if the visible text (or a button's spoken label) gives any single Pokémon a rating, a tier or a rank.
-//  2. today (the page's own Reg M-C data): V2.unrated is false for every Pokémon, V2.noRatings is false, and the Meta page still shows tiers
-//     and "#1 right now" (so the day-one checks above could fail).
+//     visited at 390 and 1440. Fails on a page error, on "Not rated yet", on a claim of results that don't exist ("#N of M with results"),
+//     or if Gyarados doesn't show its Reg M-C rating with its label (never the stats-led 97).
+//  2. the page's own data: V2.unrated is false for every Pokémon, V2.noRatings is false, the Meta page still shows tiers and "#1 right now";
+//     on an established regulation (Reg M-C since Sep 1) no Pokémon carries a stand-in.
 //   PAGE=app/dist/v2.html node experiments/unrated-test.mjs   (a --v2 build; exit 1 on any failure)
 import {chromium} from 'playwright'; import path from 'node:path';
 const PAGE = path.resolve(process.env.PAGE || 'app/dist/v2.html');
@@ -30,27 +30,26 @@ console.log('Day one of Reg M-D, no results:');
 for (const w of [390, 1440]) for (const h of ['#meta', '#home', '#pokemon=Gyarados', '#box', '#sets']) {
   const {q, ctx, errs} = await open(w, h, true);
   const st = await q.evaluate(() => window.__ev(`JSON.stringify({none: typeof V2.noRatings === 'function' ? V2.noRatings() : 'missing', gy: (rating(byName.get('Gyarados')) || {}).total, reg: (regInfo() || {}).id})`));
-  const {text, labels} = await scan(q), hits = [];
-  for (const [re, what] of BAD) { const m = re.exec(text); if (m) hits.push(`${what} in the text: "…${text.slice(Math.max(0, m.index - 40), m.index + 30).replace(/\s+/g, ' ')}…"`);
-    const n = re.exec(labels); if (n) hits.push(`${what} in a spoken label: "…${labels.slice(Math.max(0, n.index - 50), n.index + 30).replace(/\s+/g, ' ')}…"`); }
-  ok(!hits.length && !errs.length, `${h} at ${w}: no rating, tier or rank for an unrated Pokémon ${st}${hits.length ? '\n          ' + hits.slice(0, 4).join('\n          ') : ''}${errs.length ? '\n          page error: ' + errs.slice(0, 2).join(' | ') : ''}`);
-  if (h === '#pokemon=Gyarados') { ok(/Not rated yet/.test(text) && !/\b97\b(?!%)/.test(text), `${h} at ${w}: Gyarados says "Not rated yet", never 97`);
-    ok(!/against the \d+ Pokémon with tournament results/.test(text) && !/#\d+ of \d+ with/.test(text), `${h} at ${w}: no claim of tournament results that don't exist`); }
+  const {text} = await scan(q), gyR = JSON.parse(await q.evaluate(() => window.__ev(`JSON.stringify({mc: RATINGS_MC.r.Gyarados, si: (rating(byName.get('Gyarados')) || {}).standIn, rs: RS(rating(byName.get('Gyarados')).total)})`)));
+  ok(!errs.length && !/Not rated yet/.test(text) && !/#\d+ of \d+ with/.test(text) && !/against the \d+ Pokémon with tournament results/.test(text),
+    `${h} at ${w}: every Pokémon rated (no "Not rated yet"), no claim of results that don't exist, no page error ${st}${errs.length ? '\n          page error: ' + errs.slice(0, 2).join(' | ') : ''}`);
+  if (h === '#pokemon=Gyarados') ok(gyR.si === 'mc' && new RegExp('\\b' + gyR.rs + '\\b').test(text) && /Reg\sM.C rating/.test(text) && /its Reg\sM.C rating stands in/.test(text) && !/\b97\b(?!%)/.test(text),
+    `${h} at ${w}: Gyarados shows its Reg M-C rating ${gyR.mc} (${gyR.rs} shown), labelled, never the stats-led 97`);
   await ctx.close(); }
 
 console.log('Today (the page\'s own Reg M-C data): unchanged');
 { const {q, ctx, errs} = await open(1440, '#meta', false);
   const r = JSON.parse(await q.evaluate(() => window.__ev(`JSON.stringify({has: typeof V2.unrated === 'function', none: typeof V2.noRatings === 'function' ? V2.noRatings() : null,
     young: typeof V2.regYoung === 'function' ? V2.regYoung() : null, unr: typeof V2.unrated === 'function' ? ROSTER.filter(p => V2.unrated(p)).map(p => p.n) : null, n: ROSTER.length,
-    reg: regInfo(), rated: lairRows().length, same: typeof V2.ratedRows === 'function' ? V2.ratedRows().map(x => x.p.n).join() === lairRows().map(x => x.p.n).join() : null})`)));
-  ok(r.has && r.none === false && r.young === false && Array.isArray(r.unr) && r.unr.length === 0 && r.same === true,
-    `every one of ${r.n} Pokémon is rated as before (${JSON.stringify({reg: r.reg, noRatings: r.none, regYoung: r.young, unrated: r.unr && r.unr.slice(0, 5), sameRows: r.same})})`);
+    reg: regInfo(), rated: lairRows().length, si: ROSTER.filter(p => (rating(p) || {}).standIn).length, same: typeof V2.ratedRows === 'function' ? V2.ratedRows().map(x => x.p.n).join() === lairRows().map(x => x.p.n).join() : null})`)));
+  ok(r.has && r.none === false && Array.isArray(r.unr) && r.unr.length === 0 && r.same === true, /* the built-in data is Reg M-D's own since Dec 2 (stand-ins there are expected; checked below on Reg M-C) */
+    `every one of ${r.n} Pokémon is rated as before (${JSON.stringify({reg: r.reg, noRatings: r.none, regYoung: r.young, unrated: r.unr && r.unr.slice(0, 5), sameRows: r.same, standIns: r.si})})`);
   const {text} = await scan(q);
   ok(/#1 right now/.test(text) && /\b[SA] tier\b/.test(text), 'the Meta page still shows "#1 right now" and tiers (so the day-one checks can fail)');
   /* the live site's own regulation line (out/reg.json: M-C since Sep 1, day 86 today): still past the first 28 days, so nothing changes */
   const r2 = JSON.parse(await q.evaluate(() => window.__ev(`(() => { META.reg = {id: 'M-C', since: '2026-09-01'}; metaVersion++;
-    return JSON.stringify({reg: regInfo(), young: typeof V2.regYoung === 'function' ? V2.regYoung() : null, unr: typeof V2.unrated === 'function' ? ROSTER.filter(p => V2.unrated(p)).length : null}); })()`)));
-  ok(r2.young === false && r2.unr === 0, `with the live regulation line (Reg M-C since Sep 1) nobody is unrated (${JSON.stringify(r2)})`);
+    return JSON.stringify({reg: regInfo(), young: typeof V2.regYoung === 'function' ? V2.regYoung() : null, unr: typeof V2.unrated === 'function' ? ROSTER.filter(p => V2.unrated(p)).length : null, si: ROSTER.filter(p => (rating(p) || {}).standIn).length}); })()`)));
+  ok(r2.young === false && r2.unr === 0 && r2.si === 0, `with an established regulation line (Reg M-C since Sep 1) nobody is unrated and nobody carries a stand-in (${JSON.stringify(r2)})`);
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
   await ctx.close(); }
 await b.close();

@@ -476,8 +476,9 @@ if (process.argv.includes('--v2')) {
     { const {staticPages} = await import('./static-pages.mjs');
       const sp = await staticPages({dir, h, ph, ownHead, esc, pages: [...seen].map(([s, n]) => ({s, n})), lastmod});
       fs.writeFileSync(dir + 'dist/sitemap.xml', fs.readFileSync(dir + 'dist/sitemap.xml', 'utf8').replace('</urlset>', sp.sitemap + '\n</urlset>'));
-      fs.appendFileSync(dir + 'dist/_redirects', '/pokemon/ /pokemon 301\n');
-      /* Dec 1 (Sim OK): people type "mega garchomp", our address is /pokemon/garchomp-mega. Each Mega's "mega-first" address
+      fs.appendFileSync(dir + 'dist/_redirects', '/pokemon/ /pokemon 301\n/reg-m-d/ /reg-m-d 301\n');
+      console.log(`public: /reg-m-d, the Reg M-D guide (${(sp.regGuide.size / 1024).toFixed(0)} KB: ${sp.regGuide.mons} new Pokémon, ${sp.regGuide.items} items, ${sp.regGuide.abilities} Abilities; day ${sp.regGuide.day})`);
+            /* Dec 1 (Sim OK): people type "mega garchomp", our address is /pokemon/garchomp-mega. Each Mega's "mega-first" address
          (/pokemon/mega-garchomp, /pokemon/mega-charizard-x, /pokemon/mega-tatsugiri-stretchy) moves for good (301) to its page.
          Checked by experiments/mega-redirects-test.mjs */
       { const megaAlt = [...seen].filter(([, n]) => /-Mega(-|$)/.test(n)).map(([s, n]) => ['mega-' + slug(n.replace('-Mega', '')), s])

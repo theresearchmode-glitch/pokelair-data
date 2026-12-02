@@ -57,11 +57,11 @@ const rosterArr = JSON.parse(rosterLine.slice(rosterLine.indexOf('['), rosterLin
 const slugOf = n => String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 const expectedSet = new Set([
-  'index.html', 'v2.html', '404.html', 'pokemon/404.html', 'pokemon.html',
+  'index.html', 'v2.html', '404.html', 'pokemon/404.html', 'pokemon.html', 'reg-m-d.html' /* the Reg M-D guide (Dec 2) */,
   'v2.js', 'v2.css', 'static.css', 'fit.js', '_redirects', '_headers', 'robots.txt', 'sitemap.xml', 'og-image.png',
   'favicon.ico', 'favicon.svg', 'favicon-48.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'site.webmanifest' /* Add to Home Screen (Kip 173, Nov 29) */
 ]);
-for (const sf of ['pokemon.html', '404.html']) {
+for (const sf of ['pokemon.html', '404.html', 'reg-m-d.html']) {
   if (fileSet.has(sf)) {
     for (const m of fs.readFileSync(path.join(SITE, sf), 'utf8').matchAll(/\/(brand\/[0-9a-f]{12}\.svg)\b/g)) expectedSet.add(m[1]);
   }

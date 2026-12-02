@@ -1,0 +1,22 @@
+{
+  "_": "The /reg-m-d guide page (app/static-pages.mjs). Only what no data file holds lives here: the Dec 2 balance patch as the official notes word it (news 877, saved copy docs/rebuild/test-runs/patch-dec2-official-877.html; the same list as experiments/apply-dec2-patch.mjs NEW_MOVES). The build checks every line against the data it changed (MOVE_ACC, MOVE_META, LEARN, INFO_TEXT) and stops if one disagrees. Dates, the new Pokémon (data/md-add.json), the new items (data/regmd-items.txt minus data/regmc-items.txt) and every description (INFO_TEXT) are read from their own files.",
+  "reg": "M-D",
+  "prev": "M-C",
+  "patch": {
+    "date": "2026-12-02",
+    "url": "https://news.pokemon-home.com/en/page/877.html",
+    "accuracy": [["Rock Slide", 90, 95], ["Screech", 85, 100], ["Steel Wing", 90, 100], ["Metal Sound", 85, 100], ["Frost Breath", 90, 100]],
+    "flinch": [["Rock Slide", 30, 20]],
+    "abilities": ["Flash Fire", "Stalwart"],
+    "learn": {
+      "Psych Up": ["Alakazam", "Starmie", "Mr. Mime", "Mawile", "Altaria", "Castform", "Absol", "Roserade", "Weavile", "Rotom", "Rotom-Heat", "Rotom-Wash", "Rotom-Frost", "Rotom-Fan", "Rotom-Mow", "Liepard", "Musharna", "Audino", "Cofagrigus", "Slurpuff", "Drampa", "Annihilape", "Spiritomb"],
+      "Slack Off": ["Emboar"],
+      "Roost": ["Beedrill", "Hydreigon"],
+      "Tailwind": ["Emolga"],
+      "Wonder Room": ["Umbreon"],
+      "Play Rough": ["Vaporeon", "Jolteon", "Flareon", "Espeon", "Umbreon", "Leafeon", "Glaceon"]
+    }
+  },
+  "alsoNewAbilities": {"Battle Bond": "data.js lists Battle Bond on plain Greninja too, but the Battle Bond form (Greninja-Bond) is new in M-D (data/md-add.json)"},
+  "sources": [["Pokémon Champions announcement", "announced.url"], ["Serebii", "https://www.serebii.net/pokemonchampions/"], ["Dec 2 balance patch notes", "patch.url"]]
+}

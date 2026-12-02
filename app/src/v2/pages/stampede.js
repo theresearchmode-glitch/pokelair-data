@@ -6,7 +6,7 @@
 V2.STAMPEDE = true;
 V2._sd = {R: null, D: null};
 V2.sdData = () => { let R = null; try { R = ratings(); } catch (e) {} if (V2._sd.D && V2._sd.R === R) return V2._sd.D;
-  let rows = []; try { rows = lairRows().filter(x => x.r && x.r.tc).map(x => ({p: x.p, n: x.p.n, d: x.p.d, r: RS(x.r.total), types: x.p.t || [], spe: x.p.st ? x.p.st[5] : null, mega: !!x.p.m})); } catch (e) {}
+  let rows = []; try { rows = lairRows().filter(x => x.r && (x.r.tc || x.r.standIn) /* a day-one stand-in is a rating (Sim, Dec 2) */).map(x => ({p: x.p, n: x.p.n, d: x.p.d, r: RS(x.r.total), types: x.p.t || [], spe: x.p.st ? x.p.st[5] : null, mega: !!x.p.m})); } catch (e) {}
   // herd (hero builder, Nov 18, lead's decision): every Pokémon the Ratings page lists (lairRows, no results filter: 345), the ones with
   // tournament results first in rating order, then the rest (placeholder ratings) at the back; rank = the Ratings page's shared rank
   let herd = []; try { const all = lairRows().map(x => ({p: x.p, n: x.p.n, d: x.p.d, r: RS(x.r.total), types: x.p.t || [], spe: x.p.st ? x.p.st[5] : null, mega: !!x.p.m, tc: !!x.r.tc}));

@@ -25,7 +25,13 @@ const LANE = {
     if (pl.team.length === 6 && !ms.some(m => m.mega) && pl.team.some(m => m.mega)) fixes.push({k: 'mega', pts: LANE.PTS.mega});
     try { const r = t => ((proChecks(t, true) || {items: []}).items.find(x => x.k === 'reach') || {}).ok; if (pl.team.length === 6 && r(ms) === false && r(pl.team)) fixes.push({k: 'reach', pts: LANE.PTS.reach}); } catch (e) {}
     const gain = LANE.gain(pl, g0);
-    return pl._lane = fixes.length ? {k: 'fix', fixes, gain} : gain != null && gain >= LANE.SWAP_PTS ? {k: 'swap', gain, real: Math.max(1, Math.round(gain * LANE.REAL))} : {k: 'option', gain}; },
+    /* day one of a new regulation (Dec 2): no real teams of its own yet, so the score has no win-chance curve and gain() is null; every
+       swap was an Option and Suggestions showed 0 cards. Then a swap is sized in Strength Score points instead (SC_PTS, sc: true). */
+    const sc = gain == null ? LANE.scGain(pl, g0) : null;
+    return pl._lane = fixes.length ? {k: 'fix', fixes, gain} : gain != null && gain >= LANE.SWAP_PTS ? {k: 'swap', gain, real: Math.max(1, Math.round(gain * LANE.REAL))}
+      : sc != null && sc >= LANE.SC_PTS ? {k: 'swap', gain: null, sc: Math.round(sc)} : {k: 'option', gain}; },
+  SC_PTS: 2, // day one only: the Strength Score points a plain swap needs when no win-chance curve exists (untested until results arrive)
+  scGain(pl, g0) { try { if (typeof CH !== 'object' || CH.eOfS(g0) != null) return null; const g1 = typeof planGrade === 'function' ? planGrade(pl) : null; return g0 == null || g1 == null ? null : g1 - g0; } catch (e) { return null; } },
   // after the planner: fixes first, then swaps that clear the bar, then options that cover a check or note; plain swaps below the
   // bar move to the front of More ideas (still one tap away, never removed)
   apply(out, ms, g0) { if (!out || !ms || ms.length !== 6) return out; const keep = [], moved = [];
@@ -41,7 +47,8 @@ const LANE = {
     if (L.k === 'fix') { const f = L.fixes[0], w = {clause: 'two of your Pokémon hold the same item, so the team can’t be registered; this frees it',
         mega: `adds a Mega: teams with no Mega won about ${L.fixes[0].pts} fewer games in 100`, reach: `answers more of the top threats (Matchups): teams that answer them win about ${Math.round(LANE.PTS.reach)} more games in 100`}[f.k];
       return {k: 'fix', tag: 'Fix', text: w}; }
-    if (L.k === 'swap') return {k: 'swap', tag: 'Small edge', text: `about ${L.real} more win${L.real === 1 ? "" : "s"} in 100 games in real play`};
+    if (L.k === 'swap') return L.sc != null ? {k: 'swap', tag: 'Small edge', text: `+${L.sc} Strength Score; not tested against real games`}
+      : {k: 'swap', tag: 'Small edge', text: `about ${L.real} more win${L.real === 1 ? "" : "s"} in 100 games in real play`};
     // audit Nov 19 #3: a plan that fills an empty spot (a team of 1-5) is not a sideways swap: the Option words below compare one six with
     // another ("can't tell it apart from what you have", "no clear edge either way"), which is untrue of adding a Pokémon. No line until
     // Sim picks its words (a Fix line, e.g. "adds a Mega", stays: it is true of the six it makes). W1a (Sim, Nov 19): 'Add · fills your empty spot'
@@ -69,8 +76,15 @@ const LANE = {
   // nothing to fix: say so, and point to where this team still has a measured edge
   // its words, shared with the rebuild (R4, Nov 11)
   NONE: {head: 'Nothing to fix.', body: 'Your team has every basic and no swap clearly beats it in real games.', edge: 'Your edge now comes from how you play it: plan each matchup in Battle, and tune your sets.'},
-  noneCard() { return `<div class="chlanecard none"><p><b>${LANE.NONE.head}</b> ${LANE.NONE.body}</p>
-    <p class="t2">${LANE.NONE.edge}</p>
+  /* Sim, Dec 2 ("go for it all"): on a new regulation's day one (no results of its own yet: no top cut, no live usage; the same test as
+     V2.scoreSrc) "no swap clearly beats it in real games" can't have been tested, so it says why instead. Else LANE.NONE, unchanged. */
+  none() { try { const id = ((typeof regInfo === 'function' && regInfo()) || {}).id, snap = (typeof V2 === 'object' && V2.SNAP_REG) || 'M-C';
+      if (!id || id === snap || (typeof dayOneStandIn === 'function' && !dayOneStandIn())) return LANE.NONE; /* the planner's own day-one bar: under 50 top-cut rows and under 30 Pokémon with usage (Dec 2) */
+      const nb = x => String(x).replace('-', '\u2011');
+      return {head: 'Nothing to fix yet.', body: `Your team has every basic. Reg\u00a0${nb(id)} doesn\u2019t have enough tournament results yet, so swaps can\u2019t be tested against real games.`, edge: LANE.NONE.edge};
+    } catch (e) { return LANE.NONE; } },
+  noneCard() { const N = LANE.none(); return `<div class="chlanecard none"><p><b>${N.head}</b> ${N.body}</p>
+    <p class="t2">${N.edge}</p>
     <div class="chlanebtns"><button type="button" class="chghost" data-view="matchup">Battle</button><button type="button" class="chghost" data-view="sets">Sets</button></div></div>`; }
 };
 document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-protfix]'); if (!b) return; try { LANE.protApply(members()); } catch (x) {} });
