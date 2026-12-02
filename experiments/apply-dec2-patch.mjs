@@ -69,7 +69,10 @@ const stop = msg => { throw new Surprise(msg); };
 const NEW_MOVES = {
   'Psych Up': ['Alakazam', 'Starmie', 'Mr. Mime', 'Mawile', 'Altaria', 'Castform', 'Absol', 'Roserade', 'Weavile', 'Rotom',
     'Rotom-Heat', 'Rotom-Wash', 'Rotom-Frost', 'Rotom-Fan', 'Rotom-Mow', 'Liepard', 'Musharna', 'Audino', 'Cofagrigus', 'Slurpuff',
-    'Drampa', 'Annihilape'],
+    'Drampa', 'Annihilape',
+    /* Spiritomb: not among the official patch notes' 22, but the 1.3.0 game data (datamine Sim shared Dec 2) and Showdown's Champions
+       learnsets (smogon/pokemon-showdown 273d6e7) both give it Psych Up */
+    'Spiritomb'],
   'Slack Off': ['Emboar'],
   'Roost': ['Beedrill', 'Hydreigon'],
   'Tailwind': ['Emolga'],

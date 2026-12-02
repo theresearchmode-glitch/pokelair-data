@@ -94,7 +94,8 @@ function load(d) {
 // ---- expected, from the official notes (news 877) ----
 const OFFICIAL = {
   'Psych Up': ['Alakazam', 'Starmie', 'Mr. Mime', 'Mawile', 'Altaria', 'Castform', 'Absol', 'Roserade', 'Weavile', 'Rotom', 'Rotom-Heat',
-    'Rotom-Wash', 'Rotom-Frost', 'Rotom-Fan', 'Rotom-Mow', 'Liepard', 'Musharna', 'Audino', 'Cofagrigus', 'Slurpuff', 'Drampa', 'Annihilape'],
+    'Rotom-Wash', 'Rotom-Frost', 'Rotom-Fan', 'Rotom-Mow', 'Liepard', 'Musharna', 'Audino', 'Cofagrigus', 'Slurpuff', 'Drampa', 'Annihilape',
+    'Spiritomb'], /* + Spiritomb: in the 1.3.0 game data and Showdown's Champions learnsets, not in the notes' 22 (Dec 2) */
   'Slack Off': ['Emboar'], 'Roost': ['Beedrill', 'Hydreigon'], 'Tailwind': ['Emolga'], 'Wonder Room': ['Umbreon'],
   'Play Rough': ['Vaporeon', 'Jolteon', 'Flareon', 'Espeon', 'Umbreon', 'Leafeon', 'Glaceon'],
 };
