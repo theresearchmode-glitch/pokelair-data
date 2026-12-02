@@ -19,6 +19,8 @@
 .f3-acts .k-go{margin:0}
 .f3-md{max-width:min(520px,calc(44vw - var(--gut) - 16px));margin:var(--s6) 0 0;padding-left:var(--s3);border-left:5px solid var(--k-nasty);font-size:var(--t15);font-weight:600;line-height:1.5}
 .f3-md-s{display:none}
+/* the line as a link to the Reg M-D guide (Dec 2): the same line, its tap area grown past 44px by padding that the negative margin takes back (0px added) */
+.f3-md-a{display:inline-block;padding:var(--s3) 0;margin:calc(-1 * var(--s3)) 0;color:inherit}.f3-md-go{color:var(--plot-text);white-space:nowrap}.f3-md-n{display:none}@media (max-width:399.98px){.f3-md-w{display:none}.f3-md-n{display:inline}} /* phones: "New ›"; on the narrowest with a long Day N, "· new ›" moves whole to a second line (it never breaks) */.f3-md-a:hover .f3-md-go,.f3-md-a:focus-visible .f3-md-go{text-decoration:underline;text-underline-offset:3px}
 /* inline chips + balanced lines: with 7-9 types the row splits evenly (5+4), never one chip alone on a line (HH, Nov 29) */
 .f3-leg{max-width:min(520px,calc(44vw - var(--gut) - 16px));margin:var(--s4) 0 0;line-height:1;text-wrap:balance}
 .f3-leg .f3-chip{margin:0 var(--s2) var(--s2) 0}
