@@ -12,12 +12,15 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL  ' + m); } };
-const {activeReg} = await import(path.join(root, 'formats.mjs')); const FMT = activeReg().id;
-const day = new Date(Date.now() - 5 * 864e5).toISOString();
+/* update.mjs runs in a fresh folder (no out/reg.json) as the site's regulation: read it the same way, and date the event inside
+   it (5 days ago, or just after it started: the site moved to M-D on Dec 2, which started 02:00 UTC). Same as pairings-fail-test. */
+const {activeReg} = await import(path.join(root, 'formats.mjs')); const ACT = activeReg(path.join(os.tmpdir(), 'roster-alarm-no-reg.json')), FMT = ACT.id;
+const day = new Date(Math.min(Date.now() - 60e3, Math.max(Date.now() - 5 * 864e5, Date.parse(ACT.since + 'T02:01:00Z')))).toISOString();
 const T = {id: 'fake-event-1', name: 'Fake Cup', date: day, players: 8, format: FMT, game: 'VGC'};
 const names = ['Garchomp', 'Incineroar', 'Rillaboom', 'Sneasler', 'Kingambit', 'Whimsicott'];
 const deck = names.map(n => ({name: n, item: 'Sitrus Berry', ability: '', attacks: ['Protect']}));
-const newDeck = ['Heatran', 'Dondozo', 'Tatsugiri', 'Garchomp', 'Incineroar', 'Rillaboom'].map(n => ({name: n, item: 'Sitrus Berry', ability: '', attacks: ['Protect']}));
+/* 3 names off the roster: Heatran/Dondozo/Tatsugiri joined it with Reg M-D (Dec 2), so restricted legends stand in */
+const newDeck = ['Kyogre', 'Groudon', 'Rayquaza', 'Garchomp', 'Incineroar', 'Rillaboom'].map(n => ({name: n, item: 'Sitrus Berry', ability: '', attacks: ['Protect']}));
 const standings = [...Array(8)].map((_, i) => ({player: 'player' + i, name: 'Player ' + i, placing: i + 1, record: {wins: 7 - i, losses: i, ties: 0}, decklist: i < 4 ? newDeck : deck}));
 const pairings = [{round: 1, player1: 'player0', player2: 'player1', winner: 'player0'}, {round: 1, player1: 'player2', player2: 'player3', winner: 'player2'}];
 let pairingsUp = false;
