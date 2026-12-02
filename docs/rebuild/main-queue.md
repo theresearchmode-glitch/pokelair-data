@@ -1,10 +1,10 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 9:34 AM (09:34:11)  date: Wed Dec 2, 2026
-NOW: Rook: counter fix v2 alt/rook-origin3 8f32f08d on GitHub (pid in .main-running); then merge-check -> main -> live; Vigil confirms Safari/Firefox 204s.
-NEXT: day-one wording draft ('Nothing to fix' on M-D day one) + M-C/M-D hyphen match -> Sim's OK -> one small batch.
-NEXT: Reg M-D guide pictures for Sim (alt/rook-mdguide2); Google indexing retry via Dos (incognito).
-NEXT: noon: disable the hourly M-D news task; then maintenance mode (data updates, watch M-D data fill in).
-NEXT: before Dec 18: item/move/ability pages, IndexNow; FAST_DATA off ~Dec 16.
+Updated: time: 10:23 AM (10:23:44)  date: Wed Dec 2, 2026
+NOW: Rook: merge-check of counter fix v2 (alt/rook-origin3, GitHub 15/15) onto main (pid in .main-running); then push main -> live; Vigil to confirm Safari/Firefox 204s.
+NOW (GitHub): alt/rook-mdguide2 9b53eaa5 (Reg M-D guide + day-one wording + hyphens; Sim's yes).
+NEXT: guide merge-check -> main -> live; check /reg-m-d live; Google indexing for /reg-m-d (tomorrow's quota) + Bing now.
+NEXT: noon: disable the hourly M-D news task; maintenance mode (data updates; watch M-D data fill in).
+NEXT: before Dec 18: item/move/ability pages, IndexNow; FAST_DATA off ~Dec 16; Google indexing of remaining new pages (10/day).
 
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
