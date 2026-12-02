@@ -1,10 +1,10 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 5:34 AM (05:34:18)  date: Wed Dec 2, 2026
-NOW: Rook: watching for the daily data run (not started yet) + GitHub on batch 04dc2dce (Bond Mega, Toxic Boost 2x); live safe at 9bcf578.
-NEXT: merge batch 04dc2dce into alt/rook-dayone and alt/rook-mdguide2; Sim's 3 day-one decisions + metaThreats rule.
-NEXT: finish day-one -> GitHub -> merge-check -> main -> Promote -> live; then Google + Bing indexing boxes; FAST_DATA via Dos.
-NEXT: hourly news until noon (then disable the scan task); guide pictures for Sim.
-NEXT: answer Sim first thing (summary posted).
+Updated: time: 6:34 AM (06:34:33)  date: Wed Dec 2, 2026
+NOW: Rook: GitHub on batch c472d6d2 (Spiritomb Psych Up); BR-C1 scroll check failed (likely timing) -> re-run when the run ends. Live 9bcf578 (data 20 h old; Vigil limit 30 h ~3:55 PM ET).
+NOW (helper): alt/rook-dayone2: Sim's 4 decisions + Raichu/Slowbro no-Mega; local tests passing; push -> GitHub -> local gate.
+NEXT: merge-check alt/rook-dayone2 -> main -> Promote -> live (~9-9:30 AM ET target); check live pages + day-one labels.
+NEXT: Google + Bing indexing boxes for the new pages (Dos); close watchdog issue #58 after live moves.
+NEXT: hourly news until noon then disable the scan task; FAST_DATA off ~Dec 16.
 
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
