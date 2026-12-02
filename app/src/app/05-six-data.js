@@ -48,7 +48,7 @@ function natInfo(m) { let sp = m.spread, own = !!(sp && sp.nat && !sp.assumed), 
   if (!nat && cs && cs.nat) nat = cs.nat;
   if (!nat) { try { const st = setFor(m.p); if (st.na && st.na.length) nat = st.na[0][0]; } catch (e) {} }
   if (!nat && cs) nat = cs.nat; if (nat && !own) natNote = sp && sp.assumed ? 'yours' : 'most run';
-  const pts = sp && !sp.assumed ? sp : cs, ptsNote = sp && !sp.assumed ? 'yours' : pts ? 'most run' : '';
+  const pts = sp && !sp.assumed ? sp : cs, ptsNote = sp && !sp.assumed ? 'yours' : pts ? (pts.mc ? `Reg\u00a0${String(pts.mc).replace('-', '\u2011')} ladder` /* Reg M-D day one: the carried Reg M-C spread (Dec 2) */ : 'most run') : '';
   const L = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'], K = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
   const words = pts ? K.map((k, j) => [pts[k], L[j]]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => `${x[0]} ${x[1]}`).join(', ') : '';
   return {nat: nat || '', natNote, words, ptsNote}; }
