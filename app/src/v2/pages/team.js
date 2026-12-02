@@ -441,7 +441,12 @@ V2.countSeen = new Set();
 V2.countTeamCheck = (ms, G) => { try {
   if (!window.__NP_PUBLIC || !G || G.partial || !ms || ms.length !== 6 || !/^https?:$/.test(location.protocol)) return;
   const key = ms.map(m => m.p.n).sort().join('|'); if (V2.countSeen.has(key)) return; V2.countSeen.add(key);
-  if (navigator.sendBeacon) navigator.sendBeacon('/api/count', '{"k":"teamcheck"}');
+  /* Rook, Dec 2: a same-origin fetch (cors mode) always carries the page's real Origin. sendBeacon with a text body is a no-cors POST,
+     and under our Referrer-Policy: no-referrer Firefox and Safari send it with `Origin: null` and no Referer, so the Worker refused
+     every one of their counts. sendBeacon stays only for a browser with no fetch. */
+  const body = '{"k":"teamcheck"}';
+  if (typeof fetch === 'function') fetch('/api/count', {method: 'POST', body, keepalive: true, credentials: 'omit', headers: {'Content-Type': 'text/plain'}}).catch(() => {});
+  else if (navigator.sendBeacon) navigator.sendBeacon('/api/count', body);
 } catch (e) {} };
 V2.pages.team = {place: 'team', draw() {
   const D = V2.teamData();

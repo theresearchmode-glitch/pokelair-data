@@ -66,6 +66,22 @@ for (const [h, want, name] of [
   const res = await worker.fetch(new Request('https://nastyplot.org/api/count', {method: 'POST', body: GOOD}), m.env);
   ok(res.status === 403 && m.calls.length === 0, `C4 REQUIRE_ORIGIN=1 and no Origin -> 403 (got ${res.status})`); }
 
+// C4b (Rook, Dec 2): the live config (REQUIRE_ORIGIN=1) and Firefox/WebKit's `Origin: null` beacon (the site sends Referrer-Policy:
+// no-referrer, so a no-cors POST carries Origin null and no Referer): allowed only when the browser says same-origin or the Referer is ours
+for (const [h, want, name] of [
+  [{Origin: 'null', 'Sec-Fetch-Site': 'same-origin'}, 204, 'Origin null + Sec-Fetch-Site same-origin'],
+  [{Origin: 'null', Referer: 'https://nastyplot.org/team'}, 204, 'Origin null + our Referer'],
+  [{Origin: 'null'}, 403, 'Origin null and nothing else'],
+  [{Origin: 'null', 'Sec-Fetch-Site': 'cross-site'}, 403, 'Origin null + Sec-Fetch-Site cross-site'],
+  [{Origin: 'null', Referer: 'https://evil.example/x'}, 403, 'Origin null + foreign Referer'],
+  [{Origin: 'https://evil.example', 'Sec-Fetch-Site': 'same-origin'}, 403, 'foreign Origin'],
+  [{Origin: 'https://nastyplot.org', 'Sec-Fetch-Site': 'same-origin'}, 204, 'our Origin (a same-origin fetch)'],
+]) {
+  const m = fakeEnv({REQUIRE_ORIGIN: '1'});
+  const res = await worker.fetch(post(GOOD, h), m.env);
+  ok(res.status === want && m.calls.length === (want === 204 ? 1 : 0), `C4b REQUIRE_ORIGIN=1, ${name} -> ${want} (got ${res.status})`);
+}
+
 // C5: size cap (a count body is tiny: refused well before feedback's 16 KB)
 {
   ok(lib.COUNT_MAX_BYTES <= 1024, `C5 the count cap is small (${lib.COUNT_MAX_BYTES} bytes)`);

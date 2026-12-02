@@ -19,8 +19,13 @@ export function originAllowed(request, env = {}) {
     ? env.ALLOWED_ORIGINS.split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean) : DEFAULT_ORIGINS;
   const origin = request.headers.get('Origin'), site = request.headers.get('Sec-Fetch-Site');
   if (site && site !== 'same-origin' && site !== 'none') return false; // a browser says another site sent it
-  if (origin == null || origin === '') {
-    if (env.REQUIRE_ORIGIN !== '1') return true;
+  /* Rook, Dec 2 (NP Watch: Dec 1's fix still let 0 Safari/Firefox counts through): the site sends Referrer-Policy: no-referrer, so
+     Firefox and WebKit send a same-origin sendBeacon (a no-cors POST) with `Origin: null` and no Referer, as the Fetch spec says
+     ("append a request Origin header", step 3.1). null is opaque: it never matches our list, so it gets the same two checks as a
+     missing Origin below, and is refused otherwise even when REQUIRE_ORIGIN is off. */
+  const isNull = origin === 'null';
+  if (origin == null || origin === '' || isNull) {
+    if (env.REQUIRE_ORIGIN !== '1' && !isNull) return true;
     /* Rook, Dec 1 (NP Watch: 403s on /api/count from real Firefox and Safari, 0 of their counts got through): some browsers send a
        same-origin beacon with no Origin header. Let it through when the browser itself says same-origin (Sec-Fetch-Site, which a page
        cannot set) or its Referer is one of our pages. Bare scripts send neither and stay refused; the rate limits stay the main guard. */

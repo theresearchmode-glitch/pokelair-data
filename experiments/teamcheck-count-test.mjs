@@ -6,7 +6,8 @@
 //      the same six opened again from a link); one more for a different six; none for a team of five
 //   P3 the body is exactly {"k":"teamcheck"}: no team data, no id, no cookie, no query string
 //   P4 a missing endpoint (404, as on a preview) causes no page error
-//   P6 the beacon as the browser really sent it (Origin, Sec-Fetch-Site, Content-Type) is accepted by the real Worker
+//   P6 the beacon as the browser really sent it (Origin, Sec-Fetch-Site, Content-Type) is accepted by the real Worker (live config, REQUIRE_ORIGIN=1)
+//   P7 the count is a cors-mode fetch with the page's real Origin, served under the live Referrer-Policy: no-referrer
 //   P5 --cf-analytics=<token>: the beacon script on v2.html and the Pokémon pages, its two hosts in the CSP, and nothing of it by default;
 //      a bad token or a non-public build is refused
 // Leaves app/dist as the plain public build (`node app/build.mjs --v2 --public --no-static`).
@@ -28,12 +29,13 @@ const T = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '
 const hits = []; let endpoint = true;
 const srv = http.createServer((q, s) => {
   const u = new URL(q.url, 'http://x');
-  if (u.pathname === '/api/count') { let b = ''; q.on('data', c => b += c); q.on('end', () => { hits.push({method: q.method, url: q.url, body: b, cookie: q.headers.cookie || '', ct: q.headers['content-type'] || '', origin: q.headers.origin, site: q.headers['sec-fetch-site']});
+  if (u.pathname === '/api/count') { let b = ''; q.on('data', c => b += c); q.on('end', () => { hits.push({method: q.method, url: q.url, body: b, cookie: q.headers.cookie || '', ct: q.headers['content-type'] || '', origin: q.headers.origin, site: q.headers['sec-fetch-site'], mode: q.headers['sec-fetch-mode']});
     s.writeHead(endpoint ? 204 : 404); s.end(); }); return; }
   let f = path.join(D, decodeURIComponent(u.pathname)); if (!f.startsWith(D)) { s.writeHead(404); s.end(); return; }
   if (u.pathname.startsWith('/data/')) { s.writeHead(404); s.end('{}'); return; }
   if (u.pathname === '/' || !(fs.existsSync(f) && fs.statSync(f).isFile())) f = fs.existsSync(f + '.html') ? f + '.html' : path.join(D, 'v2.html');
-  s.writeHead(200, {'content-type': T[path.extname(f)] || 'application/octet-stream'}); fs.createReadStream(f).pipe(s); });
+  /* the live site's _headers send Referrer-Policy: no-referrer on every page (app/build.mjs); served here too, so the count is sent as on live */
+  s.writeHead(200, {'content-type': T[path.extname(f)] || 'application/octet-stream', 'referrer-policy': 'no-referrer'}); fs.createReadStream(f).pipe(s); });
 await new Promise(r => srv.listen(0, '127.0.0.1', r)); const O = `http://127.0.0.1:${srv.address().port}`;
 const {chromium} = await import('playwright'); const B = await chromium.launch();
 const settle = async (pg, ms = 900) => { await pg.waitForTimeout(ms); };
@@ -77,10 +79,13 @@ try {
     ok(hits.every(x => x.method === 'POST' && x.url === '/api/count' && x.body === '{"k":"teamcheck"}'), `P3 every count is POST /api/count with exactly {"k":"teamcheck"} (${JSON.stringify(body)})`);
     // P6: the beacon exactly as the browser sent it (its Origin, Sec-Fetch-Site and Content-Type) is accepted by the real Worker
     { const worker = (await import('../worker/feedback.mjs')).default, calls = [], x = hits[0] || {};
-      const env = {ALLOWED_ORIGINS: O, DB: {prepare: sql => ({bind: (...a) => ({run: async () => { calls.push(a); }})})}, ASSETS: {fetch: async () => new Response('')}};
+      const env = {ALLOWED_ORIGINS: O, REQUIRE_ORIGIN: '1', DB: {prepare: sql => ({bind: (...a) => ({run: async () => { calls.push(a); }})})}, ASSETS: {fetch: async () => new Response('')}};
       const h = {'Content-Type': x.ct || ''}; if (x.origin) h.Origin = x.origin; if (x.site) h['Sec-Fetch-Site'] = x.site;
       const res = await worker.fetch(new Request('https://nastyplot.org/api/count', {method: 'POST', headers: h, body: x.body || ''}), env);
       ok(res.status === 204 && calls.length === 1 && calls[0][1] === 'teamcheck', `P6 the real Worker accepts the browser's beacon (Origin ${x.origin}, Sec-Fetch-Site ${x.site}, ${x.ct}) -> ${res.status}`); }
+    /* P7 (Rook, Dec 2): Firefox and WebKit null the Origin of a no-cors POST (sendBeacon with a text body) under no-referrer (Fetch spec
+       "append a request Origin header" 3.1), and live has no Referer either. A cors-mode same-origin fetch always carries the real Origin. */
+    ok(hits.length > 0 && hits.every(x => x.mode === 'cors' && x.origin === O), `P7 every count is a cors-mode request carrying the page's real Origin, so no browser nulls it (${JSON.stringify(hits.map(x => [x.mode, x.origin]))})`);
     ok(hits.every(x => !x.cookie) && !body.some(b => /Garchomp|Incineroar|Sneasler|player|id|name/i.test(b)), 'P3b no cookie, no team data, no id in any count');
     ok(!errs.length, 'P2f no page errors' + (errs.length ? ': ' + errs[0] : '')); await ctx.close();
     // a team of five gets a score "so far": not a Team check
