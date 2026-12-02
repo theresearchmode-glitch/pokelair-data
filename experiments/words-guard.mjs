@@ -74,6 +74,8 @@ for (const tf of discoverTests()) {
       for (const s of m[1].matchAll(/(['"])([^'"\\]{6,100})\1/g)) addPhrase(s[2], loc);
     }
     for (const m of ln.matchAll(/\/([A-Za-z0-9 ,.'’:&\-?!%–—|]+)\/[gimsu]*\.(?:test|exec)\(/g)) {
+      // !/old text/.test(x) asserts the text is GONE (Dec 1: "!/30% chance to flinch/" after the Rock Slide patch): not a tested phrase
+      if (/!\s*$/.test(ln.slice(0, m.index))) continue;
       for (const alt of m[1].split('|')) addPhrase(alt, loc);
     }
     for (const m of ln.matchAll(/\.match\(\s*\/([A-Za-z0-9 ,.'’:&\-?!%–—|]+)\/[gimsu]*\s*\)/g)) {
