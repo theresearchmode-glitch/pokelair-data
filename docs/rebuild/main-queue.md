@@ -1,11 +1,10 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 10:23 AM (10:23:44)  date: Wed Dec 2, 2026
-NOW: Rook: merge-check of counter fix v2 (alt/rook-origin3, GitHub 15/15) onto main (pid in .main-running); then push main -> live; Vigil to confirm Safari/Firefox 204s.
-NOW (GitHub): alt/rook-mdguide2 9b53eaa5 (Reg M-D guide + day-one wording + hyphens; Sim's yes).
-NEXT: guide merge-check -> main -> live; check /reg-m-d live; Google indexing for /reg-m-d (tomorrow's quota) + Bing now.
-NEXT: noon: disable the hourly M-D news task; maintenance mode (data updates; watch M-D data fill in).
-NEXT: before Dec 18: item/move/ability pages, IndexNow; FAST_DATA off ~Dec 16; Google indexing of remaining new pages (10/day).
-
+Updated: time: 11:04 AM  date: Wed Dec 2, 2026
+NOW: Rook: day-one Suggestions + Edit Set items fix (alt/rook-d1sugs 54ba86e0e) on GitHub; counter fix v2 pushed to main ece2f7010 (GitHub running).
+NOW: Rook: day-one ratings stand-in (Sim picked Estimate): branch rook-d1rates WIP; Home crash + Not-rated tests to update.
+NEXT: d1sugs merge-check -> main -> live; tell Sim with before/after.
+NEXT: guide alt/rook-mdguide2 merge-check -> main -> live; /reg-m-d live check; Bing.
+NEXT: noon: disable hourly M-D news task; before Dec 18: item/move/ability pages, IndexNow; FAST_DATA off ~Dec 16.
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
 - NOW: GitHub run 1516 on main c565e865 (threat-check fix) -> Promote to live.
