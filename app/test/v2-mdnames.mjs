@@ -69,7 +69,9 @@ for (const W of [320, 390]) {
     ok(t && /Mega Tatsugiri \(Stretchy\)/.test(t.txt) && t.over <= 1 && t.side <= 0, `1e ${W}: "${t && t.txt}" fits (${t && t.over}px past at ${t && t.fs}; page ${t && t.side}px sideways)`);
     ok(x.stone === '' && /Holds its Mega Stone/.test(x.basics) && !/Tatsugiriite/.test(x.basics), `2d ${W}: no made-up "Tatsugiriite" ("${x.basics.trim().slice(-30)}")`);
     ok(/^No tournament or ladder sets yet/.test(x.sub.trim()), `3b ${W}: Mega Tatsugiri (Stretchy) with no sets says so ("${x.sub.trim().slice(0, 50)}")`);
-    ok(!/not announced yet/.test(x.verdict) && !x.link && /Ability not announced yet/.test(x.abil), `4 ${W}: the unannounced Ability is plain text (verdict "${x.verdict.trim()}"; link ${x.link}; "${x.abil.trim().slice(0, 40)}")`);
+    // Dec 1, 10:45 PM ET: the Ability was announced (Special Order, Serebii AbilityDex), so the real data now carries it; the
+    // check becomes: the page shows it, with its text, and "not announced yet" appears nowhere.
+    ok(!/not announced yet/i.test(x.verdict + x.abil) && /Special Order/.test(x.abil) && /Sp\. Atk/.test(x.abil), `4 ${W}: Mega Tatsugiri shows its announced Ability Special Order (verdict "${x.verdict.trim()}"; "${x.abil.trim().slice(0, 60)}")`);
     ok(!errs.length, `4b ${W}: no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
 }
 // 6. Battle Bond Greninja can't Mega Evolve (Dec 2): its page says "No Mega", not "Has a Mega"; Greninjite doesn't turn it into Mega Greninja;
