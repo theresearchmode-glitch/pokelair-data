@@ -393,6 +393,9 @@ V2.standInWord = p => { try { const r = p && ratings().get(p.n), nb = x => Strin
   return r.standIn === 'mc' ? `Reg\u00a0${nb(RATINGS_MC.reg)} rating` : 'Estimate'; } catch (e) { return ''; } };
 V2.standInLead = p => { try { const r = p && ratings().get(p.n), nb = x => String(x).replace('-', '\u2011'), id = (regInfo() || {}).id; if (!r || !r.standIn) return '';
   return r.standIn === 'mc' ? `No Reg\u00a0${nb(id)} results yet: its Reg\u00a0${nb(RATINGS_MC.reg)} rating stands in.` : `No tournament teams yet: an estimate from its stats, typing and tools.`; } catch (e) { return ''; } };
+/* the Meta page's lead on day one: says the list is stand-ins (Dec 2), not "from real tournament results" */
+V2.standInMeta = () => { try { let n = 0; for (const v of ratings().values()) if (v && v.standIn) n++; if (!n) return ''; const nb = x => String(x).replace('-', '\u2011'), id = (regInfo() || {}).id;
+  return `No Reg\u00a0${nb(id)} results yet: ratings are each Pokémon’s Reg\u00a0${nb(RATINGS_MC.reg)} rating, or an estimate for new ones, until results arrive.`; } catch (e) { return ''; } };
 V2.unrated = p => { try { if (!p) return false; const r = ratings().get(p.n); if (r && (r.tc || r.standIn)) return false; return V2.noRatings() || V2.regYoung(); } catch (e) { return false; } };
 /* lairRows() without the unrated (the same list, same order, on a rated regulation) */
 V2.ratedRows = () => lairRows().filter(x => !V2.unrated(x.p));
