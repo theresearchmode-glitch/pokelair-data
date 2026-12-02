@@ -1,10 +1,10 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 6:34 AM (06:34:33)  date: Wed Dec 2, 2026
-NOW: Rook: GitHub on batch c472d6d2 (Spiritomb Psych Up); BR-C1 scroll check failed (likely timing) -> re-run when the run ends. Live 9bcf578 (data 20 h old; Vigil limit 30 h ~3:55 PM ET).
-NOW (helper): alt/rook-dayone2: Sim's 4 decisions + Raichu/Slowbro no-Mega; local tests passing; push -> GitHub -> local gate.
-NEXT: merge-check alt/rook-dayone2 -> main -> Promote -> live (~9-9:30 AM ET target); check live pages + day-one labels.
-NEXT: Google + Bing indexing boxes for the new pages (Dos); close watchdog issue #58 after live moves.
-NEXT: hourly news until noon then disable the scan task; FAST_DATA off ~Dec 16.
+Updated: time: 7:31 AM (07:31:14)  date: Wed Dec 2, 2026
+NOW: Rook: tracking main/live (pid in .main-running). alt/rook-dayone2 3947547a GREEN 15/15; helper runs the local merge-check.
+NOW (helper): merge-check of alt/rook-dayone2 onto main; reports, Rook pushes main.
+NEXT: push main -> Promote -> live; check live: new pages, pictures, day-one labels, /reg-m-d not yet (Sim's picture yes).
+NEXT: tell Herald 'every new Pokemon has its page AND picture live'; Google + Bing indexing box for Dos; close watchdog issue #58.
+NEXT: guide pictures for Sim; counter fix v2; hourly news until noon then disable; FAST_DATA off ~Dec 16.
 
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
