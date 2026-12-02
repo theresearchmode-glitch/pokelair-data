@@ -96,6 +96,19 @@ for (const W of [390, 1440]) {
   await p.evaluate(h => { location.hash = h; }, '#pokemon=greninja'); await p.waitForTimeout(1200);
   const b0 = await p.evaluate(() => ((document.querySelector('.pk-basics') || {}).textContent || '').trim()); ok(/Has a Mega$/.test(b0), `6e ${W}: plain Greninja still says "Has a Mega" ("${b0.slice(-24)}")`);
   ok(!errs.length, `6f ${W}: no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
+// 6g. (Dec 2) Alolan Raichu and Galarian Slowbro can't Mega Evolve (Champions' canMegaEvo uses the exact species name; the stones list
+//    only Raichu / Slowbro): their pages say "No Mega" and a stone leaves them as they are; plain Raichu and Slowbro keep "Has a Mega".
+//    Fails before NO_MEGA has them (both pages said "Has a Mega").
+for (const W of [390, 1440]) {
+  const {p, c, errs} = await open(W, '#pokemon=raichu-alola'); const bas = () => p.evaluate(() => ((document.querySelector('.pk-basics') || {}).textContent || '').trim());
+  const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(1200); return bas(); };
+  const r = {ra: await bas(), sg: await go('#pokemon=slowbro-galar'), r0: await go('#pokemon=raichu'), s0: await go('#pokemon=slowbro')};
+  const ff = await p.evaluate(() => { const E = window.__ev, B = E('byName'), f = (n, st) => E('megaFormFor')(B.get(n), {it: [[st, 100]]}).n;
+    return [f('Raichu-Alola', 'Raichunite Y'), f('Slowbro-Galar', 'Slowbronite'), f('Raichu', 'Raichunite Y'), f('Slowbro', 'Slowbronite')].join(); });
+  ok(/No Mega$/.test(r.ra) && /No Mega$/.test(r.sg), `6g ${W}: Alolan Raichu and Galarian Slowbro say "No Mega" ("${r.ra.slice(-12)}", "${r.sg.slice(-12)}")`);
+  ok(/Has a Mega$/.test(r.r0) && /Has a Mega$/.test(r.s0), `6h ${W}: plain Raichu and Slowbro keep "Has a Mega" ("${r.r0.slice(-12)}", "${r.s0.slice(-12)}")`);
+  ok(ff === 'Raichu-Alola,Slowbro-Galar,Raichu-Mega-Y,Slowbro-Mega', `6i ${W}: a stone doesn't turn the regional forms into Megas; it still does for the plain ones (${ff})`);
+  ok(!errs.length, `6j ${W}: no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
 // 7. (Dec 2) the 8 items newly allowed in Reg M-D (Serebii): a pasted team keeps them (Choice Band, Choice Specs, Assault Vest were
 //    skipped as "not in Champions"); they get an item sheet; the calc offers Choice Band, Choice Specs, Assault Vest; Covert Cloak still refused
 { const {p, c, errs} = await open(390);
