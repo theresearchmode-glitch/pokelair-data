@@ -8,11 +8,7 @@ function metaThreats(n = 30) {
   const key = S.format + '|' + metaVersion + '|' + ui.metaSrc;
   if (threatCache.key !== key) threatCache = {key, by: {}};
   if (threatCache.by[n]) return threatCache.by[n];
-  let ranked = ROSTER.map(p => ({p, u: U(p)})).filter(x => x.u > 0).sort((a, b) => b.u - a.u).slice(0, n);
-  /* a new regulation's first days (Reg M-D, Dec 2): no usage of its own yet and the built-in Reg M-C usage refused by U() (builtinOk), so
-     this list was empty: no Calc "their hits" table, no threats on the Pokémon page, no matchup part in the team checks. As THR.threatList
-     does, the built-in snapshot's most used stand in until the new regulation has usage ("Graded against Reg M-C's teams"). */
-  if (!ranked.length && typeof builtinOk === 'function' && !builtinOk()) ranked = ROSTER.map(p => ({p, u: +p.u || 0})).filter(x => x.u > 0).sort((a, b) => b.u - a.u).slice(0, n);
+  const ranked = ROSTER.map(p => ({p, u: U(p)})).filter(x => x.u > 0).sort((a, b) => b.u - a.u).slice(0, n);
   const tot = ranked.reduce((a, x) => a + x.u, 0) || 1;
   const list = ranked.map(x => ({...oppMember(x.p), w: x.u * ranked.length / tot}));  // average weight 1
   const ctx = teamContext([]);
