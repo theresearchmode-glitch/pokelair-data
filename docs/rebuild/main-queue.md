@@ -1,6 +1,6 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 1:07 PM  date: Wed Dec 2, 2026
-NOW: Rook: watcher (pid in .main-running) on GitHub run 46934228796 (alt/rook-d1rates 2b856e0b9 = suggestions + items + ratings; Sim said "ship it").
+Updated: time: 1:58 PM  date: Wed Dec 2, 2026
+NOW: Rook: watcher (pid in .main-running) on re-run of 46934228796 (rates, flaky v2-formerr) + alt/rook-mdguide3 a025948 run; local merge 48519399b (f0a28bf + 2b856e0) ready in $S/sc for merge-check.
 NOW: counter fix LIVE and confirmed on iPhone Safari (204). Main test 46932830546 on data commit f0a28bf running (hand-started).
 NEXT: green -> local --no-ff merge onto origin/main -> merge-check -> push main -> Test -> Promote -> Deploy (ETA live ~2:45-3:00 PM); check Zangoose suggestions, items, ratings live; tell Sim.
 NEXT: guide alt/rook-mdguide2 -> merge-check -> main -> live (/reg-m-d is 404 now).
