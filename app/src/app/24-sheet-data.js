@@ -108,7 +108,7 @@ function lairHead(p) { const r = rating(p), src = r.src || {};
   const tot = tOK && RES && +RES.teams > 0 ? +RES.teams : null, thinR = (hG != null && thinFor(hG, 'rating')) || r.band >= 10;
   return {tOK, tcOK, hU, hW, hG, tot, thinR}; }
 // Mega Stones: the species' Megas, the stone players pick most (for species with two, sweep Oct 31), how many hold a stone
-function lairStones(p, st) { const megas = ROSTER.filter(q => q.m && q.b === p.b && q.n !== p.n), top = (st.itStones || [])[0], mg = (top && megas.find(q => stoneFor(q) === top[0])) || megas[0], stn = st.itStone || 0, rest = (st.it || []).reduce((a, [, v]) => a + (+v || 0), 0);
+function lairStones(p, st) { const megas = typeof NO_MEGA === 'object' && NO_MEGA.has(p.n) ? [] : ROSTER.filter(q => q.m && q.b === p.b && q.n !== p.n), top = (st.itStones || [])[0], mg = (top && megas.find(q => stoneFor(q) === top[0])) || megas[0], stn = st.itStone || 0, rest = (st.it || []).reduce((a, [, v]) => a + (+v || 0), 0);
   return {megas, top, mg, stn, rest}; }
 // a Mega's key in the Showdown replay data (brought-with): its base form (moved from 60-concept-h.js, Nov 11)
 function brKeyOf(p) { return p.n === 'Floette-Mega' ? 'Floette-Eternal' : p.n.replace(/-Mega(-[XYZ])?$/, ''); }

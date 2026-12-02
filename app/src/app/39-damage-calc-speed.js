@@ -382,9 +382,9 @@ function sideDefaults(p,role,mem){const nat=topNature(p),it=topItem(p);let ab;tr
   return role==='atk'?{nat:nat||(phys?'Adamant':'Modest'),sp:32,spDef:st[2]>=100?32:0,item,ability:ab,boost:0,src:'estimated'}
     :{nat:nat||'Hardy',hpSp:32,defSp:0,spdSp:0,atkSp:phys?32:0,item,ability:ab,boost:0,src:'estimated'}}
 let dc={dir:'mine',a:null,d:null,mv:null,weather:'',terrain:'',screen:false,hh:false,fg:false,crit:false,spread:null,inv:{}};
-// Choice Band, Choice Specs and Assault Vest are not in Champions (missing from Showdown's Champions item list, and no
-// player in any of our usage data runs them), so the calc doesn't offer them; their math stays in damage().
-const CALC_ITEMS=['','Life Orb','Choice Scarf','Expert Belt','Muscle Band','Wise Glasses','Normal Gem','Light Ball','Electric Seed','Grassy Seed','Psychic Seed','Misty Seed','Air Balloon','Iron Ball','Scope Lens','Leek','Wide Lens','Zoom Lens','Bright Powder','Rocky Helmet','Focus Band',"King's Rock",'Focus Sash','Sitrus Berry','Leftovers',...Object.keys(TYPE_ITEM),...Object.keys(RESIST_BERRY)];
+// Choice Band, Choice Specs and Assault Vest were not in Champions before Reg M-D (missing from Showdown's Champions item list, and no
+// player in any of our usage data ran them); Dec 2: the calc offers them when the regulation's item list has them (M-D does). Their math is in damage().
+const CALC_ITEMS=['','Life Orb','Choice Scarf',...['Choice Band','Choice Specs','Assault Vest'].filter(n=>typeof REGMC_ITEMS==='object'&&REGMC_ITEMS.includes(n)),'Expert Belt','Muscle Band','Wise Glasses','Normal Gem','Light Ball','Electric Seed','Grassy Seed','Psychic Seed','Misty Seed','Air Balloon','Iron Ball','Scope Lens','Leek','Wide Lens','Zoom Lens','Bright Powder','Rocky Helmet','Focus Band',"King's Rock",'Focus Sash','Sitrus Berry','Leftovers',...Object.keys(TYPE_ITEM),...Object.keys(RESIST_BERRY)];
 const NATURES=['Hardy','Adamant','Jolly','Modest','Timid','Brave','Quiet','Bold','Impish','Calm','Careful','Relaxed','Sassy','Lonely','Naughty','Mild','Rash','Hasty','Naive','Gentle','Lax'];
 // Nov 15 (code review A5): the cached side is rebuilt when that team member's set changes (item, ability, spread); it went stale before
 function dcSide(role,n){const p=byName.get(n);if(!p)return null;const key=role+':'+n;let mem=null;try{mem=members().find(m=>m.p.n===n)}catch(e){}

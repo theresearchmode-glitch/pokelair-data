@@ -51,10 +51,11 @@ function pasteSpread(lines) { const ev = (lines.find(l => /^EVs:/i.test(l)) || '
   // parseable in it): the stat points are then assumed, not 0. "EVs: 0 HP" is a readable line, so it means 0.
   return any || okNat ? {nat: okNat, v, ev: any} : null; }
 // An item from a paste is kept only if Champions has it: any item players run (usage data) or one the calc knows.
-// Choice Band, Choice Specs and Assault Vest aren't in Champions. With no usage data loaded yet, anything is kept.
-function pasteItemOK(it) { const NOT = ['Choice Band', 'Choice Specs', 'Assault Vest']; if (NOT.includes(it)) return false;
+// Choice Band, Choice Specs and Assault Vest weren't in Champions before Reg M-D; Dec 2: they are refused only while the
+// regulation's item list (items-list.js) leaves them out (M-D adds them). With no usage data loaded yet, anything is kept.
+function pasteItemOK(it) { const legal = typeof REGMC_ITEMS === 'object' ? REGMC_ITEMS : [], NOT = ['Choice Band', 'Choice Specs', 'Assault Vest'].filter(n => !legal.includes(n)); if (NOT.includes(it)) return false;
   // Covert Cloak, Safety Goggles and Clear Amulet are not in Champions (Showdown's Champions data marks them "Past")
-  const extra = ['White Herb', 'Mental Herb', 'Lum Berry'], legal = typeof REGMC_ITEMS === 'object' ? REGMC_ITEMS : [];
+  const extra = ['White Herb', 'Mental Herb', 'Lum Berry'];
   // before usage data arrives (a team link opened on load), the Reg M-C item list decides (stress test, Oct 28: anything was kept)
   let pool = []; try { pool = itemPool(); } catch (e) {} if (!pool.length) return legal.includes(it) || extra.includes(it);
   const known = new Set([...pool, ...legal, ...(typeof CALC_ITEMS !== 'undefined' ? CALC_ITEMS : []), ...extra]);

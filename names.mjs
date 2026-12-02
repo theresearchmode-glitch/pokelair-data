@@ -24,6 +24,8 @@ export function mapMon(species, item) {
   /* Dec 1 (Reg M-D): Tatsugiri's forms on official sheets ("Tatsugiri [Stretchy Form]"); plain Tatsugiri is the Curly form (Showdown's baseForme),
      so only its Mega needs the word: Tatsugiri + Tatsugirinite -> Tatsugiri-Curly-Mega */
   else if (n === 'Tatsugiri' && /^(droopy|stretchy|curly)\b/.test(F)) n += '-' + F.match(/^(\w+)/)[1].replace(/^./, c => c.toUpperCase());
+  /* Dec 2 (Reg M-D): Battle Bond Greninja, the site's own name "Greninja (Battle Bond)" in sheet style (spelling on real sheets not seen yet) */
+  else if (n === 'Greninja' && /battle bond/.test(F)) n += '-Bond';
   const st = item && item !== 'Eviolite' ? item.match(STONE) : null;
   if (st && item !== 'Eviolite') { const s = st[2] ? st[2].trim() : ''; const base = n.replace(/-F$/, '');
     for (const c of [n + '-Mega' + (s ? '-' + s : ''), base + '-Mega' + (s ? '-' + s : ''), base + '-F-Mega', n + '-Mega', ...(n === 'Tatsugiri' ? ['Tatsugiri-Curly-Mega'] : []), n.split('-')[0] + '-Mega' + (s ? '-' + s : '')]) if (ROSTER.has(c)) return c; }
@@ -114,7 +116,7 @@ function lmap0(k) { let [n, mega] = k.split('|'); if (/^Eternal Flower Floette$/
   n = n.replace(/'/g, '’').replace(/^Lycanroc (Dusk|Midnight)$/, 'Lycanroc-$1').replace(/^Low Key Toxtricity$/, 'Toxtricity-Low-Key').replace(/^Paldean Tauros (Aqua|Blaze|Combat) Breed$/, 'Tauros-Paldea-$1');
   let m = n.match(/^(Hisuian|Alolan|Galarian|Paldean) (.*)$/); if (m) n = m[2] + '-' + REG[m[1]];
   n = n.replace(/ ♀$/, '-F').replace(/ ♂$/, '');
-  m = n.match(/^(.*?) \((.*)\)$/); if (m) n = m[1] + ({'Dusk Form': '-Dusk', 'Midnight Form': '-Midnight', 'Low Key Form': '-Low-Key'}[m[2]] || '');
+  m = n.match(/^(.*?) \((.*)\)$/); if (m) n = m[1] + ({'Dusk Form': '-Dusk', 'Midnight Form': '-Midnight', 'Low Key Form': '-Low-Key', 'Battle Bond': '-Bond'}[m[2]] || '');
   if (mega != null) { const s = mega.slice(1); for (const c of [n + '-Mega' + (s ? '-' + s : ''), n.replace(/-F$/, '') + '-F-Mega', n + '-Mega']) if (names.has(c)) return c;
     // a stone it can't use (another Pokémon's, or a new Mega the roster doesn't have yet): counted as the base Pokémon, and
     // still reported by lmap() so a new regulation's Megas are noticed (Nov 7; before, the Pokémon was dropped from the team)

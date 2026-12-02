@@ -333,7 +333,7 @@ for (const width of [1280, 390]) {
 { console.log('\n== stress test');
   const {pg, errs, ctx} = await open(1280); await pg.waitForTimeout(800);
   const r = await pg.evaluate(() => { const T = window.__PL, b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    const link = T.decodeTeam('#team=' + b64(JSON.stringify({v: 1, s: [['Incineroar', 'Huge Power', 0, 'Choice Band', 'Careful:32/32/32/0/0/0'], ['Incineroar'], ['Garchomp', '', 0, 'Charizardite Y'], ['Sneasler', '', 0, '<img src=x>'], ['Kingambit', 'Defiant', 0, 'Black Glasses', 'Adamant:32/32/2/0/0/0']]})));
+    const link = T.decodeTeam('#team=' + b64(JSON.stringify({v: 1, s: [['Incineroar', 'Huge Power', 0, 'Covert Cloak', 'Careful:32/32/32/0/0/0'], ['Incineroar'], ['Garchomp', '', 0, 'Charizardite Y'], ['Sneasler', '', 0, '<img src=x>'], ['Kingambit', 'Defiant', 0, 'Black Glasses', 'Adamant:32/32/2/0/0/0']]})));
     const ns = T.normSlots(link.slots);
     const fem = T.parsePaste('Meowstic-F @ Meowsticite\nAbility: Prankster\n- Expanding Force\n- Protect');
     const S0 = T.getS(); const keep = S0.slots; S0.slots = T.normSlots(fem.slots); const ex = T.exportPaste(); S0.slots = keep;
@@ -393,7 +393,9 @@ for (const width of [1280, 390]) {
     return {assumed: !!(sl.sp && sl.sp.doubles.assumed), note: sheet.notes.join(' '), mSp: m.spread && [m.spread.nat, m.spread.assumed, m.spread.spe, m.spread.atk],
       exEv: /EVs: /.test(ex), backSp: m2.spread && [m2.spread.nat, m2.spread.spe, m2.spread.atk], linkSp: m3.spread && [m3.spread.nat, !!m3.spread.assumed, m3.spread.spe],
       zero: mz.spread && [mz.spread.nat, mz.spread.hp + mz.spread.atk + mz.spread.def + mz.spread.spa + mz.spread.spd + mz.spread.spe, !!mz.spread.assumed, zrt],
-      garb, mega, badCalc: T.calcItems.filter(x => x && !reg.has(x)), badFallback: it.fallback.filter(x => !reg.has(x)), past: ['Covert Cloak', 'Safety Goggles', 'Clear Amulet', 'Choice Band'].filter(x => T.pasteItemOK(x)), herb: T.pasteItemOK('White Herb')}; });
+      garb, mega, badCalc: T.calcItems.filter(x => x && !reg.has(x)), badFallback: it.fallback.filter(x => !reg.has(x)), past: ['Covert Cloak', 'Safety Goggles', 'Clear Amulet', 'Loaded Dice'].filter(x => T.pasteItemOK(x)), herb: T.pasteItemOK('White Herb'),
+      /* Dec 2 (Reg M-D): Choice Band, Choice Specs and Assault Vest are legal from M-D (Serebii), so they moved out of the refused list above */
+      md: ['Choice Band', 'Choice Specs', 'Assault Vest'].filter(x => reg.has(x) && !T.pasteItemOK(x))}; });
   ok(r.assumed && /most common spread/.test(r.note), `team sheet (nature, no EVs line): stat points assumed, with a note ("${r.note}")`);
   ok(r.mSp && r.mSp[0] === 'Jolly' && r.mSp[1] === true && r.mSp[2] + r.mSp[3] > 0, `team sheet: your nature on the most common spread, not 0 points (${r.mSp})`);
   ok(r.exEv && r.backSp && r.backSp[0] === 'Jolly' && r.backSp[1] === r.mSp[2] && r.backSp[2] === r.mSp[3], `team sheet: export writes the assumed spread and re-imports the same numbers (${r.backSp})`);
@@ -404,6 +406,7 @@ for (const width of [1280, 390]) {
   ok(!r.badCalc.length, `every calc item is legal in Reg M-C (${r.badCalc.join(', ') || 'all'})`);
   ok(!r.badFallback.length, `every fallback item is legal in Reg M-C (${r.badFallback.join(', ') || 'all'})`);
   ok(!r.past.length && r.herb, `items Champions doesn't have are refused on import (${r.past.join(', ') || 'none accepted'})`);
+  ok(!r.md.length, `items the regulation's list allows are kept on import (Choice Band, Choice Specs, Assault Vest in M-D${r.md.length ? '; refused: ' + r.md.join(', ') : ''})`);
   // the calc shows a Mega's stone instead of "None"
   await go(pg, 'calc'); await pg.waitForTimeout(300);
   const c = await pg.evaluate(() => { const T = window.__PL; T.dc().a = 'Charizard-Mega-Y'; T.dc().d = 'Raichu-Mega-X'; T.renderCalc();
