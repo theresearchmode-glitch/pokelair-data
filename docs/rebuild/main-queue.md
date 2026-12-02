@@ -1,11 +1,9 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 8:51 PM (8:51:44)  date: Tue Dec 1, 2026
-NOW: Rook: M-D night. Step 1 OK (main = live 9bcf57856 green). Dry-running the patch steps on branch rook-mdpatch (pid in .main-running); 9:02 PM: real patch after M-D confirmed live.
-NOW (helper): counter fix v2 for Safari/Firefox (alt/rook-origin2).
-NEXT: 9 PM Reg M-D night per docs/rebuild/md-start-night-plan.md; then FAST_DATA via Dos; Mega Darkrai rumour unconfirmed (needs sprite if real).
-NEXT: 8:30 AM summary to Sim; 9:25 AM data-landed check.
-NEXT: 9 PM Reg M-D night (patch, roster, data, live), then FAST_DATA via Dos.
-NEXT: Early Hints off in Cloudflare (Sim/Dos), then confirm the 504s stop.
+Updated: time: 9:39 PM (21:39:56)  date: Tue Dec 1, 2026
+NOW: Rook: watching GitHub on alt/pc-md-roster (Dos's 22 M-D pictures; pid in .main-running); when green: merge-check + merge to main.
+NOW (helper): roster branch alt/rook-mdroster (Serebii M-D list + Greninja Battle Bond; Mega Latias/Latios/Porygon-Z OUT pending Sim/in-game).
+NEXT: ~1:10 AM M-D live check -> balance patch -> data job -> live; then roster merge.
+NEXT: hourly Serebii M-D page re-check for Mega Latias/Latios; morning summary + FAST_DATA via Dos; counter fix v2 after M-D settles.
 
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
