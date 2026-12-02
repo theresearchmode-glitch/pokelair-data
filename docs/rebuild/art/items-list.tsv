@@ -2,6 +2,7 @@ item	pokeapi_slug	source_px
 Abomasite	abomasite	30
 Absolite	absolite	30
 Absolite Z	absolite-z	160
+Adrenaline Orb	adrenaline-orb	30
 Aerodactylite	aerodactylite	30
 Aggronite	aggronite	30
 Air Balloon	air-balloon	30
@@ -9,6 +10,7 @@ Alakazite	alakazite	30
 Altarianite	altarianite	30
 Ampharosite	ampharosite	30
 Aspear Berry	aspear-berry	30
+Assault Vest	assault-vest	30
 Audinite	audinite	30
 Babiri Berry	babiri-berry	30
 Banettite	banettite	30
@@ -33,7 +35,9 @@ Chesnaughtite	chesnaughtite	160
 Chesto Berry	chesto-berry	30
 Chilan Berry	chilan-berry	30
 Chimechite	chimechite	160
+Choice Band	choice-band	30
 Choice Scarf	choice-scarf	30
+Choice Specs	choice-specs	30
 Chople Berry	chople-berry	30
 Clefablite	clefablite	160
 Coba Berry	coba-berry	30
@@ -54,6 +58,7 @@ Expert Belt	expert-belt	30
 Fairy Feather	fairy-feather	160
 Falinksite	falinksite	160
 Feraligite	feraligite	160
+Flame Orb	flame-orb	30
 Floettite	floettite	160
 Focus Band	focus-band	30
 Focus Sash	focus-sash	30
@@ -104,6 +109,7 @@ Metagrossite	metagrossite	30
 Metal Coat	metal-coat	30
 Metronome	metronome	30
 Miracle Seed	miracle-seed	30
+Mirror Herb	mirror-herb	160
 Misty Seed	misty-seed	30
 Muscle Band	muscle-band	30
 Mystic Water	mystic-water	30
@@ -155,11 +161,13 @@ Steelixite	steelixite	30
 Swampertite	swampertite	30
 Tanga Berry	tanga-berry	30
 Terrain Extender	terrain-extender	30
+Toxic Orb	toxic-orb	30
 Twisted Spoon	twisted-spoon	30
 Tyranitarite	tyranitarite	30
 Venusaurite	venusaurite	30
 Victreebelite	victreebelite	160
 Wacan Berry	wacan-berry	30
+Weakness Policy	weakness-policy	30
 White Herb	white-herb	30
 Wide Lens	wide-lens	30
 Wise Glasses	wise-glasses	30
