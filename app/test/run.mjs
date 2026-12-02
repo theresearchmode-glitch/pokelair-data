@@ -4,7 +4,7 @@
 import fs from 'node:fs'; import {execFileSync} from 'node:child_process'; import {chromium} from 'playwright'; import {fileURLToPath} from 'node:url';
 // fileURLToPath works on Windows too (URL.pathname gives "/C:/..." there)
 import {perfDoc} from '../data-docs.mjs';
-import {withFixtures} from '../../experiments/md-fixtures.mjs';
+import {withFixtures, regDayOne} from '../../experiments/md-fixtures.mjs';
 const APP = fileURLToPath(new URL('..', import.meta.url)), OUT = APP + '../out/';
 execFileSync('node', [APP + 'build.mjs'], {stdio: 'inherit'});
 const page = APP + 'dist/test.html';
@@ -13,6 +13,10 @@ const rd = f => { try { return JSON.parse(fs.readFileSync(OUT + f, 'utf8')); } c
 const L = rd('limitless.json');
 const DOCS = {'meta/results': L && L.results, 'meta/perf': perfDoc(L, rd('perf.json')), 'meta/doubles_tour': rd('meta_tour.json'), 'meta/teams': rd('teams.json'),
   'meta/history': rd('history.json'), 'meta/model': rd('model.json'), 'meta/doubles': rd('meta_ladder.json'), 'meta/doubles_ingame': rd('meta_ingame.json'), 'meta/events': rd('events.json')};
+/* a new regulation's first days with no results (Reg M-D, Dec 2; experiments/md-fixtures.mjs regDayOne, read from out/, not the page): the
+   usage lists, ladder spreads and ratings are empty by design, so those checks test the day-one page instead (no old-regulation rows) */
+const DAY1 = regDayOne(OUT); if (DAY1.on) console.log(`day one: ${DAY1.why}; usage, ladder and ratings checks test the empty day-one page`);
+const rowsOf = d => d ? (d.top || []).length + (d.more || []).length : 0, SRCDOC = {ingame: 'meta/doubles_ingame', tour: 'meta/doubles_tour', ladder: 'meta/doubles'};
 withFixtures(DOCS); /* Reg M-D day (gap G11): no real teams yet -> the fixture teams, with a "fixture teams" line (experiments/md-fixtures.mjs) */
 const VIEWS = ['home', 'report', 'auto', 'matchup', 'speed', 'calc', 'gauntlet', 'arch', 'coverage', 'types', 'ratings', 'meta', 'top', 'events', 'sets', 'teams', 'box'];
 let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log('  FAIL', msg); } else console.log('  ok  ', msg); };
@@ -39,7 +43,10 @@ for (const width of [1280, 390]) {
     if (width < 700) ok(r.sw <= r.w, `${v}: no sideways scroll on phone`); }
   // Meta: every source has rows
   for (const src of ['ingame', 'tour', 'ladder']) { await go(pg, 'meta'); await pg.evaluate(s => document.querySelector(`[data-src="${s}"]`).click(), src); await pg.waitForTimeout(300);
-    const n = await pg.evaluate(() => document.getElementById('metaList').children.length); ok(n >= 40, `meta/${src}: ${n} rows`); }
+    const n = await pg.evaluate(() => document.getElementById('metaList').children.length), have = rowsOf(DOCS[SRCDOC[src]]);
+    if (DAY1.on && !have) { const m = await pg.evaluate(() => ({ranked: document.querySelectorAll('#metaList .mrow').length, t: document.getElementById('metaList').innerText.trim().slice(0, 80)}));
+      ok(n <= 1 && m.ranked === 0, `meta/${src}: day one, no Reg ${DAY1.reg} list yet, and no old list shown in its place (${m.ranked} ranked rows${m.t ? ', "' + m.t + '"' : ''})`); }
+    else ok(n >= Math.min(40, have || 40), `meta/${src}: ${n} rows`); }
   // scouting report header (readiness, checks, legality), counters on Rankings, turn 1 plan in Matchup
   await go(pg, 'report'); await pg.waitForTimeout(400);
   const ts = await pg.evaluate(() => { const v = document.getElementById('verdict'); return v ? v.textContent : ''; });
@@ -48,7 +55,8 @@ for (const width of [1280, 390]) {
   const tc = await pg.evaluate(() => { const c = document.getElementById('thrCard'), s = document.querySelector('#chfFix .chs'), rp = document.querySelector('[data-pane="report"]'); const tiles = document.querySelectorAll('#chThrTop [data-chthr]').length; if (window.__CH) window.__CH.open(); const sh = document.getElementById('chScout'), n = sh && !sh.hidden ? sh.querySelectorAll('[data-chthr]').length : 0; if (window.__CH) window.__CH.close(); return {open: !!rp && !!c && rp.contains(c) && !!s && /checks/.test(s.textContent) && tiles === 30 && n === 30, head: !!c && /Threat preparation/i.test(c.textContent), rows: document.querySelectorAll('#thrCard .thrrow').length}; });
   ok(tc.open && tc.head && tc.rows >= 20, `team: My team page (30 threats in Threats, Fix it summary, threat sheet), with threat preparation for the top threats (${tc.rows} threats)`);
   await go(pg, 'meta'); await pg.evaluate(() => document.querySelector('[data-src="ladder"]').click()); await pg.waitForTimeout(300);
-  ok(await pg.evaluate(() => /Checks & counters/.test(document.getElementById('metaList').innerText)), 'meta/ladder: checks & counters shown');
+  if (DAY1.on && !rowsOf(DOCS['meta/doubles'])) ok(await pg.evaluate(() => !document.querySelector('#metaList .mrow')), `meta/ladder: day one, no ladder rows, so no checks & counters from old data`);
+  else ok(await pg.evaluate(() => /Checks & counters/.test(document.getElementById('metaList').innerText)), 'meta/ladder: checks & counters shown');
   // Gauntlet: matchup prep against real teams, no win odds
   await go(pg, 'gauntlet'); await pg.waitForTimeout(2500);
   const g = await pg.evaluate(() => ({n: document.querySelectorAll('.gitem').length, prep: document.querySelectorAll('.gprep').length, odds: /win chance|% to win/i.test(document.getElementById('gauntOut').innerText)}));
@@ -73,7 +81,8 @@ for (const width of [1280, 390]) {
   ok(r.levitate === 0, 'Levitate is immune to Earthquake'); ok(r.ghostNormal === 0, 'Ghost moves miss Normal types'); ok(r.status === null, 'status moves do no damage');
   ok(r.intim[1] < r.intim[0], 'Intimidate lowers damage'); ok(r.spread[1] < r.spread[0], 'spread moves do 75%');
   ok(r.hp === 95 + 75 + 32, 'level 50 HP with 32 points: base + 75 + points');
-  ok(r.realSpread && r.realSpread.real, 'calc uses real ladder spreads when loaded'); ok(r.spe < 60, 'Trick Room setters stay slow');
+  if (DAY1.on && !rowsOf(DOCS['meta/doubles'])) ok(r.realSpread && !r.realSpread.real, `calc: day one, no ladder spreads loaded, so none is claimed as real (${JSON.stringify(r.realSpread && r.realSpread.real)})`);
+  else ok(r.realSpread && r.realSpread.real, 'calc uses real ladder spreads when loaded'); ok(r.spe < 60, 'Trick Room setters stay slow');
   await ctx.close(); }
 
 // Found by the battle simulator, round 2 (Oct 28): each case checked against Pokémon Showdown's own engine
@@ -188,9 +197,10 @@ for (const width of [1280, 390]) {
     const log = ['|player|p1|Me|1', '|player|p2|Them|2', ...mine.map(p => `|poke|p1|${p.n}, L50|`), ...['Garchomp', 'Incineroar', 'Rillaboom', 'Sneasler', 'Kingambit', 'Pelipper'].map(n => `|poke|p2|${n}, L50|`),
       sw('p1', 0, mine[0]), sw('p1', 1, mine[1]), '|switch|p2a: Y|Garchomp, L50|100/100', '|turn|1', sw('p1', 0, mine[2]), sw('p1', 1, mine[3]), '|win|Me'].join('\n');
     const x = T.parseReplay(log); const paste = T.exportPaste(), back = T.parsePaste(paste);
-    return {x, evs: /EVs: /.test(paste), nature: / Nature/.test(paste), back: back.slots.length, n: mine.length}; });
+    return {x, evs: /EVs: /.test(paste), nature: / Nature/.test(paste), back: back.slots.length, n: mine.length, realSp: T.members().filter(m => (T.sideDefaults(m.p, 'def') || {}).real).length}; });
   ok(r.x.r === 'W' && r.x.b.length === 4 && r.x.o.length === 6, 'replay: win, 4 brought, their 6 read from the log');
-  ok(r.evs && r.nature, 'export: spreads and natures in the Showdown paste');
+  if (DAY1.on && !rowsOf(DOCS['meta/doubles'])) ok(!r.evs && r.realSp === 0, `export: day one, no ladder spreads, so the paste claims none (EVs line: ${r.evs}; members with a real spread: ${r.realSp})`);
+  else ok(r.evs && r.nature, 'export: spreads and natures in the Showdown paste');
   ok(r.back === r.n, 'export: the paste imports back to the same six');
   await ctx.close(); }
 // data health banner: hidden with fresh data, shown when a source is stale
@@ -235,9 +245,12 @@ for (const width of [1280, 390]) {
     return {zard: R('Charizard-Mega-Y').total, ann: R('Annihilape').total, kom: R('Kommo-o').total, first: all[0].n, firstUse: use(all[0]), minTop10Use: Math.min(...top10.map(use)),
       staplesS_A: ['Charizard-Mega-Y', 'Incineroar', 'Rillaboom', 'Sneasler', 'Kingambit', 'Floette-Mega', 'Raichu-Mega-Y', 'Gholdengo', 'Salamence-Mega', 'Arcanine-Hisui'].filter(n => R(n).total < 70) }; });
   ok(r.zard > r.ann, `Mega Charizard Y (${r.zard}) outranks Annihilape (${r.ann})`);
-  ok(r.firstUse >= 10, `#1 (${r.first}) is on ${r.firstUse}% of teams (10%+ needed)`);
+  if (DAY1.on) { /* day one: no Reg M-D results or usage, so no rating may rest on any (the old page still ranks by stats: a note for Sim) */
+    const claim = await pg.evaluate(() => { const P = window.__PL; return [...P.byName.values()].filter(p => { const r = P.rating(p); return r && (r.tc || (+r.usage > 0)); }).map(p => p.n).slice(0, 5); });
+    ok(!claim.length, `ratings: day one, no Pokémon's rating claims Reg ${DAY1.reg} results or usage${claim.length ? ': ' + claim.join(', ') : ''}`); }
+  else { ok(r.firstUse >= 10, `#1 (${r.first}) is on ${r.firstUse}% of teams (10%+ needed)`);
   ok(r.minTop10Use >= 3, `every top-10 Pokémon is on 3%+ of teams (lowest ${r.minTop10Use}%)`);
-  ok(!r.staplesS_A.length, `format staples sit in S or A${r.staplesS_A.length ? ': not ' + r.staplesS_A.join(', ') : ''}`);
+  ok(!r.staplesS_A.length, `format staples sit in S or A${r.staplesS_A.length ? ': not ' + r.staplesS_A.join(', ') : ''}`); }
   ok(errs.length === 0, `ratings: no page errors${errs.length ? ': ' + errs.join(' | ') : ''}`); await ctx.close(); }
 // Threat preparation (Oct 28): facts, not predictions. Real event winners read as well prepared, the user's team that once
 // scored 97 shows its real gaps, problems a player can see show up as checks and items, plans fix them, and nothing on the
@@ -266,7 +279,8 @@ for (const width of [1280, 390]) {
     return {med, n: wins.length, items: u.slots.map(s => s.it && s.it.doubles), uts, un: urep.rows.filter(x => x.level === 0).map(x => x.t.n), ip, spSt: sp && sp.st, ckSpeedOk: ckSpeed && ckSpeed.ok, planBad, planFix, nPlans: planTeams.length, dup, dItems, niche, nDbg, mir}; }, USER97);
   console.log('   NICHE', r.nDbg);
   console.log('   winners median', r.med, `(${r.n})`, '| user team', r.uts, 'unanswered', r.un.join(', '), '| items', r.ip.join(', '), '| niche', r.niche, '| mirror', r.mir.join('/'));
-  ok(r.n >= 20 && r.med >= 75, `real event winners are well prepared (median ${r.med}% of ${r.n})`);
+  /* day one: the only "events" are the fixture teams (md-fixtures.mjs), one winner */
+  ok(r.n >= (DAY1.on ? 1 : 20) && r.med >= 75, `real event winners are well prepared (median ${r.med}% of ${r.n}${DAY1.on ? ', day one: fixture winners' : ''})`);
   ok(r.uts != null && r.uts < r.med, `user's old 97 team is less prepared than the median winner (${r.uts}% vs ${r.med}%)`);
   // Oct 28: 1+ (Grimmsnarl is now shaky for this team: Fake Out and 2HKOs count as partial answers to screens)
   ok(r.un.length >= 1, `user team: unanswered threats are named (${r.un.join(', ')})`);
@@ -304,13 +318,16 @@ for (const width of [1280, 390]) {
     const n0 = await pg.evaluate(() => (window.__PL.getS().log || []).length); await pg.evaluate(() => document.querySelector('#logForm [data-logres="W"]').click()); await pg.waitForTimeout(200);
     ok(await pg.evaluate(n => { const L = window.__PL.getS().log; return L.length === n + 1 && L[L.length - 1].b.length === 4; }, n0), 'battle log: win saved with four');
     await go(pg, 'auto'); await pg.waitForTimeout(400);
-    const c = await pg.evaluate(() => document.querySelectorAll('.corerow').length); ok(c >= 10, `cores: ${c} pairs`);
+    const c = await pg.evaluate(() => document.querySelectorAll('.corerow').length);
+    const resD = DOCS['meta/results'] || {};
+    if (DAY1.on && !Object.keys(resD.pairs || {}).length && !(resD.cores || []).length) ok(c === 0, `cores: day one, no Reg ${DAY1.reg} pairs yet and no old ones shown (${c} rows)`);
+    else { ok(c >= 10, `cores: ${c} pairs`);
     await pg.evaluate(() => document.querySelector('[data-corekind="trios"]').click()); await pg.waitForTimeout(300);
     ok(await pg.evaluate(() => { const r = [...document.querySelectorAll(".corerow .corenames")]; return r.length >= 10 && r.every(x => x.textContent.split(" + ").length === 3); }), 'cores: trios list');
     await pg.evaluate(() => document.querySelector('[data-corekind="teams"]').click()); await pg.waitForTimeout(300);
-    ok(await pg.evaluate(() => document.querySelectorAll('.corerow.six').length >= 10), 'cores: full teams list');
+    ok(await pg.evaluate(() => document.querySelectorAll('.corerow.six').length >= 10), 'cores: full teams list'); }
     await go(pg, 'top'); await pg.waitForTimeout(300); await pg.evaluate(() => document.querySelector('.teamsw [data-view="events"]').click()); await pg.waitForTimeout(400);
-    const ev = await pg.evaluate(() => document.querySelectorAll('.evcard').length); ok(ev >= 10, `events: ${ev} events`);
+    const ev = await pg.evaluate(() => document.querySelectorAll('.evcard').length); ok(ev >= (DAY1.on ? 1 : 10), `events: ${ev} events${DAY1.on ? ' (day one: the fixture event only)' : ''}`);
     await pg.evaluate(() => document.querySelector('.evcard').click()); await pg.waitForTimeout(300);
     ok(await pg.evaluate(() => document.querySelectorAll('.evteam').length >= 4), 'events: standings open');
     await pg.evaluate(() => document.querySelector('#evOut [data-evsets]').click()); await pg.waitForTimeout(200);
@@ -332,19 +349,23 @@ for (const width of [1280, 390]) {
 // Found by the stress test (Oct 28): pasted and linked teams follow the game's rules; corrupt data never shows NaN
 { console.log('\n== stress test');
   const {pg, errs, ctx} = await open(1280); await pg.waitForTimeout(800);
-  const r = await pg.evaluate(() => { const T = window.__PL, b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  /* day one: today's results document has no rows (the page drops it), so the corrupt-data case corrupts the frozen test data's results
+     (test.yml's TEST_DATA), as the code tests do */
+  let RSTRESS = null; if (DAY1.on && !Object.keys((DOCS['meta/results'] || {}).mons || {}).length) { const td = (fs.readFileSync(APP + '../.github/workflows/test.yml', 'utf8').match(/TEST_DATA: *([0-9a-f]{40})/) || [])[1];
+    try { RSTRESS = JSON.parse(execFileSync('git', ['show', `${td}:out/limitless.json`], {cwd: APP, encoding: 'utf8', maxBuffer: 1 << 28})).results; console.log(`  day one: the corrupt-results case uses the results of TEST_DATA ${String(td).slice(0, 8)}`); } catch (e) { console.log('  day one: no frozen results (' + e.message.slice(0, 80) + ')'); } }
+  const r = await pg.evaluate(RS => { const T = window.__PL, b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const link = T.decodeTeam('#team=' + b64(JSON.stringify({v: 1, s: [['Incineroar', 'Huge Power', 0, 'Covert Cloak', 'Careful:32/32/32/0/0/0'], ['Incineroar'], ['Garchomp', '', 0, 'Charizardite Y'], ['Sneasler', '', 0, '<img src=x>'], ['Kingambit', 'Defiant', 0, 'Black Glasses', 'Adamant:32/32/2/0/0/0']]})));
     const ns = T.normSlots(link.slots);
     const fem = T.parsePaste('Meowstic-F @ Meowsticite\nAbility: Prankster\n- Expanding Force\n- Protect');
     const S0 = T.getS(); const keep = S0.slots; S0.slots = T.normSlots(fem.slots); const ex = T.exportPaste(); S0.slots = keep;
     const male = T.parsePaste('Meowstic @ Meowsticite\nAbility: Prankster\n- Protect');
     const over = T.parsePaste('Garchomp @ Life Orb\nAbility: Rough Skin\nEVs: 32 HP / 32 Atk / 32 Def / 32 SpA / 32 SpD / 32 Spe\nJolly Nature\n- Earthquake');
-    const R = T.META.results, bad = JSON.parse(JSON.stringify(R)), k = Object.keys(bad.mons);
+    const R = RS || T.META.results, bad = JSON.parse(JSON.stringify(R)), k = Object.keys(bad.mons);
     bad.mons[k[0]] = [null, 'x']; bad.mons[k[1]] = ['abc', .5]; bad.pairs[Object.keys(bad.pairs)[0]] = [{}, 99999]; bad.tc.rows[Object.keys(bad.tc.rows)[0]] = ['x', 1, 2, 3, 4, 5];
     const c = T.cleanResults(bad);
     return {names: link.slots.map(s => s.n), ab: link.slots[0].a, its: link.slots.map(s => s.it && s.it.doubles || ''), sps: ns.filter(s => s.sp).map(s => s.n),
       fem: fem.slots.map(s => s.n), femEx: ex.split('\n')[0], male: male.slots.map(s => s.n), over: [!!(over.slots[0] && over.slots[0].sp), over.notes.join(' ')],
-      clean: !!c && !(k[0] in c.mons) && !(k[1] in c.mons) && Object.values(c.mons).every(x => Number.isFinite(x[0]) && Number.isFinite(x[1])) && Object.values(c.tc.rows).every(x => x.every(Number.isFinite)) && Object.keys(c.mons).length === k.length - 2}; });
+      clean: !!c && !(k[0] in c.mons) && !(k[1] in c.mons) && Object.values(c.mons).every(x => Number.isFinite(x[0]) && Number.isFinite(x[1])) && Object.values(c.tc.rows).every(x => x.every(Number.isFinite)) && Object.keys(c.mons).length === k.length - 2}; }, RSTRESS);
   ok(r.names.join() === 'Incineroar,Garchomp,Sneasler,Kingambit', `team link: one of each species (${r.names.join(', ')})`);
   ok(r.ab === null, 'team link: an ability the Pokémon cannot have is dropped');
   ok(r.its.join() === ',,,Black Glasses', `team link: only Champions items, no Mega Stone on the wrong Pokémon (${r.its.join(' / ')})`);
