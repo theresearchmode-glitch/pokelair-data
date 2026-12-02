@@ -13,11 +13,17 @@ function findIn(d,p,exact){if(!d||!d.top)return null;const t=d.top.find(t=>t.n==
   return d.top.find(t=>t.n===gameKey(p)&&hasSet(t))||null}
 const pairsOf=(a,f)=>{const o=[];for(let i=0;i+1<a.length;i+=2){const n=f(a[i]);if(n!=null&&a[i+1]>0)o.push([n,a[i+1]])}return o};
 let gameCache=new Map();
-function gameRow(p,fmt){if(!builtinOk())return null;const k=FK(fmt)+'|'+p.n;if(gameCache.has(k))return gameCache.get(k);
+/* a new regulation's first days (Reg M-D, Dec 2): no list of the new regulation carries a set yet, so the built-in Reg M-C set snapshots
+   (SETS: in-game and Showdown) are used for sets and spreads, as the Strength Score is "Graded against Reg M-C's teams until Reg M-D results
+   arrive" (V2.scoreSrc). Without them every Pokémon got a guessed set from its learnset (Mega Charizard Y: Overheat, Fly, Double-Edge,
+   Earthquake; Incineroar without Fake Out) under "the set most players run". As soon as any list of the new regulation has sets, the
+   built-in ones are refused again (Nov 7: a new regulation's own data is never topped up with the old one's). */
+function setsFallback(){if(builtinOk())return false;try{return !['ingame','tour','ladder'].some(k=>{const d=META[SRC[k]];return d&&Array.isArray(d.top)&&d.top.some(hasSet)})}catch(e){return false}}
+function gameRow(p,fmt){const fb=setsFallback();if(!builtinOk()&&!fb)return null;const k=(fb?'F':'')+FK(fmt)+'|'+p.n;if(gameCache.has(k))return gameCache.get(k);
   const r=typeof SETS==='object'&&SETS[FK(fmt)][gameKey(p)];let o=null;
   if(r)o={n:gameKey(p),partial:!!r[5],mv:r[5]?[]:pairsOf(r[0],i=>MV[i]?MV[i].name:null),it:pairsOf(r[1],i=>SETS.IT[i]),ab:pairsOf(r[2],x=>x),na:pairsOf(r[3],i=>SETS.NAT[i]),tm:r[4].map(i=>ROSTER[i]?[ROSTER[i].n,null]:null).filter(Boolean),shared:!!SHARED[p.n]};
   gameCache.set(k,o);return o}
-function sdRow(p,fmt){if(!builtinOk())return null;const k='M'+FK(fmt)+'|'+p.n;if(gameCache.has(k))return gameCache.get(k);
+function sdRow(p,fmt){const fb=setsFallback();if(!builtinOk()&&!fb)return null;const k=(fb?'F':'')+'M'+FK(fmt)+'|'+p.n;if(gameCache.has(k))return gameCache.get(k);
   const r=typeof SETS==='object'&&SETS['M'+FK(fmt)][p.n];let o=null;
   if(r)o={n:p.n,mv:pairsOf(r[0],i=>MV[i]?MV[i].name:null),na:r[1].map(i=>[SETS.NAT[i],null]),tm:r[2].map(i=>ROSTER[i]?[ROSTER[i].n,null]:null).filter(Boolean),it:[],ab:[],u:r[3],raw:r[4],cut:r[5]};
   gameCache.set(k,o);return o}

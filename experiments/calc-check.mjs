@@ -51,6 +51,11 @@ const SK = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
 for (const p of DATA.R) { const s = G0.species.get(toID(p.n)); if (!s) { dataDiff.push(`species ${p.n}: not in Smogon's Champions dex`); continue; }
   const st = SK.map(k => s.baseStats[k]); if (st.join() !== p.st.join()) dataDiff.push(`species ${p.n}: stats ${p.st.join('/')} vs Smogon ${st.join('/')}`);
   if (s.types.join() !== p.t.join()) dataDiff.push(`species ${p.n}: types ${p.t.join('/')} vs Smogon ${s.types.join('/')}`); }
+// Reg M-D additions (data/md-add.json) Smogon's calc doesn't know yet can't be compared: leave them out of the random cases and say so.
+// Only those: any other species missing from Smogon's data still takes part, as before. Remove once @smogon/calc has M-D.
+{ let add = []; try { add = JSON.parse(fs.readFileSync(new URL('../data/md-add.json', import.meta.url), 'utf8')).map(x => x.n); } catch (e) {}
+  const skip = new Set(add.filter(n => !G0.species.get(toID(n)))), before = DATA.R.length;
+  DATA.R = DATA.R.filter(p => !skip.has(p.n)); if (skip.size) console.log(`Reg M-D additions not in Smogon's calc yet, not compared: ${before - DATA.R.length} (${[...skip].join(', ')})`); }
 // ---- case generation ----
 let seed = 12345; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const pick = a => a[Math.floor(rnd() * a.length)], ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));

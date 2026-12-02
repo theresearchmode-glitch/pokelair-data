@@ -37,7 +37,11 @@ function setSources(st, fmt, p) {
   return esc(txt);
 }
 // One line naming where the moves came from, for the card subtitle.
-function mainSource(st) { const s = st.src.mv; return s === 'sd' ? (st.src.it === 'mega' ? 'Showdown ladder, 1630+ rating (this Mega)' : 'Showdown ladder') : s === 'tour' ? 'Tournament teams' : s === 'ladder' ? 'Showdown ladder' : s ? 'In-game ranked battles (Pokémon Champions Battle Data)' : `Set data appears after the first ${typeof regName === 'function' ? regName() : 'new regulation'} data refresh.`; }
+function mainSource(st) { const s = st.src.mv;
+  /* Reg M-D day one (Dec 2, Sim's OK): no list of the new regulation has sets yet, so the built-in Reg M-C sets stand in (setsFallback); say so */
+  if ((s === 'game' || s === 'sd') && typeof setsFallback === 'function' && setsFallback()) { const nb = x => String(x).replace('-', '\u2011'), id = (typeof regInfo === 'function' && regInfo() || {}).id;
+    return `Reg\u00a0${nb(BUILTIN_REG)} sets (${s === 'sd' ? 'Showdown ladder' : 'in-game ranked battles'}) until Reg\u00a0${id ? nb(id) : 'M\u2011D'} has its own. Set data appears after the first ${typeof regName === 'function' ? regName() : 'new regulation'} data refresh.`; }
+  return s === 'sd' ? (st.src.it === 'mega' ? 'Showdown ladder, 1630+ rating (this Mega)' : 'Showdown ladder') : s === 'tour' ? 'Tournament teams' : s === 'ladder' ? 'Showdown ladder' : s ? 'In-game ranked battles (Pokémon Champions Battle Data)' : `Set data appears after the first ${typeof regName === 'function' ? regName() : 'new regulation'} data refresh.`; }
 function rankLine(d, t) {
   if (!d || !t) return '';
   const bits = ['#' + t.r];

@@ -1,6 +1,7 @@
 // Fixture test for experiments/md-roster-step.mjs (Job 42, Nov 25).
 // Runs md-roster-step.mjs in a scratch copy of the repo with a fake regulation fixture adding
-// 2 existing Showdown Pokémon not in our roster (Latios, Latias) + 1 Mega (Latios-Mega).
+// 2 existing Showdown Pokémon not in our roster (Spinda, Zeraora) + 1 Mega (Zeraora-Mega). (Dec 2: was Latias/Latios/Latios-Mega;
+// Reg M-D put Latias and Latios in the real roster and gave Latios/Latios-Mega a SPRITE_ID, so the fixture no longer tested anything.)
 // Checks:
 //   1. Broken inputs fail fast with exit 1 and plain error messages (missing sprite ID, bad --ps, bad --reg).
 //   2. Default DRY-RUN prints planned changes and modifies 0 files.
@@ -43,7 +44,7 @@ fs.copyFileSync(path.join(ROOT, 'roster.json'), path.join(scratch, 'roster.json'
 /* the repo-root modules the build imports (static-pages.mjs reads ../split-docs.mjs); only read, never changed by the roster step */
 for (const f of fs.readdirSync(ROOT).filter(f => /\.mjs$/.test(f))) if (!fs.existsSync(path.join(scratch, f))) fs.copyFileSync(path.join(ROOT, f), path.join(scratch, f));
 fs.mkdirSync(path.join(scratch, 'experiments'), {recursive: true});
-for (const f of ['gen-roster.mjs', 'md-roster-step.mjs', 'rules-fixes-test.mjs', 'unrated-test.mjs', 'pokemon-pages-test.mjs', 'add-sprites.mjs']) {
+for (const f of ['gen-roster.mjs', 'sets-remap.mjs', 'md-roster-step.mjs', 'rules-fixes-test.mjs', 'unrated-test.mjs', 'pokemon-pages-test.mjs', 'add-sprites.mjs']) {
   if (fs.existsSync(path.join(ROOT, 'experiments', f))) fs.copyFileSync(path.join(ROOT, 'experiments', f), path.join(scratch, 'experiments', f));
 }
 fs.mkdirSync(path.join(scratch, 'data'), {recursive: true});
@@ -63,20 +64,20 @@ fs.writeFileSync(path.join(scratch, 'regulation.json'), JSON.stringify({
 
 // Fixture: 2 existing Showdown Pokémon not in ROSTER + 1 Mega
 const fixtureMons = [
-  {n: 'Latias', b: 'Latias', num: 380, t: ['Dragon', 'Psychic'], st: [80, 80, 90, 110, 130, 110], a: ['Levitate'], m: 0, sprite: 380},
-  {n: 'Latios', b: 'Latios', num: 381, t: ['Dragon', 'Psychic'], st: [80, 90, 80, 130, 110, 110], a: ['Levitate'], m: 0, sprite: 381},
-  {n: 'Latios-Mega', b: 'Latios', num: 381, t: ['Dragon', 'Psychic'], st: [80, 130, 100, 160, 120, 110], a: ['Levitate'], m: 1, learnFrom: 'Latios', sprite: 10062}
+  {n: 'Spinda', b: 'Spinda', num: 327, t: ['Normal'], st: [60, 60, 60, 60, 60, 60], a: ['Own Tempo', 'Tangled Feet', 'Contrary'], m: 0, sprite: 327},
+  {n: 'Zeraora', b: 'Zeraora', num: 807, t: ['Electric'], st: [88, 112, 75, 102, 80, 143], a: ['Volt Absorb'], m: 0, sprite: 807},
+  {n: 'Zeraora-Mega', b: 'Zeraora', num: 807, t: ['Electric'], st: [88, 157, 75, 147, 80, 153], a: ['Volt Absorb'], m: 1, learnFrom: 'Zeraora', sprite: 10999}
 ];
 const addFile = path.join(scratch, 'fixture-add.json');
 fs.writeFileSync(addFile, JSON.stringify(fixtureMons, null, 2));
 
 const itemsFile = path.join(scratch, 'data/regmd-items.txt');
-fs.writeFileSync(itemsFile, fs.readFileSync(path.join(scratch, 'data/regmc-items.txt'), 'utf8').trim() + '\nLatiosite\n');
+fs.writeFileSync(itemsFile, fs.readFileSync(path.join(scratch, 'data/regmc-items.txt'), 'utf8').trim() + '\nZeraorite\n');
 
 // Placeholder art files in scratch for the 3 fixture sprite IDs so pokemon-pages-test preload checks pass
 const sampleWebp = path.join(scratch, 'app/src/v2/art/445.webp');
 if (fs.existsSync(sampleWebp)) {
-  for (const id of [380, 381, 10062]) fs.copyFileSync(sampleWebp, path.join(scratch, `app/src/v2/art/${id}.webp`));
+  for (const id of [327, 807, 10999]) fs.copyFileSync(sampleWebp, path.join(scratch, `app/src/v2/art/${id}.webp`));
 }
 
 const runStep = extraArgs => spawnSync(process.execPath, [path.join(scratch, 'experiments/md-roster-step.mjs'), '--root', scratch, '--ps', PS_DIR, ...extraArgs], {cwd: scratch, encoding: 'utf8'});
@@ -84,9 +85,9 @@ const runStep = extraArgs => spawnSync(process.execPath, [path.join(scratch, 'ex
 // 1. Broken step proofs (must fail with exit 1 + plain error)
 {
   const badAdd = path.join(scratch, 'bad-add.json');
-  fs.writeFileSync(badAdd, JSON.stringify([{n: 'Latios', b: 'Latios', num: 381, t: ['Dragon', 'Psychic'], st: [80, 90, 80, 130, 110, 110], a: ['Levitate'], m: 0}]));
+  fs.writeFileSync(badAdd, JSON.stringify([{n: 'Zeraora', b: 'Zeraora', num: 807, t: ['Electric'], st: [88, 112, 75, 102, 80, 143], a: ['Volt Absorb'], m: 0}]));
   const r1 = runStep(['--add', badAdd]);
-  ok(r1.status === 1 && /missing SPRITE_ID.*Latios/.test(r1.stderr), `1a broken step (missing sprite ID) fails fast (exit=${r1.status})`);
+  ok(r1.status === 1 && /missing SPRITE_ID.*Zeraora/.test(r1.stderr), `1a broken step (missing sprite ID) fails fast (exit=${r1.status})`);
 
   const r2 = spawnSync(process.execPath, [path.join(scratch, 'experiments/md-roster-step.mjs'), '--root', scratch, '--ps', '/nonexistent-ps-dir'], {cwd: scratch, encoding: 'utf8'});
   ok(r2.status === 1 && /Showdown is not built/.test(r2.stderr), `1b broken step (bad --ps) fails fast (exit=${r2.status})`);
@@ -124,13 +125,22 @@ const snapHashes = () => TARGETS.map(sha);
   const sheetTxt = fs.readFileSync(path.join(scratch, 'app/src/app/24-sheet-data.js'), 'utf8');
   const regObj = JSON.parse(fs.readFileSync(path.join(scratch, 'regulation.json'), 'utf8'));
   ok(r.status === 0 && r.stdout.includes('md-roster-step: DONE'), `3a --write succeeds (exit=${r.status})`);
-  ok(dataTxt.includes('"n":"Latios"') && dataTxt.includes('"n":"Latias"') && dataTxt.includes('"n":"Latios-Mega"') && dataTxt.includes('"n":"Meowstic-F"'),
-    '3b data.js has Latios, Latias, Latios-Mega, and preserves Meowstic-F');
-  ok(rosterArr.includes('Latios') && rosterArr.includes('Latias') && rosterArr.includes('Latios-Mega') && rosterArr.length === 349,
+  ok(dataTxt.includes('"n":"Zeraora"') && dataTxt.includes('"n":"Spinda"') && dataTxt.includes('"n":"Zeraora-Mega"') && dataTxt.includes('"n":"Meowstic-F"'),
+    '3b data.js has Spinda, Zeraora, Zeraora-Mega, and preserves Meowstic-F');
+  /* 3b2 (Dec 2): SETS stores ROSTER/MOVES indexes; after the roster changes every in-game teammate and move still names the same
+     Pokémon and move as before (a Pokémon or move the new roster doesn't have is dropped), as experiments/sets-remap.mjs re-points them */
+  { const val = (src, k) => JSON.parse(src.match(new RegExp(`^const ${k}=([\\s\\S]*?);\\n`, 'm'))[1]);
+    const dec = src => { const R = val(src, 'ROSTER').map(p => p.n), M = val(src, 'MOVES').map(m => m[0]), S = val(src, 'SETS'), o = {};
+      for (const [k, t] of [['D', 4], ['S', 4], ['MD', 2], ['MS', 2]]) for (const [n, r] of Object.entries(S[k] || {})) o[k + n] = [r[0].filter((_, i) => i % 2 === 0).map(i => M[i]), r[t].map(i => R[i])];
+      return {o, R: new Set(R), M: new Set(M)}; };
+    const a = dec(fs.readFileSync(path.join(ROOT, 'app/src/data/data.js'), 'utf8')), b = dec(dataTxt), bad = [];
+    for (const k of Object.keys(a.o)) { const want = [a.o[k][0].filter(n => b.M.has(n)), a.o[k][1].filter(n => b.R.has(n))]; if (JSON.stringify(want) !== JSON.stringify(b.o[k])) bad.push(k); }
+    ok(Object.keys(a.o).length > 600 && !bad.length, `3b2 in-game set data (SETS) names the same teammates and moves after the roster update (${Object.keys(a.o).length} rows; wrong: ${bad.slice(0, 5).join(', ') || 'none'})`); }
+  ok(rosterArr.includes('Zeraora') && rosterArr.includes('Spinda') && rosterArr.includes('Zeraora-Mega') && rosterArr.length === 349, /* Showdown's Reg M-C roster (346) + the 3 fixtures: gen-roster rebuilds from Showdown + --add only, so the real M-D --add entries are not in it */
     `3c roster.json updated (${rosterArr.length} names)`);
-  ok(helpTxt.includes('"Latios":381') && helpTxt.includes('"Latias":380') && helpTxt.includes('"Latios-Mega":10062'),
+  ok(helpTxt.includes('"Zeraora":807') && helpTxt.includes('"Spinda":327') && helpTxt.includes('"Zeraora-Mega":10999'),
     '3d 15-visual-helpers.js SPRITE_ID updated for all 3 fixture Pokémon');
-  ok(itemsTxt.includes('"Latiosite"'), '3e items-list.js updated with Latiosite');
+  ok(itemsTxt.includes('"Zeraorite"'), '3e items-list.js updated with Zeraorite');
   ok(sheetTxt.includes("const PAGE_REG = 'M-D';") && regObj.site === 'M-D', '3f PAGE_REG and regulation.json site updated to M-D');
 }
 

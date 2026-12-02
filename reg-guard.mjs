@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {activeReg, readReg, SITE_REG} from './formats.mjs';
+import {activeReg, readReg, SITE_REG, LEGACY_REG} from './formats.mjs';
 
 export const EXEMPT = new Set(['reg.json', 'calendar.json', 'skips.json',
   /* every regulation's history in one file (job 8 byReg): emptying them would lose M-C's history for good (Scout's review, Nov 24) */
@@ -52,7 +52,9 @@ export function stampOf(doc) {
 
 export function guardOut({outDir = 'out', regFile = path.join(outDir, 'reg.json'), log = console.log} = {}) {
   const RG = activeReg(regFile), rawReg = readReg(regFile);
-  const switched = !!(rawReg && rawReg.switched) || RG.id !== SITE_REG.id; /* not a hard-coded 'M-C' (Scout's review) */
+  /* unstamped files are the legacy regulation's (LEGACY_REG, formats.mjs); comparing with the site's regulation broke on Dec 2,
+     when regulation.json's site became M-D while today's data could still be M-C (reg-guard-test 6) */
+  const switched = !!(rawReg && rawReg.switched) || RG.id !== LEGACY_REG;
   const lines = [], emptied = [], unknown = [];
   if (!fs.existsSync(outDir)) return {reg: RG.id, lines, emptied, unknown};
   const files = fs.readdirSync(outDir).filter(f => f.endsWith('.json')).sort();

@@ -11,7 +11,8 @@
 //   4. an Ability not announced yet is plain text, capitalised, never a link or a "tool" in the verdict line
 //   5. the Pokémon page h1 fits at 320-414 for EVERY name (Squawkabilly (Yellow), Crabominable, Meowscarada ran 5-58px past): the h1
 //      steps down the type scale (V2.pkNameFit); names that fit keep the display size
-// Can fail: on origin/main 89615ccf7 (before the fix) checks 1, 2, 3, 4 and 5 each fail (run Dec 1).
+//   6. (Dec 2) Greninja-Bond reads "Greninja (Battle Bond)" and can't Mega Evolve (no "Has a Mega", Greninjite leaves it as it is)
+// Can fail: on origin/main 89615ccf7 (before the fix) checks 1, 2, 3, 4 and 5 each fail (run Dec 1); on 280690345 checks 1b, 1f, 6a, 6b, 6d fail (run Dec 2).
 // Exit 1 on any failure.   PAGE=app/dist/v2.html node app/test/v2-mdnames.mjs   (a --v2 --preview-data build)
 import {chromium} from 'playwright'; import path from 'node:path'; import {fileURLToPath, pathToFileURL} from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -45,18 +46,20 @@ const h1 = p => p.evaluate(() => { const h = document.querySelector('.pkf .k-h1'
   const differ = names.filter(([n, d]) => sharedDisp(n) !== d);
   ok(!differ.length, `1a the page's disp() and app/shared/disp.mjs agree on all ${names.length} names${differ.length ? ': ' + differ.slice(0, 5).map(x => x.join(' -> ')).join(', ') : ''}`);
   const want = {'Tatsugiri-Stretchy-Mega': 'Mega Tatsugiri (Stretchy)', 'Tatsugiri-Droopy-Mega': 'Mega Tatsugiri (Droopy)', 'Tatsugiri-Curly-Mega': 'Mega Tatsugiri (Curly)', 'Tatsugiri-Stretchy': 'Tatsugiri (Stretchy)',
-    'Heatran-Mega': 'Mega Heatran', 'Charizard-Mega-Y': 'Mega Charizard Y', 'Absol-Mega-Z': 'Mega Absol Z', 'Meowstic-M-Mega': 'Mega Meowstic (M)', 'Meowstic-F-Mega': 'Mega Meowstic (F)', 'Floette-Mega': 'Mega Floette', 'Kommo-o': 'Kommo-o', 'Tauros-Paldea-Combat': 'Paldean Tauros (Combat)', 'Squawkabilly-Yellow': 'Squawkabilly (Yellow)'};
+    'Heatran-Mega': 'Mega Heatran', 'Charizard-Mega-Y': 'Mega Charizard Y', 'Absol-Mega-Z': 'Mega Absol Z', 'Meowstic-M-Mega': 'Mega Meowstic (M)', 'Meowstic-F-Mega': 'Mega Meowstic (F)', 'Floette-Mega': 'Mega Floette', 'Kommo-o': 'Kommo-o', 'Porygon-Z': 'Porygon-Z', 'Latias-Mega': 'Mega Latias', 'Tauros-Paldea-Combat': 'Paldean Tauros (Combat)', 'Squawkabilly-Yellow': 'Squawkabilly (Yellow)', 'Greninja-Bond': 'Greninja (Battle Bond)', 'Greninja-Mega': 'Mega Greninja', 'Lycanroc-Midnight': 'Lycanroc (Midnight)'};
   const got = Object.fromEntries(Object.keys(want).map(n => [n, sharedDisp(n)])), bad = Object.keys(want).filter(n => got[n] !== want[n]);
   ok(!bad.length, `1b names: ${bad.length ? bad.map(n => `${n} -> "${got[n]}" (want "${want[n]}")`).join(', ') : Object.values(want).slice(0, 4).join(', ') + ', and the other Megas unchanged'}`);
-  const kn = await p.evaluate(() => ['Tatsugiri-Stretchy-Mega', 'Tatsugiri-Stretchy'].map(n => V2.kName(n)));
+  const kn = await p.evaluate(() => ['Tatsugiri-Stretchy-Mega', 'Tatsugiri-Stretchy', 'Greninja-Bond'].map(n => V2.kName(n)));
+  ok(kn[2].name === 'Greninja' && kn[2].form === 'Battle Bond', `1f Greninja (Battle Bond) groups under Greninja with the form "Battle Bond" (form "${kn[2].form}", name "${kn[2].name}")`);
   ok(kn[0].name === 'Tatsugiri' && kn[0].form === 'Mega · Stretchy' && kn[1].name === 'Tatsugiri', `1c the A-to-Z groups Mega Tatsugiri (Stretchy) under Tatsugiri (form "${kn[0].form}", name "${kn[0].name}")`);
   ok(!errs.length, `1d no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
 
 // 2-4. Mega Stone, set line and Ability on the day-one pages
 for (const W of [320, 390]) {
   { const {p, c, errs} = await open(W, '#pokemon=heatran-mega'); const x = await p.evaluate(() => ({stone: window.__ev('stoneFor')(window.__ev('byName').get('Heatran-Mega')), basics: (document.querySelector('.pk-basics') || {}).textContent || '', kv: (document.querySelector('.pk-kv') || {}).textContent || '', sub: (document.querySelector('.pk-sub') || {}).textContent || '', paste: window.__ev('slotsPaste')([{n: 'Heatran-Mega', a: null, lock: false}])}));
-    ok(x.stone === '' && /Holds its Mega Stone/.test(x.basics) && !/ite\b/.test(x.basics + x.kv), `2a ${W}: no made-up stone for Mega Heatran (stoneFor "${x.stone}"; "${x.basics.trim().slice(-30)}")`);
-    ok(!/ @ /.test(x.paste.split('\n')[0]), `2b ${W}: Copy for Showdown leaves the unknown stone out ("${x.paste.split('\n')[0]}")`);
+    // Dec 1, 11 PM ET: the stones' real names are known (Heatranite, Tatsugirinite: Serebii ItemDex, PokéAPI, the 1.3.0 item list)
+    ok(x.stone === 'Heatranite' && /Heatranite/.test(x.basics), `2a ${W}: Mega Heatran holds Heatranite (stoneFor "${x.stone}"; "${x.basics.trim().slice(-30)}")`);
+    ok(/ @ Heatranite/.test(x.paste.split('\n')[0]), `2b ${W}: Copy for Showdown names the stone ("${x.paste.split('\n')[0]}")`);
     ok(/^No tournament or ladder sets yet/.test(x.sub.trim()), `3a ${W}: Mega Heatran with no sets says so ("${x.sub.trim().slice(0, 50)}")`);
     const t = await h1(p); ok(t && t.over <= 1 && t.side <= 0, `5a ${W}: "${t && t.txt}" fits (${t && t.over}px past at ${t && t.fs})`);
     const nw = await p.evaluate(() => !V2.noItemWord ? ['No item (no V2.noItemWord)', 'No item'] : [V2.noItemWord({p: window.__ev('byName').get('Heatran-Mega')}), V2.noItemWord({p: window.__ev('byName').get('Heatran')})]);
@@ -65,11 +68,59 @@ for (const W of [320, 390]) {
   { const {p, c, errs} = await open(W, '#pokemon=tatsugiri-stretchy-mega'); const x = await p.evaluate(() => ({stone: window.__ev('stoneFor')(window.__ev('byName').get('Tatsugiri-Stretchy-Mega')), basics: (document.querySelector('.pk-basics') || {}).textContent || '', verdict: (document.querySelector('.pk-verdict') || {}).textContent || '', abil: (document.querySelector('.pk-abil') || {}).textContent || '', link: !!document.querySelector('[data-v2infon="not announced yet"]'), sub: (document.querySelector('.pk-sub') || {}).textContent || ''}));
     const t = await h1(p);
     ok(t && /Mega Tatsugiri \(Stretchy\)/.test(t.txt) && t.over <= 1 && t.side <= 0, `1e ${W}: "${t && t.txt}" fits (${t && t.over}px past at ${t && t.fs}; page ${t && t.side}px sideways)`);
-    ok(x.stone === '' && /Holds its Mega Stone/.test(x.basics) && !/Tatsugiriite/.test(x.basics), `2d ${W}: no made-up "Tatsugiriite" ("${x.basics.trim().slice(-30)}")`);
+    ok(x.stone === 'Tatsugirinite' && /Tatsugirinite/.test(x.basics) && !/Tatsugiriite/.test(x.basics), `2d ${W}: Mega Tatsugiri (Stretchy) holds Tatsugirinite ("${x.basics.trim().slice(-30)}")`);
+    { const mf = await p.evaluate(() => { const f = window.__ev('megaFormFor'), g = n => window.__ev('byName').get(n), st = it => ({it: [[it, 100]]});
+        return [f(g('Tatsugiri'), st('Tatsugirinite')).n, f(g('Tatsugiri-Droopy'), st('Tatsugirinite')).n, f(g('Tatsugiri-Stretchy'), st('Tatsugirinite')).n,
+          f(g('Heatran'), st('Heatranite')).n, f(g('Heatran'), st('Garchompite')).n, f(g('Garchomp'), st('Garchompite Z')).n, f(g('Garchomp'), st('Garchompite')).n,
+          f(g('Charizard'), st('Charizardite X')).n, f(g('Greninja-Bond'), st('Greninjite')).n]; });
+      ok(mf.join() === 'Tatsugiri-Curly-Mega,Tatsugiri-Droopy-Mega,Tatsugiri-Stretchy-Mega,Heatran-Mega,Heatran,Garchomp-Mega-Z,Garchomp-Mega,Charizard-Mega-X,Greninja-Mega', `2f ${W}: each stone makes the right Mega (${mf.join(', ')})`); }
     ok(/^No tournament or ladder sets yet/.test(x.sub.trim()), `3b ${W}: Mega Tatsugiri (Stretchy) with no sets says so ("${x.sub.trim().slice(0, 50)}")`);
-    ok(!/not announced yet/.test(x.verdict) && !x.link && /Ability not announced yet/.test(x.abil), `4 ${W}: the unannounced Ability is plain text (verdict "${x.verdict.trim()}"; link ${x.link}; "${x.abil.trim().slice(0, 40)}")`);
+    // Dec 1, 10:45 PM ET: the Ability was announced (Special Order, Serebii AbilityDex), so the real data now carries it; the
+    // check becomes: the page shows it, with its text, and "not announced yet" appears nowhere.
+    ok(!/not announced yet/i.test(x.verdict + x.abil) && /Special Order/.test(x.abil) && /Sp\. Atk/.test(x.abil), `4 ${W}: Mega Tatsugiri shows its announced Ability Special Order (verdict "${x.verdict.trim()}"; "${x.abil.trim().slice(0, 60)}")`);
     ok(!errs.length, `4b ${W}: no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
 }
+// 6. Battle Bond Greninja can't Mega Evolve (Dec 2): its page says "No Mega", not "Has a Mega"; Greninjite doesn't turn it into Mega Greninja;
+//    no Mega Stone line or "Could Mega" for it. Plain Greninja keeps "Has a Mega" and its Mega. Fails before NO_MEGA (00-main.js).
+for (const W of [390, 1440]) {
+  const {p, c, errs} = await open(W, '#pokemon=greninja-bond');
+  const x = await p.evaluate(() => { const E = window.__ev, B = E('byName'), g = B.get('Greninja-Bond'), g0 = B.get('Greninja'), st = {it: [['Greninjite', 100]]};
+    return {basics: ((document.querySelector('.pk-basics') || {}).textContent || '').trim(), h: ((document.querySelector('.pkf .k-h1') || {}).textContent || '').trim(),
+      ff: E('megaFormFor')(g, st).n, ff0: E('megaFormFor')(g0, st).n, lm: E('lairStones')(g, {it: []}).megas.length, lm0: E('lairStones')(g0, {it: []}).megas.length,
+      mo: (() => { try { return E('megasOf')(g).length; } catch (e) { return 'no megasOf'; } })(), mo0: (() => { try { return E('megasOf')(g0).map(q => q.n).join(); } catch (e) { return 'no megasOf'; } })()}; });
+  /* Dec 2, 4:45 AM ET: Showdown 0f3a631 lets Greninja-Bond Mega Evolve (Greninjite -> Greninja-Mega); the earlier "No Mega" was our guess */
+  ok(/Has a Mega$/.test(x.basics), `6a ${W}: Greninja (Battle Bond) page says "Has a Mega" ("${x.basics.slice(-24)}")`);
+  ok(x.ff === 'Greninja-Mega' && x.lm === 1 && x.mo === 1, `6b ${W}: Greninjite makes Greninja-Bond Mega Greninja (${x.ff}); a Mega Stone line (${x.lm} Megas); megasOf (${x.mo})`);
+  ok(x.ff0 === 'Greninja-Mega' && x.lm0 === 1 && x.mo0 === 'Greninja-Mega', `6c ${W}: plain Greninja keeps its Mega (Greninjite -> ${x.ff0}; megasOf ${x.mo0})`);
+  const t = await h1(p); ok(t && /Greninja \(Battle Bond\)/.test(t.txt) && t.over <= 1 && t.side <= 0, `6d ${W}: "${t && t.txt}" fits (${t && t.over}px past at ${t && t.fs}; page ${t && t.side}px sideways)`);
+  await p.evaluate(h => { location.hash = h; }, '#pokemon=greninja'); await p.waitForTimeout(1200);
+  const b0 = await p.evaluate(() => ((document.querySelector('.pk-basics') || {}).textContent || '').trim()); ok(/Has a Mega$/.test(b0), `6e ${W}: plain Greninja still says "Has a Mega" ("${b0.slice(-24)}")`);
+  ok(!errs.length, `6f ${W}: no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
+// 6g. (Dec 2) Alolan Raichu and Galarian Slowbro can't Mega Evolve (Champions' canMegaEvo uses the exact species name; the stones list
+//    only Raichu / Slowbro): their pages say "No Mega" and a stone leaves them as they are; plain Raichu and Slowbro keep "Has a Mega".
+//    Fails before NO_MEGA has them (both pages said "Has a Mega").
+for (const W of [390, 1440]) {
+  const {p, c, errs} = await open(W, '#pokemon=raichu-alola'); const bas = () => p.evaluate(() => ((document.querySelector('.pk-basics') || {}).textContent || '').trim());
+  const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(1200); return bas(); };
+  const r = {ra: await bas(), sg: await go('#pokemon=slowbro-galar'), r0: await go('#pokemon=raichu'), s0: await go('#pokemon=slowbro')};
+  const ff = await p.evaluate(() => { const E = window.__ev, B = E('byName'), f = (n, st) => E('megaFormFor')(B.get(n), {it: [[st, 100]]}).n;
+    return [f('Raichu-Alola', 'Raichunite Y'), f('Slowbro-Galar', 'Slowbronite'), f('Raichu', 'Raichunite Y'), f('Slowbro', 'Slowbronite')].join(); });
+  ok(/No Mega$/.test(r.ra) && /No Mega$/.test(r.sg), `6g ${W}: Alolan Raichu and Galarian Slowbro say "No Mega" ("${r.ra.slice(-12)}", "${r.sg.slice(-12)}")`);
+  ok(/Has a Mega$/.test(r.r0) && /Has a Mega$/.test(r.s0), `6h ${W}: plain Raichu and Slowbro keep "Has a Mega" ("${r.r0.slice(-12)}", "${r.s0.slice(-12)}")`);
+  ok(ff === 'Raichu-Alola,Slowbro-Galar,Raichu-Mega-Y,Slowbro-Mega', `6i ${W}: a stone doesn't turn the regional forms into Megas; it still does for the plain ones (${ff})`);
+  ok(!errs.length, `6j ${W}: no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
+// 7. (Dec 2) the 8 items newly allowed in Reg M-D (Serebii): a pasted team keeps them (Choice Band, Choice Specs, Assault Vest were
+//    skipped as "not in Champions"); they get an item sheet; the calc offers Choice Band, Choice Specs, Assault Vest; Covert Cloak still refused
+{ const {p, c, errs} = await open(390);
+  const NEW8 = ['Choice Band', 'Toxic Orb', 'Flame Orb', 'Choice Specs', 'Weakness Policy', 'Assault Vest', 'Adrenaline Orb', 'Mirror Herb'];
+  const x = await p.evaluate(N8 => { const E = window.__ev, mons = ['Garchomp', 'Incineroar', 'Sneasler', 'Kingambit', 'Whimsicott', 'Basculegion'];
+    const r = [0, 6].map(o => E('parsePaste')(N8.slice(o, o + 6).map((n, i) => mons[i] + ' @ ' + n).join('\n\n')));
+    return {its: r.flatMap(q => q.slots.map(s => s.it && s.it.doubles).filter(Boolean)), notes: r.flatMap(q => q.notes), notIn: V2.IS_NOT_IN, calc: E('CALC_ITEMS'),
+      sheet: N8.filter(n => !(E('INFO_TEXT').it[n])), legal: N8.filter(n => !E('itemLegal')(n)), cloak: E('pasteItemOK')('Covert Cloak')}; }, NEW8);
+  ok(NEW8.every(n => x.its.includes(n)) && !x.notes.length, `7a a pasted team keeps all 8 new items (${NEW8.filter(n => !x.its.includes(n)).join(', ') || 'kept'}; notes: ${x.notes.join(' | ') || 'none'})`);
+  ok(!x.sheet.length && !x.legal.length && !NEW8.some(n => x.notIn.includes(n)), `7b each new item is legal and has its sheet text (missing: ${[...x.sheet, ...x.legal].join(', ') || 'none'}; not-in list: ${x.notIn.join(', ')})`);
+  ok(['Choice Band', 'Choice Specs', 'Assault Vest'].every(n => x.calc.includes(n)) && x.cloak === false, `7c the calc offers Choice Band, Choice Specs, Assault Vest; Covert Cloak still refused (${x.cloak})`);
+  ok(!errs.length, `7d no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
 // 3c. Megas with real set data are unchanged
 { const {p, c} = await open(1440);
   for (const n of ['Charizard-Mega-Y', 'Gengar-Mega']) { await p.evaluate(h => { location.hash = h; }, '#pokemon=' + n.toLowerCase()); await p.waitForTimeout(1200);

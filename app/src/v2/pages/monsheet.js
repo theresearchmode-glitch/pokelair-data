@@ -29,7 +29,7 @@ V2.monHtml = n => { const p = byName.get(n); if (!p) return ''; const E = V2.esc
     return `<button type="button" class="ms-f" data-v2mon="${E(q.n)}" aria-pressed="${q.n === p.n}">${V2.mon(q.n, {iw: 64, bare: true, sel: q.n === p.n})}<span><b>${V2.nameHtml(V2.disp(q.n))}</b><small>${V2.unrated(q) ? V2.NOT_RATED : `${RS(rq.total)} · ${E(lTier(rq.total).k)}\u00a0tier`}</small></span></button>`; }).join('')}</div></div>` : '';
   // Info: usually, base stats, Abilities, type matchups, Speed
   const ti = (() => { try { return topItems(p); } catch (e) { return null; } })(), SB = lairSetBits(p), pm = (() => { try { return (popularMoves(p) || []).slice(0, 4).map(m => m.name); } catch (e) { return []; } })();
-  const usual = [ti && ti.it && ti.it[0] ? V2.kItem(ti.it[0][0]) : null, SB.na ? E(SB.na[0]) : null, SB.w ? E(SB.w) : null].filter(Boolean); /* info sheets (Nov 22): the item opens its sheet */
+  const usual = [ti && ti.it && ti.it[0] ? V2.kItem(ti.it[0][0]) : null, SB.na ? E(SB.na[0]) : null, SB.w ? E(SB.w) + (SB.mc ? ` (Reg\u00a0${E(String(SB.mc).replace('-', '\u2011'))} ladder)` : '') : null].filter(Boolean); /* info sheets (Nov 22): the item opens its sheet */
   const quick = usual.length || pm.length ? `<section class="ms-sec ms-usual"><h3 class="ms-h">Usually</h3><p class="ms-ub">${usual.join(' · ')}</p>${pm.length ? V2.kMoves(pm) : ''}</section>` : '';
   const bf = SHT.baseForm(p), SL = ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'], tot = p.st.reduce((a, b) => a + b, 0), btot = bf ? bf.st.reduce((a, b) => a + b, 0) : 0;
   const dif = (a, b) => { const d = a - b; return d ? `<em class="${d < 0 ? 'dn' : 'up'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</em>` : '<em></em>'; };

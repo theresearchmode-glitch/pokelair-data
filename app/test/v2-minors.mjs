@@ -701,11 +701,15 @@ const IMG = async () => { /* The REAL item pictures (Sim, Nov 23, 9:3x PM): the 
     for (const n of withImg) { const r = await bag(n); if (!(r.bag && r.img && r.w > 0 && !r.svg)) got.push(`${n} ${JSON.stringify(r)}`); }
     ok(!got.length, `Item pictures (real): an item with a picture (${withImg.join(', ')}) shows an <img> that loaded (naturalWidth > 0) inside .evbag, no drawing${got.length ? ': ' + got.join(' | ') : ''}`);
   } else console.log('  unknown  Item pictures (real): this build has no item pictures (no art/items.json: experiments/v2-items.py has not been run on the PC\'s set), so the real files are not checked here; the stand-in check below covers the wiring');
-  /* every one of the 166 items (REGMC_ITEMS): its bag holds an <img> exactly when ITEM_IMG has its picture, else no <img> (with no pictures at all:
+  /* every one of the site regulation's items (REGMC_ITEMS, 166 in Reg M-C, 178 in Reg M-D): its bag holds an <img> exactly when ITEM_IMG has its picture, else no <img> (with no pictures at all:
      no <img> anywhere); the names that fall back to the drawing are listed */
   const all = await q.evaluate(() => { const L = window.__ev('REGMC_ITEMS'), bad = [], fall = []; for (const n of L) { const h = V2.isBag(n), u = V2.itemImg(n);
     if (!!u !== /<img /.test(h)) bad.push(n); if (!u) fall.push(n); } return {n: L.length, bad, fall}; });
-  ok(all.n === 166 && !all.bad.length, `Item pictures: each of the ${all.n} items has an <img> in its bag exactly when it has a picture (${all.n - all.fall.length} with a picture, ${all.fall.length} on the drawing${all.fall.length && all.fall.length < 20 ? ': ' + all.fall.join(', ') : ''})${all.bad.length ? '; WRONG: ' + all.bad.slice(0, 6).join(', ') : ''}`);
+  /* the count follows the site's regulation (Dec 2: 166 was Reg M-C's list; Reg M-D's data/regmd-items.txt has 178): regulation.json's site,
+     its items file, one item per non-empty line, as md-roster-step.mjs builds items-list.js from it */
+  const ITEMS_N = (() => { const R = JSON.parse(fs.readFileSync(new URL('../../regulation.json', import.meta.url), 'utf8')), f = R.regs[R.site].items;
+    return fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8').split(/\r?\n/).filter(x => x.trim()).length; })();
+  ok(all.n === ITEMS_N && all.n > 100 && !all.bad.length, `Item pictures: each of the ${all.n} items (Reg ${JSON.parse(fs.readFileSync(new URL('../../regulation.json', import.meta.url), 'utf8')).site}'s list: ${ITEMS_N}) has an <img> in its bag exactly when it has a picture (${all.n - all.fall.length} with a picture, ${all.fall.length} on the drawing${all.fall.length && all.fall.length < 20 ? ': ' + all.fall.join(', ') : ''})${all.bad.length ? '; WRONG: ' + all.bad.slice(0, 6).join(', ') : ''}`);
   /* an item with no picture keeps the drawing. Once every item has its picture there is none left, so these four are made picture-less for the
      check (V2.itemImg answers '' for them only), as an item added later without a picture would be */
   const NOPIC = ['Rocky Helmet', 'Sitrus Berry', 'Leftovers', 'Charizardite Y'];
