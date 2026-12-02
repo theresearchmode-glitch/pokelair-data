@@ -79,9 +79,9 @@ const LANE = {
   /* Sim, Dec 2 ("go for it all"): on a new regulation's day one (no results of its own yet: no top cut, no live usage; the same test as
      V2.scoreSrc) "no swap clearly beats it in real games" can't have been tested, so it says why instead. Else LANE.NONE, unchanged. */
   none() { try { const id = ((typeof regInfo === 'function' && regInfo()) || {}).id, snap = (typeof V2 === 'object' && V2.SNAP_REG) || 'M-C';
-      if (!id || id === snap || (typeof RES === 'object' && RES && RES.tc) || (typeof liveUsage === 'function' && typeof S === 'object' && liveUsage(S.format))) return LANE.NONE;
+      if (!id || id === snap || (typeof dayOneStandIn === 'function' && !dayOneStandIn())) return LANE.NONE; /* the planner's own day-one bar: under 50 top-cut rows and under 30 Pokémon with usage (Dec 2) */
       const nb = x => String(x).replace('-', '\u2011');
-      return {head: 'Nothing to fix yet.', body: `Your team has every basic. Reg\u00a0${nb(id)} has no tournament results yet, so swaps can\u2019t be tested against real games.`, edge: LANE.NONE.edge};
+      return {head: 'Nothing to fix yet.', body: `Your team has every basic. Reg\u00a0${nb(id)} doesn\u2019t have enough tournament results yet, so swaps can\u2019t be tested against real games.`, edge: LANE.NONE.edge};
     } catch (e) { return LANE.NONE; } },
   noneCard() { const N = LANE.none(); return `<div class="chlanecard none"><p><b>${N.head}</b> ${N.body}</p>
     <p class="t2">${N.edge}</p>

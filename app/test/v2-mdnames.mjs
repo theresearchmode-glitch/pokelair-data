@@ -139,10 +139,10 @@ for (const W of [320, 340, 360, 375, 390, 414]) { const {p, c} = await open(W, '
 { const {p, c, errs} = await open(1440, '#team');
   const x = await p.evaluate(() => { const E = window.__ev, out = {};
     E('window.__ri = regInfo; window.__lu = typeof liveUsage === "function" ? liveUsage : null');
-    E('regInfo = () => ({id: "M-D"}); if (window.__lu) liveUsage = () => null'); out.d1 = E('LANE.none()'); out.card = E('V2.noneCard()');
+    E('window.__bo = builtinOk; window.__rt = RES ? RES.tc : undefined; if (RES) RES.tc = null; regInfo = () => ({id: "M-D"}); builtinOk = () => false; if (window.__lu) liveUsage = () => null'); out.d1 = E('LANE.none()'); out.card = E('V2.noneCard()');
     E('regInfo = () => ({id: "M-C"})'); out.snap = E('LANE.none()');
-    E('regInfo = window.__ri; if (window.__lu) liveUsage = window.__lu'); return out; });
-  ok(x.d1.head === 'Nothing to fix yet.' && /Reg\u00a0M\u2011D has no tournament results yet, so swaps can\u2019t be tested against real games\./.test(x.d1.body) && /Nothing to fix yet\./.test(x.card), `8a day one: "${x.d1.head} ${x.d1.body}"`);
+    E('regInfo = window.__ri; builtinOk = window.__bo; if (RES) RES.tc = window.__rt; if (window.__lu) liveUsage = window.__lu'); return out; });
+  ok(x.d1.head === 'Nothing to fix yet.' && /Reg\u00a0M\u2011D doesn\u2019t have enough tournament results yet, so swaps can\u2019t be tested against real games\./.test(x.d1.body) && /Nothing to fix yet\./.test(x.card), `8a day one: "${x.d1.head} ${x.d1.body}"`);
   ok(x.snap.head === 'Nothing to fix.' && /no swap clearly beats it in real games/.test(x.snap.body), `8b same regulation as the snapshot: the approved words ("${x.snap.head} ${x.snap.body}")`);
   ok(!errs.length, `8c no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
 await b.close();
