@@ -71,7 +71,12 @@ const RG = Object.assign({pp0: 40, pp1: .15, wpop: .4, wi: .05, absent: 4}, (typ
 function ratings() {
   const key = metaVersion + '|' + ui.metaSrc;
   if (ratingCache.key === key) return ratingCache.map;
-  const th = metaThreats(), W = th.reduce((a, o) => a + o.w, 0) || 1;
+  let th = metaThreats();
+  /* day one (Dec 2): no usage yet, so metaThreats() is empty and typing scored every Pokémon the same. For the rating only, the old
+     regulation's 30 most used (the built-in snapshot's p.u), as the Strength Score's threat list does on day one (55-threats.js) */
+  if (!th.length && typeof builtinOk === 'function' && !builtinOk()) { const top = ROSTER.filter(p => (+p.u || 0) > 0).sort((a, b) => b.u - a.u).slice(0, 30), t = top.reduce((a, p) => a + p.u, 0) || 1;
+    th = top.map(p => ({types: p.t, ability: metaAbility(p) || bestAbility(p), w: p.u * top.length / t})); }
+  const W = th.reduce((a, o) => a + o.w, 0) || 1;
   const raw = ROSTER.map(p => {
     const st = p.st || [80, 80, 80, 80, 80, 80], ab = metaAbility(p) || bestAbility(p);
     const off = Math.max(st[1], st[3]), bulk = st[0] * (st[2] + st[4]) / 2, spe = st[5];
@@ -160,7 +165,24 @@ function bringLead(p) { let res = null; try { res = RES; } catch (e) {} const br
 /* backstop (Nov 25, Sim's "Not rated yet"): with fewer than 30 Pokémon with results (a new regulation's first days) the v3 rating can't run,
    and the totals above are stats-led (Gyarados 97 with no results). A Pokémon with no results still gets the same rough floor as below,
    never above the bottom of C; the few with results keep the fallback blend. With 30+ (every day of Reg M-C) this never runs. */
-function v3Apply(map) { const E = v3Evidence(map); if (E.size < 30) { for (const [n, v] of map) if (!E.has(n)) { v.formula = v.total; v.total = Math.max(1, Math.min(30, Math.round(6 + .24 * (v.intrinsic || 0)))); v.tc = null; v.band = 18; v.parts = null; } return; } const R = RATE_V3, sc = new Map(), edge = e => (e.wr - e.base) / 100 * e.g / (e.g + R.K);
+/* Reg M-D day one (Sim, Dec 2: "we should have some idea ... of how good a pokemon is so we can rate it now"; his pick: Estimate): in a new
+   regulation's early days (fewer than 30 Pokémon with results) every Pokémon gets a stand-in.
+   One rated in the old regulation keeps its last rating there (RATINGS_MC, gen-ratings-mc.mjs): standIn 'mc'. One it never rated gets an
+   estimate from its stats, typing and tools (the intrinsic rank above), set on the old ratings' scale by a straight-line fit of old rating
+   on intrinsic over every Pokémon rated there: standIn 'est'. Results of its own replace either at once. Returns false when none applies. */
+function rateStandIn(map, E) { try { const S0 = typeof RATINGS_MC === 'object' && RATINGS_MC, id = typeof regInfo === 'function' ? (regInfo() || {}).id : null;
+    if (!S0 || !S0.r || !id || id === S0.reg) return false;
+    /* only while fewer than 30 Pokémon have results (review, Dec 2): then every Pokémon takes a stand-in, the few with thin results too
+       (they showed "Not rated yet" otherwise), and at 30 the whole list switches to the new regulation's own ratings at once, so one list
+       never mixes the two scales */
+    if (E.size >= 30) return false;
+    let n0 = 0, sx = 0, sy = 0, sxx = 0, sxy = 0; for (const [n, v] of map) { const y = S0.r[n]; if (y == null) continue; const x = v.intrinsic || 0; n0++; sx += x; sy += y; sxx += x * x; sxy += x * y; }
+    const b = n0 > 2 && n0 * sxx - sx * sx > 0 ? (n0 * sxy - sx * sy) / (n0 * sxx - sx * sx) : 0, a = n0 ? (sy - b * sx) / n0 : 30;
+    for (const [n, v] of map) { const y = S0.r[n]; v.formula = v.formula != null ? v.formula : v.total; v.tc = null; v.parts = null; v.band = 18;
+      if (y != null) { v.total = Math.max(1, Math.min(99, Math.round(y))); v.standIn = 'mc'; }
+      else { v.total = Math.max(1, Math.min(95, Math.round(a + b * (v.intrinsic || 0)))); v.standIn = 'est'; } }
+    return true; } catch (e) { return false; } }
+function v3Apply(map) { const E = v3Evidence(map); if (E.size < 30) { if (rateStandIn(map, E)) return; for (const [n, v] of map) if (!E.has(n)) { v.formula = v.total; v.total = Math.max(1, Math.min(30, Math.round(6 + .24 * (v.intrinsic || 0)))); v.tc = null; v.band = 18; v.parts = null; } return; } const R = RATE_V3, sc = new Map(), edge = e => (e.wr - e.base) / 100 * e.g / (e.g + R.K);
   for (const [n, e] of E) sc.set(n, Math.log(Math.max(1e-4, e.top / 100)) + R.rw * Math.log(Math.max(1e-4, e.rw / 100)) + R.lift * Math.log(Math.max(.2, e.lift)) + R.wr * edge(e));
   const smax = Math.max(...sc.values()), ks = [...sc.keys()], P = f => { const pr = pctRanks(ks.map(n => f(E.get(n)))); return new Map(ks.map((n, i) => [n, Math.round(pr[i])])); };
   const pTop = P(e => e.top), pRw = P(e => e.rw), pLift = P(e => e.lift), pWr = P(edge);

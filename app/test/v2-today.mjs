@@ -110,7 +110,7 @@ const p = await newPage(false);
    Track Record's "High ratings that miss every top 8 show here after N events", which can be true on good data */
 const NODATA_SRC = String.raw`appears? (here )?after the next (data |morning )?refresh|appear here after the next morning|check back after the next refresh|no data yet|no meta data loaded`;
 /* day one: the pages that list results, usage or sets have nothing to list yet; Home, My Team, Build, Battle and Meta never show a notice */
-const DAY1_NOTICE = /^(news|tournaments|events|weekly|usage|track|sets|practice|gauntlet|pokemon=)/;
+const DAY1_NOTICE = /^(news|tournaments|events|weekly|usage|track|sets|practice|gauntlet|pokemon=|meta)/; /* meta (Dec 2): its day-one stand-in ratings show 'Share of N teams: no data yet' (true: no Reg M-D teams); P5 checks its rows */
 const visit = async h => { await p.goto('about:blank'); p.errs.length = 0; p.http.length = 0; await p.goto(BASE + '#' + h); const drawn = await settle(p); await p.waitForTimeout(400);
   const s = await p.evaluate(async src => { const NODATA = new RegExp(src, 'i'), imgs = [...document.querySelectorAll('#app img')]; imgs.forEach(i => { i.loading = 'eager'; }); /* the lazy ones too */
     const broken = (await Promise.all(imgs.map(i => Promise.race([i.decode().then(() => null, () => i.getAttribute('src') || '(no src)'),
@@ -136,15 +136,17 @@ const ROUTES = ['home', 'team', 'build', 'battle', 'meta', 'news', 'gifts', 'tou
 let topMon = '';
 for (const h of ROUTES) { const s = await visit(h);
   if (h === 'meta' && DAY1.on) { const t = await p.evaluate(() => (document.querySelector('#main') || document.body).innerText);
-    ok(!s.rows.length && !s.spot.sc && /Ratings start with the first Reg\s\S+ tournament results/.test(t) && /Nobody's rated yet/.test(t) && !/#\d+ right now|\b[SABCDF] tier\b/.test(t),
-      `P5 #meta day one: no Pokémon rated, the day-one line and today's underdog shown (${s.rows.length} rated rows, spotlight "${s.spot.sc}")`); continue; }
+    /* Dec 2 (Sim's pick: Estimate): day one rates every Pokémon with a stand-in (its Reg M-C rating, or an estimate), never "Not rated yet" */
+    const badRows = s.rows.filter(r => !r.n || !/^\d{1,3}$/.test(r.sc) || +r.sc > 100 || !r.tier);
+    ok(s.rows.length >= 20 && !badRows.length && /^\d{1,3}$/.test(s.spot.sc) && !/Not rated yet|Nobody's rated yet/.test(t),
+      `P5 #meta day one: every Pokémon rated with a stand-in (${s.rows.length} rated rows, spotlight "${s.spot.sc}")${badRows.length ? '; empty or odd: ' + badRows.slice(0, 3).map(r => JSON.stringify(r)).join(', ') : ''}`); continue; }
   if (h === 'meta') { const badRows = s.rows.filter(r => !r.n || !/^\d{1,3}$/.test(r.sc) || +r.sc > 100 || !r.tier);
     ok(s.rows.length >= 20 && !badRows.length, `P5 #meta ratings list: ${s.rows.length} Pokémon, each with a rating 0-100 and a tier${badRows.length ? '; empty or odd: ' + badRows.slice(0, 3).map(r => JSON.stringify(r)).join(', ') : ''}`);
     ok(/^\d{1,3}$/.test(s.spot.sc) && +s.spot.sc <= 100 && / tier$/.test(s.spot.tier), `P5 #meta the spotlight shows ${s.spot.n}: "${s.spot.sc} ${s.spot.tier}" (the list starts with ${(s.rows[0] || {}).n} ${(s.rows[0] || {}).sc})`);
     topMon = (s.rows[0] || {}).n || ''; } }
 // one Pokémon page: today's #1 on the Meta list (so the route follows today's data)
 if (DAY1.on) { const s = await visit('pokemon=incineroar'), t = await p.evaluate(() => (document.querySelector('#main') || document.body).innerText);
-  ok(/Incineroar/.test(s.pk.h1) && /Not rated yet/.test(t) && !/^\d/.test(s.pk.sc.trim()) && !/\b[SABCDF] tier\b/.test(t), `P5 #pokemon=incineroar day one: "Not rated yet", no rating or tier (heading "${s.pk.h1}", rating "${s.pk.sc}")`); }
+  ok(/Incineroar/.test(s.pk.h1) && !/Not rated yet/.test(t) && /^\d{1,3}$/.test(s.pk.sc.trim()) && /^\S+ tier$/.test(s.pk.tier) && /Reg\sM.C rating/.test(t), `P5 #pokemon=incineroar day one: its Reg M-C rating, labelled, with a tier (heading "${s.pk.h1}", rating "${s.pk.sc} ${s.pk.tier}")`); }
 else { const slug = encodeURIComponent(String(topMon || 'Incineroar').toLowerCase()), s = await visit('pokemon=' + slug);
   ok(!!topMon && s.pk.h1.replace(/\s+/g, ' ').includes(topMon.replace(/-Mega.*/, '').replace(/-/g, ' ').split(' ')[0]) && s.title.startsWith(s.pk.h1.trim().replace(/^The file on /, '').replace(/\.$/, '')) /* reskin (Sim approved, Nov 21): the heading reads 'The file on <name>.'; the tab starts with the name */,
     `P5 #pokemon=${decodeURIComponent(slug)} opens that Pokémon's page (heading "${s.pk.h1}", tab "${s.title}")`);

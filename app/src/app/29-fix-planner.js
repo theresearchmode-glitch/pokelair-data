@@ -20,7 +20,15 @@ function pairRes(a,b){if(!RES)return null;const k=[a.p.n,b.p.n].sort().join('|')
 // pair counts are put on the old 377-team scale so a common pair scores the same as before, whatever the data size
 function tourSyn(a,b){const r=pairRes(a,b);if(!r)return 0;return Math.min(14,3*Math.log2(1+r[0]*377/(RES.teams||377)))+(r[1]-RES.base)*60}
 // How much real play a Pokémon has: the best of its usage % (ladder/tournament source in use) and its share of Limitless teams
-function evidPct(p){const u=U(p)||0;const r=RES&&RES.mons&&RES.mons[p.n];const t=r&&RES.teams?100*(+r[0]||0)/RES.teams:0;return Math.max(u,t)}
+/* Reg M-D day one (Sim, Dec 2: "just bc theres no game data doesnt mean we shouldnt then still be able to give suggestions based on what
+   OUR DATA SAYS IS BEST"): a new regulation with no usage, no top cut and no live ladder yet. U() refuses the built-in Reg M-C snapshot,
+   so every Pokémon read 0% and the planner had 0 of 378 candidates (live, Dec 2). The Strength Score already grades against Reg M-C's
+   teams until Reg M-D results arrive (V2.scoreSrc), so suggestions use the same stand-in: the snapshot's usage (p.u). Live data takes over. */
+/* "enough of its own" (review, Dec 2): the same bar the ratings use, 50+ top-cut rows (v3Evidence), or usage for 30+ Pokémon. A thin first
+   results file or a handful of ladder rows must not switch the stand-in off (that brought back 0 suggestions) */
+function dayOneStandIn(){try{if(typeof builtinOk!=='function'||builtinOk())return false;const tc=typeof RES==='object'&&RES&&RES.tc&&RES.tc.rows;if(tc&&Object.keys(tc).length>=50)return false;
+  const lu=typeof liveUsage==='function'?liveUsage(S.format):null;return !(lu&&lu.size>=30)}catch(e){return false}}
+function evidPct(p){const u=Math.max(U(p)||0,dayOneStandIn()?(+p.u||0):0);const r=RES&&RES.mons&&RES.mons[p.n];const t=r&&RES.teams?100*(+r[0]||0)/RES.teams:0;return Math.max(u,t)}
 // How a Pokémon did in real tournaments, above or below the field (doubles; shrunk, so rare picks stay near 0).
 function monSuccess(p){if(!RES)return 0;const r=RES.mons[p.n];return r?(r[1]-RES.base)*100*(+r[0]||0)/((+r[0]||0)+50):0}
 // Weights fitted on real tournament teams vs random usage-weighted teams, checked on held-out tournaments.
@@ -440,6 +448,9 @@ var itemPoolCache;function notStone(n){return n==='Eviolite'||!STONE_RE.test(n)}
 function itemPool(){if(!itemPoolCache)itemPoolCache={v:-1,list:[]};if(itemPoolCache.v===metaVersion&&itemPoolCache.list.length)return itemPoolCache.list;const seen=new Map();
   for(const d of [META.doubles_ingame,META.doubles,META.singles,META.doubles_tour])if(d)for(const row of [...(d.top||[]),...(d.more||[])])for(const [n,v] of (row.it||[]))
     if(n&&typeof n==='string'&&notStone(n)&&!/^(nothing|other|none|no item|no held item)$/i.test(n))seen.set(n,(seen.get(n)||0)+(+v||0));
+  /* day one of a new regulation (Sim, Dec 2: "i cant change the item?"): no usage rows yet, so the list was empty and Edit Set offered only
+     the default or no item. Every legal held item instead, until usage arrives. */
+  if(!seen.size&&typeof REGMC_ITEMS==='object')for(const n of REGMC_ITEMS)if(n&&notStone(n))seen.set(n,0);
   const list=[...seen.keys()].sort((a,b)=>a.localeCompare(b));itemPoolCache={v:metaVersion,list};return list}
 // Item picker: the items most players run on it first (with %), then every other item. A Mega's stone can't change.
 function itemBlock(s,i,m,clash){const p=m.p;

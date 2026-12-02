@@ -25,7 +25,13 @@ const LANE = {
     if (pl.team.length === 6 && !ms.some(m => m.mega) && pl.team.some(m => m.mega)) fixes.push({k: 'mega', pts: LANE.PTS.mega});
     try { const r = t => ((proChecks(t, true) || {items: []}).items.find(x => x.k === 'reach') || {}).ok; if (pl.team.length === 6 && r(ms) === false && r(pl.team)) fixes.push({k: 'reach', pts: LANE.PTS.reach}); } catch (e) {}
     const gain = LANE.gain(pl, g0);
-    return pl._lane = fixes.length ? {k: 'fix', fixes, gain} : gain != null && gain >= LANE.SWAP_PTS ? {k: 'swap', gain, real: Math.max(1, Math.round(gain * LANE.REAL))} : {k: 'option', gain}; },
+    /* day one of a new regulation (Dec 2): no real teams of its own yet, so the score has no win-chance curve and gain() is null; every
+       swap was an Option and Suggestions showed 0 cards. Then a swap is sized in Strength Score points instead (SC_PTS, sc: true). */
+    const sc = gain == null ? LANE.scGain(pl, g0) : null;
+    return pl._lane = fixes.length ? {k: 'fix', fixes, gain} : gain != null && gain >= LANE.SWAP_PTS ? {k: 'swap', gain, real: Math.max(1, Math.round(gain * LANE.REAL))}
+      : sc != null && sc >= LANE.SC_PTS ? {k: 'swap', gain: null, sc: Math.round(sc)} : {k: 'option', gain}; },
+  SC_PTS: 2, // day one only: the Strength Score points a plain swap needs when no win-chance curve exists (untested until results arrive)
+  scGain(pl, g0) { try { if (typeof CH !== 'object' || CH.eOfS(g0) != null) return null; const g1 = typeof planGrade === 'function' ? planGrade(pl) : null; return g0 == null || g1 == null ? null : g1 - g0; } catch (e) { return null; } },
   // after the planner: fixes first, then swaps that clear the bar, then options that cover a check or note; plain swaps below the
   // bar move to the front of More ideas (still one tap away, never removed)
   apply(out, ms, g0) { if (!out || !ms || ms.length !== 6) return out; const keep = [], moved = [];
@@ -41,7 +47,8 @@ const LANE = {
     if (L.k === 'fix') { const f = L.fixes[0], w = {clause: 'two of your Pokémon hold the same item, so the team can’t be registered; this frees it',
         mega: `adds a Mega: teams with no Mega won about ${L.fixes[0].pts} fewer games in 100`, reach: `answers more of the top threats (Matchups): teams that answer them win about ${Math.round(LANE.PTS.reach)} more games in 100`}[f.k];
       return {k: 'fix', tag: 'Fix', text: w}; }
-    if (L.k === 'swap') return {k: 'swap', tag: 'Small edge', text: `about ${L.real} more win${L.real === 1 ? "" : "s"} in 100 games in real play`};
+    if (L.k === 'swap') return L.sc != null ? {k: 'swap', tag: 'Small edge', text: `+${L.sc} Strength Score; not tested against real games`}
+      : {k: 'swap', tag: 'Small edge', text: `about ${L.real} more win${L.real === 1 ? "" : "s"} in 100 games in real play`};
     // audit Nov 19 #3: a plan that fills an empty spot (a team of 1-5) is not a sideways swap: the Option words below compare one six with
     // another ("can't tell it apart from what you have", "no clear edge either way"), which is untrue of adding a Pokémon. No line until
     // Sim picks its words (a Fix line, e.g. "adds a Mega", stays: it is true of the six it makes). W1a (Sim, Nov 19): 'Add · fills your empty spot'
