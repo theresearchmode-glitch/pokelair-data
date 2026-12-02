@@ -9,11 +9,17 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {activeReg, inRegWindow} from '../formats.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OLD_ISO = '2026-11-20T00:00:00.000Z';
 const OLD_DAY = '2026-11-20';
 const TODAY = new Date().toISOString().slice(0, 10);
+// The "recent event" must fall inside the active regulation's window, or official.mjs rightly ignores it (Dec 2: on M-C's
+// last day an event dated today counts for M-D, so the test lost its event). Today if it is in the window, else the latest day that is.
+const RECENT_DAY = (() => { const act = activeReg(); const d = new Date(TODAY + 'T12:00:00Z');
+  for (let i = 0; i < 400; i++, d.setUTCDate(d.getUTCDate() - 1)) { const s = d.toISOString().slice(0, 10); if (inRegWindow(s, act)) return s; }
+  return TODAY; })();
 let fails = 0;
 const ok = (c, m) => { console.log((c ? '  PASS  ' : '  FAIL  ') + m); if (!c) fails++; };
 
@@ -112,7 +118,7 @@ function makeOfficialWorkspace({recentEvent = false} = {}) {
   for (const sub of ['data/official', 'out', 'app/src/data']) fs.mkdirSync(path.join(dir, sub), {recursive: true});
   fs.symlinkSync(path.join(ROOT, 'roster.json'), path.join(dir, 'roster.json'));
   for (const f of ['data.js', 'items-list.js']) fs.symlinkSync(path.join(ROOT, 'app/src/data', f), path.join(dir, 'app/src/data', f));
-  const evDate = recentEvent ? TODAY : '2026-11-01';
+  const evDate = recentEvent ? RECENT_DAY : '2026-11-01';
   const mons = SIX.map(n => ({n, i: 'Leftovers', a: 'Intimidate', nt: 'Adamant', mv: ['Protect']}));
   const p1 = 'P0000000001';
   const team = {st: 1, player: p1, pk: [p1], rec: '7-1', paste: 'p1', sprites: SIX, mons};
