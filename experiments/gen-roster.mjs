@@ -71,11 +71,15 @@ const learnOf = s => { for (const id of [s.id, s.changesFrom && D.species.get(s.
 const extra = has('add') ? JSON.parse(fs.readFileSync(arg('add'), 'utf8')) : [];
 const entries = order.map(s => ({num: s.num, from0: s.changesFrom, n: s.name, t: [...s.types], a: [...new Set(Object.values(s.abilities))].filter(Boolean), m: s.isMega ? 1 : 0, b: s.baseSpecies,
   st: STATS.map(k => s.baseStats[k]), moves: learnOf(s).map(id => D.moves.get(id)).filter(m => m.exists && !m.isNonstandard)}));
+/* --add's own move list (x.moves, names as the game lists them: Serebii's Champions Pokédex, Dec 2) wins over learnFrom / Showdown's.
+   Every name must be a real move in Showdown's dex (a Past move such as Mist Ball is fine: its data is there); an unknown name stops the run. */
+const xMoves = x => { if (!Array.isArray(x.moves)) return null; const bad = [], ms = x.moves.map(n => { const m = D.moves.get(n); if (!m || !m.exists) bad.push(n); return m; }).filter(m => m && m.exists);
+  if (bad.length) { console.error(`--add ${x.n}: unknown move name(s): ${bad.join(', ')}`); process.exit(2); } return ms; };
 for (const x of extra) { const at = entries.findIndex(e => e.b === x.b), base = x.learnFrom && entries.find(e => e.n === x.learnFrom);
   /* moves: --add's learnFrom entry, else Showdown's learnset for the base species filtered to moves that exist in this mod (a stand-in until
      the real data: it isn't checked against the Champions game), else none */
   const sl = !base && D.species.getLearnsetData(toId(x.b)), slMoves = sl && sl.learnset ? Object.keys(sl.learnset).map(id => D.moves.get(id)).filter(m => m.exists && !m.isNonstandard) : [];
-  const e = {num: x.num || 9999, n: x.n, t: x.t, a: x.a && x.a.length ? x.a : ['not announced yet'], m: x.m ? 1 : 0, b: x.b, st: x.st, moves: base ? base.moves : slMoves, added: true,
+  const e = {num: x.num || 9999, n: x.n, t: x.t, a: x.a && x.a.length ? x.a : ['not announced yet'], m: x.m ? 1 : 0, b: x.b, st: x.st, moves: xMoves(x) || (base ? base.moves : slMoves), added: true,
     from: base ? `copied from ${base.n}` : slMoves.length ? `stand-in: Showdown's ${x.b} learnset, ${slMoves.length} moves that exist in "${fmt.mod}" (not checked against the game)` : 'none'};
   if (at >= 0) { let j = at; while (j + 1 < entries.length && entries[j + 1].b === x.b) j++; entries.splice(j + 1, 0, e); }
   else entries.splice(afterNum(entries.map(q => q.num), e.num), 0, e); }
