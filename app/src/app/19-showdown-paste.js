@@ -199,7 +199,10 @@ const SD_NOTE_BUILT = 'Moves, items and natures are the most common sets from re
 // one Pokémon block in Showdown's text format
 function sdBlock(x) { return [`${x.species}${x.item ? ' @ ' + x.item : ''}`, x.ability ? 'Ability: ' + x.ability : '', 'Level: 50', x.ev ? 'EVs: ' + x.ev : '', x.nature ? x.nature + ' Nature' : '', ...x.moves.filter(Boolean).map(m => '- ' + m)].filter(Boolean).join('\n'); }
 // the name Showdown wants: a Mega as its base form (Meowstic-F's Mega as Meowstic-F)
-function sdSpecies(p) { if (p.n === 'Meowstic-F-Mega') return 'Meowstic-F'; if (!p.m) return p.n; const base = byName.get(p.b); if (base && !base.m) return base.n;
+function sdSpecies(p) { if (p.n === 'Meowstic-F-Mega') return 'Meowstic-F'; if (!p.m) return p.n;
+  /* a form with its own Mega (Reg M-D: Tatsugiri-Droopy-Mega comes from Tatsugiri-Droopy): that form, so re-importing keeps the form */
+  const own = byName.get(p.n.replace(/-Mega(-[XYZ])?$/, '')); if (own && !own.m && own.n !== p.n) return own.n;
+  const base = byName.get(p.b); if (base && !base.m) return base.n;
   /* a Mega whose base has another name on the roster (Mega Floette comes from Floette-Eternal): the form that turns into it with its stone */
   const st = stoneFor(p), q = ROSTER.find(x => !x.m && megaFormFor(x, {it: [[st, 100]]}).n === p.n); return q ? q.n : p.n; }
 // a team sheet (from meta/events: {n, i, a, nt, mv}) as Showdown text; filled = a missing move or item came from common sets
