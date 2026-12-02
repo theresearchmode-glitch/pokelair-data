@@ -134,5 +134,16 @@ for (const W of [320, 340, 360, 375, 390, 414]) { const {p, c} = await open(W, '
       const over = Math.max(...[...rg.getClientRects()].map(x => x.right)) - h.getBoundingClientRect().right; if (over > 1) bad.push(q.n + ' +' + Math.round(over)); const fs = getComputedStyle(h).fontSize; sizes[fs] = (sizes[fs] || 0) + 1; }
     nm.innerHTML = keep; if (V2.pkNameFit) V2.pkNameFit(); return {bad, sizes, n: window.__ev('ROSTER').length}; });
   ok(!r.bad.length, `5c ${W}: all ${r.n} names fit the h1 (${r.bad.length ? r.bad.join(', ') : 'sizes ' + JSON.stringify(r.sizes)})`); await c.close(); }
+// 8. (Sim, Dec 2: "go for it all") on a new regulation's day one the "Nothing to fix" card says why swaps can't be tested yet;
+//    with results of its own (a top cut), or on the snapshot's own regulation, it keeps the approved words (LANE.NONE)
+{ const {p, c, errs} = await open(1440, '#team');
+  const x = await p.evaluate(() => { const E = window.__ev, out = {};
+    E('window.__ri = regInfo; window.__lu = typeof liveUsage === "function" ? liveUsage : null');
+    E('regInfo = () => ({id: "M-D"}); if (window.__lu) liveUsage = () => null'); out.d1 = E('LANE.none()'); out.card = E('V2.noneCard()');
+    E('regInfo = () => ({id: "M-C"})'); out.snap = E('LANE.none()');
+    E('regInfo = window.__ri; if (window.__lu) liveUsage = window.__lu'); return out; });
+  ok(x.d1.head === 'Nothing to fix yet.' && /Reg\u00a0M\u2011D has no tournament results yet, so swaps can\u2019t be tested against real games\./.test(x.d1.body) && /Nothing to fix yet\./.test(x.card), `8a day one: "${x.d1.head} ${x.d1.body}"`);
+  ok(x.snap.head === 'Nothing to fix.' && /no swap clearly beats it in real games/.test(x.snap.body), `8b same regulation as the snapshot: the approved words ("${x.snap.head} ${x.snap.body}")`);
+  ok(!errs.length, `8c no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
 await b.close();
 console.log(fails.length ? `v2-mdnames: ${fails.length} FAILED` : 'v2-mdnames: all passed'); process.exit(fails.length ? 1 : 0);

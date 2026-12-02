@@ -174,7 +174,7 @@ V2.protCard = ms => { let f = null; try { f = LANE.protFix(ms); } catch (e) {} i
   return `<div class="sg2-fix"><p class="sg2-ln fix"><b>Fix</b> ${W.fix}</p><p class="tm-sub">${W.who} ${f.who.map(m => `<b>${V2.esc(m.d)}</b>`).join(' and ')}.</p><button type="button" class="np-btn2 k-btn" data-protfix><span>${W.btn}</span></button></div>`; };
 // Nothing to fix: every basic, no fix and no swap past the measured bar (today's plans.nothing, LANE.apply); the edge now is in
 // play: Battle, and the sets (words from LANE.NONE)
-V2.noneCard = () => { const N = LANE.NONE;
+V2.noneCard = () => { const N = LANE.none ? LANE.none() : LANE.NONE;
   // Sim, Nov 11 (#5): one quiet paragraph, not a headline (beside optional swaps a big "Nothing to fix." read as a contradiction)
   return `<div class="sg2-nwrap"><p class="sg2-none k-none"><b>${N.head}</b> ${N.body} ${N.edge}</p><p class="sg2-nact"><a class="np-link" href="#battle">Battle ›</a><a class="np-link" href="#sets">Popular<span class="sg2-l2"> Sets ›</span></a></p></div>`; };
 // the Undo bar: the last suggestion (or Quick add) applied, until the team is changed some other way; Undo steps back one at a
@@ -217,7 +217,7 @@ V2.allSugsHtml = () => { const ms = members(), U = V2.sgAll, E = V2.esc, busy = 
   // same sentence (LANE.NONE, the approved words) before its list, so "1 suggestion" can't read as a fix My Team missed
   /* W1b (Sim, Nov 19): beside 'Nothing to fix' the count says what the cards are: optional swaps (his Nov 11 words), not suggestions */
   const head = (n, none) => `<div class="np-eyebrow">${n == null ? 'Suggestions' : `${n} ${none ? 'optional swap' : 'suggestion'}${n === 1 ? '' : 's'}`}</div><h2 class="u">All Suggestions</h2>
-    <p class="tm-sub">${none ? `<b>${LANE.NONE.head}</b> ${LANE.NONE.body} ` : ''}Every change the planner found for your team, best first, each with how it moves the Strength Score.</p>${ctl}`;
+    <p class="tm-sub">${none ? (N1 => `<b>${N1.head}</b> ${N1.body} `)(LANE.none ? LANE.none() : LANE.NONE) : ''}Every change the planner found for your team, best first, each with how it moves the Strength Score.</p>${ctl}`;
   // while the planner works (a new Suggest from, a team change) the list on screen stays, faded and not tappable, as on My Team
   if (busy) return `<div class="sga2">${head(U.count, U.none)}${V2.sgWait(U.last)}</div>`;
   const P = V2.plan.plans || [], shown = ui.planList || [], X = V2.sgX(ms);

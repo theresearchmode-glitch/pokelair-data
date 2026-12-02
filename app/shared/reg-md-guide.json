@@ -9,7 +9,7 @@
     "flinch": [["Rock Slide", 30, 20]],
     "abilities": ["Flash Fire", "Stalwart"],
     "learn": {
-      "Psych Up": ["Alakazam", "Starmie", "Mr. Mime", "Mawile", "Altaria", "Castform", "Absol", "Roserade", "Weavile", "Rotom", "Rotom-Heat", "Rotom-Wash", "Rotom-Frost", "Rotom-Fan", "Rotom-Mow", "Liepard", "Musharna", "Audino", "Cofagrigus", "Slurpuff", "Drampa", "Annihilape"],
+      "Psych Up": ["Alakazam", "Starmie", "Mr. Mime", "Mawile", "Altaria", "Castform", "Absol", "Roserade", "Weavile", "Rotom", "Rotom-Heat", "Rotom-Wash", "Rotom-Frost", "Rotom-Fan", "Rotom-Mow", "Liepard", "Musharna", "Audino", "Cofagrigus", "Slurpuff", "Drampa", "Annihilape", "Spiritomb"],
       "Slack Off": ["Emboar"],
       "Roost": ["Beedrill", "Hydreigon"],
       "Tailwind": ["Emolga"],
