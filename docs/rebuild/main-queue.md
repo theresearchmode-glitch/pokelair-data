@@ -1,11 +1,10 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 10:40 PM (22:40:26)  date: Tue Dec 1, 2026
-NOW: Rook: watching GitHub on the balance patch alt/rook-mdpatch 472f2ffc (pid in .main-running; 12/15 green); then merge-check -> main.
-NOW (helper): alt/rook-mdextra (Mega Latias/Latios, Porygon-Z, Latiasite/Latiosite) READY BUT NOT MERGED until legal source.
-NEXT: one batch onto patched main: item pictures (alt/pc-md-items + alt/rook-mdstones), roster (alt/rook-mdroster2) + audit (alt/rook-mdaudit 82c2bbd4); GitHub; merge-check; main.
-NEXT: Toxic Boost text (Sim's A/B; silence = game wording 'doubles'); Raichu-Alola/Slowbro-Galar no-Mega fix.
-NEXT: signature moves (Mist Ball, Luster Purge, Magma Storm, Crush Grip, Thunder Cage, Dragon Energy, Order Up, Doodle) once Serebii/Showdown lists M-D moves; ~1:10 AM Showdown + Serebii check.
-NEXT: data job + promote to live after M-D confirmed in-game; 'Not rated yet' + meta description check; morning summary; FAST_DATA via Dos; counter fix v2.
+Updated: time: 11:14 PM (23:14:08)  date: Tue Dec 1, 2026
+NOW: Rook: M-D batch alt/rook-mdbatch 5aad1b33 (patch + roster 378 + extra 3 + audit + stones + item pictures + words-guard fix) on GitHub; local re-test running (pid in .main-running).
+NEXT: merge-check -> main (one merge, carries the patch); then data job by hand -> promote -> live; check live pages (new Pokemon, stones, descriptions say M-D).
+NEXT: Mega redirects (/pokemon/mega-x -> /pokemon/x-mega) + test; Reg M-D guide page with pictures for Sim's morning look.
+NEXT: hourly news + Showdown/Serebii for signature moves; morning summary; Dos boxes: FAST_DATA=1, Google + Bing indexing of new M-D pages.
+NEXT: Toxic Boost text = game wording (Sim silence = A); Raichu-Alola/Slowbro-Galar no-Mega; IndexNow on deploy (before Dec 18); item/move/ability pages (before Dec 18).
 
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
