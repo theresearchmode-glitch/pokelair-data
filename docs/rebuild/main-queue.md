@@ -1,10 +1,10 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 1:08 AM (01:08:38)  date: Wed Dec 2, 2026
-NOW: Rook: GitHub on batch alt/rook-mdbatch defa47ba (all fixes incl. SETS re-point) + patch fallback alt/rook-mdpatch2 1a117694; local batch re-test running (pid in .main-running).
-NEXT: first green -> merge-check -> main (batch preferred; patch2 if batch isn't green by ~3 AM, before the 4:07 AM daily data job).
-NEXT: after batch on main: data job by hand -> promote -> live; check live pages (new Pokemon, stones, Popular Sets teammates, descriptions).
-NEXT: Mega redirects + Reg M-D guide rebased on the final batch (guide waits for Sim's yes on pictures).
-NEXT: morning summary: FAST_DATA box, Google + Bing indexing of new pages, Meowstic-F usage, Toxic Boost text, guide pictures, note decision.
+Updated: time: 1:58 AM (01:58:03)  date: Wed Dec 2, 2026
+NOW: Rook: merge-check of alt/rook-mdpatch2 (green 15/15) onto main (pid in .main-running); then push main (patch before the 4:07 AM daily data job).
+NOW (GitHub): batch alt/rook-mdbatch cb333835 full run.
+NEXT: batch green -> merge onto new main -> merge-check -> main -> data job by hand -> live; check live pages.
+NEXT: Mega redirects + guide rebased on final batch; signature moves (Serebii has the move pages; rec: add each to its owner, Sim's yes).
+NEXT: morning summary (FAST_DATA box, indexing boxes, Meowstic-F, Toxic Boost text, guide pictures, signature moves).
 
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
