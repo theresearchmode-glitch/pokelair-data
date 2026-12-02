@@ -15,11 +15,18 @@ VGC site. Sim (he/him) owns it. From Dec 2, 2026, for a couple of weeks, the sit
    Preview publishing) are PAUSED for maintenance mode: this prompt wins.
 2. Run `bash docs/rebuild/now.sh` for the time. Install the merge hook if missing:
    `cp docs/rebuild/pre-push-hook.sh .git/hooks/pre-push && chmod +x .git/hooks/pre-push`.
-3. Create ONE scheduled task that wakes THIS session twice a day (create_trigger, default mode =
+   Set up the test tools once: `npm ci && PLAYWRIGHT_BROWSERS_PATH=$HOME/pw npx playwright install chromium`
+   and use `PLAYWRIGHT_BROWSERS_PATH=$HOME/pw PW_SCRATCH=$HOME/pw` for every test and merge-check run.
+3. The repo's Stop hook (docs/rebuild/stop-check.sh) demands a helper and a running job at every turn end; that
+   is building mode. Maintenance mode has no approved build work, so turn it off the way it is built for:
+   `touch docs/rebuild/.no-approved-work` and
+   `bash docs/rebuild/log-decision.sh "Keeper: maintenance mode (Sim, Dec 2): no approved build work; stop-check off"`.
+   Remove that file only if Sim restarts building.
+4. Create ONE scheduled task that wakes THIS session twice a day (create_trigger, default mode =
    this session): `CRON_TZ=America/New_York 23 8 * * *` and `CRON_TZ=America/New_York 17 20 * * *`
    (two tasks or one cron, your choice), prompt: "Keeper check: run the twice-daily checklist."
    Tell Sim the task id(s) and times in one line.
-4. Do the checklist once now, then reply to Sim: "Keeper is on. Checks at 8:23 AM and 8:17 PM ET."
+5. Do the checklist once now, then reply to Sim: "Keeper is on. Checks at 8:23 AM and 8:17 PM ET."
 
 ## The twice-daily checklist (about 5 minutes; checked facts only)
 Use `gh api` (REST) for GitHub. Repo: theresearchmode-glitch/pokelair-data.
@@ -30,8 +37,10 @@ Use `gh api` (REST) for GitHub. Repo: theresearchmode-glitch/pokelair-data.
 2. **Tests ran on main's newest commit.** A data commit pushed by the workflow sometimes gets NO
    "Test NastyPlot page" run. If main's tip has no test.yml run after 20 minutes, dispatch test.yml
    on main the same way. If a run failed: read the failed job's log. Known flaky checks (BR-C1 scroll
-   timing, an "A-team" timeout): re-run failed jobs ONCE
-   (`gh api -X POST .../actions/runs/<id>/rerun-failed-jobs`). A real failure: see "Fixing".
+   timing, a v2-formerr "Edit Set total" check, an "A-team" timeout): re-run failed jobs ONCE
+   (`gh api -X POST repos/theresearchmode-glitch/pokelair-data/actions/runs/<id>/rerun-failed-jobs`).
+   A dispatched run can cancel a push run on the same branch (one run per branch): don't dispatch while one runs.
+   A real failure: see "Fixing".
 3. **Live moved.** The `live` branch must reach main's tip after Test -> "Promote to live" ->
    "Deploy nastyplot.org". Check `gh api repos/.../branches/live`, and that
    https://raw.githubusercontent.com/theresearchmode-glitch/pokelair-data/live/out/limitless.json
@@ -41,10 +50,13 @@ Use `gh api` (REST) for GitHub. Repo: theresearchmode-glitch/pokelair-data.
 5. **Watchdog.** Open GitHub issues from the watchdog/md-watch workflows: read the newest; note it.
 6. **Day-one stand-ins switch off by themselves.** While Reg M-D has fewer than 30 Pokémon with
    results, ratings are Reg M-C stand-ins or labelled Estimates, and suggestions use Reg M-C usage.
-   When the Meta page (https://nastyplot.org/meta) stops saying "Until Reg M-D has enough results",
-   the switch happened: tell Sim in one line (good news, no action).
-7. **Log** one line: `bash docs/rebuild/log-decision.sh "Keeper check: <all good | what's wrong>"`,
-   commit it to your session's branch and push (no model names, no clock times in commit messages).
+   The page builds that line in the browser, so curl can't see it. Check with Playwright:
+   `node -e "const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto('https://nastyplot.org/meta');await p.waitForTimeout(5000);console.log(/Until Reg.M.D has enough results/.test(await p.evaluate(()=>document.body.innerText))?'STAND-INS ON':'STAND-INS OFF');await b.close()})()"`
+   (with PLAYWRIGHT_BROWSERS_PATH set as above). The first time it prints STAND-INS OFF, tell Sim in one line
+   (good news, no action).
+7. **Log** one line: `bash docs/rebuild/log-decision.sh "Keeper check: <all good | what's wrong>"` (it appends to
+   docs/rebuild/decisions.md), commit it to your session's own branch and push (no model names, no clock times in
+   commit messages). The log lives on your branch; it does not need to reach main.
 
 ## When to message Sim
 - All good: say nothing beyond one line in the log. Sim asked for quiet.
@@ -68,8 +80,8 @@ Use `gh api` (REST) for GitHub. Repo: theresearchmode-glitch/pokelair-data.
   collect names/emails (kids use the site).
 
 ## Dated jobs
-- **About Dec 16:** tell Sim FAST_DATA should go off (repo variable FAST_DATA, Settings > Secrets and
-  variables > Actions > Variables). Turn it off only on his yes.
+- **About Dec 16:** tell Sim FAST_DATA should go off. He changes it himself on GitHub: Settings > Secrets and
+  variables > Actions > Variables > FAST_DATA (this session can't read or set it; the API refuses).
 - **Dec 18:** remind Sim of the announcement plan (docs/rebuild/public-site-plan.md); you post nothing.
 
 ## Context you can trust (Dec 2, 2026)
