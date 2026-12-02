@@ -157,6 +157,13 @@ var POST = {checked: '2026-11-29T04:53:22Z',
       src: ['https://www.levelup.com/en/news/pokemon-world-championships-2026-here-are-all-the-freebies-you-can-get-by-watching-the-event/']}
   ],
   news: [
+    {id: 'n888', date: '2026-12-02T07:00:00Z', type: 'Announcement', kind: 7, title: 'About the Beginner Pack', url: 'https://champions-news.pokemon-home.com/page/888.html'},
+    {id: 'n887', date: '2026-12-02T07:00:00Z', type: 'Tournament', kind: 13, title: 'Take On the 2027 Global Challenge III!', url: 'https://champions-news.pokemon-home.com/page/887.html'},
+    {id: 'n886', date: '2026-12-02T07:00:00Z', type: 'Tournament', kind: 13, title: 'The Monthly Challenge Series December 2026 Is Coming!', url: 'https://champions-news.pokemon-home.com/page/886.html'},
+    {id: 'n885', date: '2026-12-02T07:00:00Z', type: 'Battle Pass', kind: 16, title: 'Season M-9 Battle Passes', url: 'https://champions-news.pokemon-home.com/page/885.html'},
+    {id: 'n884', date: '2026-12-02T07:00:00Z', type: 'Ranked Battles', kind: 11, title: 'Ranked Battles Season M-9 Underway!', url: 'https://champions-news.pokemon-home.com/page/884.html'},
+    {id: 'n883', date: '2026-12-02T07:00:00Z', type: 'Roster', kind: 15, title: 'Regular Roster M-D', url: 'https://champions-news.pokemon-home.com/page/883.html'},
+    {id: 'n882', date: '2026-12-02T07:00:00Z', type: 'Maintenance', kind: 3, title: 'Maintenance Completion Notice', url: 'https://champions-news.pokemon-home.com/page/882.html'},
     {id: 'n881', date: '2026-11-30T02:00:00Z', type: 'Maintenance', kind: 3, title: 'Maintenance Notice', url: 'https://champions-news.pokemon-home.com/page/881.html'},
     {id: 'n879', date: '2026-11-25T21:00:00Z', type: 'Campaign', kind: 6, title: 'Announcing a Campaign Linked to Pokémon GO! You Can Get Professor Willow’s Outfit Set!', url: 'https://champions-news.pokemon-home.com/page/879.html'},
     {id: 'n878', date: '2026-11-25T02:00:00Z', type: 'Regulations', kind: 12, title: 'Regulation Set M-D', url: 'https://champions-news.pokemon-home.com/page/878.html'},
