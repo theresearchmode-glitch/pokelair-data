@@ -416,6 +416,7 @@ jobs:
         if: ${{ !cancelled() }}
       - run: PAGE=app/dist/v2.html node app/test/v2-mdnames.mjs   # Reg M-D day one: new names, unknown Mega Stones, set lines, h1 fit (Dec 1)
       - run: PAGE=app/dist/v2.html node app/test/v2-dayone-sugs.mjs   # Reg M-D day one: Suggestions and the item list with no M-D usage yet (Sim, Dec 2)
+      - run: PAGE=app/dist/v2.html node app/test/v2-mdlink.mjs   # Home's Day N line opens the Reg M-D guide (Sim, Dec 2)
         if: ${{ !cancelled() }}
 
   v2-checks-2:
