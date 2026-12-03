@@ -30,7 +30,7 @@ jobs:
     # day's data; every code push still runs it and it still blocks there. Today's data on the new site is checked by v2-today (data-checks).
     if: github.event_name != 'workflow_run'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55  # Dec 3: install alone took 14 min, then behaviour 14 + overlap 12 + tap-once ran past 35 (3 of 4 runs cancelled with every check passed)
     strategy:
       fail-fast: false
       matrix:
