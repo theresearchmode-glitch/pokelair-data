@@ -43,5 +43,4 @@ These rules apply to every chat I start. If a project has its own CLAUDE.md, it 
 - I test on iPhone, iPad and a Windows PC. I notice symmetry and small details.
 
 ## Privacy
-- Kids use my sites: collect no names or emails; feedback stays anonymous.
 - Never share my email or any personal info with outside services without asking.
