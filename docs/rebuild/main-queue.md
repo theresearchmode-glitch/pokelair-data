@@ -1,6 +1,6 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
 Updated: time: 8:59 AM  date: Thu Dec 3, 2026
-NOW: Rook: rest of the data-checks job on the young-regulation fix (scratchpad/tatsu, branch rook-tatsu: Tatsugiri names + young mode in md-fixtures, run.mjs, threat-check, golden, v2-today, stress-checks).
+NOW: Rook: GitHub on alt/rook-young 2b5c64c54 (young-regulation data checks + Tatsugiri names + Home guide link); watcher pid in .main-running.
 NEXT: commit, push alt/rook-young; GitHub green.
 NEXT: merge-check (with alt/rook-mdlink, the Home guide link) onto main; push; Test -> Promote -> Deploy.
 NEXT: check live: today's M-D event shown, Tatsugiri forms counted after the next data run, Home link; tell Sim.
