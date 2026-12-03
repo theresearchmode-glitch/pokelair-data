@@ -2384,7 +2384,10 @@ if (part('main2')) { /* LN (hL, Nov 24): a sheet's name never breaks inside a wo
       return out; }, LN); await ctx.close(); return r; };
   for (const w of [320, 390]) { const r = await lnRun(w), bad = r.filter(x => x.bad);
     ok(!bad.length && r.every(x => x.fs >= 16 && x.fs <= 28), `LN ${w}: the ${r.length} longest sheet names never break inside a word nor leave a lone letter, sizes 16-28 (${bad.length ? 'FAILS: ' + bad.map(x => `${x.n} "${x.ls || ''}" ${x.fs || ''}px ${x.bad}`).join(' | ') + ' ;; ' : ''}${r.map(x => `${x.n} ${x.fs}${x.stk ? ' above' : ''}`).join(', ')})`); }
-  { const ctx = await b.newContext({viewport: {width: 1440, height: 900}}), q = await ctx.newPage(); await q.goto('file://' + PAGE + '#home'); await q.waitForTimeout(2000);
+  /* Dec 3: the same "who runs it" data as the phone runs above, so the column beside the name holds a share, not today's data-dependent note
+     ("Not run on any tournament team in Reg M-D yet" on a young regulation squeezed Comeuppance to 28px; the names test isn't about that note) */
+  { const ctx = await b.newContext({viewport: {width: 1440, height: 900}}), q = await ctx.newPage(); await q.addInitScript(() => { window.__PL_TEST = 1; }); await q.goto('file://' + PAGE + '#home'); await q.waitForTimeout(2000);
+    await q.evaluate(() => document.fonts.ready); await q.evaluate(() => window.__ev(`(() => { const u = [['Garchomp', 50, 60]], o = k => Object.fromEntries(Object.keys(INFO_TEXT[k]).map(n => [n, [100, u, 1]])); META.info = {N: 1000, period: 'test', mv: o('mv'), it: o('it'), ab: o('ab')}; })()`));
     const d = await q.evaluate(async () => { const o = []; for (const [k, n] of [['mv', 'Comeuppance'], ['it', 'Houndoominite'], ['nt', 'Adamant']]) { V2.openInfo(k, n); await new Promise(r => setTimeout(r, 200)); const h = document.querySelector('.np-sheet .is-tab h2');
       o.push(`${n} ${parseFloat(getComputedStyle(h).fontSize)}px${h.dataset.fs ? ' data-fs ' + h.dataset.fs : ''}${document.querySelector('.np-sheet .is-stk') ? ' stacked' : ''}`); V2.closeSheet(true, true); } return o; });
     ok(d.every(x => /^\S+ 34px$/.test(x)), `LN 1440: desktop names unchanged (34px, no step-down, picture beside): ${d.join(', ')}`); await ctx.close(); }
