@@ -1,7 +1,8 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 3:55 PM  date: Wed Dec 2, 2026
-NOW: nothing approved: all Dec 2 work is LIVE and checked (main 0aeb90d82). Maintenance mode (Sim). .no-approved-work set.
-NEXT: Sim starts Keeper with docs/rebuild/maintenance-chat-prompt.md; on his "turn them off", disable NP Watch (2 h + Tue extra) and Preview daily data (disable, never delete).
+Updated: time: 7:31 PM  date: Wed Dec 2, 2026
+NOW: nothing tonight (Sim: fix tomorrow morning). Live = 0aeb90d82 (~2 PM data). .no-approved-work set.
+NEXT (Thu 8:37 AM, reminder set): data tests for a young regulation (first M-D event 101 teams fails full-season checks); see scratchpad/young-attempt1.diff (wrong approach, reverted).
+NEXT: then ship alt/rook-mdlink (Home -> /reg-m-d), GitHub green; redo merge onto new main; tell Sim.
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
 - NOW: GitHub run 1516 on main c565e865 (threat-check fix) -> Promote to live.
