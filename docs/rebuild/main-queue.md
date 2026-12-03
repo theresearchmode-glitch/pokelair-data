@@ -1,8 +1,7 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 7:31 PM  date: Wed Dec 2, 2026
-NOW: nothing tonight (Sim: fix tomorrow morning). Live = 0aeb90d82 (~2 PM data). .no-approved-work set.
-NEXT (Thu 8:37 AM, reminder set): data tests for a young regulation (first M-D event 101 teams fails full-season checks); see scratchpad/young-attempt1.diff (wrong approach, reverted).
-NEXT: then ship alt/rook-mdlink (Home -> /reg-m-d), GitHub green; redo merge onto new main; tell Sim.
+Updated: time: 8:39 AM  date: Thu Dec 3, 2026
+NOW: Rook: young-regulation data-test fix (Sim's morning job): listing every failure of run/threat-check/golden/v2-today on today's data (main c363fe33d; 1 M-D event, 101 teams).
+NEXT: fix each check to scale for a young regulation (no skipping); GitHub; merge-check; live. Then ship alt/rook-mdlink. Then Keeper's flags (5xx 5-6 PM, roster-check skip).
 
 ## Nov 24 morning (Sim: live data fix + Preview daily data)
 - NOW: GitHub run 1516 on main c565e865 (threat-check fix) -> Promote to live.
