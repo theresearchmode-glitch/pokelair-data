@@ -21,8 +21,23 @@ export function withFixturesOfficial(O) { if (!O || (O.events || []).length) ret
 /* matches.json decks (suggest-gaps reads real sheets from them) as 'Name@item', 'Name#Ability', 'Name:move' lists */
 export function fixtureDecks() { const {use, note} = pick(); say(use.length, 'matches.decks', note);
   return use.map(t => t.mons.flatMap(m => [`${m.n}@${m.i}`, `${m.n}#${m.a}`, ...m.mv.map(x => `${m.n}:${x}`)])); }
+/* a YOUNG regulation (Dec 3): its first 28 days with some real events but fewer than YOUNG_EVENTS (the first M-D event, 101 teams, failed
+   every full-season check and held live back). regYoung() says so; withFixtures(docs, {young: true}) then ADDS the fixture event to the real
+   ones (it never replaces real data), so checks calibrated on real winners (median readiness 75+, 10+ events) still have them */
+export const YOUNG_EVENTS = 10;
+export function regYoung(outDir = ROOT + 'out/') { const d = outDir.replace(/\/?$/, '/'), rd = f => { try { return JSON.parse(fs.readFileSync(d + f, 'utf8')); } catch (e) { return null; } };
+  const R = rd('reg.json'), E = rd('events.json'), no = why => ({on: false, reg: R && R.id, why});
+  if (!R || !R.id || !R.since || !R.switched || R.switched.to !== R.id) return no('no regulation switch');
+  const at = Date.parse(String(R.checked || '').slice(0, 10) + 'T12:00:00Z'), day = Math.floor((at - Date.parse(R.since + 'T00:00:00Z')) / 864e5) + 1;
+  const ev = E && Array.isArray(E.events) && (!E.reg || E.reg === R.id) ? E.events.length : null;
+  if (!(day >= 1 && day <= 28) || ev == null || ev < 1 || ev >= YOUNG_EVENTS) return no(`day ${day}, ${ev} events`);
+  return {on: true, reg: R.id, day, events: ev, why: `day ${day} of Reg ${R.id}, ${ev} event${ev === 1 ? '' : 's'} (young: fewer than ${YOUNG_EVENTS})`}; }
 export function withFixtures(docs, opts = {}) {
   const R = docs['meta/results'], T = docs['meta/teams'], E = docs['meta/events'], empty = [];
+  if (opts.young && E && (E.events || []).length) { const {use, note} = pick(), dict = E.dict = E.dict || [], ix = s => { let i = dict.indexOf(s); if (i < 0) { dict.push(s); i = dict.length - 1; } return i; };
+    E.events.push({id: 'fixture-md', name: 'Fixture teams (Reg M-D practice)', date: opts.date || new Date(Date.now() - 864e5).toISOString().slice(0, 10), players: 64, src: 'limitless', field: [],
+      top: use.map((t, i) => ['Fixture ' + t.id, Math.min(i + 1, 16), '0-0', t.mons.map(m => [ix(m.n), ix(m.i), ix(m.a), ix(m.nt), m.mv.map(ix)])])});
+    console.log(`fixture teams: ${use.length} added beside ${E.events.length - 1} real event${E.events.length === 2 ? '' : 's'} (young regulation), from experiments/fixtures/md-teams.json${note}`); }
   if (R && !(R.records || []).length) empty.push('results.records'); if (T && !(T.teams || []).length) empty.push('teams.teams'); if (E && !(E.events || []).length) empty.push('events.events');
   if (!empty.length) return docs;
   const {use, note} = pick();

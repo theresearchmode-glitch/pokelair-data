@@ -4,6 +4,7 @@
 //   1. "Tatsugiri [Stretchy Form]" / "[Droopy Form]" map to Tatsugiri-Stretchy / -Droopy, and with Tatsugirinite to their Mega
 //   2. the M-C item list fallback keeps a known Mega Stone and a stone for a roster Mega, logs each once, and still blanks junk
 //   3. nothing that mapped before changes (a list of today's mappings)
+//   1g (Dec 3): Limitless "Tatsugiri Droopy Form" / "Tatsugiri (Mega)" map to Tatsugiri-Droopy / Tatsugiri-Curly-Mega (dropped / base before)
 //   1e/1f (Dec 2): "Greninja [Battle Bond]" / "Greninja (Battle Bond)" map to Greninja-Bond (both fell back to plain Greninja before)
 // Fails on main before the fix (Tatsugiri forms fell back to plain Tatsugiri; Heatranite and Tatsugirinite became '').
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import {spawnSync} from 'node:child_process'; import {fileURLToPath} from 'node:url';
@@ -23,7 +24,7 @@ const map = [['Tatsugiri [Stretchy Form]'], ['Tatsugiri [Droopy Form]'], ['Tatsu
   ['Heatran', 'Heatranite'], ['Heatran', 'Leftovers'], ['Charizard', 'Charizardite Y'], ['Arcanine [Hisuian Form]'], ['Tauros [Paldean Form (Aqua Breed)]'],
   ['Meowstic [Female]', 'Meowsticite'], ['Lycanroc [Dusk Form]'], ['Rotom [Wash Rotom]'], ['Floette [Eternal Flower]'], ['Garchomp', 'Eviolite'],
   ['Greninja [Battle Bond]'], ['Greninja-Bond'], ['Greninja'], ['Greninja', 'Greninjite']];
-const out = {lmap: ['Greninja (Battle Bond)', 'Greninja', 'Lycanroc (Dusk Form)'].map(k => [k, N.lmap(k)]), map: map.map(([s, i]) => [s, i || '', N.mapMon(s, i)]), items: ['Heatranite', 'Tatsugirinite', 'Charizardite Y', 'Leftovers', 'Sitrus Berry', 'Held Item:', 'Bananaite', 'Zzzzite', 'Made Up Thing', 'Eviolite'].map(x => [x, N.validItem(x)]), bad: N.bad.items, kept: [...(N.keptStones || [])]};
+const out = {lmap: ['Greninja (Battle Bond)', 'Greninja', 'Lycanroc (Dusk Form)', 'Tatsugiri', 'Tatsugiri|M', 'Tatsugiri Droopy Form', 'Tatsugiri Stretchy Form', 'Tatsugiri Curly Form', 'Tatsugiri Droopy Form|M', 'Tatsugiri Stretchy Form|M'].map(k => [k, N.lmap(k)]), map: map.map(([s, i]) => [s, i || '', N.mapMon(s, i)]), items: ['Heatranite', 'Tatsugirinite', 'Charizardite Y', 'Leftovers', 'Sitrus Berry', 'Held Item:', 'Bananaite', 'Zzzzite', 'Made Up Thing', 'Eviolite'].map(x => [x, N.validItem(x)]), bad: N.bad.items, kept: [...(N.keptStones || [])]};
 console.log('JSON' + JSON.stringify(out));`;
 fs.writeFileSync(path.join(T, 'probe.mjs'), probe);
 const r = spawnSync(process.execPath, ['probe.mjs'], {cwd: T, encoding: 'utf8'});
@@ -36,6 +37,10 @@ if (line) {
   ok(M['Tatsugiri [Stretchy Form]|'] === 'Tatsugiri-Stretchy' && M['Tatsugiri [Droopy Form]|'] === 'Tatsugiri-Droopy', `1a official-sheet Tatsugiri forms map to their forms (${M['Tatsugiri [Stretchy Form]|']}, ${M['Tatsugiri [Droopy Form]|']})`);
   ok(M['Tatsugiri [Curly Form]|'] === 'Tatsugiri' && M['Tatsugiri|'] === 'Tatsugiri' && M['Tatsugiri-Stretchy|'] === 'Tatsugiri-Stretchy', '1b Curly (the base form) stays Tatsugiri; Showdown ids unchanged');
   ok(M['Tatsugiri [Stretchy Form]|Tatsugirinite'] === 'Tatsugiri-Stretchy-Mega' && M['Tatsugiri [Droopy Form]|Tatsugirinite'] === 'Tatsugiri-Droopy-Mega', '1c with Tatsugirinite each form maps to its own Mega');
+  { const L = Object.fromEntries(o.lmap); /* 1g (Dec 3): Limitless spellings; on main before the fix the Droopy/Stretchy forms mapped to nothing (dropped from teams) and Tatsugiri + its stone to plain Tatsugiri */
+    ok(L['Tatsugiri Droopy Form'] === 'Tatsugiri-Droopy' && L['Tatsugiri Stretchy Form'] === 'Tatsugiri-Stretchy' && L['Tatsugiri Curly Form'] === 'Tatsugiri' && L['Tatsugiri'] === 'Tatsugiri'
+      && L['Tatsugiri|M'] === 'Tatsugiri-Curly-Mega' && L['Tatsugiri Droopy Form|M'] === 'Tatsugiri-Droopy-Mega' && L['Tatsugiri Stretchy Form|M'] === 'Tatsugiri-Stretchy-Mega',
+      `1g Limitless Tatsugiri spellings map to their forms and Megas (${JSON.stringify(L)})`); }
   ok(M['Greninja [Battle Bond]|'] === 'Greninja-Bond' && M['Greninja-Bond|'] === 'Greninja-Bond' && M['Greninja|'] === 'Greninja' && M['Greninja|Greninjite'] === 'Greninja-Mega', `1e Battle Bond Greninja: sheet "Greninja [Battle Bond]" and the Showdown id map to Greninja-Bond; plain Greninja and its Mega unchanged (${M['Greninja [Battle Bond]|']}, ${M['Greninja|Greninjite']})`);
   { const L = Object.fromEntries(o.lmap); ok(L['Greninja (Battle Bond)'] === 'Greninja-Bond' && L['Greninja'] === 'Greninja' && L['Lycanroc (Dusk Form)'] === 'Lycanroc-Dusk', `1f Limitless-style "Greninja (Battle Bond)" (the site's own name) maps to Greninja-Bond (${L['Greninja (Battle Bond)']})`); }
   ok(M['Tatsugiri|Tatsugirinite'] === 'Tatsugiri-Curly-Mega' && M['Tatsugiri [Curly Form]|Tatsugirinite'] === 'Tatsugiri-Curly-Mega', `1d plain Tatsugiri + Tatsugirinite is the Curly Mega (${M['Tatsugiri|Tatsugirinite']})`);

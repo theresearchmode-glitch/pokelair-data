@@ -42,7 +42,8 @@ V2.f3Words = D => { const E = V2.esc, now = Date.now(), mdAt = Date.parse(V2.REG
     <h1 class="k-h1 u f3-h1" id="f3-h1"><span class="f3-sl">Sharply raise <em>your win rate.</em></span> <span class="f3-h1s">Rate your Pokémon Champions team ${em}</span></h1>
     <p class="k-lead f3-lead"><span class="f3-l0">Add your six. </span>NastyPlot rings it up out of 100${teams ? ` against ${E(Number(teams).toLocaleString('en-US'))} real tournament teams` : ''}, then shows its Matchups and exactly what to change.</p>
     <div class="f3-acts">${V2.kGo('Score My Team', {href: '#team', 'data-sdgo': true})}${V2.kBtn('Build Me a Team', {href: '#build', 'data-sdgo': true})}</div>
-    ${md ? `<p class="f3-md"><span class="f3-md-l">${E(md)}</span><span class="f3-md-s">${E(mdS)}</span></p>` : ''}
+    ${md ? (V2.f3GuideLink(now) ? `<p class="f3-md"><a class="f3-md-a" href="/reg-m-d"><span class="f3-md-l">${E(md)}</span><span class="f3-md-s">${E(mdS)}</span><span class="f3-md-go"> · <span class="f3-md-w">What’s new</span><span class="f3-md-n">New</span> ›</span></a></p>`
+      : `<p class="f3-md"><span class="f3-md-l">${E(md)}</span><span class="f3-md-s">${E(mdS)}</span></p>`) : ''}
     ${tys.length ? `<p class="f3-leg"><span class="vh">The bar colours are the types of the winning six: </span>${tys.map(t => `<span class="f3-chip" style="--c:var(--f3-${t});--on:var(--f3-on-${t})">${E(t)}</span>`).join('')}</p>` : ''}</div>`}; };
 V2.f3Page = () => { const E = V2.esc, D = V2.f3Data(), W = V2.f3Words(D);
   let pr = ''; if (D && D.rows.length) { const s = D.G ? Math.round(D.G.s) : null, when = V2.f3Date(D.ev.date);
@@ -65,6 +66,9 @@ V2.f3Page = () => { const E = V2.esc, D = V2.f3Data(), W = V2.f3Words(D);
    Top 10, your six, tools rack and post band stay below in today's order. nastyplot.org always; the Claude build when V2.F3_CLAUDE. */
 V2.F3_CLAUDE = !window.__NP_SDHERO; /* Job DD: the Claude build (live artifact + Preview) too, one front page everywhere; waits for Sim's yes. The checks of
    the Stampede's own hero (kept, unused, until Sim's yes) set window.__NP_SDHERO before the page loads to draw it instead */
+/* Home's "Day N of Reg M-D" line opens the Reg M-D guide (/reg-m-d, a static page of the public site only; Sim, Dec 2: "yes pls"). Only after
+   the start (not the countdown) and only for the regulation the guide is about. "What's new" sits outside .f3-md-l, which V2.mdCheck compares. */
+V2.f3GuideLink = now => { try { return !!window.__NP_PUBLIC && !V2.mdCountdown(now) && !!V2.regDay(now) && ((typeof regInfo === 'function' && regInfo()) || {}).id === 'M-D'; } catch (e) { return false; } };
 V2.f3On = () => !!(window.__NP_PUBLIC || V2.F3_CLAUDE);
 V2.f3Home = () => `${V2.f3Page()}<div class="sd">${V2.sdTop()}${V2.sdSix()}${V2.sdTools()}${V2.sdPost()}</div>`;
 /* the first screen (Job DD): the hero fills the window less everything above it (header, a data note such as the Preview's), as the

@@ -25,7 +25,7 @@
 // Usage: node app/test/v2-today.mjs     (OUT=<folder> reads the daily files from another folder, for the failure proofs)
 // Leaves app/dist/v2.html + v2.js as the public --split build.
 import {chromium} from 'playwright'; import {spawnSync} from 'node:child_process'; import http from 'node:http'; import fs from 'node:fs';
-import path from 'node:path'; import {fileURLToPath} from 'node:url'; import {perfDoc} from '../data-docs.mjs'; import {split, join, canon} from '../../split-docs.mjs'; import {regDayOne} from '../../experiments/md-fixtures.mjs';
+import path from 'node:path'; import {fileURLToPath} from 'node:url'; import {perfDoc} from '../data-docs.mjs'; import {split, join, canon} from '../../split-docs.mjs'; import {regDayOne, regYoung} from '../../experiments/md-fixtures.mjs';
 const ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url))), APP = path.join(ROOT, 'app'), OUT = path.resolve(process.env.OUT || path.join(ROOT, 'out'));
 const T0 = Date.now(), fails = [], ok = (c, msg) => { console.log((c ? '  pass  ' : '  FAIL  ') + msg); if (!c) fails.push(msg); return c; };
 const LIMIT = 200000, HARD = 262144, B = x => Buffer.byteLength(JSON.stringify(x)); // split-docs.mjs's limits
@@ -41,7 +41,7 @@ const WHOLE = {results: L.results, perf: perfDoc(L, rd('perf.json')), doubles_to
    track, practice and weekly documents hold no rows (the page drops a document with no rows and, with the built-in Reg M-C numbers refused
    by builtinOk, shows nothing in their place), no Pokémon is rated ("Not rated yet", Sim Nov 25), and the pages that list results show their
    empty notice. Each of those checks then tests that day-one page instead; on any other day they are as before. */
-const DAY1 = regDayOne(OUT + '/'); if (DAY1.on) console.log(`  note  day one: ${DAY1.why}; the in-game list, rows, ratings and empty notices are checked as the day-one page`);
+const DAY1 = regDayOne(OUT + '/'), YOUNG = DAY1.on ? {on: false} : regYoung(OUT + '/'); if (DAY1.on) console.log(`  note  day one: ${DAY1.why}; the in-game list, rows, ratings and empty notices are checked as the day-one page`);
 const DAY1_OPTIONAL = new Set(['doubles_ingame']);
 const ROWLESS = {results: v => !(v.records || []).length && !Object.keys(v.mons || {}).length, perf: v => !(v.tour && (v.tour.rows || []).length), events: v => !(v.events || []).length,
   track: v => !(v.mons || []).length, practice: v => !(v.rounds || []).length, weekly: v => !v.enough && !(v.top || []).length};
@@ -98,8 +98,11 @@ build([], 'build with the test hook');
   const lost0 = h.held ? Object.keys(h.held).filter(k => !h.held[k]) : [];
   /* day one: a document with no rows may be dropped, but only while the page refuses its built-in Reg M-C numbers (builtinOk false) and
      keeps no results at all (RES null), so nothing old fills the gap; a dropped document that has rows still fails */
-  const dropOk = DAY1.on && h.builtin === false && h.res == null, lost = lost0.filter(k => !(dropOk && rowless(k)));
-  ok(!h.err && !lost.length, `D2 the page kept every document it was given (${h.err || (lost.length ? 'thrown away: ' + lost.join(', ') : Object.keys(h.held).length + ' kept')})${lost0.length > lost.length ? `; day one: ${lost0.filter(k => !lost.includes(k)).join(', ')} have no rows and were dropped with the built-in numbers refused` : ''}`);
+  /* a young regulation (Dec 3): its results with under 100 proven teams are dropped by the page's own floor (cleanResults), so the page
+     shows the day-one stand-ins; allowed only with the built-in numbers refused and no results held, as on day one */
+  const thin = k => k === 'results' && YOUNG.on && (((WHOLE.results || {}).proven) || []).length < 100;
+  const dropOk = (DAY1.on || YOUNG.on) && h.builtin === false && h.res == null, lost = lost0.filter(k => !(dropOk && (rowless(k) || thin(k))));
+  ok(!h.err && !lost.length, `D2 the page kept every document it was given (${h.err || (lost.length ? 'thrown away: ' + lost.join(', ') : Object.keys(h.held).length + ' kept')})${lost0.length > lost.length ? `; ${DAY1.on ? 'day one' : 'young regulation'}: ${lost0.filter(k => !lost.includes(k)).join(', ')} ${DAY1.on ? 'have no rows' : 'are too thin for the page (under 100 proven teams)'} and were dropped with the built-in numbers refused` : ''}`);
   /* meta/results carries no date of its own (limitless.json's results has no updated field); the page dates the data from the others */
   const undated = h.core ? h.core.filter(k => k !== 'results' && !h.dated.includes(k)) : ['?'];
   ok(!h.err && !undated.length && /^Data as of /.test(h.date), `D2 teams, events and model each carry a date the page reads ("${h.date || ''}"${undated.length ? '; no date: ' + undated.join(', ') : ''})`);

@@ -116,8 +116,11 @@ function lmap0(k) { let [n, mega] = k.split('|'); if (/^Eternal Flower Floette$/
   n = n.replace(/'/g, '’').replace(/^Lycanroc (Dusk|Midnight)$/, 'Lycanroc-$1').replace(/^Low Key Toxtricity$/, 'Toxtricity-Low-Key').replace(/^Paldean Tauros (Aqua|Blaze|Combat) Breed$/, 'Tauros-Paldea-$1');
   let m = n.match(/^(Hisuian|Alolan|Galarian|Paldean) (.*)$/); if (m) n = m[2] + '-' + REG[m[1]];
   n = n.replace(/ ♀$/, '-F').replace(/ ♂$/, '');
+  /* Dec 3 (Reg M-D): Limitless writes Tatsugiri's forms "Tatsugiri Droopy Form" (they were dropped from teams) and its Mega on plain Tatsugiri
+     (counted as the base); plain Tatsugiri is the Curly form, as on official sheets (mapMon above) */
+  n = n.replace(/^Tatsugiri (Droopy|Stretchy|Curly) Form$/, 'Tatsugiri-$1');
   m = n.match(/^(.*?) \((.*)\)$/); if (m) n = m[1] + ({'Dusk Form': '-Dusk', 'Midnight Form': '-Midnight', 'Low Key Form': '-Low-Key', 'Battle Bond': '-Bond'}[m[2]] || '');
-  if (mega != null) { const s = mega.slice(1); for (const c of [n + '-Mega' + (s ? '-' + s : ''), n.replace(/-F$/, '') + '-F-Mega', n + '-Mega']) if (names.has(c)) return c;
+  if (mega != null) { const s = mega.slice(1); for (const c of [n + '-Mega' + (s ? '-' + s : ''), n.replace(/-F$/, '') + '-F-Mega', n + '-Mega', ...(n === 'Tatsugiri' ? ['Tatsugiri-Curly-Mega'] : [])]) if (names.has(c)) return c;
     // a stone it can't use (another Pokémon's, or a new Mega the roster doesn't have yet): counted as the base Pokémon, and
     // still reported by lmap() so a new regulation's Megas are noticed (Nov 7; before, the Pokémon was dropped from the team)
     MEGA_MISS = true; }
