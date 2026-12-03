@@ -87,13 +87,19 @@ function smogon(aS, dS, mv, field) {
     const r = calculate(G0, mk(aS), mk(dS), new Move(G0, mv), new Field({gameType: 'Doubles', weather: W[field.weather], terrain: T[field.terrain]}));
     const d = Array.isArray(r.damage) ? r.damage : [r.damage]; const hp = r.defender.maxHP(); return [+(100 * Math.min(...d) / hp).toFixed(1), +(100 * Math.max(...d) / hp).toFixed(1)]; }
   catch (e) { return null; } }
-let pass = 0, nPass = 0, nCmp = 0; const lines = [], fails = [];
+let pass = 0, nPass = 0, nCmp = 0, nNoItem = 0; const lines = [], fails = [], noItem = new Set();
 for (const [m, t, team, exp, note] of C) {
   const ms = n(m), ts = n(t), tm = team ? team.map(n) : null;
   const r = await ev(`(a) => THR.one(a[0], a[1], a[2])`, [ms, ts, tm]);
   const pr = await ev(`(a) => [THR.pair(a[0], a[1], a[2]), THR.pair(a[1], a[0], a[2])]`, [ms, ts, r.field]);
   let num = '', numOK = true;
-  for (const [P, mv] of [[pr[0], r.o && (r.o.name || r.o.mv)], [pr[1], r.d && (r.d.name || r.d.mv)]]) { if (!mv) continue; const mine = P.out.find(x => x.mv === mv); const ref = smogon(P.a, P.d, mv, r.field); if (!ref) continue; nCmp++;
+  for (let [P, mv] of [[pr[0], r.o && (r.o.name || r.o.mv)], [pr[1], r.d && (r.d.name || r.d.mv)]]) { if (!mv) continue;
+    /* Dec 3 (Reg M-D): Smogon's calc 0.12.0 (the newest, checked) doesn't know the items M-D added (Choice Specs, Assault Vest...), so it
+       ignores them and every comparison with one differs. Then both sides are worked out again with that item taken off, so the damage
+       math is still compared (the items themselves are checked against Showdown in calc-check.mjs) */
+    const unk = it => !!it && !G0.items.get(SC.toID(it)), drop = s => unk(s.item) ? {...s, item: 'none'} : s;
+    if (unk(P.a.item) || unk(P.d.item)) { const a2 = drop(P.a), d2 = drop(P.d); P = await ev(`(a) => THR.pair(a[0], a[1], a[2])`, [a2, d2, r.field]); P.a = P.a || a2; P.d = P.d || d2; for (const it of [pr[0].a.item, pr[0].d.item].filter(unk)) noItem.add(it); nNoItem++; }
+    const mine = P.out.find(x => x.mv === mv); if (!mine) continue; const ref = smogon(P.a, P.d, mv, r.field); if (!ref) continue; nCmp++;
     const ok = Math.abs(ref[0] - mine.pct[0]) <= 1 && Math.abs(ref[1] - mine.pct[1]) <= 1; if (ok) nPass++; else numOK = false;
     num += ` | ${P.a.n} ${mv}: page ${mine.pct[0]}-${mine.pct[1]}% vs Smogon ${ref.join('-')}%`; }
   const got = r.kind, verdictOK = exp === 'any' || (exp === 'answer' && (got === 'solid' || got === 'soft')) || (exp === 'not-solid' ? got !== 'solid' : exp === 'solid+warn' ? got === 'solid' : got === exp);
@@ -187,7 +193,7 @@ const regScores = regs.filter(r => r.score != null).map(r => r.score).sort((a, b
 if (!(user.un.length >= 1)) fails.push(`user team should show 1+ unanswered threats (got ${user.un.join(', ') || 'none'})`);
 if (!(med >= 80)) fails.push(`regional #1/#2 median readiness should be 80+ (got ${med})`);
 if (!(user.score < med)) fails.push(`user team (${user.score}) should be below the regional median (${med})`);
-const report = [...lines, '', `one-on-one verdict+numbers pass: ${pass}/${C.length}; damage within 1% of Smogon: ${nPass}/${nCmp}`, '', ...l2, `support threats pass: ${p2}/${S2.length}`, '',
+const report = [...lines, '', `one-on-one verdict+numbers pass: ${pass}/${C.length}; damage within 1% of Smogon: ${nPass}/${nCmp}${nNoItem ? ` (${nNoItem} compared with an item Smogon's calc doesn't know taken off both sides: ${[...noItem].join(', ')})` : ''}`, '', ...l2, `support threats pass: ${p2}/${S2.length}`, '',
   `user team readiness ${user.score}%: unanswered ${user.un.join(', ') || '-'}; shaky ${user.shaky.join(', ') || '-'}`,
   ...regs.map(r => `${r.who}: ${r.error || r.score + '%' + (r.un.length ? ' (unanswered ' + r.un.join(', ') + ')' : '')}`), `regional #1/#2 median readiness: ${med}%`,
   ...(errs.length ? ['page errors: ' + errs.slice(0, 3).join(' | ')] : [])];
