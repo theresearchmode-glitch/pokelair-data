@@ -1,6 +1,6 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 9:46 AM  date: Thu Dec 3, 2026
-NOW: Rook: re-run of 2 flaky jobs on run 47121651266 (alt/rook-young); merge 469f6ea3d (c363fe33d + 2b5c64c54) ready in scratchpad/sc main-merge6.
+Updated: time: 10:19 AM  date: Thu Dec 3, 2026
+NOW: Rook: GitHub on alt/rook-young a06146859 (v2-minors LN 1440 test data fix + stray out file removed); watcher pid in .main-running.
 NEXT: commit, push alt/rook-young; GitHub green.
 NEXT: merge-check (with alt/rook-mdlink, the Home guide link) onto main; push; Test -> Promote -> Deploy.
 NEXT: check live: today's M-D event shown, Tatsugiri forms counted after the next data run, Home link; tell Sim.
