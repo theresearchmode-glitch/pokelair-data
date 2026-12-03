@@ -1,6 +1,6 @@
 # Main-thread queue (Sim, Nov 22: the main thread never stops while helpers work)
-Updated: time: 11:51 AM  date: Thu Dec 3, 2026
-NOW: Rook: merge-check of 22c9262bf (c363fe33d + 5afb0077a, GitHub green run 47146535184); then push main + dispatch update.yml at once.
+Updated: time: 12:13 PM  date: Thu Dec 3, 2026
+NOW: Rook: main = 22c9262bf (merge-check ALL PASSED); update.yml dispatched at once; watcher follows data run -> test -> live (pid in .main-running).
 NEXT: commit, push alt/rook-young; GitHub green.
 NEXT: merge-check (with alt/rook-mdlink, the Home guide link) onto main; push; Test -> Promote -> Deploy.
 NEXT: check live: today's M-D event shown, Tatsugiri forms counted after the next data run, Home link; tell Sim.
