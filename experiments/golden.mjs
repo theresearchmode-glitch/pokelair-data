@@ -62,7 +62,12 @@ Object.assign(R, await run(`(()=>{ const mk = ns => ns.map(n => abMember(byName.
   const tg = evTops.length >= 40 ? evTops.map(({e, t}) => { const ns = t.mons.map(m => m.n), d = g(ns), sh = fromSheet(t); return {mons: ns, g: sh != null ? sh : d, gDef: d, sheet: sh != null, ev: e.name + ' · ' + e.players + ' players', rec: t.record + ' · #' + t.place}; }).filter(x => x.g != null)
     : tops.map(t => { const d = g(t.mons), sh = gs(t.mons); return {mons: t.mons, g: sh != null ? sh : d, gDef: d, sheet: sh != null, ev: t.event, rec: t.record}; }).filter(x => x.g != null);
   // the weakest six: lowest viability, no Megas, one per species
-  const seen = new Set(), weak = ROSTER.filter(p => !p.m && !isExcl(p)).sort((a, b) => viability(a) - viability(b)).filter(p => !seen.has(p.b) && seen.add(p.b)).slice(0, 6).map(p => p.n);
+  /* Dec 4: in a young regulation one tournament appearance lifts a Pokémon off the bottom (Ariados, Castform, Qwilfish, Rotom went
+     0 -> 10), so "the weakest six" drifted to Swampert and Camerupt and graded 63 while the grading itself held steady (the Dec 3 six:
+     15, 15, 14 on Dec 3, Dec 4 night and Dec 4 morning data). While young, the case grades that fixed six (the Dec 3 pick, all at 0);
+     a full season picks by viability again. */
+  const WEAK_YOUNG = ${JSON.stringify(THIN ? ['Persian', 'Farfetch’d', 'Ariados', 'Qwilfish', 'Castform', 'Rotom'] : null)};
+  const seen = new Set(), weak = WEAK_YOUNG && WEAK_YOUNG.every(n => byName.has(n)) ? WEAK_YOUNG : ROSTER.filter(p => !p.m && !isExcl(p)).sort((a, b) => viability(a) - viability(b)).filter(p => !seen.has(p.b) && seen.add(p.b)).slice(0, 6).map(p => p.n);
   // illegal: a strong six with two Sitrus Berries
   const ill = mk(['Incineroar', 'Rillaboom', 'Sneasler', 'Kingambit', 'Charizard-Mega-Y', 'Whimsicott']); ill[0] = {...ill[0], item: 'Sitrus Berry', heldItem: 'Sitrus Berry'}; ill[1] = {...ill[1], item: 'Sitrus Berry', heldItem: 'Sitrus Berry'};
   const clause = itemClause(ill), RD = THR.teamReport(ill), G = CH.gradeOf(RD, proChecks(ill, true), ill);
