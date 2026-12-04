@@ -3476,3 +3476,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 12:14 PM: Rook: no approved helper work (Sim: keep today light); only waiting on GitHub for the data refresh + test + live (tracked watcher). .no-approved-work set.
 - 1:30 PM: Rook: data refresh live (live=e772b5dd4, data 17:31 UTC). First promote was refused (code's push test not finished yet); re-ran it, passed. Health alarm = stale morning roster skip (11:38 UTC, before Tatsugiri fix); noon run recorded none.
 - 10:34 PM: Sim: keep NastyPlot in maintenance and watch how it does (domain paid a year). Numbers pulled: Team checks Dec1 75, Dec2 127, Dec3 64, Dec4 12 so far; 0 feedback; our own testing not separable
+- 6:06 AM: Sim: drop the Dec 18 announcement reminder (posts already tried: no replies or a No). Message for Keeper given to Sim. FAST_DATA Dec 16 reminder stays.
