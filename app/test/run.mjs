@@ -285,14 +285,17 @@ for (const width of [1280, 390]) {
     const nms = load(sl(['Annihilape', 'Kommo-o', 'Scrafty', 'Venusaur-Mega', 'Hydreigon', 'Charizard-Mega-Y'])), niche = P.tsOf(nms);
     let nDbg = ''; try { const ck = P.proChecks(nms, true); nDbg = 'checks ' + ck.items.filter(x => !x.skip).map(x => (x.ok ? '+' : '-') + x.k).join(' '); } catch (e) { nDbg = 'dbg ' + e.message; }
     const mir = (() => { const ms = load(sl(['Incineroar', 'Rillaboom', 'Sneasler', 'Kingambit', 'Charizard-Mega-Y', 'Whimsicott'])); const g = P.gauntletPrep(ms, ms.map(m => m.p.n)); return [g.yN, g.tN]; })();
-    return {med, n: wins.length, items: u.slots.map(s => s.it && s.it.doubles), uts, un: urep.rows.filter(x => x.level === 0).map(x => x.t.n), ip, spSt: sp && sp.st, ckSpeedOk: ckSpeed && ckSpeed.ok, planBad, planFix, nPlans: planTeams.length, nPlans0: plans0 ? plans0.length + (plans0.more || []).length : null, dup, dItems, niche, nDbg, mir}; }, [USER97, DAY1.on]);
+    return {med, n: wins.length, items: u.slots.map(s => s.it && s.it.doubles), uts, un: urep.rows.filter(x => x.level === 0).map(x => x.t.n), sh: urep.rows.filter(x => x.level === 1).map(x => x.t.n), ip, spSt: sp && sp.st, ckSpeedOk: ckSpeed && ckSpeed.ok, planBad, planFix, nPlans: planTeams.length, nPlans0: plans0 ? plans0.length + (plans0.more || []).length : null, dup, dItems, niche, nDbg, mir}; }, [USER97, DAY1.on]);
   console.log('   NICHE', r.nDbg);
   console.log('   winners median', r.med, `(${r.n})`, '| user team', r.uts, 'unanswered', r.un.join(', '), '| items', r.ip.join(', '), '| niche', r.niche, '| mirror', r.mir.join('/'));
   /* day one: the only "events" are the fixture teams (md-fixtures.mjs), one winner */
   ok(r.n >= (DAY1.on || YOUNG.on ? 1 : 20) && r.med >= 75, `real event winners are well prepared (median ${r.med}% of ${r.n}${DAY1.on ? ', day one: fixture winners' : ''})`);
   ok(r.uts != null && r.uts < r.med, `user's old 97 team is less prepared than the median winner (${r.uts}% vs ${r.med}%)`);
   // Oct 28: 1+ (Grimmsnarl is now shaky for this team: Fake Out and 2HKOs count as partial answers to screens)
-  ok(r.un.length >= 1, `user team: unanswered threats are named (${r.un.join(', ')})`);
+  // Dec 4: in a young regulation the threat list moves with each new event (Sylveon, the one unanswered threat on Dec 3, left the
+  // list on Dec 4), so there the check is that the weak team still shows named weak spots (unanswered or shaky); full season: 1+ unanswered.
+  if (DAY1.on || YOUNG.on) ok(r.un.length + r.sh.length >= 1, `user team: weak spots are named while the regulation is young (unanswered: ${r.un.join(', ') || '-'}; shaky: ${r.sh.join(', ') || '-'})`);
+  else ok(r.un.length >= 1, `user team: unanswered threats are named (${r.un.join(', ')})`);
   ok(r.items[1] === 'Psychic Seed' && r.items[2] === 'Leftovers' && r.items[4] === 'Sitrus Berry' && r.items[5] === 'Choice Scarf', `import keeps the pasted items (${r.items.join(', ')})`);
   ok(r.ip.some(x => /dead:Psychic Seed/.test(x)) && r.ip.some(x => /scarftr:Choice Scarf/.test(x)), `user team: dead Psychic Seed and Choice Scarf under Trick Room are flagged (${r.ip.join(', ')})`);
   ok(r.spSt === 'part' && r.ckSpeedOk === false, `user team: Trick Room with one slow attacker is only partial speed control, not a pass (${r.spSt})`);

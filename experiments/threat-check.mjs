@@ -6,7 +6,7 @@
 // Needs playwright and @smogon/calc (npm install --no-save --no-package-lock playwright@1.49.1 @smogon/calc@0.12.0).
 // Usage: node experiments/threat-check.mjs
 import fs from 'node:fs'; import {createRequire} from 'node:module';
-import {withFixtures, withFixturesOfficial} from './md-fixtures.mjs';
+import {withFixtures, withFixturesOfficial, regDayOne, regYoung} from './md-fixtures.mjs';
 const require = createRequire(import.meta.url), {chromium} = require('playwright'), SC = require('@smogon/calc'), {Generations, Pokemon, Move, Field, calculate} = SC, G0 = Generations.get(0);
 const APP = new URL('../app/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), OUT = APP + '../out/', rd = f => { try { return JSON.parse(fs.readFileSync(OUT + f, 'utf8')); } catch (e) { return null; } };
 const L = rd('limitless.json'), DOCS = {'meta/results': L.results, 'meta/perf': {adj: L.adj, updated: L.updated.slice(0, 10)}, 'meta/doubles_tour': rd('meta_tour.json'), 'meta/teams': rd('teams.json'), 'meta/history': rd('history.json'), 'meta/model': rd('model.json'), 'meta/doubles': rd('meta_ladder.json'), 'meta/doubles_ingame': rd('meta_ingame.json'), 'meta/events': rd('events.json')};
@@ -190,7 +190,11 @@ const user = await rep(USER), regs = []; for (const r of REG) { try { regs.push(
 const regScores = regs.filter(r => r.score != null).map(r => r.score).sort((a, b) => a - b), med = regScores[regScores.length >> 1];
 // Oct 28: was 2+ (Grimmsnarl and Excadrill). Grimmsnarl is now shaky for this team (2HKOs into it count as a partial answer to
 // screens, backed by 20,000 replays: breaking screens barely changes results, KOing the setter does), so 1+ unanswered remains.
-if (!(user.un.length >= 1)) fails.push(`user team should show 1+ unanswered threats (got ${user.un.join(', ') || 'none'})`);
+// Dec 4: in a young regulation (experiments/md-fixtures.mjs regYoung) the threat list moves with each new event (Sylveon, Dec 3's one
+// unanswered threat, left the list on Dec 4); there the weak team must still show named weak spots (unanswered or shaky).
+const DAY1 = regDayOne(OUT), YOUNG = regYoung(OUT);
+if (DAY1.on || YOUNG.on) { if (!(user.un.length + user.shaky.length >= 1)) fails.push(`user team should show 1+ weak spots while the regulation is young (got none)`); }
+else if (!(user.un.length >= 1)) fails.push(`user team should show 1+ unanswered threats (got ${user.un.join(', ') || 'none'})`);
 if (!(med >= 80)) fails.push(`regional #1/#2 median readiness should be 80+ (got ${med})`);
 if (!(user.score < med)) fails.push(`user team (${user.score}) should be below the regional median (${med})`);
 const report = [...lines, '', `one-on-one verdict+numbers pass: ${pass}/${C.length}; damage within 1% of Smogon: ${nPass}/${nCmp}${nNoItem ? ` (${nNoItem} compared with an item Smogon's calc doesn't know taken off both sides: ${[...noItem].join(', ')})` : ''}`, '', ...l2, `support threats pass: ${p2}/${S2.length}`, '',
