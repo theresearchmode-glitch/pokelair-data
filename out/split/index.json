@@ -1,14 +1,14 @@
 {
  "limit": 200000,
  "hard": 262144,
- "made": "2026-12-04T01:54:32.613Z",
+ "made": "2026-12-04T02:06:21.771Z",
  "split": {},
  "sizes": {
-  "results": 23559,
+  "results": 23675,
   "doubles_tour": 57238,
   "teams": 1905,
   "history": 2740,
-  "model": 933,
+  "model": 929,
   "doubles": 297,
   "doubles_ingame": 10158,
   "events": 6569,
