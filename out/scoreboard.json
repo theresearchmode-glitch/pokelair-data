@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-06T09:15:39.772Z",
+ "updated": "2026-12-06T18:09:09.383Z",
  "reg": "M-D",
  "today": {
   "date": "2026-12-06",
   "reg": "M-D",
   "replays": {
-   "games": 6804,
-   "rated1300": 836
+   "games": 7404,
+   "rated1300": 1052
   },
   "warnings": []
  },
@@ -936,8 +936,8 @@
     "date": "2026-12-06",
     "reg": "M-D",
     "replays": {
-     "games": 6804,
-     "rated1300": 836
+     "games": 7404,
+     "rated1300": 1052
     },
     "warnings": []
    }
@@ -984,8 +984,8 @@
    "date": "2026-12-06",
    "reg": "M-D",
    "replays": {
-    "games": 6804,
-    "rated1300": 836
+    "games": 7404,
+    "rated1300": 1052
    },
    "warnings": []
   }
