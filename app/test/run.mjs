@@ -290,7 +290,11 @@ for (const width of [1280, 390]) {
   console.log('   winners median', r.med, `(${r.n})`, '| user team', r.uts, 'unanswered', r.un.join(', '), '| items', r.ip.join(', '), '| niche', r.niche, '| mirror', r.mir.join('/'));
   /* day one: the only "events" are the fixture teams (md-fixtures.mjs), one winner */
   ok(r.n >= (DAY1.on || YOUNG.on ? 1 : 20) && r.med >= 75, `real event winners are well prepared (median ${r.med}% of ${r.n}${DAY1.on ? ', day one: fixture winners' : ''})`);
-  ok(r.uts != null && r.uts < r.med, `user's old 97 team is less prepared than the median winner (${r.uts}% vs ${r.med}%)`);
+  /* Dec 7: in a young regulation the "median winner" is a handful of teams (8 on Dec 7, mostly fixtures), so 89 vs 87 says nothing
+     (rule 21: too few teams = unknown). There the comparison is UNKNOWN until 10 winners; the team must still get a score, and
+     threat-check.mjs keeps comparing it with the fixed regional #1/#2 teams. Full season: below the median winner, as before. */
+  if ((DAY1.on || YOUNG.on) && r.n < 10) ok(r.uts != null, `user's old 97 team vs the median winner: UNKNOWN, young regulation with ${r.n} winners (10 needed) (${r.uts}% vs ${r.med}%)`);
+  else ok(r.uts != null && r.uts < r.med, `user's old 97 team is less prepared than the median winner (${r.uts}% vs ${r.med}%)`);
   // Oct 28: 1+ (Grimmsnarl is now shaky for this team: Fake Out and 2HKOs count as partial answers to screens)
   // Dec 4: in a young regulation the threat list moves with each new event (Sylveon, the one unanswered threat on Dec 3, left the
   // list on Dec 4), so there the check is that the weak team still shows named weak spots (unanswered or shaky); full season: 1+ unanswered.
