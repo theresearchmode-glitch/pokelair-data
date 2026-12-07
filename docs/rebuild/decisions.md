@@ -3480,3 +3480,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 6:16 AM: Sim: back to maintenance mode. Checked: 11 PM traffic jump matches Sim's Reddit post; RU bot only probes /wp-admin/install.php (404); domain record private; security headers in place.
 - 1:13 PM: Sim: option 1 - Rook investigates why the weakest-six team scored 63 on Dec 4 data (15 on Dec 3); no score change without Sim's yes; live stays on Dec 3 data meanwhile
 - 2:27 PM: Rook: weakest-six investigation done: grading steady (Dec 3 six 15/15/14 on three data days); golden re-picked its six from thin ratings. Test-only fix + Sylveon threat fix merged to main fa5ab716b (merge-check ALL PASSED). No score change.
+- 11:48 AM: Rook: Dec 7 test fix live (b02e1353d): 97-team vs median winner UNKNOWN while young with <10 winners (8 today, 89 vs 87); regional guard 86 vs 93 still on. Live data 5:11 AM ET Dec 7.
