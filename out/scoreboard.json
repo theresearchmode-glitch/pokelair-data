@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-07T23:13:59.390Z",
+ "updated": "2026-12-08T03:20:07.107Z",
  "reg": "M-D",
  "today": {
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "reg": "M-D",
   "model": {
    "heldOutAcc": 0.5655,
@@ -12,8 +12,8 @@
    "games": 1074
   },
   "replays": {
-   "games": 9204,
-   "rated1300": 1698
+   "games": 9804,
+   "rated1300": 1774
   },
   "warnings": []
  },
@@ -970,6 +970,22 @@
      "rated1300": 1698
     },
     "warnings": []
+   },
+   {
+    "date": "2026-12-08",
+    "reg": "M-D",
+    "model": {
+     "heldOutAcc": 0.5655,
+     "calibratedLogloss": 0.68927,
+     "eventsBeatCoinFlip": "1/1",
+     "rawWinRateAcc": 0.5724,
+     "games": 1074
+    },
+    "replays": {
+     "games": 9804,
+     "rated1300": 1774
+    },
+    "warnings": []
    }
   ]
  },
@@ -1039,6 +1055,22 @@
    "replays": {
     "games": 9204,
     "rated1300": 1698
+   },
+   "warnings": []
+  },
+  {
+   "date": "2026-12-08",
+   "reg": "M-D",
+   "model": {
+    "heldOutAcc": 0.5655,
+    "calibratedLogloss": 0.68927,
+    "eventsBeatCoinFlip": "1/1",
+    "rawWinRateAcc": 0.5724,
+    "games": 1074
+   },
+   "replays": {
+    "games": 9804,
+    "rated1300": 1774
    },
    "warnings": []
   }
