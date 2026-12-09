@@ -181,6 +181,14 @@ for (const [team, t, exp, note] of S2) { let r; try { r = await ev(`(a) => THR.t
 { const r = await ev(`(a) => THR.teamVs(a[0], a[1])`, [[{n: 'Incineroar', moves: ['Fake Out', 'Parting Shot', 'Flare Blitz', 'Protect']}], {n: 'Grimmsnarl'}]);
   const ok = r.level === 1 && (r.soft || []).some(s => /Fake Out/.test(s)); l2.push(`${ok ? 'PASS' : 'FAIL'} Grimmsnarl vs Incineroar (Fake Out): expected Shaky via Fake Out, got ${r.label}${r.soft && r.soft.length ? ' — ' + r.soft[0] : ''}`);
   if (!ok) fails.push(`Grimmsnarl vs Fake Out Incineroar: expected Shaky via Fake Out, got ${r.label}`); }
+// A threat holds its most common complete set's item, so every threat is one real build (Sim, Dec 9: "what is best for the
+// long-term health of the website"). Before, the item was the most used one on its own: Sableye got Light Clay with no screens.
+{ const r = await ev(`() => { const T = META.doubles_tour, bad = [], rows = [...(T.top || []), ...(T.more || [])]; let n = 0;
+    for (const x of rows) { const p = byName.get(x.n); if (!p || p.m || !x.cs || !x.cs.it) continue; n++;
+      const want = canonItem(x.cs.it), got = THR.side({n: x.n}).item; if (got !== want) bad.push(x.n + ': ' + got + ' (set: ' + want + ')'); }
+    return {n, bad}; }`);
+  const ok = r.n >= 20 && !r.bad.length; l2.push(`${ok ? 'PASS' : 'FAIL'} threats hold their complete set's item: ${r.n - r.bad.length}/${r.n}${r.bad.length ? ' — ' + r.bad.slice(0, 6).join('; ') : ''}`);
+  if (!ok) fails.push(`threats should hold their complete set's item (${r.bad.length} of ${r.n} do not: ${r.bad.slice(0, 6).join('; ')})`); }
 // 3) real teams
 const USER = [
   {n: 'Raichu-Mega-X', item: 'Raichunite X', ability: 'Lightning Rod', nat: 'Jolly', sp: {hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32}, moves: ['Fake Out', 'Protect', 'Volt Tackle', 'Volt Switch']},

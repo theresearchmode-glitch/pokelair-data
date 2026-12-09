@@ -11,7 +11,12 @@ function sheetData(m){const p=m.p,{sp,nat,src}=memberSpread(m),nb=nat?natBits(na
   return {nat,src,up:nb.up,dn:nb.dn,stats:SHEET_STATS.map(([S_,k])=>{const pts=sp?+sp[k]||0:null;return {S:S_,pts,val:sp?calcStat(p,S_,pts,natMul(nat,S_)):null,mark:nb.up===S_?'up':nb.dn===S_?'dn':''}})}}
 function calcStat(p,stat,sp,mul){const b=p.st[STAT_IX[stat]];if(stat==='HP')return b+75+sp;return Math.floor((b+20+sp)*mul)}
 function topNature(p){try{const st=setFor(p,'doubles');return st.na&&st.na.length?st.na[0][0]:null}catch(e){return null}}
-function topItem(p){try{const st=setFor(p,'doubles','tour');return st.it&&st.it.length?st.it[0]:null}catch(e){return null}}
+/* The item a Pokémon is assumed to hold (threats, damage calc defaults, speed guesses): its most common COMPLETE tournament set's
+   item, the same one a team slot shows (topItems), so every default is one real build. Before Dec 9 it was the most used item on
+   its own, which mixed builds (Sableye graded with Light Clay and no screens; Porygon-Z with Choice Specs and Protect). Sim, Dec 9:
+   "go with what is best for the long-term health of the website". */
+function topItem(p){try{const st=setFor(p,'doubles','tour'),it=st.it||[],cs=!p.m&&typeof csOf==='function'?csOf(p):null;
+  if(cs&&cs.it){const c=typeof canonItem==='function'?canonItem(cs.it):cs.it;return it.find(([n])=>n===c)||[c,null]}return it.length?it[0]:null}catch(e){return null}}
 const BOOST=s=>s>=0?(2+s)/2:2/(2-s);
 // Likely speed from what players run: a +Spe nature means full speed, a −Spe nature means none, else full speed if fast, none if slow.
 // The most common real spread for p on the Showdown ladder (Smogon stats): {nat, hp, atk, def, spa, spd, spe, pct}
