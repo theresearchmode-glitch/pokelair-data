@@ -215,7 +215,17 @@ console.log('held-out test', JSON.stringify(ev));
 // (Nov 8, foundation plan: stability) judged on the CALIBRATED log-loss, the way the page uses the model (it always scales the
 // edges by calib). Raw log-loss failed the Oct 28 dev cut by .0006 while the model picked 56.4% vs 54.9% for raw win rates, and
 // an unshipped model makes every grade on the site fall back to the old check overnight.
-const calFull = calibOf(full, test), ships = Math.min(ev.model_teams_only.logloss, calFull.ll) < ev.raw_win_rates.logloss;
+// Dec 9 (Sim chose): it must also beat a coin flip, not only raw win rates. On Dec 9 data the model passed the old rule while calling
+// 49.1% of held-out games right (1 of 4 events better than a coin flip), only because raw win rates did even worse (log-loss 0.6955,
+// above a coin flip's 0.6931); the guard caught it. Later the same day (more games) it called 51.3% of 269 right: still within
+// chance (about ±3%). Now: right more often than chance can explain (one-sided 95%: 50% + 1.645 × √(0.25/n)), log-loss under a
+// coin flip's, and better than a coin flip in at least half the held-out events. Reg M-C's full data passes easily (57.0%).
+const calFull = calibOf(full, test), bestLL = Math.min(ev.model_teams_only.logloss, calFull.ll),
+  beatsRaw = bestLL < ev.raw_win_rates.logloss, nT = ev.model_teams_only.n || test.length,
+  accBar = .5 + 1.645 * Math.sqrt(.25 / Math.max(1, nT)),
+  beatsCoin = ev.model_teams_only.acc > accBar && bestLL < ev.coin_flip.logloss && evWins.beat_coin_flip * 2 >= evWins.events,
+  ships = beatsRaw && beatsCoin;
+ev.ship_checks = {beats_raw_win_rates: beatsRaw, beats_coin_flip: beatsCoin, accuracy_needed: +accBar.toFixed(4)};
 ev.model_teams_only_calibrated = {logloss: +calFull.ll.toFixed(4), slope: +calFull.w.toFixed(3)};
 // TRAIN_ONLY=1 (experiments): fit the shipped-style model on the training events only and write out/model_train.json,
 // so Team Scores can be checked on held-out events the model never saw
@@ -278,7 +288,7 @@ const out = {reg: curReg, updated: new Date().toISOString(), ships, shrink: K, s
   if (!ships && prev && prev.ships && prev.mons && prevReg === curReg) { console.log(`model: NOT shipped today, so ${dest} keeps the previous ${curReg} model (from ${String(prev.updated || '').slice(0, 10)})`); process.exit(1); }
   fs.writeFileSync(dest, JSON.stringify(out)); }
 console.log(`calibration slope ${calib.toFixed(3)} · real-team spread p50 ${dist && dist.q[50]} p99 ${dist && dist.q[99]}`);
-console.log(`model: ${ships ? 'ships' : 'NOT shipped (no better than raw win rates)'}, ${mons.length} Pokémon, ${pairs.length} pairs, ${useSets ? Object.keys(out.sets).length + ' set features' : 'no set features (they did not help)'}, ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+console.log(`model: ${ships ? 'ships' : `NOT shipped (${!beatsRaw ? 'no better than raw win rates' : 'no better than a coin flip'})`}, ${mons.length} Pokémon, ${pairs.length} pairs, ${useSets ? Object.keys(out.sets).length + ' set features' : 'no set features (they did not help)'}, ${((Date.now() - t0) / 1000).toFixed(0)}s`);
 
 // Opt-in shadow mode (Kip job 24, Part 3; rule 21 gate 3): when MODEL_SHADOW=1, also fit the lab-winning "combo"
 // (no-evid-hier + Blade-Chest d=4) and write out/model_shadow.json (same shape + "bc" + "sixDelta"), never touching out/model.json.

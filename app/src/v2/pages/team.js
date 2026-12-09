@@ -401,9 +401,11 @@ V2.whyHtml = (G0, o = {}) => { let G = G0; if (G === undefined) { const ms = mem
 V2.whyNone = G => { const E = V2.esc, ms = members(), bases = ms.map(m => (byName.get(m.p.n) || {}).b || m.p.n), dup = bases.find((b, i) => bases.indexOf(b) !== i);
   const why = ms.length < 6 ? `Your team has ${ms.length} of 6 Pokémon. The Strength Score needs all six.`
     : dup ? `Your team has two forms of ${E(V2.disp(dup))}. Tournament rules allow only one of each Pokémon, so the Strength Score can't be worked out until one of them is swapped.`
+    : CH.early && CH.early() ? `${E(typeof regName === 'function' ? regName() : 'This regulation')} is still young: there aren't enough tournament games yet for the full Strength Score, which ranks your six against real teams. It turns on by itself once it predicts new events better than chance.`
     : typeof modelOK === 'function' && !modelOK() ? `Today's data is still loading. Try again in a moment.`
     : `The Strength Score couldn't be worked out for this team.`;
-  return `<div class="why2"><div class="np-eyebrow">Strength Score</div><h2 class="u">Not Worked Out Yet</h2><p class="tm-sub">${why}</p>${G && G.v === 1 ? `<p class="fine">The ${E(String(G.s))} shown for now is the simpler check-based score: how its Pokémon do in real tournament games, minus points for any missing basic.</p>` : ''}</div>`; };
+  const early = ms.length >= 6 && !dup && CH.early && CH.early();
+  return `<div class="why2"><div class="np-eyebrow">Strength Score</div><h2 class="u">${early ? 'Early Score' : 'Not Worked Out Yet'}</h2><p class="tm-sub">${why}</p>${G && G.v === 1 ? `<p class="fine">The ${E(String(Math.round(G.s)))} shown for now is the ${early ? 'early' : 'simpler check-based'} score: how ready the team is for the top ${G.h && G.h.n ? G.h.n : 30} threats, minus ${CH.GMISS} points for each missing team basic.</p>` : ''}</div>`; };
 document.addEventListener('click', e => { if (e.target.closest('[data-v2why]')) V2.sheet(V2.whyHtml(), {label: 'Why This Score?', small: true}); });
 
 // Team Checks (Sim, Nov 11): checks that pass fold into one line; only the ones that fail show in full (a note says it's a note)

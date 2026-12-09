@@ -21,7 +21,7 @@ V2.f3Data = () => {
   if (V2._f3 && V2._f3.key === key) return V2._f3.v;
   let v = null; try {
     let six = null, ev = null; const C = typeof homeChamp === 'function' ? homeChamp() : null;
-    if (C) { six = C.six.map(m => ({p: m.p, it: m.it, ab: m.ab})); ev = {name: C.ev.name, date: C.ev.date, players: C.ev.players}; }
+    if (C) { six = C.six.map(m => ({p: m.p, it: m.it, ab: m.ab})); ev = {name: C.ev.name, date: C.ev.date, players: C.ev.players, place: C.t.place, record: C.t.record || ''}; }
     else { const T = (META.teams && Array.isArray(META.teams.teams) ? META.teams.teams : []).find(t => t && Array.isArray(t.mons) && t.mons.length === 6 && t.mons.every(n => byName.get(n)));
       if (T) { six = T.mons.map(n => ({p: byName.get(n), it: '', ab: ''})); ev = {name: String(T.event || '').replace(/\s*·\s*\d[\d,]* players$/, ''), date: '', players: +((String(T.event || '').match(/(\d[\d,]*) players$/) || [])[1] || '').replace(/,/g, '') || 0}; } }
     if (six) { let ms = six.map((m, i) => memberOf({n: m.p.n, a: m.ab || null, it: m.it ? {[S.format]: m.it} : null}, i)).filter(Boolean);
@@ -30,7 +30,11 @@ V2.f3Data = () => {
       v = {reg: cur, ev, old: !!(evReg && cur && evReg !== cur), evReg, G, rows: ms.map(m => ({p: m.p, n: m.p.n, d: V2.disp(m.p.n), item: m.heldItem || m.item || '', t: V2.f3Ty(m.p.t[0]), t2: m.p.t[1] && V2.f3Ty(m.p.t[1]) !== V2.f3Ty(m.p.t[0]) ? V2.f3Ty(m.p.t[1]) : '', /* never the same type twice (Maggi M35: an unknown name falls back to Normal) */ r: V2.f3Rate(m.p.n)}))}; }
   } catch (e) { v = null; }
   V2._f3 = {key, v}; return v; };
-V2.f3Band = G => G ? ({A: 'top', B: 'ready', C: 'solid', D: 'work', F: 'miss'})[CH.grade(G.s)] || 'solid' : '';
+V2.f3Band = G => G ? (CH.early && CH.early() ? 'solid' : ({A: 'top', B: 'ready', C: 'solid', D: 'work', F: 'miss'})[CH.grade(G.s)] || 'solid') : '';
+/* Sim, Dec 9: while the score is early, the winner's receipt shows its real result, '1st/76' and 'Won 9-2', not a score that can
+   read as 'Needs work' for a team that won (the Strength Score is still on My Team, labelled Early score) */
+V2.f3Res = ev => { if (!ev || ev.place !== 1 || !(CH.early && CH.early())) return null; const m = String(ev.record || '').match(/^(\d+)-(\d+)(?:-(\d+))?$/);
+  return {rec: m ? `${m[1]}–${m[2]}${m[3] && +m[3] ? '–' + m[3] : ''}` : '', players: +ev.players || 0}; };
 V2.f3Link = n => { const s = window.__NP_PUBLIC && typeof V2.pubSlug === 'function' ? V2.pubSlug(n) : ''; return s ? `/pokemon/${s}` : `#pokemon=${encodeURIComponent(n)}`; };
 // the words (Sim, Nov 26: option A): ONE h1 with the slogan drawn like the brand lockup ("Sharply raise" ink, "your win rate." PLOT blue)
 // and, smaller inside the same h1, the line Google reads for the regulation; that line changes with the calendar (before Dec 2: "before Reg M-D."; from Dec 2: "for Reg M-D."), and later names the regulation
@@ -53,11 +57,12 @@ V2.f3Page = () => { const E = V2.esc, D = V2.f3Data(), W = V2.f3Words(D);
       return `<li class="f3-pl${x.t2 ? ' f3-dual' : ''}" style="--c:var(--f3-${x.t});--num:var(--f3-num-${x.t});--on:var(--f3-on-${x.t});${x.t2 ? `--c2:var(--f3-${x.t2});--num2:var(--f3-num-${x.t2});` : ''}--r:${r};--len:${len.toFixed(1)};--d:${(i * .1).toFixed(1)}s">
         <div class="f3-lab"><span class="f3-sp" aria-hidden="true">${V2.mon(x.n, {bare: true, iw: 36})}</span><span class="f3-n"><b>${E(x.d)}</b>${x.item ? `<small>${V2.keepForm ? V2.keepForm(E(x.item)) : E(x.item)}</small>` : ''}</span><span class="f3-ts"><span class="f3-t">${E(x.t)}</span>${x.t2 ? `<span class="f3-t" style="--c:var(--f3-${x.t2});--on:var(--f3-on-${x.t2})">${E(x.t2)}</span>` : ''}</span></div>
         <a class="f3-bar" href="${E(V2.f3Link(x.n))}" data-v2mon="${E(x.n)}" aria-label="${x.r != null ? `${x.r}, ${E(x.d)}'s Rating` : `${E(x.d)}, not rated`}"><b class="u f3-r" aria-hidden="true">${x.r != null ? x.r : '–'}</b><img class="f3-art" src="${sm}"${sm !== bg ? ` srcset="${sm} 240w, ${bg} 384w" sizes="(min-width: 1280px) 100px, 64px"` : ''} alt="" loading="lazy" decoding="async"></a></li>`; }).join('');
-    const stamp = W.before ? 'Reg M-D · Dec 2' : '';
+    const stamp = W.before ? 'Reg M-D · Dec 2' : '', res = V2.f3Res(D.ev);
     pr = `<figure class="f3-pr" aria-labelledby="f3-rc-h"><div class="f3-paper" aria-hidden="true"></div>
       <div class="f3-hd"><p class="f3-top"><span class="u">NastyPlot</span><span>Receipt</span></p><h2 class="f3-meta" id="f3-rc-h">${lab} · ${E(D.ev.name)}${when ? ` · ${E(when)}` : ''}${D.ev.players ? ` · ${E(Number(D.ev.players).toLocaleString('en-US'))} players` : ''}</h2></div>
       <ol class="f3-rows">${rows}</ol>
-      <div class="f3-ft">${s != null ? `<p class="u f3-band">Strength Score<br><span>${E(CH.wordOf(D.G.s))}</span></p><p class="u f3-big" aria-label="Strength Score ${s} out of 100">${s}<small>/100</small></p>` : ''}
+      <div class="f3-ft">${res ? `<p class="u f3-band">Result<br><span>${res.rec ? `Won ${E(res.rec)}` : 'Won'}</span></p><p class="u f3-big" aria-label="1st${res.players ? ` of ${res.players} players` : ''}">1st${res.players ? `<small>/${res.players}</small>` : ''}</p>`
+        : s != null ? `<p class="u f3-band">Strength Score<br><span>${E(CH.wordOf(D.G.s))}</span></p><p class="u f3-big" aria-label="Strength Score ${s} out of 100">${s}<small>/100</small></p>` : ''}
       ${stamp ? `<p class="u f3-stamp" aria-hidden="true">${stamp}</p>` : ''}</div>
       <p class="f3-scale" aria-hidden="true"><span data-at="60"><i>Rating </i>60</span><span data-at="80">80</span><span data-at="100">100</span></p></figure>`; }
   else pr = `<figure class="f3-pr f3-empty"><div class="f3-paper" aria-hidden="true"></div><div class="f3-hd"><p class="f3-top"><span class="u">NastyPlot</span><span>Receipt</span></p><p class="f3-meta">No winning team in today's data yet. The receipt prints after the next event.</p></div></figure>`;
