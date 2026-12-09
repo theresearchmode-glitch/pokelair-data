@@ -494,6 +494,8 @@ jobs:
       - run: PAGE=app/dist/v2.html node app/test/v2-q23.mjs
         if: ${{ !cancelled() }}
       - run: PAGE=app/dist/v2.html node app/test/v2-t1rules.mjs
+      # Sim, Dec 9: 'Early score' while a regulation's win model hasn't shipped; the winner's receipt shows its real result
+      - run: PAGE=app/dist/v2.html node app/test/v2-early.mjs
         if: ${{ !cancelled() }}
       - run: PAGE=app/dist/v2.html node app/test/v2-cxev.mjs
         if: ${{ !cancelled() }}

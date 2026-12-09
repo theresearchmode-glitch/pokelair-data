@@ -44,7 +44,12 @@ CH.yOfE = e => { if (e == null || !isFinite(e) || CH.fieldWin(0) == null) return
 /* a win chance vs today's field as a score: through the strength that has that chance, then its rank (one scale for everything) */
 CH.ssOfE = e => CH.ssOfY(CH.yOfE(e));
 CH.WORDS = [[90, 'Top tier'], [80, 'Tournament ready'], [70, 'Solid'], [60, 'Needs work'], [-1, 'Missing a basic']];
-CH.wordOf = s => s == null || !isFinite(s) ? '' : CH.WORDS.find(w => s >= w[0])[1];
+/* Early score (Sim, Dec 9): while a new regulation's win model hasn't shipped (out/model.json ships:false; not "still loading",
+   when there is no model data at all), every score is the check-based one (CH.gradeOf v1: readiness for the top threats minus
+   missing basics), not a rank among real teams, so no band word: "Early score". It switches back by itself the day the model ships. */
+CH.early = () => { try { return !!(META.model && META.model.ships === false); } catch (e) { return false; } };
+CH.EARLY_WORD = 'Early score';
+CH.wordOf = s => s == null || !isFinite(s) ? '' : CH.early() ? CH.EARLY_WORD : CH.WORDS.find(w => s >= w[0])[1];
 CH.wordOfL = L => ({A: 'Top tier', B: 'Tournament ready', C: 'Solid', D: 'Needs work', F: 'Missing a basic'})[String(L || '')[0]] || '';
 CH.grade = s => s >= 90 ? 'A' : s >= 80 ? 'B' : s >= 70 ? 'C' : s >= 60 ? 'D' : 'F'; // the band (colours, data-band)
 // Nov 9 (Sim chose: plus/minus on every letter, so players feel the difference inside a band): same ranking, finer labels.
