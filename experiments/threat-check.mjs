@@ -25,7 +25,10 @@ const TORK = {n: 'Torkoal'}, FARI = {n: 'Farigiraf'};
 const C = [
   // Oct 28: Low Kick is calculated now (Kingambit 120-power Low Kick into 75 kg Incineroar: 50.5-59.4%, same as Smogon), so
   // Incineroar wins 1-on-1 (faster, both 2HKO) but no longer walls it: an answer, not a counter
-  ['Incineroar', 'Kingambit', null, 'soft', 'Flare Blitz 2HKOs and Incineroar moves first; Kingambit\'s Low Kick 2HKOs back; Intimidate triggers Defiant'],
+  // Dec 8: these Kingambit cases were written for its Assault Vest set; on Dec 8 Life Orb passed it as the most used item (26.8% vs
+  // 24.7%) and the verdicts changed with it, correctly. So each case names its set: Assault Vest as written, plus the Life Orb case.
+  ['Incineroar', {n: 'Kingambit', item: 'Assault Vest'}, null, 'soft', 'Flare Blitz 2HKOs and Incineroar moves first; Kingambit\'s Low Kick 2HKOs back; Intimidate triggers Defiant'],
+  ['Incineroar', {n: 'Kingambit', item: 'Life Orb'}, null, 'warn', 'Life Orb Low Kick plus the Defiant boost from Intimidate: Intimidate backfires'],
   [{n: 'Kingambit', moves: ['Low Kick']}, 'Tyranitar', null, 'any', 'Low Kick into 202 kg Tyranitar: 120 power, 4x'],
   [{n: 'Kingambit', moves: ['Low Kick']}, 'Archaludon', null, 'any', 'Low Kick into 60 kg Archaludon: 80 power, 2x'],
   [{n: 'Kingambit', moves: ['Low Kick']}, 'Tyranitar-Mega', null, 'any', 'Low Kick into Mega Tyranitar (its own Champions weight)'],
@@ -162,9 +165,11 @@ const S2 = [
   // Tail"), but a normal-priority Taunt goes through
   [[{n: 'Whimsicott', moves: ['Taunt', 'Tailwind', 'Moonblast', 'Protect']}, {n: 'Charizard-Mega-Y'}, {n: 'Garchomp'}], 'Farigiraf', 'not-handled', 'Armor Tail blocks Prankster Taunt'],
   [[{n: 'Kingambit', moves: ['Kowtow Cleave', 'Sucker Punch', 'Taunt', 'Protect']}, {n: 'Charizard-Mega-Y'}, {n: 'Garchomp'}], 'Farigiraf', 'handled', 'a normal-priority Taunt stops its Trick Room (Armor Tail only blocks priority)'],
-  [[{n: 'Garchomp'}, {n: 'Basculegion'}, {n: 'Kingambit'}], 'Farigiraf', 'not-handled', 'no Taunt, no Trick Room of its own, nothing OHKOs it'],
+  [[{n: 'Garchomp'}, {n: 'Basculegion'}, {n: 'Kingambit', item: 'Assault Vest'}], 'Farigiraf', 'not-handled', 'no Taunt, no Trick Room of its own, nothing OHKOs it'],
+  [[{n: 'Garchomp'}, {n: 'Basculegion'}, {n: 'Kingambit', item: 'Life Orb'}], 'Farigiraf', 'handled', 'Life Orb Kowtow Cleave OHKOs it before Trick Room goes up'],
   [[{n: 'Farigiraf'}, {n: 'Torkoal'}, {n: 'Snorlax'}, {n: 'Incineroar'}], 'Farigiraf', 'handled', 'a Trick Room team already plays under Trick Room'],
-  [[{n: 'Charizard-Mega-Y'}, {n: 'Garchomp'}, {n: 'Kingambit'}], 'Indeedee-F', 'not-handled', 'spread attacks beat its Follow Me, but nothing stops its Trick Room'],
+  [[{n: 'Charizard-Mega-Y'}, {n: 'Garchomp'}, {n: 'Kingambit', item: 'Assault Vest'}], 'Indeedee-F', 'not-handled', 'spread attacks beat its Follow Me, but nothing stops its Trick Room'],
+  [[{n: 'Charizard-Mega-Y'}, {n: 'Garchomp'}, {n: 'Kingambit', item: 'Life Orb'}], 'Indeedee-F', 'handled', 'Life Orb Kowtow Cleave OHKOs it before Trick Room goes up'],
   [[{n: 'Charizard-Mega-Y'}, {n: 'Garchomp'}, {n: 'Kingambit', moves: ['Kowtow Cleave', 'Sucker Punch', 'Taunt', 'Protect']}], 'Indeedee-F', 'handled', 'spread attacks beat Follow Me and a normal-priority Taunt stops Trick Room'],
   [[{n: 'Charizard-Mega-Y'}, {n: 'Garchomp'}, {n: 'Whimsicott', moves: ['Taunt', 'Tailwind', 'Moonblast', 'Protect']}], 'Indeedee-F', 'not-handled', 'Prankster Taunt fails into Indeedee-F in its own Psychic Terrain'],
 ];
