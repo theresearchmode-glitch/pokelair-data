@@ -22,8 +22,11 @@ const st = await p.evaluate(() => window.__ev(`(() => { const teams = [], refOf 
   /* forced cases (fifth review, Nov 19): rare in real teams, so built here: your leads and theirs fixed (the first two of each),
      your Abilities and their moves set. Each makes one rule's check able to fail: an Unaware lead hit after Intimidate, a priority
      KO into a side with Quick Guard */
-  const FORCED = [{me: 'Incineroar/Clefable/Garchomp/Rillaboom/Kingambit/Sneasler', th: 'Kingambit/Metagross-Mega/Garchomp/Incineroar/Rillaboom/Sneasler', ab: {Clefable: 'Unaware'}},
-    {me: 'Incineroar/Clefable/Garchomp/Rillaboom/Kingambit/Sneasler', th: 'Metagross-Mega/Kingambit/Garchomp/Incineroar/Rillaboom/Sneasler', ab: {Clefable: 'Unaware'}},
+  /* Dec 9: your Incineroar runs no Fake Out here (myMoves). Once their Kingambit held its set's Assault Vest, the Fake Out went to
+     Kingambit, so it flinched and never hit your Unaware Clefable at +1 (Defiant), and this check had nothing left to look at */
+  const NO_FO = {Incineroar: ['Flare Blitz', 'Knock Off', 'Parting Shot', 'Protect']};
+  const FORCED = [{me: 'Incineroar/Clefable/Garchomp/Rillaboom/Kingambit/Sneasler', th: 'Kingambit/Metagross-Mega/Garchomp/Incineroar/Rillaboom/Sneasler', ab: {Clefable: 'Unaware'}, myMoves: NO_FO},
+    {me: 'Incineroar/Clefable/Garchomp/Rillaboom/Kingambit/Sneasler', th: 'Metagross-Mega/Kingambit/Garchomp/Incineroar/Rillaboom/Sneasler', ab: {Clefable: 'Unaware'}, myMoves: NO_FO},
     /* your Azumarill's Aqua Jet (priority) KOs their Talonflame, which carries Quick Guard, no Protect and no Flying move (so no
        Gale Wings: your Aqua Jet goes first) */
     {me: 'Azumarill/Garchomp/Incineroar/Whimsicott/Kingambit/Sneasler', th: 'Pelipper/Talonflame/Garchomp/Incineroar/Rillaboom/Kingambit', oppMoves: {Talonflame: ['Flare Blitz', 'Quick Guard', 'Will-O-Wisp', 'U-turn']}},
@@ -47,7 +50,8 @@ const st = await p.evaluate(() => window.__ev(`(() => { const teams = [], refOf 
   for (const [me, th, f] of pairs) { const tag = (f ? 'forced: ' : '') + me.join('/') + ' vs ' + th.join('/');
     S.slots = me.map(n => ({n, a: f && f.ab && f.ab[n] || null, lock: false})); fixSlots(); S.opp = [...th];
     let T, L0; try { const mine = members(), theirs = oppTeam(); let r = planMatchup(mine, theirs, true);
-      if (f) { r = {...r, lead: [0, 1], B: null}; for (const o of theirs) { const mv = f.oppMoves && f.oppMoves[o.p.n]; if (mv) o.moves = mv.map(n => mvByName.get(n) || {name: n}); } }
+      if (f) { r = {...r, lead: [0, 1], B: null}; for (const o of theirs) { const mv = f.oppMoves && f.oppMoves[o.p.n]; if (mv) o.moves = mv.map(n => mvByName.get(n) || {name: n}); }
+        for (const m of mine) { const mv = f.myMoves && f.myMoves[m.p.n]; if (mv) { m.moves = mv.map(n => mvByName.get(n) || {name: n}); m._mv = m.moves; m.custom = true; } } }
       L0 = r.lead.map(i => mine[i]); T = turnOneData(mine, theirs, r); } catch (e) { st.err++; if (st.errs.length < 3) st.errs.push(tag + ': ' + String(e.stack || e).slice(0, 200)); continue; }
     if (!T) continue; st.n++;
     /* Sim's W11 (Nov 19): a one-hit KO chance in words (the short 'OHKO N%' only where a line would pass 130), Fake Out's damage 'of
