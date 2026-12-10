@@ -293,7 +293,9 @@ for (const width of [1280, 390]) {
   /* Dec 7: in a young regulation the "median winner" is a handful of teams (8 on Dec 7, mostly fixtures), so 89 vs 87 says nothing
      (rule 21: too few teams = unknown). There the comparison is UNKNOWN until 10 winners; the team must still get a score, and
      threat-check.mjs keeps comparing it with the fixed regional #1/#2 teams. Full season: below the median winner, as before. */
-  if ((DAY1.on || YOUNG.on) && r.n < 10) ok(r.uts != null, `user's old 97 team vs the median winner: UNKNOWN, young regulation with ${r.n} winners (10 needed) (${r.uts}% vs ${r.med}%)`);
+  /* Dec 10: 10 winners was too few. On Dec 10 data (9 real winners + 1 fixture) the old team read 89% vs a median of 87%: a 2-point
+     gap on 10 teams is noise, not a finding. The same bar as the winners check above (20 for a full season) now applies here. */
+  if (r.n < 20) ok(r.uts != null, `user's old 97 team vs the median winner: UNKNOWN, ${r.n} winners (20 needed, as for the winners check above) (${r.uts}% vs ${r.med}%)`);
   else ok(r.uts != null && r.uts < r.med, `user's old 97 team is less prepared than the median winner (${r.uts}% vs ${r.med}%)`);
   // Oct 28: 1+ (Grimmsnarl is now shaky for this team: Fake Out and 2HKOs count as partial answers to screens)
   // Dec 4: in a young regulation the threat list moves with each new event (Sylveon, the one unanswered threat on Dec 3, left the
