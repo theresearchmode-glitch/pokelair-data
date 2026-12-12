@@ -143,6 +143,7 @@ R.apply = [];
 await b.close(); fs.unlinkSync(page);
 // ---- verdicts
 const C = [], add = (name, pass, detail) => C.push({name, pass, detail});
+const EARLY = !!(D['meta/model'] && D['meta/model'].ships === false);
 R.top = R.top.filter(t => !offFormat(t.ev)); // themed cups (MonoRegion…) are left out of the data, so out of this check too
 { const n = R.top.length, good = R.top.filter(t => t.g >= 80).length, med = R.top.map(t => t.g).sort((a, c) => a - c)[n >> 1];
   /* Nov 9 (Sim, Accuracy Lab): the 75% bar was set on a number that partly counted each team's own wins (the shipped model has
@@ -150,6 +151,10 @@ R.top = R.top.filter(t => !offFormat(t.ev)); // themed cups (MonoRegion…) are 
      approved baseline). */
   /* young regulation with fewer than 10 top-4 teams: unknown, never a pass on quality (rule 21: too few teams = unknown); it counts again from 10 */
   if (THIN && n < 10) add(`top-cut teams scoring 80+: UNKNOWN, young regulation with ${n} top-4 team${n === 1 ? '' : 's'} (10 needed)`, true, `${good} of ${n} scored 80+, median ${med}`);
+  /* Dec 11: while the win model hasn't shipped (model.json ships: false) the page shows the EARLY score (58-strength.js CH.early,
+     Sim Dec 9): readiness for the top threats minus basics, with no band words. This bar was set on the full Strength Score's bands
+     ("Tournament ready"), so while early it is UNKNOWN, with its numbers printed; it counts again by itself once the model ships. */
+  else if (EARLY) add(`top-cut teams scoring 80+: UNKNOWN while the early score shows (win model not shipped; the 60% bar is for the full Strength Score)`, true, `${good} of ${n} scored 80+ (${Math.round(good / n * 100)}%), median ${med}`);
   else add('top-cut teams, graded with their own team sheets, scoring 80+ (Tournament ready; Strength Score, Sim Nov 9) (60%+ of them, twice chance; the forward gate is accuracy-gate.mjs)', n >= 10 && good / n >= .6, `${good} of ${n} scored 80+ (${Math.round(good / n * 100)}%; ${R.top.filter(t => t.sheet).length} with their sheet; with default sets instead: ${R.top.filter(t => t.gDef >= 70).length}), median ${med}; lowest: ${R.top.slice().sort((a, c) => a.g - c.g).slice(0, 3).map(t => `${t.g} (${t.mons.join(', ')})`).join(' · ')}`); }
 add('six of the weakest Pokémon score under 60 (Missing a basic)', R.weak.g != null && R.weak.g < 60, `${R.weak.g} (${R.weak.mons.join(', ')})`);
 add('two of the same item reads as not legal', R.illegal.flagged, `${R.illegal.clause} item clash${R.illegal.clause === 1 ? '' : 'es'} found`);
