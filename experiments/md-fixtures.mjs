@@ -25,13 +25,27 @@ export function fixtureDecks() { const {use, note} = pick(); say(use.length, 'ma
    every full-season check and held live back). regYoung() says so; withFixtures(docs, {young: true}) then ADDS the fixture event to the real
    ones (it never replaces real data), so checks calibrated on real winners (median readiness 75+, 10+ events) still have them */
 export const YOUNG_EVENTS = 10;
+/* Dec 11: young also while the PAGE still calls the results thin. 05-data-clean.js cleanResults keeps tournament results only from 100 proven
+   teams AND 100 cores; under that the page drops them (no cores, no proven-team gauntlet, no evidence-backed suggestions). The 10th Reg M-D
+   event (Dec 11 data: 10 events, 98 proven, 31 cores) ended young mode while the page still dropped its results, and every full-season check
+   failed on lists the page doesn't have yet. Same numbers as the page, so the tests and the page agree on when the season is "full". */
+export const resultsThin = r => !r || !Array.isArray(r.proven) || r.proven.length < 100 || !Array.isArray(r.cores) || r.cores.length < 100;
 export function regYoung(outDir = ROOT + 'out/') { const d = outDir.replace(/\/?$/, '/'), rd = f => { try { return JSON.parse(fs.readFileSync(d + f, 'utf8')); } catch (e) { return null; } };
   const R = rd('reg.json'), E = rd('events.json'), no = why => ({on: false, reg: R && R.id, why});
   if (!R || !R.id || !R.since || !R.switched || R.switched.to !== R.id) return no('no regulation switch');
   const at = Date.parse(String(R.checked || '').slice(0, 10) + 'T12:00:00Z'), day = Math.floor((at - Date.parse(R.since + 'T00:00:00Z')) / 864e5) + 1;
-  const ev = E && Array.isArray(E.events) && (!E.reg || E.reg === R.id) ? E.events.length : null;
-  if (!(day >= 1 && day <= 28) || ev == null || ev < 1 || ev >= YOUNG_EVENTS) return no(`day ${day}, ${ev} events`);
-  return {on: true, reg: R.id, day, events: ev, why: `day ${day} of Reg ${R.id}, ${ev} event${ev === 1 ? '' : 's'} (young: fewer than ${YOUNG_EVENTS})`}; }
+  const ev = E && Array.isArray(E.events) && (!E.reg || E.reg === R.id) ? E.events.length : null, L = rd('limitless.json'), res = L && L.results, thin = resultsThin(res);
+  const nP = res && Array.isArray(res.proven) ? res.proven.length : 0, nC = res && Array.isArray(res.cores) ? res.cores.length : 0;
+  if (!(day >= 1 && day <= 28) || ev == null || ev < 1 || (ev >= YOUNG_EVENTS && !thin)) return no(`day ${day}, ${ev} events, ${nP} proven teams, ${nC} cores`);
+  return {on: true, reg: R.id, day, events: ev, thin, why: `day ${day} of Reg ${R.id}, ${ev} event${ev === 1 ? '' : 's'} (young: ${ev < YOUNG_EVENTS ? `fewer than ${YOUNG_EVENTS} events` : `the page still calls its results thin: ${nP} proven teams, ${nC} cores, 100 of each needed`})`}; }
+/* Dec 11: the Showdown ladder list (meta_ladder.json) comes from Smogon's MONTHLY stats, so a new regulation has none until its first month
+   is published (Reg M-D, from Dec 2: early January), whatever its event count. ladderWait() is on while out/ holds the new regulation's empty
+   ladder file and the regulation is at most 45 days old; past that an empty ladder is a real gap again and the full checks fail. */
+export function ladderWait(outDir = ROOT + 'out/') { const d = outDir.replace(/\/?$/, '/'), rd = f => { try { return JSON.parse(fs.readFileSync(d + f, 'utf8')); } catch (e) { return null; } };
+  const R = rd('reg.json'), Lad = rd('meta_ladder.json'); if (!R || !R.id || !R.since || !Lad) return {on: false, why: 'no regulation or ladder file'};
+  const day = Math.floor((Date.parse(String(R.checked || '').slice(0, 10) + 'T12:00:00Z') - Date.parse(R.since + 'T00:00:00Z')) / 864e5) + 1;
+  const empty = Lad.reg === R.id && !(Lad.top || []).length && !(Lad.more || []).length;
+  return empty && day >= 1 && day <= 45 ? {on: true, day, why: `day ${day} of Reg ${R.id}: no Showdown ladder stats yet (Smogon publishes monthly; 45 days allowed)`} : {on: false, day, why: `day ${day}, ladder ${empty ? 'empty' : 'has rows'}`}; }
 export function withFixtures(docs, opts = {}) {
   const R = docs['meta/results'], T = docs['meta/teams'], E = docs['meta/events'], empty = [];
   if (opts.young && E && (E.events || []).length) { const {use, note} = pick(), dict = E.dict = E.dict || [], ix = s => { let i = dict.indexOf(s); if (i < 0) { dict.push(s); i = dict.length - 1; } return i; };
