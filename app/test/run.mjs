@@ -170,7 +170,7 @@ for (const width of [1280, 390]) {
 // any threat's verdict or the readiness score worse
 { console.log('\n== own field + bring 4');
   const {pg, ctx} = await open(1280);
-  const r = await pg.evaluate(() => { const H = window.__PL.THR, five = [{n: 'Staraptor'}, {n: 'Emolga'}, {n: 'Garchomp-Mega-Z'}, {n: 'Dragonite-Mega'}, {n: 'Delphox-Mega'}], six = [...five, {n: 'Pelipper'}];
+  const r = await pg.evaluate(() => { const H = window.__PL.THR, five = [{n: 'Staraptor'}, {n: 'Emolga'}, {n: 'Garchomp-Mega-Z'}, {n: 'Dragonite-Mega'}, {n: 'Delphox-Mega', ability: 'Levitate', item: 'Delphoxite', moves: ['Overheat', 'Psychic', 'Nasty Plot', 'Protect']}], six = [...five, {n: 'Pelipper'}];
     const g5 = H.teamVs(five, {n: 'Gholdengo', top: true}), g6 = H.teamVs(six, {n: 'Gholdengo', top: true});
     const bas = H.teamVs([{n: 'Basculegion', ability: 'Swift Swim'}, {n: 'Pelipper'}], {n: 'Floette-Mega', top: true});
     /* Pelipper pinned to a Tailwind set (Nov 9): this checks that its own rain is never 'conditional', not which set the day's data picks */
@@ -186,6 +186,8 @@ for (const width of [1280, 390]) {
       for (let k = 0; k < a.rows.length; k++) { pairs++; if (b.rows[k].level < a.rows[k].level) drops.push(`${base.join('/')} +${add}: ${a.rows[k].t.n} ${a.rows[k].label} -> ${b.rows[k].label}`); } }
     return {g5: g5.level, g6: g6.level, g6why: g6.solid.join(' | '), basSolid: bas.solid.some(x => /Basculegion/.test(x)), basSoft: bas.soft.filter(x => /Basculegion/.test(x)).join(' | '),
       pelSolid: pel.solid.filter(x => /Pelipper/.test(x)).join(' | '), pairs, drops}; });
+  /* Dec 13: Mega Delphox is pinned to an Overheat set (as Pelipper is above): on the Dec 13 data the page picked its Heat Wave set, which
+     doesn't OHKO Gholdengo, so the five had no Fire answer at all (0 -> 0) and the rain rule went unchecked */
   // which Fire user answers Gholdengo first follows the day's sets (Nov 2: Mega Dragonite's Heat Wave now leads); the rule is that a
   // Fire answer on a rain team stays, marked as needing the rain setter left out
   ok(r.g6 >= r.g5 && /(Delphox|Dragonite|Charizard|Heat Wave|Flamethrower|Fire)[^|]*only if your rain isn't up/.test(r.g6why), `adding Pelipper keeps a Fire answer to Gholdengo, marked "only if your rain isn't up" (${r.g5} -> ${r.g6})`);
