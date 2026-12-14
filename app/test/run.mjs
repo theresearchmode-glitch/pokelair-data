@@ -350,7 +350,10 @@ for (const width of [1280, 390]) {
     await pg.evaluate(() => document.querySelector('[data-corekind="teams"]').click()); await pg.waitForTimeout(300);
     ok(await pg.evaluate(() => document.querySelectorAll('.corerow.six').length >= 10), 'cores: full teams list'); }
     await go(pg, 'top'); await pg.waitForTimeout(300); await pg.evaluate(() => document.querySelector('.teamsw [data-view="events"]').click()); await pg.waitForTimeout(400);
-    const ev = await pg.evaluate(() => document.querySelectorAll('.evcard').length); ok(ev >= (DAY1.on ? 1 : YOUNG.on ? YOUNG.events + 1 : 10), `events: ${ev} events${DAY1.on ? ' (day one: the fixture event only)' : YOUNG.on ? ` (young regulation: its ${YOUNG.events} plus the fixture event)` : ''}`);
+    /* Dec 14: the Events page shows 12 cards, then "Show more" (49-events.js cap = 12 + more * 12); Reg M-D reached 13 events + the fixture,
+       so a young regulation expects min(12, its events + 1) cards, and the Show more button whenever it has more than 12 */
+    const evr = await pg.evaluate(() => ({n: document.querySelectorAll('.evcard').length, more: !!document.querySelector('[data-evmore]')})), ev = evr.n, evWant = YOUNG.on ? YOUNG.events + 1 : 0;
+    ok(ev >= (DAY1.on ? 1 : YOUNG.on ? Math.min(12, evWant) : 10) && (!YOUNG.on || evWant <= 12 || evr.more), `events: ${ev} events${DAY1.on ? ' (day one: the fixture event only)' : YOUNG.on ? ` (young regulation: its ${YOUNG.events} plus the fixture event${evWant > 12 ? `; 12 shown, then Show more: ${evr.more ? 'there' : 'MISSING'}` : ''})` : ''}`);
     await pg.evaluate(() => document.querySelector('.evcard').click()); await pg.waitForTimeout(300);
     ok(await pg.evaluate(() => document.querySelectorAll('.evteam').length >= 4), 'events: standings open');
     await pg.evaluate(() => document.querySelector('#evOut [data-evsets]').click()); await pg.waitForTimeout(200);
