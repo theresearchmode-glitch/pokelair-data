@@ -1,23 +1,23 @@
 {
- "updated": "2026-12-14T01:14:12.272Z",
+ "updated": "2026-12-14T04:46:55.882Z",
  "reg": "M-D",
  "today": {
   "date": "2026-12-14",
   "reg": "M-D",
   "model": {
-   "heldOutAcc": 0.4973,
-   "calibratedLogloss": 0.69314,
+   "heldOutAcc": 0.4993,
+   "calibratedLogloss": 0.693,
    "eventsBeatCoinFlip": "2/5",
-   "rawWinRateAcc": 0.5225,
-   "games": 2653
+   "rawWinRateAcc": 0.5246,
+   "games": 2703
   },
   "replays": {
-   "games": 16943,
-   "rated1300": 4752
+   "games": 17543,
+   "rated1300": 5128
   },
   "warnings": [
-   "Win model held-out accuracy: 0.4973 vs 0.5655 recently",
-   "Win model calibrated log-loss: 0.69314 vs 0.68927 recently"
+   "Win model held-out accuracy: 0.4993 vs 0.5655 recently",
+   "Win model calibrated log-loss: 0.693 vs 0.68927 recently"
   ]
  },
  "byReg": {
@@ -1082,19 +1082,19 @@
     "date": "2026-12-14",
     "reg": "M-D",
     "model": {
-     "heldOutAcc": 0.4973,
-     "calibratedLogloss": 0.69314,
+     "heldOutAcc": 0.4993,
+     "calibratedLogloss": 0.693,
      "eventsBeatCoinFlip": "2/5",
-     "rawWinRateAcc": 0.5225,
-     "games": 2653
+     "rawWinRateAcc": 0.5246,
+     "games": 2703
     },
     "replays": {
-     "games": 16943,
-     "rated1300": 4752
+     "games": 17543,
+     "rated1300": 5128
     },
     "warnings": [
-     "Win model held-out accuracy: 0.4973 vs 0.5655 recently",
-     "Win model calibrated log-loss: 0.69314 vs 0.68927 recently"
+     "Win model held-out accuracy: 0.4993 vs 0.5655 recently",
+     "Win model calibrated log-loss: 0.693 vs 0.68927 recently"
     ]
    }
   ]
@@ -1276,19 +1276,19 @@
    "date": "2026-12-14",
    "reg": "M-D",
    "model": {
-    "heldOutAcc": 0.4973,
-    "calibratedLogloss": 0.69314,
+    "heldOutAcc": 0.4993,
+    "calibratedLogloss": 0.693,
     "eventsBeatCoinFlip": "2/5",
-    "rawWinRateAcc": 0.5225,
-    "games": 2653
+    "rawWinRateAcc": 0.5246,
+    "games": 2703
    },
    "replays": {
-    "games": 16943,
-    "rated1300": 4752
+    "games": 17543,
+    "rated1300": 5128
    },
    "warnings": [
-    "Win model held-out accuracy: 0.4973 vs 0.5655 recently",
-    "Win model calibrated log-loss: 0.69314 vs 0.68927 recently"
+    "Win model held-out accuracy: 0.4993 vs 0.5655 recently",
+    "Win model calibrated log-loss: 0.693 vs 0.68927 recently"
    ]
   }
  ]
