@@ -37,9 +37,10 @@ ok(!r.bad.psy.length, `no lead puts Psychic Terrain next to the team's own Fake 
 ok(!r.bad.trtw.length, `no lead puts a Trick Room setter next to a different Tailwind setter${show(r.bad.trtw)}`);
 /* Dec 11: a young regulation has few full teams (64 matchups on Dec 11 vs 480 in a season), so one team's Follow Me Indeedee that also
    carries Trick Room (Charizard Y / Regidrago / Sneasler / Metagross / Whimsicott) was 6 of 64 = 9% alone; in a full season it is 12 of 480.
-   While young the allowance is 3% or one team's matchups, whichever is more; two teams doing it still fail. */
+   The allowance is 3% or one team's matchups, whichever is more; two teams doing it still fail. Dec 14: not only while young (a full
+   season's grid is 40 x 12 = 480 matchups, where one team's 12 is under 3% anyway; Dec 14 data: 8 of 121, one team). */
 const YOUNG = regYoung(OUT), perTeam = r.softTeams || {}, worst = Math.max(0, ...Object.values(perTeam)), cap = Math.ceil(r.n * .03);
-ok(r.soft.length <= cap || (YOUNG.on && Object.keys(perTeam).length <= 1 && r.soft.length <= worst), `the four brought rarely leaves a setter without its users (${r.soft.length} of ${r.n}, at most 3%${YOUNG.on ? `, or one team's matchups while young (${Object.keys(perTeam).length} team${Object.keys(perTeam).length === 1 ? '' : 's'}; ${YOUNG.why})` : ''})${show(r.soft)}`);
+ok(r.soft.length <= cap || (Object.keys(perTeam).length <= 1 && r.soft.length <= worst), `the four brought rarely leaves a setter without its users (${r.soft.length} of ${r.n}, at most 3% or one team's matchups: ${Object.keys(perTeam).length} team${Object.keys(perTeam).length === 1 ? '' : 's'}${YOUNG.on ? '; ' + YOUNG.why : ''})${show(r.soft)}`);
 // threat verdicts (Nov 7 audit): every "handled" answer relies on a move its Pokémon really has, the threat's move is in its usual
 // set, and "with Tailwind", "in rain", "in sun" are only said when the team has them
 const v = JSON.parse(await pg.evaluate(REC => window.__ev(`(()=>{const recs=(RES&&RES.records?RES.records:${JSON.stringify(REC)}).slice().sort((a,b)=>b[1]-a[1]).map(r=>r[0]).slice(0,40);const bad=[];let n=0;

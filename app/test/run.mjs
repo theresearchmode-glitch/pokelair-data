@@ -18,6 +18,11 @@ const DOCS = {'meta/results': L && L.results, 'meta/perf': perfDoc(L, rd('perf.j
 const DAY1 = regDayOne(OUT); if (DAY1.on) console.log(`day one: ${DAY1.why}; usage, ladder and ratings checks test the empty day-one page`);
 const rowsOf = d => d ? (d.top || []).length + (d.more || []).length : 0, SRCDOC = {ingame: 'meta/doubles_ingame', tour: 'meta/doubles_tour', ladder: 'meta/doubles'};
 const YOUNG = regYoung(OUT); if (YOUNG.on) console.log(`young regulation: ${YOUNG.why}; lists that need a season (ladder, cores) are checked as its own thin lists, winner checks use the fixture teams added beside the real event`);
+/* Dec 14: checks written for Reg M-C's full season (its staples list, 20+ event winners) wait for a NEW regulation's data: REGNEW is on
+   for a regulation other than M-C in its first 60 days (young mode, md-fixtures.mjs, ends earlier: when the page has 100 proven teams
+   and 100 cores). Past day 60 the full bars apply again. */
+const REGF = rd('reg.json') || {}, REGDAY = REGF.since ? Math.floor((Date.parse(String(REGF.checked || '').slice(0, 10) + 'T12:00:00Z') - Date.parse(REGF.since + 'T00:00:00Z')) / 864e5) + 1 : null,
+  REGNEW = !!REGF.id && REGF.id !== 'M-C' && REGDAY != null && REGDAY >= 1 && REGDAY <= 60;
 const LADW = ladderWait(OUT), NOLAD = DAY1.on || YOUNG.on || LADW.on; if (LADW.on && !DAY1.on && !YOUNG.on) console.log(`ladder: ${LADW.why}; the ladder list is checked as empty, with no old list in its place`);
 withFixtures(DOCS, {young: YOUNG.on}); /* Reg M-D day (gap G11): no real teams yet -> the fixture teams, with a "fixture teams" line (experiments/md-fixtures.mjs) */
 const VIEWS = ['home', 'report', 'auto', 'matchup', 'speed', 'calc', 'gauntlet', 'arch', 'coverage', 'types', 'ratings', 'meta', 'top', 'events', 'sets', 'teams', 'box'];
@@ -258,7 +263,7 @@ for (const width of [1280, 390]) {
   else { ok(r.firstUse >= 10, `#1 (${r.first}) is on ${r.firstUse}% of teams (10%+ needed)`);
   ok(r.minTop10Use >= 3, `every top-10 Pokémon is on 3%+ of teams (lowest ${r.minTop10Use}%)`);
   /* a young regulation: the Reg M-C staples list isn't its meta yet; its own staples (on 25%+ of its teams) must sit in S or A instead */
-  if (YOUNG.on) ok(r.youngN >= 1 && !r.youngS_A.length, `young regulation: its own staples (${r.youngN} on 25%+ of teams) sit in S or A${r.youngS_A.length ? ': not ' + r.youngS_A.join(', ') : ''}`);
+  if (YOUNG.on || (REGF.id && REGF.id !== 'M-C')) ok(r.youngN >= 1 && !r.youngS_A.length, `${YOUNG.on ? 'young regulation' : 'Reg ' + REGF.id}: its own staples (${r.youngN} on 25%+ of teams) sit in S or A${r.youngS_A.length ? ': not ' + r.youngS_A.join(', ') : ''}`);
   else ok(!r.staplesS_A.length, `format staples sit in S or A${r.staplesS_A.length ? ': not ' + r.staplesS_A.join(', ') : ''}`); }
   ok(errs.length === 0, `ratings: no page errors${errs.length ? ': ' + errs.join(' | ') : ''}`); await ctx.close(); }
 // Threat preparation (Oct 28): facts, not predictions. Real event winners read as well prepared, the user's team that once
@@ -292,7 +297,7 @@ for (const width of [1280, 390]) {
   console.log('   NICHE', r.nDbg);
   console.log('   winners median', r.med, `(${r.n})`, '| user team', r.uts, 'unanswered', r.un.join(', '), '| items', r.ip.join(', '), '| niche', r.niche, '| mirror', r.mir.join('/'));
   /* day one: the only "events" are the fixture teams (md-fixtures.mjs), one winner */
-  ok(r.n >= (DAY1.on || YOUNG.on ? 1 : 20) && r.med >= 75, `real event winners are well prepared (median ${r.med}% of ${r.n}${DAY1.on ? ', day one: fixture winners' : ''})`);
+  ok(r.n >= (DAY1.on || YOUNG.on || REGNEW ? 1 : 20) && r.med >= 75, `real event winners are well prepared (median ${r.med}% of ${r.n}${DAY1.on ? ', day one: fixture winners' : !YOUNG.on && REGNEW && r.n < 20 ? `; Reg ${REGF.id} day ${REGDAY}: under the 20 winners of a full season, readiness still checked` : ''})`);
   /* Dec 7: in a young regulation the "median winner" is a handful of teams (8 on Dec 7, mostly fixtures), so 89 vs 87 says nothing
      (rule 21: too few teams = unknown). There the comparison is UNKNOWN until 10 winners; the team must still get a score, and
      threat-check.mjs keeps comparing it with the fixed regional #1/#2 teams. Full season: below the median winner, as before. */
@@ -350,7 +355,10 @@ for (const width of [1280, 390]) {
     await pg.evaluate(() => document.querySelector('[data-corekind="teams"]').click()); await pg.waitForTimeout(300);
     ok(await pg.evaluate(() => document.querySelectorAll('.corerow.six').length >= 10), 'cores: full teams list'); }
     await go(pg, 'top'); await pg.waitForTimeout(300); await pg.evaluate(() => document.querySelector('.teamsw [data-view="events"]').click()); await pg.waitForTimeout(400);
-    const ev = await pg.evaluate(() => document.querySelectorAll('.evcard').length); ok(ev >= (DAY1.on ? 1 : YOUNG.on ? YOUNG.events + 1 : 10), `events: ${ev} events${DAY1.on ? ' (day one: the fixture event only)' : YOUNG.on ? ` (young regulation: its ${YOUNG.events} plus the fixture event)` : ''}`);
+    /* Dec 14: the Events page shows 12 cards, then "Show more" (49-events.js cap = 12 + more * 12); Reg M-D reached 13 events + the fixture,
+       so a young regulation expects min(12, its events + 1) cards, and the Show more button whenever it has more than 12 */
+    const evr = await pg.evaluate(() => ({n: document.querySelectorAll('.evcard').length, more: !!document.querySelector('[data-evmore]')})), ev = evr.n, evWant = YOUNG.on ? YOUNG.events + 1 : 0;
+    ok(ev >= (DAY1.on ? 1 : YOUNG.on ? Math.min(12, evWant) : 10) && (!YOUNG.on || evWant <= 12 || evr.more), `events: ${ev} events${DAY1.on ? ' (day one: the fixture event only)' : YOUNG.on ? ` (young regulation: its ${YOUNG.events} plus the fixture event${evWant > 12 ? `; 12 shown, then Show more: ${evr.more ? 'there' : 'MISSING'}` : ''})` : ''}`);
     await pg.evaluate(() => document.querySelector('.evcard').click()); await pg.waitForTimeout(300);
     ok(await pg.evaluate(() => document.querySelectorAll('.evteam').length >= 4), 'events: standings open');
     await pg.evaluate(() => document.querySelector('#evOut [data-evsets]').click()); await pg.waitForTimeout(200);
