@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T06:58:43.263Z",
+ "updated": "2026-12-15T20:46:47.876Z",
  "reg": "M-D",
  "today": {
   "date": "2026-12-15",
@@ -12,8 +12,8 @@
    "games": 2923
   },
   "replays": {
-   "games": 18743,
-   "rated1300": 5613
+   "games": 19343,
+   "rated1300": 5919
   },
   "warnings": [
    "Win model held-out accuracy: 0.515 vs 0.5444 recently"
@@ -1106,8 +1106,8 @@
      "games": 2923
     },
     "replays": {
-     "games": 18743,
-     "rated1300": 5613
+     "games": 19343,
+     "rated1300": 5919
     },
     "warnings": [
      "Win model held-out accuracy: 0.515 vs 0.5444 recently"
@@ -1317,8 +1317,8 @@
     "games": 2923
    },
    "replays": {
-    "games": 18743,
-    "rated1300": 5613
+    "games": 19343,
+    "rated1300": 5919
    },
    "warnings": [
     "Win model held-out accuracy: 0.515 vs 0.5444 recently"
