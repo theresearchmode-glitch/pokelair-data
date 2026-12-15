@@ -43,8 +43,11 @@ jobs:
             # Kip job 79 F1: git (not bash) matches the patterns, against both commits; :(glob) so * stays inside one folder, as in GitHub's paths filter
             ARGS=(); while IFS= read -r p; do [ -n "$p" ] && ARGS+=(":(glob)$p"); done <<< "$PATHS"
             # Maggi M28: GitHub filters by event (data runs never push the full runs out of the list, however long since the last code push)
-            CANDS=$( { gh run list -R "$GITHUB_REPOSITORY" --workflow "Test NastyPlot page" --branch main --status success --event push --limit 30 --json headSha -q '.[].headSha'
-                       gh run list -R "$GITHUB_REPOSITORY" --workflow "Test NastyPlot page" --branch main --status success --event workflow_dispatch --limit 10 --json headSha -q '.[].headSha'; } )
+            # Dec 14: GitHub's status=success filter dropped a passed push run (4b2365072, run 49328786107, success) for hours, so the
+            # data run after it was refused and live held. The list is now asked for by event only and the passed runs are picked here
+            # (conclusion == success: the same strictness, without trusting GitHub's filtered index).
+            CANDS=$( { gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?branch=main&event=push&per_page=60" -q '.workflow_runs[] | select(.conclusion == "success") | .head_sha'
+                       gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?branch=main&event=workflow_dispatch&per_page=20" -q '.workflow_runs[] | select(.conclusion == "success") | .head_sha'; } )
             for C in $CANDS; do
               git cat-file -e "$C^{commit}" 2>/dev/null || continue
               git merge-base --is-ancestor "$C" "$SHA" || continue
