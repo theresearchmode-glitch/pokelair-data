@@ -157,6 +157,7 @@ var POST = {checked: '2026-11-29T04:53:22Z',
       src: ['https://www.levelup.com/en/news/pokemon-world-championships-2026-here-are-all-the-freebies-you-can-get-by-watching-the-event/']}
   ],
   news: [
+    {id: 'n905', date: '2026-12-10T04:00:00Z', type: 'Maintenance', kind: 3, title: 'Maintenance Completion Notice', url: 'https://champions-news.pokemon-home.com/page/905.html'},
     {id: 'n888', date: '2026-12-02T07:00:00Z', type: 'Announcement', kind: 7, title: 'About the Beginner Pack', url: 'https://champions-news.pokemon-home.com/page/888.html'},
     {id: 'n887', date: '2026-12-02T07:00:00Z', type: 'Tournament', kind: 13, title: 'Take On the 2027 Global Challenge III!', url: 'https://champions-news.pokemon-home.com/page/887.html'},
     {id: 'n886', date: '2026-12-02T07:00:00Z', type: 'Tournament', kind: 13, title: 'The Monthly Challenge Series December 2026 Is Coming!', url: 'https://champions-news.pokemon-home.com/page/886.html'},
