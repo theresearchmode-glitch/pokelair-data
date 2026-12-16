@@ -73,6 +73,8 @@ try {
     for (const f of ['regulation.json', 'formats.mjs', 'reg-stamp.mjs', 'skip.mjs', 'crosscheck.mjs', 'sources.mjs']) {
       fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
     }
+    /* Dec 16: M-D's sources are set now; this case is M-D DAY ONE, when they were null, so its copy of regulation.json nulls them again */
+    { const R = JSON.parse(fs.readFileSync(path.join(dir, 'regulation.json'), 'utf8')); for (const k of Object.keys(R.regs['M-D'].sources)) R.regs['M-D'].sources[k] = null; fs.writeFileSync(path.join(dir, 'regulation.json'), JSON.stringify(R, null, 2)); }
     // Stub names.mjs and http.mjs for sources.mjs (no network needed since M-D sources are null!)
     wr(dir, 'names.mjs', 'export const mapMon = x => x; export const ROSTER = new Set(); export const dec = x => x; export const text = x => [];\n');
     wr(dir, 'http.mjs', 'export const UA = "test"; export const politeFetch = async () => { throw new Error("no net"); };\n');

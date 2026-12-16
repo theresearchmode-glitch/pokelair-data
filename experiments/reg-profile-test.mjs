@@ -25,7 +25,10 @@ ok(Object.entries(REG_FILE.regs).every(([id, r]) => /^[A-Z]-[A-Z]$/.test(id) && 
 
 const mdProf = regProfile('M-D');
 ok(mdProf && mdProf.since === '2026-12-02' && mdProf.end === '2027-03-03T01:59:00Z' && mdProf.sd === 'gen9championsvgc2026regmd' && mdProf.items === 'data/regmd-items.txt', 'M-D entry exists with expected since, official end (Mar 3 2027 01:59 UTC, Pokémon HOME news Nov 25), sd, and items');
-ok(mdProf && mdProf.sources && mdProf.sources.showdowntier === null && mdProf.sources.pikalytics === null && mdProf.sources.official === null, 'M-D outside sources are null until their pages exist');
+/* Dec 16: Showdowntier (dmd) and Pikalytics (championstournaments) now have Reg M-D pages and are set; a source is null until its page
+   exists, and never reuses Reg M-C's page id (sources.mjs also checks each page says Reg M-D: formats.mjs sourcePageCheck) */
+const mcSrc = (REG_FILE.regs['M-C'] || {}).sources || {}, srcOk = k => { const v = mdProf.sources[k]; return v === null || (typeof v === 'string' && v.length > 0 && (k === 'pikalytics' || v !== mcSrc[k])); }; /* Pikalytics keeps one page id across regulations */
+ok(mdProf && mdProf.sources && ['showdowntier', 'pikalytics', 'official'].every(srcOk), `M-D outside sources are null until their pages exist, then a page id (${JSON.stringify(mdProf && mdProf.sources)})`);
 
 // 2) history stays history
 ok(LEGACY_REG === 'M-C' && regOf({d: '2026-10-01'}) === 'M-C', 'an old saved event with no format counts as Reg M-C');
