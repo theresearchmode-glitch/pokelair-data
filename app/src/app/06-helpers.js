@@ -44,7 +44,7 @@ const goneNote=slots=>{const g=goneOf(slots);if(!g.length)return '';const one=g.
 const members=()=>{const ms=S.slots.map(memberOf).filter(Boolean);return typeof assignItems==='function'?assignItems(ms):ms};
 // The team as it can actually play for the type chart: only one Mega Evolves per battle, so with 2+ Megas every Mega but the
 // chosen one (ui.megaPick, else the first) is read in its base form (types and ability). Moves and items stay.
-function playForm(ms){const megas=(ms||[]).filter(m=>m&&m.p&&m.p.m);if(megas.length<2)return ms;const keep=megas.find(m=>m.p.n===ui.megaPick)||megas[0];
+function playForm(ms,pick=ui.megaPick){const megas=(ms||[]).filter(m=>m&&m.p&&m.p.m);if(megas.length<2)return ms;const keep=megas.find(m=>m.p.n===pick)||megas[0];
   return ms.map(m=>{if(!m||!m.p||!m.p.m||m===keep)return m;const b=byName.get(m.p.b);if(!b)return m;const ab=b.a.includes(m.ability)?m.ability:(metaAbility(b)||bestAbility(b));return {...m,types:b.t,ability:ab,d:b.d,mega:false,_base:true}})}
 // Item Clause (VGC): no two Pokémon may hold the same item. The Team Score (strengthX) reads the team through this: items
 // you picked stay as you picked them (two of the same makes the team illegal, see itemClause); a member on its default
@@ -105,7 +105,20 @@ function proGrades(ms,useA){const th=metaThreats();if(!ms.length||!th.length)ret
    -1.7 to +0.5), spread damage (+0.1, -1.1 to +1.4) or lead support (-1.6, -2.6 to -0.4) didn't help teams win. They're still
    shown, as notes: not counted in "X of N checks", never a fail mark, and suggestions don't chase them. */
 const CK_NOTE='Optional: in 38,513 real games, with player skill taken into account, teams with it won no more often.';
-function proChecks(ms,useA,opts){if(!ms.length)return null;const PG=proGrades(ms,useA);const a=analyze(playForm(ms),useA),sh=typeShape(a),out=[];
+// The chart can preview either Mega. Score one legal choice at a time and keep
+// the one missing fewer type checks. Break ties by name so order never picks a plan.
+function checkTypes(ms,useA){
+  const megas=ms.filter(m=>m&&m.p&&m.p.m);
+  if(megas.length<2)return analyze(ms,useA);
+  let best=null;
+  for(const m of megas){
+    const a=analyze(playForm(ms,m.p.n),useA), sh=typeShape(a);
+    const misses=Number(sh.maxStack>2)+Number(sh.w3>1);
+    if(!best||misses<best.misses||(misses===best.misses&&m.p.n<best.name))best={a,misses,name:m.p.n};
+  }
+  return best.a;
+}
+function proChecks(ms,useA,opts){if(!ms.length)return null;const PG=proGrades(ms,useA);const a=checkTypes(ms,useA),sh=typeShape(a),out=[];
   const fullMs=ms.map(m=>m._mv&&m._mv.length?m:{...m,_mv:memberMoves(m).moves});
   {let gp=null;try{gp=gamePlan(fullMs)}catch(e){}const sp=gp&&gp.rows.find(r=>r.k==='speed')||{};
     out.push({k:'speed',note:true,ok:sp.st==='ok',part:sp.st==='part',label:'Speed control',have:(sp.who||'')+(sp.st==='part'?' (only some sets run it)':''),miss:'No Tailwind, Trick Room or weather speed core.',pro:CK_NOTE});
