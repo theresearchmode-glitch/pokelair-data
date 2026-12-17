@@ -35,7 +35,7 @@ function npGradeLive() { try { const ms = members(); if (ms.length !== 6) return
 const NP_SECTIONS = [
   // 60-concept-h.js: CH.gradeOf, CH.GMISS, CH.GMODEL, CH.modelPts, CH.recOf/REC_MIN/recLetter, CH.grade
   ['grade', 'Strength Score', 'How strong the team is altogether, out of 100', () => {
-    if (!modelOK()) return `<p class="t2"><b>${CH.early() ? 'Early score' : 'Team checks'}.</b> Your score out of 100 reflects how well your team handles common threats and which team basics it covers. Missing a basic costs points.</p>
+    if (!modelOK()) return `<p class="t2"><b>${CH.early() ? 'Early score' : 'Team checks'}.</b> Your score out of 100 reflects how well your team handles common threats and which team basics it covers. Each missed scoring check costs ${CH.GMISS} points. With multiple Megas, the two type checks use the single Mega choice that passes more of them. Switching the type chart preview leaves the score unchanged.</p>
       <p class="t2">The tournament model is unavailable for this score. A score of 90 does not predict how many games you will win. Open Matchups to see which opponents give your team trouble.</p>`;
     const g = META.model.games;
     return `<div class="npeq" role="img" aria-label="Strength Score equals team strength from real games, plus matchups, plus this six's own record, with player skill taken out">${npChip('b', 'Team strength', 'Pokémon, pairs, sets')}${npOp('+')}${npChip('o', 'Matchups', 'top 30 threats')}${npOp('+')}${npChip('p', 'Own record', 'this exact six')}${npOp('=')}${npChip('g', 'Strength Score', 'out of 100')}</div>

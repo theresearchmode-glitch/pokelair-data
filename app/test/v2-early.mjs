@@ -21,6 +21,19 @@ const r = await p.evaluate(() => window.__ev(`(() => { const M0 = META.model, ou
     META.model = {ships: false, mons: {}, dist: null};
     const grade = () => CH.gradeOf({score: 82, rows: []}, {items: []}, ms);
     const g = grade();
+    const partial = CH.gradeOf({score: 73, rows: []}, {items: [{k: 'w3', label: 'Weak spots spread out', ok: false}]}, ms.slice(0, 3));
+    const explanation = V2.whyHtml(partial, {inline: true});
+    out.partial = ['3 of 6', '67 out of 100', '73 points', '−6', 'Weak spots spread out'].every(t => explanation.includes(t));
+    const pair = ['Basculegion-F','Farigiraf','Golisopod-Mega','Incineroar','Pelipper','Raichu-Mega-Y'].map((n,i) => memberOf({n},i));
+    const oldPick = ui.megaPick;
+    try {
+      const rate = team => CH.gradeOf({score: 90, rows: []}, proChecks(team,true),team).s;
+      ui.megaPick = null;
+      const first = rate(pair), reverse = rate(pair.slice().reverse());
+      ui.megaPick = 'Raichu-Mega-Y';
+      const preview = playForm(pair);
+      out.stable = first === reverse && first === rate(pair) && preview[2]._base && !preview[5]._base;
+    } finally { ui.megaPick = oldPick; }
     out.beforeScale = ms.length === 6 && g.rec?.g === 60 && g.s === 82 && g.w === 0 && g.real === null;
     META.model = {ships: false, mons: {}, dist: {q: Array.from({length: 101}, (_, i) => (i - 50) / 100)}};
     const h = grade();
@@ -30,6 +43,8 @@ const r = await p.evaluate(() => window.__ev(`(() => { const M0 = META.model, ou
   delete META.model; out.loadingW68 = CH.wordOf(68);
   META.model = M0; return JSON.stringify(out); })()`));
 const o = JSON.parse(r); let fails = 0; const ok = (c, t) => { console.log(`  ${c ? 'pass' : 'FAIL'}  ${t}`); if (!c) fails++; };
+ok(o.stable, 'slot order and the chart preview leave the score unchanged on a two-Mega team');
+ok(o.partial, 'the explanation uses the scored team and lists its actual deductions');
 ok(o.beforeScale, 'keep the early score and real record when the conversion scale is missing');
 ok(o.withScale, 'use the existing record blend when the conversion scale is available');
 ok(o.early === true && o.w68 === 'Early score' && o.w95 === 'Early score', `model not shipped: every score reads "Early score" (68: ${o.w68}, 95: ${o.w95})`);
