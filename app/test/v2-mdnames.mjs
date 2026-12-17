@@ -60,7 +60,17 @@ for (const W of [320, 390]) {
     // Dec 1, 11 PM ET: the stones' real names are known (Heatranite, Tatsugirinite: Serebii ItemDex, PokéAPI, the 1.3.0 item list)
     ok(x.stone === 'Heatranite' && /Heatranite/.test(x.basics), `2a ${W}: Mega Heatran holds Heatranite (stoneFor "${x.stone}"; "${x.basics.trim().slice(-30)}")`);
     ok(/ @ Heatranite/.test(x.paste.split('\n')[0]), `2b ${W}: Copy for Showdown names the stone ("${x.paste.split('\n')[0]}")`);
-    ok(/^Too few complete sets to identify a typical build/.test(x.sub.trim()), `3a ${W}: Mega Heatran with no sets says so ("${x.sub.trim().slice(0, 50)}")`);
+    // M-D now has Heatran sets. Keep exercising the stone-only case even on a fresh snapshot.
+    const heat = await p.evaluate(() => window.__ev(`(() => {
+      const mon = byName.get('Heatran-Mega'), real = defSet, st = real(mon);
+      try {
+        defSet = p => p === mon ? {mv: [], it: [['Heatranite',100]], src: {it:'mega'}} : real(p);
+        const el = document.createElement('div'); el.innerHTML = V2.pkBuild(mon);
+        return {moves: st?.mv?.length || 0, sub: el.querySelector('.pk-sub').textContent.trim()};
+      } finally { defSet = real; }
+    })()`));
+    ok(/^Too few complete sets to identify a typical build/.test(heat.sub), `3a ${W}: a fixed stone alone never establishes a set`);
+    ok((heat.moves ? /^Typical set: the one players run most/ : /^Too few complete sets to identify a typical build/).test(x.sub.trim()), `3a ${W}: Mega Heatran reflects the current move data ("${x.sub.trim().slice(0, 50)}")`);
     const t = await h1(p); ok(t && t.over <= 1 && t.side <= 0, `5a ${W}: "${t && t.txt}" fits (${t && t.over}px past at ${t && t.fs})`);
     const nw = await p.evaluate(() => !V2.noItemWord ? ['No item (no V2.noItemWord)', 'No item'] : [V2.noItemWord({p: window.__ev('byName').get('Heatran-Mega')}), V2.noItemWord({p: window.__ev('byName').get('Heatran')})]);
     ok(nw[0] === 'Its Mega Stone' && nw[1] === 'No item', `2e ${W}: My Team says "${nw[0]}" for a Mega with no stone name ("${nw[1]}" for others)`);
@@ -143,7 +153,7 @@ for (const W of [320, 340, 360, 375, 390, 414]) { const {p, c} = await open(W, '
     E('regInfo = () => ({id: "M-C"})'); out.snap = E('LANE.none()');
     E('regInfo = window.__ri; builtinOk = window.__bo; if (RES) RES.tc = window.__rt; if (window.__lu) liveUsage = window.__lu'); return out; });
   ok(x.d1.head === 'Nothing to fix yet.' && /Reg\u00a0M\u2011D doesn\u2019t have enough tournament results yet, so swaps can\u2019t be tested against real games\./.test(x.d1.body) && /Nothing to fix yet\./.test(x.card), `8a day one: "${x.d1.head} ${x.d1.body}"`);
-  ok(x.snap.head === 'Nothing to fix.' && /no swap clearly beats it in real games/.test(x.snap.body), `8b same regulation as the snapshot: the approved words ("${x.snap.head} ${x.snap.body}")`);
+  ok(x.snap.head === 'Nothing to fix.' && /no clear upgrade in this pool/.test(x.snap.body), `8b same regulation as the snapshot: the approved words ("${x.snap.head} ${x.snap.body}")`);
   ok(!errs.length, `8c no page errors (${errs.slice(0, 2).join(' | ')})`); await c.close(); }
 await b.close();
 console.log(fails.length ? `v2-mdnames: ${fails.length} FAILED` : 'v2-mdnames: all passed'); process.exit(fails.length ? 1 : 0);

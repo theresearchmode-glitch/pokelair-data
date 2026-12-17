@@ -202,14 +202,15 @@ if (process.env.EXPORT_SPLITS === '1') { const fp = fit(fitPart, LAM, fitFeat ||
   fs.writeFileSync('out/model_splits.json', JSON.stringify({fitPart: mm(fp), train: mm(species)})); console.log('wrote out/model_splits.json'); }
 const evS = species ? score(species, test, false) : null, evW = withSets ? score(withSets, test, false) : null, cS = species ? calibOf(species, test) : {ll: 9}, cW = withSets ? calibOf(withSets, test) : null;
 const useSets = !!(cW && cW.ll < cS.ll), full = useSets ? withSets : species;
-const noSkill = FAST ? full : fit(train, {...LAM, useSkill: false, useSets, lc: LC ? LC.lc : 40}, trFeat), noPairs = FAST ? full : fit(train, {...LAM, usePairs: false, useSets, lc: LC ? LC.lc : 40}, trFeat), raw = rawBaseline(train, trFeat);
+// Locked runs skip expensive ablations. An unmeasured result must stay unavailable.
+const noSkill = FAST ? null : fit(train, {...LAM, useSkill: false, useSets, lc: LC ? LC.lc : 40}, trFeat), noPairs = FAST ? null : fit(train, {...LAM, usePairs: false, useSets, lc: LC ? LC.lc : 40}, trFeat), raw = rawBaseline(train, trFeat);
 // how many held-out events the model calls better than a coin flip (so one big event can't carry the result)
 const evWins = (() => { const by = new Map(); for (const g of test) { const p = 1 / (1 + Math.exp(-(full.x(g[0], g[7]) - full.x(g[1], g[8])))); const e = by.get(g[3]) || [0, 0]; e[0] += (p > .5) === (g[2] === 1) ? 1 : 0; e[1]++; by.set(g[3], e); }
   const v = [...by.values()]; return {beat_coin_flip: v.filter(([a, n]) => a / n > .5).length, events: v.length}; })();
 const ev = {train_games: train.length, test_games: test.length, test_events: cut.size, recency_half_life_days: HALF || null, player_skill_shrink: bestS.sm,
   calibrated_logloss: {species_only: species ? cS.ll : null, with_sets: cW ? cW.ll : null}, events_beating_coin_flip: evWins,
   model_teams_only: score(full, test, false), species_only: evS, with_sets: evW, model_with_known_players: score(full, test, true),
-  without_player_skill: score(noSkill, test, false), without_pairs: score(noPairs, test, false), raw_win_rates: score(raw, test, false), coin_flip: {logloss: .6931, acc: .5}};
+  without_player_skill: noSkill ? score(noSkill, test, false) : null, without_pairs: noPairs ? score(noPairs, test, false) : null, raw_win_rates: score(raw, test, false), coin_flip: {logloss: .6931, acc: .5}};
 console.log('held-out test', JSON.stringify(ev));
 // ship only if it beats the raw win-rate score on held-out games; then refit on everything
 // (Nov 8, foundation plan: stability) judged on the CALIBRATED log-loss, the way the page uses the model (it always scales the

@@ -45,7 +45,7 @@ ok(r.cands >= 20, `1a. the planner has candidates on day one (Reg M-C stand-in u
 ok(r.plans >= 1, `1b. Suggestions give at least one plan for a six with no Mega: ${r.plans} (${r.lanes})`);
 ok(r.sc === 5, `2a. with no win-chance curve a swap is sized in Strength Score points: ${r.sc}`);
 ok(r.lk === 'swap' && r.lsc === 5, `2b. +5 points clears the day-one bar and is a swap card: ${r.lk} ${r.lsc}`);
-ok(/^\+5 Strength Score; not tested against real games$/.test(r.text || '') && !/in 100 games/.test(r.text || ''), `2c. its line says Strength Score points, not wins in 100: "${r.text}"`);
+ok(/^raises the score on paper/.test(r.text || '') && !/in 100 games/.test(r.text || ''), `2c. the option describes a score increase without promising wins: "${r.text}"`);
 ok(r.thin === true && r.full === false, `1c. the stand-in stays on with a thin first results file and a few usage rows, and goes off at 50 top-cut rows: ${r.thin}/${r.full}`);
 ok(r.items >= 50 && r.lefties && !r.stone.length, `3a. the item list is every legal held item (${r.items}, Leftovers ${r.lefties}, stones ${r.stone.length})`);
 ok(r.edit >= 50, `3b. Edit Set offers those items for Zangoose: ${r.edit}`);

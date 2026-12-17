@@ -7,9 +7,8 @@
    - Plain swaps are small. On real one-swap pairs judged on games the evidence never saw (experiments/lane-test.mjs), the model's
      value gap picks the better six 55% (57% when the gap is 4+ points) and really delivers about 0.35 of what it promises; the
      six's own record picks 50%, a coin flip, so real teams' records can't back a swap on their own.
-   So: a FIX repairs a real problem and says what that problem costs in real games; a SWAP is shown only when the model's gain is
-   4+ win-chance points, and says about a third of it, the size real swaps deliver; anything else is an OPTION (kept for the
-   team checks and game-plan notes, said plainly that real games show no clear edge). No fix and no swap: "Nothing to fix". */
+   Preserve the ranking rules. Describe a score increase as an option because a
+   historical association cannot tell a player how many wins a swap will add. */
 const LANE = {
   PTS: {mega: 23, prot1: 15, prot2: 4, reach: 3.5}, // win-chance points at an even game (see above)
   SWAP_PTS: 4,  // the model gain a plain swap needs (lane-test.mjs: picks the better real six 57.3% at 4+)
@@ -40,22 +39,21 @@ const LANE = {
     const rank = pl => pl._lane.k === 'fix' ? 0 : pl._lane.k === 'swap' ? 1 : 2; keep.sort((a, b) => rank(a) - rank(b));
     out.length = 0; out.push(...keep); if (Array.isArray(out.more)) out.more.unshift(...moved.filter(pl => !out.more.includes(pl)));
     out.nothing = !keep.some(pl => pl._lane.k !== 'option') && !LANE.protFix(ms); return out; },
-  // the line under a suggestion: what kind it is, and its honest size in real games
+  // Describe the suggested change independently of the planner’s internal ranking.
   // the same line as data, {k: 'fix' | 'swap' | 'opt', tag, text}, for the rebuild's own markup (R4, Nov 11); null when the plan has no lane
   lineParts(pl) { const x = LANE.lineParts0(pl); if (!x) return null; let w = ''; try { w = terrainLossLine(pl); } catch (e) {} if (w) x.warn = w; return x; },
   lineParts0(pl) { const L = pl && pl._lane; if (!L) return null;
     if (L.k === 'fix') { const f = L.fixes[0], w = {clause: 'two of your Pokémon hold the same item, so the team can’t be registered; this frees it',
-        mega: `adds a Mega: teams with no Mega won about ${L.fixes[0].pts} fewer games in 100`, reach: `answers more of the top threats (Matchups): teams that answer them win about ${Math.round(LANE.PTS.reach)} more games in 100`}[f.k];
+        mega: 'adds a Mega to your team', reach: 'raises readiness to at least 75 against the top threats'}[f.k];
       return {k: 'fix', tag: 'Fix', text: w}; }
-    if (L.k === 'swap') return L.sc != null ? {k: 'swap', tag: 'Small edge', text: `+${L.sc} Strength Score; not tested against real games`}
-      : {k: 'swap', tag: 'Small edge', text: `about ${L.real} more win${L.real === 1 ? "" : "s"} in 100 games in real play`};
+    if (L.k === 'swap') return {k: 'opt', tag: 'Option', text: 'raises the score on paper. Check the matchup trade-offs before swapping.'};
     // audit Nov 19 #3: a plan that fills an empty spot (a team of 1-5) is not a sideways swap: the Option words below compare one six with
     // another ("can't tell it apart from what you have", "no clear edge either way"), which is untrue of adding a Pokémon. No line until
     // Sim picks its words (a Fix line, e.g. "adds a Mega", stays: it is true of the six it makes). W1a (Sim, Nov 19): 'Add · fills your empty spot'
     if ((pl.ch || []).some(x => x && !x.out)) return {k: 'add', tag: 'Add', text: 'fills your empty spot'};
     const note = pl.gap && ((pl.gap.fix && pl.gap.fix.length) || (pl.gap.why || []).some(w => /^Meets the /.test(w)));
-    return note ? {k: 'opt', tag: 'Option', text: 'covers a team note; real games show no clear edge either way'}
-      : {k: 'opt', tag: 'Option', text: 'a small change: real games can’t tell it apart from what you have'}; },
+    return note ? {k: 'opt', tag: 'Option', text: 'covers a team note. Compare the matchups before swapping.'}
+      : {k: 'opt', tag: 'Option', text: 'offers a different way to play this team.'}; },
   // plus a warning when the plan swaps out a terrain setter a teammate's move needs (terrainLoss, 29-fix-planner.js; Sim, Nov 18)
   line(pl) { const x = LANE.lineParts(pl); if (!x) return ''; const b = `<span class="chlane ln-${x.k}"><b>${x.tag}</b> ${x.text}</span>`; return x.warn ? `${b} <span class="chtloss">${x.warn}</span>` : b; },
   // too little Protect: a set fix, not a swap. Members whose popular set runs Protect but whose moves here don't.
@@ -63,7 +61,7 @@ const LANE = {
     const who = ms.filter(m => !LANE.moves(m).slice(0, 4).some(x => LANE.PROT.has(x)) && (popularMoves(m.p) || []).slice(0, 4).some(x => LANE.PROT.has(x && (x.name || x))));
     return who.length ? {n, who: who.slice(0, 3 - n), pts: n <= 1 ? LANE.PTS.prot1 : LANE.PTS.prot2} : null; },
   // the card's words (shared with the rebuild, R4 Nov 11): the problem and what it costs, and who should run it
-  protWords(f) { return {fix: `only ${f.n} of your six run${f.n === 1 ? 's' : ''} Protect: teams with ${f.n <= 1 ? 'one or none' : 'two'} won about ${f.pts} fewer games in 100 than teams with three`, who: 'Their usual sets run it:', btn: 'Add Protect'}; },
+  protWords(f) { return {fix: `only ${f.n} of your six run${f.n === 1 ? 's' : ''} Protect: it can help stall out Tailwind or Trick Room, even if the score stays the same`, who: 'Their usual sets run it:', btn: 'Add Protect'}; },
   protCard(ms) { const f = LANE.protFix(ms); if (!f) return ''; const W = LANE.protWords(f);
     return `<div class="chlanecard fix"><p><span class="chlane ln-fix"><b>Fix</b> ${W.fix}</span></p>
       <p class="t2">${W.who} ${f.who.map(m => `<b>${esc(m.d)}</b>`).join(' and ')}.</p><button type="button" class="chghost" data-protfix>${W.btn}</button></div>`; },
@@ -75,7 +73,7 @@ const LANE = {
     persist(); render(); try { toast('Protect added: it’s in each set now, change it any time', true); } catch (e) {} },
   // nothing to fix: say so, and point to where this team still has a measured edge
   // its words, shared with the rebuild (R4, Nov 11)
-  NONE: {head: 'Nothing to fix.', body: 'Your team has every basic and no swap clearly beats it in real games.', edge: 'Your edge now comes from how you play it: plan each matchup in Battle, and tune your sets.'},
+  NONE: {head: 'Nothing to fix.', body: 'Your team covers the basics. The planner found no clear upgrade in this pool.', edge: 'Your edge now comes from how you play it.'},
   /* Sim, Dec 2 ("go for it all"): on a new regulation's day one (no results of its own yet: no top cut, no live usage; the same test as
      V2.scoreSrc) "no swap clearly beats it in real games" can't have been tested, so it says why instead. Else LANE.NONE, unchanged. */
   none() { try { const id = ((typeof regInfo === 'function' && regInfo()) || {}).id, snap = (typeof V2 === 'object' && V2.SNAP_REG) || 'M-C';

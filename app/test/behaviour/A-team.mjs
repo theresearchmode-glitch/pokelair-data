@@ -480,12 +480,12 @@ t('SUG-07', 'Protect fix: with Protect on only one Pokémon, "Add Protect" puts 
   for (const n of named) { const card = await r.ui.showSet(n) || ''; ok(/Protect/.test(card), `${n}'s set has no Protect`); } await r.close(); });
 
 t('SUG-08', '"Nothing to fix" card with Battle and Sets on a complete team', async () => {
-  const r = await myTeam({fresh: true, width: 390}); if (NEW) await r.ui.jumpTo('Suggestions'); /* q59: Suggestions is a tab on phones */ const tx = await r.ui.text(); has(tx, 'Nothing to fix. Your team has every basic and no swap clearly beats it in real games.'); has(tx, /Your edge now comes from how you play it/);
+  const r = await myTeam({fresh: true, width: 390}); if (NEW) await r.ui.jumpTo('Suggestions'); /* q59: Suggestions is a tab on phones */ const tx = await r.ui.text(); has(tx, 'Nothing to fix. Your team covers the basics. The planner found no clear upgrade in this pool.'); has(tx, /Your edge now comes from how you play it/);
   await r.ui.setWidth(1280); await r.ui.tapText(NEW ? /^Battle ›/ : /^Battle$/, 900); /* Sim, Nov 14 naming: the tool is "Battle" everywhere */ /* new: the links say where they go (review fix, Nov 13) */ ok(await r.ui.current() === 'matchup', 'Battle button did not open Battle'); await r.ui.go('My Team', 1500); await r.ui.tapText(NEW ? /^Popular Sets/ : /^Sets$/, 900); ok(await r.ui.current() === 'sets', 'Sets button did not open Popular sets'); await r.close(); });
 
 t('SUG-09', 'When nothing raises the score: a no-gain message instead of plain Apply cards', async () => {
   const r = await myTeam({fresh: true});
-  ok(await r.ui.sees(/Nothing raises this team.s Strength Score right now|No single change from this pool raises the team.s Strength Score|every other swap would lower it|Nothing to fix\. Your team has every basic and no swap clearly beats it/), 'no no-gain message'); await r.close(); });
+  ok(await r.ui.sees(/Nothing raises this team.s Strength Score right now|No single change from this pool raises the team.s Strength Score|every other swap would lower it|Nothing to fix\. Your team covers the basics. The planner found no clear upgrade/), 'no no-gain message'); await r.close(); });
 
 t('SUG-10', 'Problems and Team Checks: count line, Ice row with Quick add; "Swap out Rillaboom" applies with Undo', async () => {
   /* new build (A2, Sim approved Nov 12): the fold is "Things to Know"; the checks are listed once, in the section above it; Types joined the fold, Sim approved Nov 12 */

@@ -24,6 +24,14 @@ const r = await p.evaluate(() => window.__ev(`(() => { const M0 = META.model, ou
     const partial = CH.gradeOf({score: 73, rows: []}, {items: [{k: 'w3', label: 'Weak spots spread out', ok: false}]}, ms.slice(0, 3));
     const explanation = V2.whyHtml(partial, {inline: true});
     out.partial = ['3 of 6', '67 out of 100', '73 points', '−6', 'Weak spots spread out'].every(t => explanation.includes(t));
+    const incomplete = ms.map(m=>({...m,custom:true,moves:[{name:'Tackle'}],spread:null}));
+    const note = V2.whyHtml(g,{ms:incomplete});
+    out.inputs = ['Incomplete moves','1/4','Check assumed set details','stat points','Fewer than three'].every(t=>note.includes(t));
+    const complete = incomplete.map(m=>({...m,moves:['Protect','Surf','Taunt','Rest'].map(name=>({name})),heldItem:'Berry',abChosen:true,spread:{mine:true}}));
+    out.complete = V2.scoreInputs(complete) === '';
+    const row = (n,level) => ({t:{n,d:n,w:1},level});
+    const trade = V2.sgTrade({rows:[row('A',1),row('B',3)]},{rows:[row('B',0),row('A',2)]});
+    out.trade = trade === 'Now handles A. Loses coverage against B.';
     const pair = ['Basculegion-F','Farigiraf','Golisopod-Mega','Incineroar','Pelipper','Raichu-Mega-Y'].map((n,i) => memberOf({n},i));
     const oldPick = ui.megaPick;
     try {
@@ -43,6 +51,8 @@ const r = await p.evaluate(() => window.__ev(`(() => { const M0 = META.model, ou
   delete META.model; out.loadingW68 = CH.wordOf(68);
   META.model = M0; return JSON.stringify(out); })()`));
 const o = JSON.parse(r); let fails = 0; const ok = (c, t) => { console.log(`  ${c ? 'pass' : 'FAIL'}  ${t}`); if (!c) fails++; };
+ok(o.inputs && o.complete, 'flag missing moves, defaults and limited protection only when applicable');
+ok(o.trade, 'suggestions identify gained and lost coverage by opponent name');
 ok(o.stable, 'slot order and the chart preview leave the score unchanged on a two-Mega team');
 ok(o.partial, 'the explanation uses the scored team and lists its actual deductions');
 ok(o.beforeScale, 'keep the early score and real record when the conversion scale is missing');

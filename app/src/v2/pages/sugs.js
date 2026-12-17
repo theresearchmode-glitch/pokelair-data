@@ -102,14 +102,25 @@ V2.undotHtml = h => { h = String(h); const list = /;/.test(h.replace(/<[^>]*>/g,
 V2.sgOwn = P => { try { return inBox(P) ? 'In your box' : ui.pool !== 'all' ? 'To catch' : ''; } catch (e) { return ''; } };
 V2.sgSide = (m, cls) => { const P = m.p || m, own = cls === ' in' ? V2.sgOwn(P) : ''; return `<span class="tm-sw${cls}"><img src="${V2.art(SPRITE_ID[P.n])}" alt=""><span>${V2.nameHtml(m.d || V2.disp(P.n))}${own ? `<small class="tm-own">${own}</small>` : ''}</span></span>`; };
 V2.sgSwap = x => `<div class="tm-chg" aria-label="${x.out ? V2.esc(x.out.d) + ' out, ' : 'Add '}${V2.esc(x.c.p.d)}${x.out ? ' in' : ''}${V2.sgOwn(x.c.p) ? ', ' + V2.sgOwn(x.c.p).toLowerCase() : ''}">${x.out ? V2.sgSide(x.out, '') : '<span class="tm-sw"></span>'}<span class="tm-ar" aria-hidden="true">${x.out ? '→' : '+'}</span>${V2.sgSide(x.c.p, ' in')}</div>`;
+// Compare the two computed matchups. Show both sides of the trade when there is one.
+V2.sgTrade = (before, after) => {
+  if (!before || !after) return '';
+  const levels = new Map(before.rows.map(r => [r.t.n, r.level]));
+  const changed = after.rows.filter(r => levels.has(r.t.n)).sort((a,b) => b.t.w - a.t.w);
+  const names = test => changed.filter(r => test(levels.get(r.t.n), r.level)).slice(0,2).map(r => V2.esc(r.t.d || r.t.n)).join(', ');
+  const up = names((a,b) => a < 2 && b >= 2), down = names((a,b) => a >= 2 && b < 2);
+  return [up && 'Now handles ' + up + '.', down && 'Loses coverage against ' + down + '.'].filter(Boolean).join(' ');
+};
 V2.sgCard = ({pl, k, g0, attr, side, hidden, why, main, facts, eb}) => { const g1 = g0 != null ? planGrade(pl) : null, ok = g0 != null && g1 != null, r0 = ok ? Math.round(g0) : null, r1 = ok ? Math.round(g1) : null, d = ok ? r1 - r0 : null;
   const word = ok && CH.wordOf(g0) !== CH.wordOf(g1) ? CH.wordOf(g1) : '', ln = (() => { try { if (!pl._lane) LANE.of(pl, members(), g0); } catch (e) {} return LANE.lineParts(pl); })(); // plans from the planner's extra list have no lane yet: work it out, as today's 23-coverage.js does (Nov 10 fix; audit SUGG-06)
   // Why?: the plan's own reasons (else, for a side option, what keeps it level), the weak-spot change first (as today)
   const W = why || {lines: pl._why && pl._why.length ? pl._why : side ? ['Keeps every check and your speed control', 'About the same Strength Score as now, with a different look'] : [], wk: pl._wk};
-  const wk = W.wk ? `<li>Weak spots: <b>${V2.esc(W.wk[0])}</b> → <b>${V2.esc(W.wk[1])}</b></li>` : '', L = W.lines.filter(Boolean), nr = L.length + (wk ? 1 : 0);
+  const close = ok && d > 0 && d < 10 && pl.ch.every(x => x.out);
+  const trade = close && pl.team ? V2.sgTrade(prepOf(members()), prepOf(pl.team)) : '';
+  const wk = W.wk ? `<li>Weak spots: <b>${V2.esc(W.wk[0])}</b> → <b>${V2.esc(W.wk[1])}</b></li>` : '', L = W.lines.filter(Boolean), nr = L.length + (wk ? 1 : 0) + (trade ? 1 : 0);
   return `<li${hidden ? ' hidden' : ''}><span class="np-eyebrow">${eb ? V2.esc(eb) : `Suggestion ${k + 1}`}</span>${d != null ? `<div class="tm-mv"><b>${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '±0'}</b><span>${r0} → ${r1}</span>${word ? `<em class="sg2-band">${V2.esc(word)}</em>` : ''}</div>` : ''}<div class="tm-swaps">${pl.ch.map(V2.sgSwap).join('')}</div>${facts || ''}
-    ${ln ? `<p class="sg2-ln ${ln.k}"><b>${ln.tag}</b> ${ln.text}</p>` : ''}${main ? `<button type="button" class="np-btn" ${attr}="${k}">Apply</button>` : `<button type="button" class="np-btn2 k-btn" ${attr}="${k}"><span>Apply</span></button>`}
-    ${nr ? `<details class="sg2-why"><summary><span class="q">Why?</span><span class="n">${nr} reason${nr === 1 ? '' : 's'}</span></summary><ul>${wk}${L.map(l => `<li>${V2.undotHtml(V2.wl(l))}</li>`).join('')}</ul></details>` : ''}</li>`; };
+    ${close && ln?.k !== 'opt' ? '<p class="fine">A small gain may not translate to wins.</p>' : ''}${ln ? `<p class="sg2-ln ${ln.k}"><b>${ln.tag}</b> ${close && ln.k === 'opt' ? 'raises the score on paper. A small gain may not translate to wins.' : ln.text}</p>${ln.warn ? `<p class="fine">${ln.warn}</p>` : ''}` : ''}${main ? `<button type="button" class="np-btn" ${attr}="${k}">Apply</button>` : `<button type="button" class="np-btn2 k-btn" ${attr}="${k}"><span>Apply</span></button>`}
+    ${nr ? `<details class="sg2-why"><summary><span class="q">Why?</span><span class="n">${nr} reason${nr === 1 ? '' : 's'}</span></summary><ul>${trade ? `<li>${trade}</li>` : ''}${wk}${L.map(l => `<li>${V2.undotHtml(V2.wl(l))}</li>`).join('')}</ul></details>` : ''}</li>`; };
 
 // ---------- the section: the settings, then the suggestions (the first; Show more opens the next two; then See all) ----------
 /* speed audit Nov 16 (4x CPU profile: the winners pass is ~9 s of work, each team's score alone >50 ms): on phones it starts only when

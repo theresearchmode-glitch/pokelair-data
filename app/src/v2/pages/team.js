@@ -389,16 +389,34 @@ setTimeout(V2.checkShared, 0);
 V2.meter = s => `<div class="tm-meter" aria-hidden="true"><div class="segs"><i style="--b:var(--band-miss)"></i><i style="--b:var(--band-work)"></i><i style="--b:var(--band-solid)"></i><i style="--b:var(--band-ready)"></i><i style="--b:var(--band-top)"></i></div><span class="tick" style="left:${Math.max(0, Math.min(100, s))}%"></span><div class="lbls"><span>Missing a basic</span><span>Top tier</span></div></div>`;
 // today's breakdown (CH.whyData, the same numbers and sentences as today's "Why this score?"), as a sheet
 // G given: another team's score (Compare's "Why These Scores", inline: no eyebrow, no key or link, those show once below)
-V2.whyHtml = (G0, o = {}) => { let G = G0; if (G === undefined) { const ms = members(), RD = ms.length ? prepOf(ms) : null; G = RD ? CH.gradeOf(RD, proChecks(ms, true), ms) : null; } const W = CH.whyData(G), E = V2.esc; if (!W) return V2.whyNone(G);
+V2.scoreInputs = ms => {
+  if (!ms || !ms.length) return '';
+  const incomplete = [], assumed = [];
+  for (const m of ms) {
+    const names = new Set((m.moves || []).map(x => x && (x.name || x)).filter(Boolean));
+    if (names.size < 4) incomplete.push(V2.esc(m.d) + ' (' + names.size + '/4)');
+    const parts = [];
+    if (!m.custom && names.size) parts.push('moves');
+    if (!m.p.m && !m.heldItem) parts.push(m.item ? 'item' : 'missing item');
+    if (!m.abChosen && m.p.a.length > 1) parts.push('ability');
+    if (!m.spread || m.spread.assumed) parts.push('stat points');
+    if (parts.length) assumed.push('<li><b>' + V2.esc(m.d) + '</b> · ' + parts.join(', ') + '</li>');
+  }
+  const few = ms.length === 6 && LANE.protCount(ms) < 3;
+  return (incomplete.length ? `<p class="tm-sub"><b>Incomplete moves</b> · ${incomplete.join(', ')}. Check these sets before comparing scores.</p>` : '')
+    + (few ? '<p class="fine">Fewer than three sets show Protect or a similar move. Consider how you’ll defend against a double target. The score may miss that risk.</p>' : '')
+    + (assumed.length ? `<details><summary>Check assumed set details (${assumed.length})</summary><ul class="fine">${assumed.join('')}</ul></details>` : '');
+};
+V2.whyHtml = (G0, o = {}) => { let G = G0; if (G === undefined) { const ms = members(), RD = ms.length ? prepOf(ms) : null; G = RD ? CH.gradeOf(RD, proChecks(ms, true), ms) : null; } const W = CH.whyData(G), E = V2.esc; const inputs = V2.scoreInputs(G0 === undefined ? members() : o.ms); if (!W) return V2.whyNone(G, inputs);
   const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v), row = (n, t) => `<li><b>${n}</b><span>${t}</span></li>`;
   const band = ({A: 'top', B: 'ready', C: 'solid', D: 'work', F: 'miss'})[G.band] || 'solid';
   const head = `${o.inline ? '' : '<div class="np-eyebrow">Strength Score</div>'}<div class="np-score sm" style="--band:var(--band-${band})"><b>${W.s}</b><div class="w"><span>${E(W.word)}${W.partial ? ' so far' : ''}</span><small>${W.partial ? `${W.k} of 6 picked` : E(W.rank)}</small></div></div>${V2.meter(G.s)}`; // the band meter lives here only (Sim, Nov 11: under the score it repeated the band word)
   const parts = W.partial ? `<ul class="why2-l why2-p"><li><span>From how your ${W.k} Pokémon, their pairs and their sets do in real tournament games</span></li><li><span>Each of the ${6 - W.k} empty slot${6 - W.k === 1 ? '' : 's'} counts as an average tournament pick, so a strong pick raises it and a weak one lowers it</span></li><li><span>Matchups and real results join once all six are in</span></li></ul>`
     : `<p class="tm-sub">Teams scoring like this win about ${W.e}% against today’s tournament teams. It adds up from:</p><ul class="why2-l">${row(W.base, 'from how its Pokémon, pairs and sets do in real tournament games')}${row(sg(W.mu), `for its matchups (beats or handles ${E(String(W.ready).replace('/', ' of '))} top threats). They count a little, since players often play around a shaky matchup`)}${W.hasSix ? row(sg(W.own), `from ${W.ownGames.toLocaleString('en-US')} of this exact six's games at events (the ones with both full teams known), with its players' skill taken out`) : '<li><b>–</b><span>This exact six hasn’t been played in tournaments yet, so the rest is our estimate</span></li>'}<li class="why2-sum"><b>${W.s}</b><span>Strength Score</span></li></ul>`;
-  return `<div class="why2${o.inline ? ' why2-in' : ''}">${head}${parts}${W.partial || o.inline ? '' : `<p class="fine">${E(CH.WHY_TEST)}</p>`}${W.illegal ? `<p class="tm-sub">Not legal yet: fix the items first.</p>${typeof regNote === 'function' ? regNote() : ''}` : ''}${o.inline ? '' : `<p class="fine">${E(CH.LETTERS)}</p><p class="fine"><a class="np-link" href="#method">How the Strength Score works ›</a></p>`}${o.inline ? '' : V2.howHtml()}</div>`; };
+  return `<div class="why2${o.inline ? ' why2-in' : ''}">${head}${parts}${inputs}${W.partial || o.inline ? '' : `<p class="fine">${E(CH.WHY_TEST)}</p>`}${W.illegal ? `<p class="tm-sub">Not legal yet: fix the items first.</p>${typeof regNote === 'function' ? regNote() : ''}` : ''}${o.inline ? '' : `<p class="fine">${E(CH.LETTERS)}</p><p class="fine"><a class="np-link" href="#method">How the Strength Score works ›</a></p>`}${o.inline ? '' : V2.howHtml()}</div>`; };
 // Sim, Nov 12 (iPhone): "Why this score?" opened empty. The explanation needs the Strength Score; when it can't be worked out the
 // page shows the older check-based number, so say which case it is and what the number is, never an empty sheet.
-V2.whyNone = G => {
+V2.whyNone = (G, inputs = '') => {
   const E = V2.esc, checked = G && G.v === 1, n = checked ? G.partialN : members().length;
   const early = checked && CH.early() && !G.duplicate;
   const why = n < 6 ? `This team has ${n} of 6 Pokémon. Its score can change as you fill the empty slots.`
@@ -410,7 +428,7 @@ V2.whyNone = G => {
   const breakdown = checked && !G.w && !G.mp ? `<p class="tm-sub"><b>${G.s} out of 100</b></p>
     <p class="fine">${G.r} points for readiness against the top ${G.h && G.h.n || 30} threats.</p>
     ${misses.length ? `<ul class="why2-l">${misses.map(m => `<li><b>−${CH.GMISS}</b><span>${E(m.label)}. ${E(m.miss || '')}</span></li>`).join('')}</ul>` : '<p class="fine">No points deducted for missing team basics.</p>'}` : '';
-  return `<div class="why2"><div class="np-eyebrow">Strength Score</div><h2 class="u">${early ? 'Early Score' : checked ? 'Team Checks' : 'Not Worked Out Yet'}</h2>${breakdown}<p class="tm-sub">${why}</p></div>`;
+  return `<div class="why2"><div class="np-eyebrow">Strength Score</div><h2 class="u">${early ? 'Early Score' : checked ? 'Team Checks' : 'Not Worked Out Yet'}</h2>${breakdown}${inputs}<p class="tm-sub">${why}</p></div>`;
 };
 document.addEventListener('click', e => { if (e.target.closest('[data-v2why]')) V2.sheet(V2.whyHtml(), {label: 'Why This Score?', small: true}); });
 

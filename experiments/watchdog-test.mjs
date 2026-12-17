@@ -83,6 +83,16 @@ ok(exportsRun, 'watchdog.mjs exports runWatchdog() for mocked testing');
 
 if (exportsRun) {
   const {runWatchdog} = await import(path.join(ROOT, 'watchdog.mjs'));
+  {
+    const {fetchImpl} = makeMockFetch({'weekly.yml': [
+      {head_branch:'trial',status:'completed',conclusion:'success',updated_at:ago(1)},
+      {head_branch:'main',status:'completed',conclusion:'failure',updated_at:ago(2)},
+      {head_branch:'main',status:'completed',conclusion:'success',updated_at:ago(24)}
+    ]});
+    const res = await runWatchdog({fetchImpl, now: NOW, repo:'o/r'});
+    ok(res.red.some(r=>r.name==='Weekly settings re-check'), 'a recent main failure cannot hide behind an older success or branch rehearsal');
+  }
+
 
   // 1a. All green + AbortSignal.timeout(15000) attached to every fetch
   {
