@@ -12,9 +12,10 @@
 .f3-words{position:relative;z-index:4;max-width:640px}
 .f3-h1{margin:var(--s4) 0;font-size:var(--d-fhead)}
 .f3-sl{display:block}
-.f3-sl em{display:block} /* the lockup's two lines: "Sharply raise" / "your win rate." */
+.f3-sl em{display:block}
 .f3-h1s{display:block;max-width:min(520px,calc(44vw - var(--gut) - 16px));margin-top:var(--s3);font-size:var(--t22);line-height:1.2;letter-spacing:0;color:var(--k-ink)} /* the regulation line inside the h1 (Sim, option A) */
 .f3-lead{max-width:min(520px,calc(44vw - var(--gut) - 16px));margin:0 0 var(--s6)} /* the words stop before the panel's slanted edge at every width */
+.f3-lead .np-link{min-height:var(--tap);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:var(--s1)}
 .f3-acts{max-width:min(640px,calc(44vw - var(--gut) - 16px));display:flex;flex-wrap:wrap;align-items:center;gap:var(--s4)}
 .f3-acts .k-go{margin:0}
 .f3-md{max-width:min(520px,calc(44vw - var(--gut) - 16px));margin:var(--s6) 0 0;padding-left:var(--s3);border-left:5px solid var(--k-nasty);font-size:var(--t15);font-weight:600;line-height:1.5}
@@ -104,7 +105,6 @@
   .f3-lead{margin-bottom:var(--s4)}
   .f3-md{margin-top:var(--s4)}
   .f3-leg{display:none} /* each row carries its own type label here */
-  .f3-l0{display:none} /* the lead's first clause: the slogan line came back (Sim, option A); the Home stays within its 7.95 screens (HH) */
   .f3-pr{padding:var(--s6) var(--s3);margin-top:var(--s2)}
   .f3-paper{top:var(--s6);right:var(--s3);bottom:var(--s6);left:var(--s3)}
   .f3-hd{padding:var(--s4) var(--s4) var(--s1)}

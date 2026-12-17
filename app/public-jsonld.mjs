@@ -5,7 +5,7 @@ export const SITE_ORIGIN = 'https://nastyplot.org';
 
 export function websiteJsonLd(homeRow = null) {
   const desc = (homeRow && homeRow.desc) ||
-    'Build a winning Pokémon Champions team: Strength Score, damage calc, speed tiers, usage stats and winning tournament teams, updated every day.';
+    'Check your Pokémon Champions team against common threats. Get a Strength Score, compare swaps and test damage rolls with real tournament data.';
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',

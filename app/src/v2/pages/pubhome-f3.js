@@ -36,15 +36,15 @@ V2.f3Band = G => G ? (CH.early && CH.early() ? 'solid' : ({A: 'top', B: 'ready',
 V2.f3Res = ev => { if (!ev || ev.place !== 1 || !(CH.early && CH.early())) return null; const m = String(ev.record || '').match(/^(\d+)-(\d+)(?:-(\d+))?$/);
   return {rec: m ? `${m[1]}–${m[2]}${m[3] && +m[3] ? '–' + m[3] : ''}` : '', players: +ev.players || 0}; };
 V2.f3Link = n => { const s = window.__NP_PUBLIC && typeof V2.pubSlug === 'function' ? V2.pubSlug(n) : ''; return s ? `/pokemon/${s}` : `#pokemon=${encodeURIComponent(n)}`; };
-// the words (Sim, Nov 26: option A): ONE h1 with the slogan drawn like the brand lockup ("Sharply raise" ink, "your win rate." PLOT blue)
+// Keep the two-line lockup and the current regulation in a single h1.
 // and, smaller inside the same h1, the line Google reads for the regulation; that line changes with the calendar (before Dec 2: "before Reg M-D."; from Dec 2: "for Reg M-D."), and later names the regulation
 V2.f3Words = D => { const E = V2.esc, now = Date.now(), mdAt = Date.parse(V2.REG_START_MD || ''), before = isFinite(mdAt) && now < mdAt;
   const reg = D && D.reg ? D.reg : '', em = before ? 'before <span class="nw">Reg M-D.</span>' : reg && reg !== 'M-C' ? `for <span class="nw">Reg ${E(reg)}.</span>` : 'for <span class="nw">Reg M-D.</span>'; /* the regulation never splits (Job FF: "M-D." sat alone at 320) */
-  const teams = (typeof RES === 'object' && RES && RES.teams) || 0, md = V2.mdCountdown(now) || V2.regDay(now) || '', mdS = V2.mdCountdown(now, true) || V2.regDay(now) || '';
+  const md = V2.mdCountdown(now) || V2.regDay(now) || '', mdS = V2.mdCountdown(now, true) || V2.regDay(now) || '';
   const tys = D ? [...new Set(D.rows.flatMap(x => x.t2 ? [x.t, x.t2] : [x.t]))] : []; /* both types of every Pokémon (Sim, Nov 28: "it looks wrong" with one) */
   return {before, html: `<div class="f3-words"><p class="k-kicker">Team builder · Strength Score</p>
-    <h1 class="k-h1 u f3-h1" id="f3-h1"><span class="f3-sl">Sharply raise <em>your win rate.</em></span> <span class="f3-h1s">Rate your Pokémon Champions team ${em}</span></h1>
-    <p class="k-lead f3-lead"><span class="f3-l0">Add your six. </span>NastyPlot rings it up out of 100${teams ? ` against ${E(Number(teams).toLocaleString('en-US'))} real tournament teams` : ''}, then shows its Matchups and exactly what to change.</p>
+    <h1 class="k-h1 u f3-h1" id="f3-h1"><span class="f3-sl">Find your <em>weak spots.</em></span> <span class="f3-h1s">Rate your Pokémon Champions team ${em}</span></h1>
+    <p class="k-lead f3-lead"><button type="button" class="np-link" data-v2heropaste>Paste your team</button> for a score out of 100. See tough matchups and compare swaps.</p>
     <div class="f3-acts">${V2.kGo('Score My Team', {href: '#team', 'data-sdgo': true})}${V2.kBtn('Build Me a Team', {href: '#build', 'data-sdgo': true})}</div>
     ${md ? (V2.f3GuideLink(now) ? `<p class="f3-md"><a class="f3-md-a" href="/reg-m-d"><span class="f3-md-l">${E(md)}</span><span class="f3-md-s">${E(mdS)}</span><span class="f3-md-go"> · <span class="f3-md-w">What’s new</span><span class="f3-md-n">New</span> ›</span></a></p>`
       : `<p class="f3-md"><span class="f3-md-l">${E(md)}</span><span class="f3-md-s">${E(mdS)}</span></p>`) : ''}

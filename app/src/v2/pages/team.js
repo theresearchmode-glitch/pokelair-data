@@ -359,7 +359,7 @@ V2.openImport = (o = {}) => { let done = false;
     <div class="imp2-acts"><button type="button" class="np-btn" data-impgo>Replace My Team</button><p class="fine">Pokepaste links can't be opened from here; copy the team text instead.</p></div>
     ${typeof regNote === 'function' ? regNote('fine imp2-reg') : ''}</div>`, {label: 'Import a Team', small: true, focus: '[data-impin]',
     /* audit Nov 16 (focus order): opened from Home, closing it without importing goes back to Home with focus on its Import button */
-    onClose: swap => { if (swap || done || !o.fromHome) return; location.hash = '#home'; setTimeout(() => { const b = document.querySelector('[data-v2homeimport]'); if (b) b.focus(); }, 150); }});
+    onClose: swap => { if (swap || done || !o.fromHome) return; location.hash = '#home'; setTimeout(() => { const b = document.querySelector(o.fromHero ? '[data-v2heropaste]' : '[data-v2homeimport]'); if (b) b.focus(); }, 150); }});
   const go = document.querySelector('[data-impgo]'); if (!go) return;
   go.addEventListener('click', () => { const r = importPaste((document.querySelector('[data-impin]') || {}).value);
     if (r.shared) { done = true; V2.openShared(r.shared); return; }
@@ -578,7 +578,13 @@ V2.pages.team = {place: 'team', draw() {
     return `<section class="tm-hero mt mtf-hero tmk pty2">${mtfHead}${V2.mtfFrame(D, sel)}</section><div class="tm-work mt-work tmk-work pty2-work">${V2.kPlan(steps.map(([t, n, h], i) => V2.kStep(i + 1, t, n, h)).join(''))}</div>`; }
   return `<section class="tm-hero mt${V2._mtWide && innerWidth < 1100 ? ' mt-wide' : ''}">${mtHead}${V2.sixHtml(D, sel)}</section>${tabbed ? tabBar : jump}<div class="tm-work${V2.isHand(D) ? ' mt-work' : ''}${tabbed ? ' tm-tabbed' : ''}">${tabPanels(`${V2.isHand(D) ? muSec : ''}<div class="tm-c1">${setSec}${sgSec}</div><div class="tm-c2">${V2.isHand(D) ? '' : muSec}${ckSec}`)}${V2.ygSec ? V2.ygSec(ms) : ''}</div></div>`;
 },
-after() { V2.mtBeltFit(); if (V2.mtfHashJump) V2.mtfHashJump();
+after() {
+  if (V2.pendingHomeImport) {
+    const options = V2.pendingHomeImport;
+    V2.pendingHomeImport = null;
+    V2.openImport(options);
+  }
+  V2.mtBeltFit(); if (V2.mtfHashJump) V2.mtfHashJump();
   /* the war room: a redraw keeps the cards and changes their words in place (A5), which the kit's watcher for new cards doesn't see, so the names are fitted again after every draw */
   { const r = V2.kFit && document.querySelector('#main .mtf .k-roster'); if (r) { V2.kFit(r); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => V2.kFit(r)); } } if (V2.mtfFit) { V2.mtfFit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => V2.mtfFit()); }
   /* Apply on a suggestion: pages/sugs.js (R4 sugs hook) */

@@ -158,7 +158,7 @@ V2.homeWelcome = () => { let seen = false; try { seen = !!LS.get('cc2.welcomed',
     <p class="hm-hint">The team in your corner is a sample to explore. Replace it any time: Build Me a Team above, or copy a top team.</p>
     <div class="row hm-acts"><a class="np-btn2 k-btn" href="#tournaments" data-hmwelcome><span>Copy a Top Team</span></a><button type="button" class="np-link" data-hmwelcome>Got It</button></div></div>
     <ol class="hm-steps"><li><b>Get a team</b><span>Let us build one from real winning teams, copy a top team, or type your own six.</span></li>
-    <li><b>Read your Strength Score</b><span>How strong your six is, its Matchups against the top threats, and exactly what to change.</span></li>
+    <li><b>Read your Strength Score</b><span>See how your six handle common threats and what you trade off with a swap.</span></li>
     <li><b>Plan each match</b><span>Scout their six, see who moves first, run the damage, and get a turn 1 plan.</span></li></ol></section>`; };
 V2.homeNew = () => { let seen = '', welcomed = ''; try { seen = LS.get('cc2.seenNew', ''); welcomed = LS.get('cc2.welcomed', ''); } catch (e) {}
   if (!welcomed) { try { LS.set('cc2.seenNew', WHATS_NEW.id); } catch (e) {} return ''; }
@@ -198,7 +198,17 @@ document.addEventListener('click', async e => { const L = e.target.closest('[dat
   if (Cp) { const x = evTeam(Cp.dataset.hmcopy); if (!x) return; const r = sheetPaste(x.t.mons); toast((await V2.copy(r.text)) ? (r.filled ? 'Team copied for Showdown. ' + SD_NOTE_TOUR : 'Team copied for Showdown') : 'Copy failed. Try again.'); return; }
   if (P) { const x = evTeam(P.dataset.hmprep); if (!x) return; const ns = x.t.mons.map(m => m.n); V2.needRoute('battle', () => { V2.btSetOpp(ns, {who: x.t.player, label: teamWho(x.t), key: ns.slice().sort().join('|'), ev: evShort(x.ev.name)}); /* remembered in recent opponents too, today's rule (HOME-10) */ location.hash = '#battle'; toast(`Opponent set: ${teamWho(x.t)}`); }); } });
 // "Import from Showdown" (HOME-07): My Team with the Import box open, as today
-document.addEventListener('click', e => { if (!e.target.closest('[data-v2homeimport]')) return; location.hash = '#team'; setTimeout(() => V2.openImport({fromHome: true}), 120); });
+document.addEventListener('click', e => {
+  const trigger = e.target.closest('[data-v2homeimport], [data-v2heropaste]');
+  if (!trigger) return;
+  const fromHero = trigger.hasAttribute('data-v2heropaste');
+  // The public build loads the team page on demand. Wait for its first render.
+  V2.pendingHomeImport = {fromHome: true, fromHero};
+  location.hash = '#team';
+});
+addEventListener('hashchange', () => {
+  if (V2.route() !== 'team') V2.pendingHomeImport = null;
+});
 /* Job W (Nov 26): Home's words for its static HTML (shell.js V2.preBlock), read from the drawn page so they can never differ: its h1 and the
    first line under it. Works for whichever front page draws Home: The Stampede (.sdh-say) or a new one with a kit lead (.k-lead; the
    public-home proposals' A uses it, B's .ph-b-lead). The h1's parts are joined with a space (innerText would bring the kicker's capitals); a name kept whole by V2.keepNames (span.np-nw) joins its neighbours with no added space (Kip 181). */

@@ -30,11 +30,11 @@ async function homePage() { let r = HOMEP ? await HOMEP : null; HOMEP = warmHome
 const noErrs = r => ok(!r.errs.length, 'page errors: ' + r.errs.join(' | '));
 
 // ================= 1. Home =================
-t('HOME-01', 'Home leads with the slogan "Sharply raise your win rate." and, in the same h1, the Pokémon Champions / Reg M-D line', async () => {
+t('HOME-01', 'Home leads with the matchup benefit and, in the same h1, the Pokémon Champions / Reg M-D line', async () => {
   /* Job DD (Nov 26, Sim, option A): Final 3's one h1 holds the slogan (the brand lockup) and the line Google reads for the regulation */
   const {ui} = await view('home', {team: TEAM});
   const h = await ui.homeHeadline();
-  ok(h.startsWith('Sharply raise your win rate.') && h.includes('Pokémon Champions'), `first heading reads "${h}"`); });
+  ok(h.startsWith(NEW ? 'Find your weak spots.' : 'Sharply raise your win rate.') && h.includes('Pokémon Champions'), `first heading reads "${h}"`); });
 
 t('HOME-02', 'Most used #1 card opens that Pokémon\'s info sheet', async () => {
   if (NEW) { /* new build (Home piece 1, decisions.md Nov 12, from the approved mock-up; Preview v74, Sim "love it"): "Most used right
@@ -89,6 +89,13 @@ t('HOME-06', 'Start buttons: "Score My Team" first and "Build Me a Team" second,
   await e.ui.tapText((NEW ? 'Build Me a Team' : 'Build me a team')); ok(await e.ui.current() === 'auto', (NEW ? 'Build Me a Team did not open Build' : 'Build me a team did not open Build')); await e.close(); });
 
 t('HOME-07', '"Import from Showdown" opens My Team with the Import box ready', async () => {
+  if (NEW) {
+    const hero = await homePage();
+    await hero.ui.tapText('Paste your team', 1200);
+    ok(await hero.ui.current() === 'report', 'hero shortcut did not open My Team');
+    ok(/paste|showdown/i.test(await hero.ui.focusName()), 'hero shortcut did not focus the paste box');
+    noErrs(hero); await hero.close();
+  }
   const r = await homePage(); await r.ui.tapText((NEW ? 'Import a Team' : 'Import from Showdown'), 1200);
   // new build: the import sheet is headed "Paste a Team", its button "Replace My Team" (as IO-01's new-build branch; Title Case, decisions.md Nov 11)
   ok(await r.ui.current() === 'report', 'My Team did not open'); const p = await r.ui.editPanel(); ok(p && (NEW ? p.title === 'Paste a Team' && /Replace My Team/.test(p.text) : /Import a team/.test(p.text) && /Replace my team/.test(p.text)), 'no "Import a team" box with "Replace my team"');
