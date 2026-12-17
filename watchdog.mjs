@@ -51,9 +51,9 @@ export async function runWatchdog({
     const level = r.conclusion === 'success' || r.conclusion === 'skipped' ? 'green' : 'red';
     add('Deploy nastyplot.org', level, `latest run ${r.conclusion} (${ago(r.updated_at)})${r.conclusion === 'skipped' ? ' (deploy disabled)' : ''}`); });
   for (const [wf, name, days] of [['weekly.yml', 'Weekly settings re-check', 8], ['monthly.yml', 'Monthly accuracy check', 35]])
-    await check(name, async () => { const R = (await runs(wf)).filter(r => r.status === 'completed'); if (!R.length) return add(name, 'amber', 'has not run yet');
+    await check(name, async () => { const R = (await runs(wf, '&branch=main')).filter(r => r.status === 'completed' && (!r.head_branch || r.head_branch === 'main')); if (!R.length) return add(name, 'amber', 'has not run yet');
       const ok = lastOk(R), h = ok ? (now - Date.parse(ok.updated_at)) / H : Infinity;
-      add(name, h <= days * 24 ? 'green' : 'red', ok ? `last success ${Math.round(h / 24)} days ago${R[0].conclusion !== 'success' ? `; latest run ${R[0].conclusion}` : ''}` : `no successful run (latest ${R[0].conclusion})`); });
+      add(name, h <= days * 24 && R[0].conclusion === 'success' ? 'green' : 'red', ok ? `last success ${Math.round(h / 24)} days ago${R[0].conclusion !== 'success' ? `; latest run ${R[0].conclusion}` : ''}` : `no successful run (latest ${R[0].conclusion})`); });
   const ICON = {green: '🟢', amber: '🟠', red: '🔴'}, red = rows.filter(r => r.level === 'red'), amber = rows.filter(r => r.level === 'amber'), day = new Date(now).toISOString().slice(0, 10);
   const md = [red.length ? `## 🔴 NastyPlot watchdog: ${red.length} problem${red.length > 1 ? 's' : ''} (${day})\n\n${red.map(r => `- **${r.name}**: ${r.detail}`).join('\n')}\n` : `## 🟢 NastyPlot watchdog: all running (${day})\n`,
     '| Job | Status | Detail |', '|---|---|---|', ...rows.map(r => `| ${r.name} | ${ICON[r.level]} | ${r.detail} |`)].join('\n');

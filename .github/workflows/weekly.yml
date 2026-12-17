@@ -1,11 +1,13 @@
 name: Weekly settings re-check
-# Accuracy Lab step 4 (Nov 9, Sim approved): the daily model runs on locked settings (model-settings.json) and never re-checks
-# them. Every Sunday a full retune says which settings would score best now; if any differ, both run through the walk-forward
-# scoreboard and the agreed rule (experiments/compare.mjs). It only reports (out/recheck.json); it never changes the settings.
+# Forecast with the pinned M-D model until an independent checkpoint exists.
+# Only the status and snapshot fingerprints are committed. No automatic retune.
 on:
   schedule:
     - cron: '17 11 * * 0'
   workflow_dispatch:
+concurrency:
+  group: weekly-model-review
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -14,17 +16,28 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
+      - name: Load frozen scorer
+        run: git fetch --depth=1 origin 6b6d257cf2b83ecac25ab7c1a94bb0c7eb79f848
+      - run: npm ci --ignore-scripts && npx playwright install --with-deps chromium
+      - run: node experiments/md-trial-test.mjs
       - run: node weekly-recheck.mjs
-      - name: Commit the report
-        if: ${{ !cancelled() }}
+        env:
+          SEALED: '1' # only allows the first complete end-of-phase evaluation
+      - name: Commit the report on main
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "pokelair-bot"
           git config user.email "pokelair-bot@users.noreply.github.com"
-          git add out/recheck.json 2>/dev/null || exit 0
+          git add -- out/recheck.json
           git diff --cached --quiet && exit 0
-          git commit -m "Weekly settings re-check $(date -u +%F)"
+          git commit -m "Weekly settings re-check $(date -u +%F)" -- out/recheck.json
+          gh auth setup-git
           for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; git rebase --abort 2>/dev/null || true; sleep 10; done
-          exit 1  # Gemini M-4 (Nov 28): all 3 pushes failed = a red run, not a silent green
+          exit 1
