@@ -312,6 +312,8 @@ const origin = `http://127.0.0.1:${srv.address().port}`;
 const browser = await chromium.launch();
 const page = await browser.newPage({viewport: {width: 1440, height: 900}});
 const netBad = [], domBad = [], pageErrs = [];
+let practiceRequests = 0;
+page.on('request', r => { if (r.url() === origin + '/data/practice.json') practiceRequests++; });
 page.on('pageerror', e => pageErrs.push(String(e.message || e)));
 page.on('response', r => { if (r.status() >= 400) netBad.push(`${r.status()} ${r.url().replace(origin, '')}`); });
 
@@ -327,6 +329,12 @@ for (const route of ['/', '/team', '/build', '/battle', '/meta', '/pokemon', '/p
     if (r.kind === '404' || r.kind === 'invalid') domBad.push(`${route} -> ${h}`);
   }
 }
+ok(practiceRequests === 0, 'non-practice pages skip the ladder practice data');
+await page.evaluate(() => { location.hash = 'practice'; });
+const practice = JSON.parse(fs.readFileSync(path.join(SITE, 'data/practice.json'), 'utf8'));
+if (practice?.opp?.length) await page.waitForSelector('[data-ppgo]', {timeout: 15000});
+else await page.getByText('Practice games appear after the next data refresh.').waitFor({timeout: 15000});
+ok(practiceRequests === 1, 'in-app practice loads its data once and renders the appropriate state');
 await page.goto(origin + '/pokemon/meowstic-f-mega', {waitUntil: 'networkidle', timeout: 30000});
 await page.waitForTimeout(500);
 const meowImgOk = await page.evaluate(() => {

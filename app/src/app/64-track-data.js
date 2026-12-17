@@ -16,3 +16,23 @@ const trAdd = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.g
 const trWeek = d => { const t = new Date(d + 'T12:00:00Z'), w = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - w); return t.toISOString().slice(0, 10); };
 // per band: the average share of top-8 teams each Pokémon in the band was on
 function trRates(evs) { const a = [0, 0, 0, 0], s = [0, 0, 0, 0]; for (const e of evs) for (let b = 0; b < 4; b++) { a[b] += e.ap[b]; s[b] += e.bs[b] * e.teams; } return a.map((x, b) => s[b] ? x / s[b] : null); }
+
+// Compare equal-sized shortlists on the same events. Usage ranks are reconstructed
+// from the 14 days through the snapshot date. Exclude partial or expired records.
+function trUsageComparison(events, history) {
+  const days = new Map((history?.days || []).map(d => [d.d, d.tour]));
+  let rated = 0, popular = 0, slots = 0, matched = 0;
+  for (const e of events) {
+    const ranks = days.get(e.snap), count = e.bs[0];
+    if (!ranks || e.snap >= e.date || !Number.isInteger(count) || count < 1 || !e.tops) continue;
+    const chosen = Object.keys(ranks).filter(n => ranks[n] >= 1 && ranks[n] <= count);
+    if (chosen.length !== count || new Set(chosen.map(n => ranks[n])).size !== count) continue;
+    if (e.tops.reduce((s, p) => s + p.c, 0) !== e.teams * 6) continue;
+    const picks = new Set(chosen);
+    rated += e.ap[0];
+    popular += e.tops.reduce((s, p) => s + (picks.has(p.n) ? p.c : 0), 0);
+    slots += e.teams * 6;
+    matched++;
+  }
+  return {rated, popular, slots, matched};
+}

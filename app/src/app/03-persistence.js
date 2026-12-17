@@ -76,15 +76,15 @@ function metaJoin(d,k,cb){let p1=null,p2=null,got1=false,sent=null;const emit=()
       const core=['perf','results','teams','events','model'];
       if(p==='/')return new Set([...core,'post','weekly','calendar','track','doubles_tour','doubles_ingame']);
       if(p==='/team'||p==='/build'||p==='/compare'||p==='/test-run')return new Set([...core,'doubles','doubles_tour','doubles_ingame']);
-      if(p==='/battle'||p==='/calc'||p==='/speed-tiers'||p==='/types')return new Set(['perf','results','model','doubles','doubles_tour','doubles_ingame']);
+      if(p==='/battle'||p==='/calc'||p==='/speed'||p==='/speed-tiers'||p==='/types')return new Set(['perf','results','model','doubles','doubles_tour','doubles_ingame']);
       if(p==='/practice')return new Set(['practice','perf','results','doubles','doubles_tour']);
       if(p==='/meta'||p==='/usage'||p==='/sets')return new Set([...core,'doubles','doubles_tour','doubles_ingame','history']);
       if(p.startsWith('/pokemon/'))return new Set([...core,'doubles','doubles_tour','doubles_ingame','history']);
       if(p==='/gifts'||p==='/news')return new Set(['post','calendar','perf','results']);
-      if(p==='/events'||p==='/tournaments'||p==='/archetypes')return new Set([...core,'calendar']);
+      if(p==='/events'||p==='/winning-teams'||p==='/tournaments'||p==='/archetypes')return new Set([...core,'calendar']);
       if(p==='/this-week')return new Set(['weekly',...core]);
       if(p==='/track-record')return new Set(['track',...core]);
-      if(p==='/natures'||p==='/about'||p==='/how-we-calculate'||p==='/feedback'||p==='/box')return new Set(['perf','results']);
+      if(p==='/natures'||p==='/about'||p==='/how-it-works'||p==='/how-we-calculate'||p==='/feedback'||p==='/box')return new Set(['perf','results']);
       return new Set(core);
     })();
     let deferQ=[],deferRun=false;
@@ -93,7 +93,16 @@ function metaJoin(d,k,cb){let p1=null,p2=null,got1=false,sent=null;const emit=()
     const kick=()=>{if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>setTimeout(flushDefer,0));else setTimeout(flushDefer,50)};
     if(document.readyState==='complete')kick();else addEventListener('load',kick,{once:true});
     setTimeout(flushDefer,2500);
-    c={use:async n=>n==='db'?{doc:p=>({onSnapshot:cb=>{if(!p.startsWith('meta/')||p.endsWith('_2')){setTimeout(()=>cb({exists:false,data:()=>null}),0);return()=>{}}const k=p.slice(5),go=()=>load(k).then(v=>cb({exists:v!=null,data:()=>v}));if(routeNeed.has(k))go();else afterPaint(go);return()=>{}},get:async()=>({exists:false}),set:async()=>{},update:async()=>{}})}:null};
+    c={use:async n=>n==='db'?{doc:p=>({onSnapshot:cb=>{if(!p.startsWith('meta/')||p.endsWith('_2')){setTimeout(()=>cb({exists:false,data:()=>null}),0);return()=>{}}const k=p.slice(5),go=()=>load(k).then(v=>cb({exists:v!=null,data:()=>v}));
+      // Practice is used on one screen only. Keep the subscription for the first in-app visit.
+      if(k==='practice' && !routeNeed.has(k) && window.__NP_ROUTES && location.hash!=='#practice'){
+        c.practiceOnDemand = () => {
+          if(!c.practicePending) c.practicePending = go().finally(() => {
+            delete c.practiceOnDemand;
+            if(V2.route()==='practice') scheduleRender();
+          });
+        };
+      }else if(routeNeed.has(k))go();else afterPaint(go);return()=>{}},get:async()=>({exists:false}),set:async()=>{},update:async()=>{}})}:null};
     window.__NP_PUBDB=c;/* Job Y (Nov 26): the public site's data source, so V2.dataReady (shell.js) waits for today's /data/ instead of drawing the built-in numbers first */
   }
   if(!c||!c.use)return;/* __NP_CLAUDE: the Preview build's data (Nov 12: inside the Claude app window.claude can't be replaced) */

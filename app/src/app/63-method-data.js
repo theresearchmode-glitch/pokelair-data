@@ -20,7 +20,9 @@ const npLink = (sec, label) => `<button type="button" class="nplink" data-view="
 function methodTipLink(k) { return NP_TIP_SEC[k] ? `<div class="tiplinkrow">${npLink(NP_TIP_SEC[k])}</div>` : ''; }
 // a link that opens one section: remember which, close any tip, then the shared [data-view] handler opens the page
 // "today", "yesterday" or "Oct 31": the newest date any data document carries
-function npFresh() { const ts = Object.values(typeof DATA_AT === 'object' ? DATA_AT : {}); if (!ts.length) return ''; const t = Math.max(...ts), d = Math.floor((Date.now() - t) / 864e5);
+function npFresh() { const ts = Object.values(typeof DATA_AT === 'object' ? DATA_AT : {}); if (!ts.length) return ''; const t = Math.max(...ts);
+  const day = date => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  const d = (day(new Date()) - day(new Date(t))) / 864e5;
   return d <= 0 ? 'updated today' : d === 1 ? 'updated yesterday' : 'updated ' + new Date(t).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); }
 const npDay = d => { try { return new Date(String(d).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); } catch (e) { return d; } };
 const npChip = (cls, big, small) => `<span class="npchip ${cls}"><b>${big}</b>${small ? `<small>${small}</small>` : ''}</span>`;

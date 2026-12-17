@@ -3,7 +3,7 @@
 // The old page's suite is still there as npm run test:old (app/test/run.mjs).
 import {spawnSync} from 'node:child_process';
 const PAGE = 'app/dist/v2.html';
-const steps = [['app/test/v2-guard.mjs'], ['app/test/tokens-doc.mjs'], ['app/build.mjs', '--v2', '--preview-data'],
+const steps = [['app/test/track-usage.mjs'], ['app/test/v2-guard.mjs'], ['app/test/tokens-doc.mjs'], ['app/build.mjs', '--v2', '--preview-data'],
   ['app/test/v2-caches.mjs', PAGE], ['app/test/v2-folds.mjs', PAGE], ['app/test/v2-partial.mjs', PAGE]];
 for (const [file, ...rest] of steps) { const page = rest[0] === PAGE ? rest.shift() : null;
   console.log(`> node ${file} ${rest.join(' ')}${page ? ` (PAGE=${page})` : ''}`);
