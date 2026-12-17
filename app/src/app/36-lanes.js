@@ -73,7 +73,7 @@ const LANE = {
     persist(); render(); try { toast('Protect added: it’s in each set now, change it any time', true); } catch (e) {} },
   // nothing to fix: say so, and point to where this team still has a measured edge
   // its words, shared with the rebuild (R4, Nov 11)
-  NONE: {head: 'Nothing to fix.', body: 'Your team covers the basics. The planner found no clear upgrade in this pool.', edge: 'Your edge now comes from how you play it: plan each matchup in Battle, and tune your sets.'},
+  NONE: {head: 'Nothing to fix.', body: 'Your team covers the basics. The planner found no clear upgrade in this pool.', edge: 'Your edge now comes from how you play it.'},
   /* Sim, Dec 2 ("go for it all"): on a new regulation's day one (no results of its own yet: no top cut, no live usage; the same test as
      V2.scoreSrc) "no swap clearly beats it in real games" can't have been tested, so it says why instead. Else LANE.NONE, unchanged. */
   none() { try { const id = ((typeof regInfo === 'function' && regInfo()) || {}).id, snap = (typeof V2 === 'object' && V2.SNAP_REG) || 'M-C';

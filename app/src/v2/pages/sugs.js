@@ -117,11 +117,10 @@ V2.sgCard = ({pl, k, g0, attr, side, hidden, why, main, facts, eb}) => { const g
   const W = why || {lines: pl._why && pl._why.length ? pl._why : side ? ['Keeps every check and your speed control', 'About the same Strength Score as now, with a different look'] : [], wk: pl._wk};
   const close = ok && d > 0 && d < 10 && pl.ch.every(x => x.out);
   const trade = close && pl.team ? V2.sgTrade(prepOf(members()), prepOf(pl.team)) : '';
-  const wk = W.wk ? `<li>Weak spots: <b>${V2.esc(W.wk[0])}</b> → <b>${V2.esc(W.wk[1])}</b></li>` : '', L = W.lines.filter(Boolean), nr = L.length + (wk ? 1 : 0);
+  const wk = W.wk ? `<li>Weak spots: <b>${V2.esc(W.wk[0])}</b> → <b>${V2.esc(W.wk[1])}</b></li>` : '', L = W.lines.filter(Boolean), nr = L.length + (wk ? 1 : 0) + (trade ? 1 : 0);
   return `<li${hidden ? ' hidden' : ''}><span class="np-eyebrow">${eb ? V2.esc(eb) : `Suggestion ${k + 1}`}</span>${d != null ? `<div class="tm-mv"><b>${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '±0'}</b><span>${r0} → ${r1}</span>${word ? `<em class="sg2-band">${V2.esc(word)}</em>` : ''}</div>` : ''}<div class="tm-swaps">${pl.ch.map(V2.sgSwap).join('')}</div>${facts || ''}
-    ${close ? `<p class="fine">A small score gain alone gives little evidence of more wins.${trade ? ' ' + trade : ''}</p>` : ''}
-    ${ln ? `<p class="sg2-ln ${ln.k}"><b>${ln.tag}</b> ${ln.text}</p>${ln.warn ? `<p class="fine">${ln.warn}</p>` : ''}` : ''}${main ? `<button type="button" class="np-btn" ${attr}="${k}">Apply</button>` : `<button type="button" class="np-btn2 k-btn" ${attr}="${k}"><span>Apply</span></button>`}
-    ${nr ? `<details class="sg2-why"><summary><span class="q">Why?</span><span class="n">${nr} reason${nr === 1 ? '' : 's'}</span></summary><ul>${wk}${L.map(l => `<li>${V2.undotHtml(V2.wl(l))}</li>`).join('')}</ul></details>` : ''}</li>`; };
+    ${close && ln?.k !== 'opt' ? '<p class="fine">A small gain may not translate to wins.</p>' : ''}${ln ? `<p class="sg2-ln ${ln.k}"><b>${ln.tag}</b> ${close && ln.k === 'opt' ? 'raises the score on paper. A small gain may not translate to wins.' : ln.text}</p>${ln.warn ? `<p class="fine">${ln.warn}</p>` : ''}` : ''}${main ? `<button type="button" class="np-btn" ${attr}="${k}">Apply</button>` : `<button type="button" class="np-btn2 k-btn" ${attr}="${k}"><span>Apply</span></button>`}
+    ${nr ? `<details class="sg2-why"><summary><span class="q">Why?</span><span class="n">${nr} reason${nr === 1 ? '' : 's'}</span></summary><ul>${trade ? `<li>${trade}</li>` : ''}${wk}${L.map(l => `<li>${V2.undotHtml(V2.wl(l))}</li>`).join('')}</ul></details>` : ''}</li>`; };
 
 // ---------- the section: the settings, then the suggestions (the first; Show more opens the next two; then See all) ----------
 /* speed audit Nov 16 (4x CPU profile: the winners pass is ~9 s of work, each team's score alone >50 ms): on phones it starts only when
