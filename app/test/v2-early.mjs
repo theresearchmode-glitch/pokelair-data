@@ -14,10 +14,24 @@ const r = await p.evaluate(() => window.__ev(`(() => { const M0 = META.model, ou
   out.res = typeof V2.f3Res === 'function' ? V2.f3Res({place: 1, record: '9-2', players: 76}) : null;
   out.res4 = typeof V2.f3Res === 'function' ? V2.f3Res({place: 4, record: '7-3', players: 76}) : 'none';
   out.band = typeof V2.f3Band === 'function' ? V2.f3Band({s: 68}) : null;
+  // A qualifying record can arrive before the model has a conversion scale.
+  const previous = RES, ms = members();
+  try {
+    RES = {records: [[ms.map(m => m.p.n), 10, .55, 60]]};
+    META.model = {ships: false, mons: {}, dist: null};
+    const grade = () => CH.gradeOf({score: 82, rows: []}, {items: []}, ms);
+    const g = grade();
+    out.beforeScale = ms.length === 6 && g.rec?.g === 60 && g.s === 82 && g.w === 0 && g.real === null;
+    META.model = {ships: false, mons: {}, dist: {q: Array.from({length: 101}, (_, i) => (i - 50) / 100)}};
+    const h = grade();
+    out.withScale = Number.isFinite(h.real) && h.w === 60 / 160 && h.s === Math.round(82 * (1 - h.w) + h.real * h.w);
+  } finally { RES = previous; }
   META.model = {...(M0 || {}), ships: true}; out.lateW68 = CH.wordOf(68); out.lateRes = typeof V2.f3Res === 'function' ? V2.f3Res({place: 1, record: '9-2', players: 76}) : 'none';
   delete META.model; out.loadingW68 = CH.wordOf(68);
   META.model = M0; return JSON.stringify(out); })()`));
 const o = JSON.parse(r); let fails = 0; const ok = (c, t) => { console.log(`  ${c ? 'pass' : 'FAIL'}  ${t}`); if (!c) fails++; };
+ok(o.beforeScale, 'keep the early score and real record when the conversion scale is missing');
+ok(o.withScale, 'use the existing record blend when the conversion scale is available');
 ok(o.early === true && o.w68 === 'Early score' && o.w95 === 'Early score', `model not shipped: every score reads "Early score" (68: ${o.w68}, 95: ${o.w95})`);
 ok(o.res && o.res.rec === '9–2' && o.res.players === 76, `model not shipped: the winner's receipt shows its real result (${JSON.stringify(o.res)})`);
 ok(o.res4 === null, `only a winner (1st) gets the result line (4th: ${JSON.stringify(o.res4)})`);

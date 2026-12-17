@@ -176,7 +176,17 @@ CH.gradeOf = (RD, CK, ms) => { if (!RD) return null; const miss = CK ? CK.items.
   // fewer than six (or the model not loaded yet): the old check, marked so far
   if (!isFinite(RD.score)) return null;
   const raw = RD.score - CH.GMISS * miss.length + (mp || 0), clamp = v => Math.min(100, Math.max(0, Math.round(v))), chk = clamp(raw);
-  let s = chk, w = 0, real = null; if (rec) { w = rec.g / (rec.g + CH.REC_K); real = CH.recScore(rec.wr); s = clamp((1 - w) * raw + w * real); }
+  // Results can arrive before a trained scale. Keep the record visible, but
+  // blend only when its win rate can be converted to a finite score.
+  let s = chk, w = 0, real = null;
+  if (rec && Number.isFinite(rec.g) && Number.isFinite(rec.wr) && rec.wr >= 0 && rec.wr <= 1) {
+    const converted = CH.recScore(rec.wr);
+    if (Number.isFinite(converted)) {
+      w = rec.g / (rec.g + CH.REC_K);
+      real = converted;
+      s = clamp((1 - w) * raw + w * real);
+    }
+  }
   return {v: 1, partialN: ms ? ms.length : 0, s, letter: CH.gradeOld(s), chk, real, w, r: RD.score, illegal, partial, miss, CK, rec, mp, h: CH.hand(RD)}; };
 // the third line under every grade: the real win rate, or that there is none yet
 const pct1 = x => Math.round(x * 1000) / 10 + '%';
