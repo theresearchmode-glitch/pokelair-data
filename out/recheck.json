@@ -1,110 +1,32 @@
 {
- "date": "2026-11-29",
- "locked": {
-  "shrink": 10,
-  "half": 14,
-  "skill": 1,
-  "sets": 60
- },
- "picked": {
-  "shrink": 100,
-  "half": 30,
-  "skill": 1,
-  "sets": 200
- },
- "grid": {
-  "shrink": [
-   [
-    1,
-    0.6865
-   ],
-   [
-    3,
-    0.6859
-   ],
-   [
-    10,
-    0.6854
-   ],
-   [
-    30,
-    0.6851
-   ],
-   [
-    100,
-    0.6849
-   ]
-  ],
-  "half": [
-   [
-    14,
-    0.6852
-   ],
-   [
-    21,
-    0.6851
-   ],
-   [
-    30,
-    0.685
-   ]
-  ],
-  "skill": [
-   [
-    0.3,
-    0.6851
-   ],
-   [
-    3,
-    0.6849
-   ],
-   [
-    10,
-    0.6849
-   ],
-   [
-    0,
-    0.6849
-   ]
-  ],
-  "sets": [
-   [
-    20,
-    0.6857
-   ],
-   [
-    60,
-    0.6843
-   ],
-   [
-    200,
-    0.6836
-   ]
-  ]
- },
- "differ": [
-  "shrink",
-  "half",
-  "sets"
- ],
- "verdict": "no difference beyond chance: keep the locked settings",
- "walk": {
+  "id": "md-2026-12-19-v1",
+  "reg": "M-D",
+  "from": "2026-12-19",
+  "frozen": "6b6d257cf2b83ecac25ab7c1a94bb0c7eb79f848",
+  "minEvents": 20,
+  "minMatches": 2000,
+  "date": "2026-12-17",
+  "source": "d92ad33072f2057228c78beb1072691ba46cd4aa",
+  "matchesUpdated": "2026-12-17T16:08:30.788Z",
+  "modelUpdated": "2026-12-17T16:08:37.428Z",
+  "trainedModelActive": false,
   "locked": {
-   "ll": 0.68044,
-   "pick": 56.11,
-   "calGap": 1.1
+    "shrink": 10,
+    "half": 14,
+    "skill": 1,
+    "sets": 60,
+    "pairShrink": 4,
+    "teamHalf": 0,
+    "evidK": 0,
+    "evidKp": 0,
+    "lb": 100,
+    "lp": 225,
+    "zeroCenter": true
   },
-  "picked": {
-   "ll": 0.68064,
-   "pick": 55.88,
-   "calGap": 1.03
-  },
-  "games": 18651,
-  "compare": [
-   "B: + own sets + this six's own record  [site today, minus matchups]",
-   "log-loss B − A: 0.00020 (95% range -0.00036 to 0.00084; negative = B better)",
-   "pick rate B − A: -0.23 pts (95% range -0.63 to 0.17)",
-   "NO DIFFERENCE: the gap is within chance, keep the simpler version"
-  ]
- }
+  "settingsChanged": false,
+  "status": "collecting",
+  "events": 0,
+  "matches": 0,
+  "throughExclusive": "2026-12-17",
+  "verdict": "Collecting new tournaments. No accuracy verdict or settings change."
 }
