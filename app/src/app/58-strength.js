@@ -177,7 +177,7 @@ CH.gradeOf = (RD, CK, ms) => { if (!RD) return null; const miss = CK ? CK.items.
   if (!isFinite(RD.score)) return null;
   const raw = RD.score - CH.GMISS * miss.length + (mp || 0), clamp = v => Math.min(100, Math.max(0, Math.round(v))), chk = clamp(raw);
   let s = chk, w = 0, real = null; if (rec) { w = rec.g / (rec.g + CH.REC_K); real = CH.recScore(rec.wr); s = clamp((1 - w) * raw + w * real); }
-  return {v: 1, s, letter: CH.gradeOld(s), chk, real, w, r: RD.score, illegal, partial, miss, CK, rec, mp, h: CH.hand(RD)}; };
+  return {v: 1, partialN: ms ? ms.length : 0, s, letter: CH.gradeOld(s), chk, real, w, r: RD.score, illegal, partial, miss, CK, rec, mp, h: CH.hand(RD)}; };
 // the third line under every grade: the real win rate, or that there is none yet
 const pct1 = x => Math.round(x * 1000) / 10 + '%';
 // v2: where the six ranks among real teams, and what the grade rests on (its own games, or our estimate)
@@ -250,8 +250,8 @@ CH.n = n => n.toLocaleString ? n.toLocaleString('en-US') : String(n);
 // "Why this score?" as data (R4, Nov 11; today's CH.gradeWhy and the new build both draw it): the Strength Score's three parts,
 // which add up to it, and what the number means in real games
 // the band key under every "Why this score?" (moved from 60-concept-h.js, Nov 11, shared with the new build)
-CH.LETTERS = 'Strength Score: 90+ Top tier · 80s Tournament ready · 70s Solid · 60s Needs work · under 60 Missing a basic. 80 means your team beats today\u2019s tournament teams 54% of the time; 90 means 60%.';
+CH.LETTERS = 'Strength Score: 90+ Top tier · 80s Tournament ready · 70s Solid · 60s Needs work · under 60 Missing a basic. Early scores use team checks and matchups without a tournament rank.';
 CH.WHY_TEST = 'Tested on later games: in 16,407 best-of-3 games each band won more than the one below (90+ 55%, 80s 53%, 70s 48%, 60s 44%, under 60 35%); in 1,580 single games, 90+ and the 80s won about the same (53-54%).'; /* Nov 30, rank scale (Sim's A): experiments/whytest-recheck.mjs on the real model, 4 weekly windows (cuts Oct 28 to Nov 26), models trained only on earlier games; single games: 90+ 52.6% (n 726), 80s 54.1% (977), 70s 49.0% (727), 60s 45.0% (427), under 60 39.9% (303); best-of-3: 54.5 / 52.8 / 47.9 / 43.5 / 34.9%, every 95% range apart. Single games are named, as rule 21 asks; the top step there is not proven. Log: docs/rebuild/test-runs/whytest-rank-nov30.txt on alt/rook-score. */
 CH.whyData = G => { if (!G || G.v !== 2) return null; const t = Math.round(G.s), a = Math.round(G.pct0), b = Math.round(G.pMu);
-  return {s: t, letter: G.letter, word: CH.wordOfL(G.letter), e: Math.round(G.e), rank: CH.pctTxt(G), partial: !!G.partial, k: G.partial ? (G.st && G.st.partialN || 0) : null,
+  return {s: t, letter: G.letter, word: CH.wordOfL(G.letter), e: Math.round(G.e), rank: CH.pctTxt(G), partial: !!G.partial, k: G.partial ? (G.st && G.st.partialN || G.partialN || 0) : null,
     base: a, mu: b - a, own: t - b, hasSix: !!G.six, ownGames: G.six ? G.six.g : null, ready: G.h ? G.h.x + '/' + G.h.n : '', sure: (G.st && G.st.su) || null, illegal: !!G.illegal}; };

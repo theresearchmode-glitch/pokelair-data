@@ -494,7 +494,7 @@ V2.preScreen = (route, mon) => {
       const p = typeof ROSTER === 'object' ? ROSTER.find(q => q.n === mon) : null;
       if (!p || !V2.pkTop || !V2.pkDex || !V2.kHead) return '';
       const E = V2.esc, H = lairHead(p), dex = V2.pkDex(p);
-      const lead = `Pokémon Champions · VGC doubles, ${regName().replace(/ /g, '\u00a0').replace(/-/g, '\u2011')}. ${H.tot ? `Rated from ${basisNum(H.tot, true)} real tournament teams.` : V2.unrated(p) ? 'No tournament teams yet: not rated yet.' : V2.standInLead(p) || 'No tournament teams yet: rated from its stats, typing and tools.'}${H.thinR && !V2.unrated(p) && !V2.standInLead(p) ? ' Early read: few games so far.' : ''}`;
+      const lead = V2.profileLead(p, H);
       const ty = (V2.byName && V2.byName.get(p.n) && V2.byName.get(p.n).t) || p.t || [];
       const c1 = V2.TYPES.includes(ty[0]) ? ty[0] : 'Normal', c2 = V2.TYPES.includes(ty[1]) ? ty[1] : c1;
       let top = V2.pkTop(p).replace('<ul class="k-facts">', '<ul class="k-facts pk-hfx">').replace('<img class="k-art"', '<img class="k-art" fetchpriority="high"');
@@ -651,7 +651,7 @@ V2.afterPre = fn => { const go = () => { if (V2.prePend) setTimeout(go, 0); else
    numbers back: if the host ever stayed silent for a missing document, every visit would wait the full 8 s (measured 8,460 ms vs 384 ms). */
 V2.META_NOWAIT = new Set(['singles', 'status']);
 V2.dataReady = () => { if (V2._dataOk) return true; let ok = false;
-  try { const c = window.__NP_CLAUDE || window.claude || window.__NP_PUBDB; /* Job Y: the public site's /data/ loader (03-persistence.js) counts as the store */ ok = !c || !c.use || META_NODB || META_KEYS.every(k => META_SEEN.has(k) || V2.META_NOWAIT.has(k)) || performance.now() > 8000; } catch (e) { ok = true; }
+  try { const c = window.__NP_CLAUDE || window.claude || window.__NP_PUBDB; /* Job Y: the public site's /data/ loader (03-persistence.js) counts as the store */ ok = !c || !c.use || META_NODB || META_KEYS.every(k => META_SEEN.has(k) || V2.META_NOWAIT.has(k) || (k === 'practice' && c.practiceOnDemand)) || performance.now() > 8000; } catch (e) { ok = true; }
   return ok ? (V2._dataOk = true) : false; };
 setTimeout(() => { if (!V2._dataOk) { V2._dataOk = true; fixMetaSrc(); clearCaches(); V2.redraw(); } }, 8000);
 // pre-launch check 1 (Nov 17): shown in the main area until today's numbers are in (V2.dataReady, bridge.js): the logo and one line,

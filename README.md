@@ -1,6 +1,18 @@
-# pokelair-data
+# NastyPlot
 
-Daily Pokémon Champions (Reg M-C, VGC doubles) data for NastyPlot. A scheduled GitHub Action runs each morning (its schedule is 09:07 UTC: 4:07 AM New York time in winter, 5:07 AM in summer; GitHub often starts it later, sometimes hours later) (if the Limitless step fails, the job stops there, so that day's official events, calendar and news wait for the next run too; Sim's code review #29); NastyPlot's 6:52 AM refresh copies `out/` into the page.
+[The public site](https://nastyplot.org) includes a doubles team builder, team checks, damage calculator and tournament tools. See [regulation.json](regulation.json) for the active rules. The dated examples below describe earlier data sources.
+
+## Build and verify
+
+Use Node 22, `npm ci`, then `npx playwright install chromium`. Run `npm test` for the quick browser checks, `node health.mjs` for source freshness and `node public-site.mjs site` for the production build. Check the generated pages with `node experiments/public-link-asset-test.mjs site`.
+
+The production workflow builds from the tested `live` branch and deploys static assets and a Cloudflare Worker. The feedback form needs the matching Turnstile secret in the Worker. Keep it out of source control. Run `node experiments/feedback-worker-test.mjs` and `node experiments/turnstile-page-test.mjs` to check the integration with test doubles.
+
+During a regulation change, the team model may have `ships: false`. The site then uses an early score based on checks and matchups. Tournament game counts are separate from complete move and item sets. The public build verifies the profile descriptions against the game counts on each page.
+
+## Historical pipeline notes
+
+Reg M-C data workflow (historical). A scheduled GitHub Action runs each morning (its schedule is 09:07 UTC: 4:07 AM New York time in winter, 5:07 AM in summer; GitHub often starts it later, sometimes hours later) (if the Limitless step fails, the job stops there, so that day's official events, calendar and news wait for the next run too; Sim's code review #29); NastyPlot's 6:52 AM refresh copies `out/` into the page.
 
 | Step | Script | Output |
 |---|---|---|

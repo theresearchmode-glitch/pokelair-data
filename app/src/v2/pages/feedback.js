@@ -20,7 +20,7 @@ V2.pages.feedback = {place: '', draw() { const F = V2.FB, K = typeof FB_KINDS ==
   const sent = V2.kSent(["It's", ...K.map(([k, t]) => ({w: V2.FB_SAY[k] || t, on: F.kind === k, attrs: {'data-fbk2': k}})), "and here's the note:"], {label: 'What kind of note is it?', hint: false});
   const form = `<section class="inf-fb fb2-form">${sent}<label class="fb2-box"><span class="vh">Your note</span><textarea id="fbText2" maxlength="1000" rows="5" placeholder="What happened, or what would help?">${E(F.draft || '')}</textarea></label>${F.ctx ? `<p class="fine inf-ctx">Sent with what was on screen: <b>${E(F.ctx)}</b> <button type="button" class="np-link" data-fbctxoff>Don't send it</button></p>` : ''}
     ${window.__NP_PUBLIC ? '<div class="fb2-ts" id="fbTs" data-v2own></div>' : ''}<div class="fb2-row">${V2.kGo('SEND IT.', {'data-fbsend2': true})}<span class="fine" role="status" data-fbmsg2>${window.__NP_PUBLIC ? 'Saved with the page you came from and the date.' /* the public form sends no phone/desktop (Kip job 34 #1c) */ : 'Saved with the page you came from, phone or desktop, and the date.'}</span></div></section>`;
-  const anon = `<aside class="fb2-anon"><h2 class="u">Anonymous. Always.</h2><p>We never ask for your name or email. Anything that looks like an email, phone number or @handle is removed before it's saved.</p><div class="abtmail" id="abtMail"><button type="button" class="np-link k-link fb2-mail" data-abtmail="show">Show Email&nbsp;›</button></div></aside>`;
+  const anon = `<aside class="fb2-anon"><h2 class="u">Anonymous. Always.</h2><p>We never ask for your name or email. We filter recognizable email addresses, phone numbers and @handles. Please leave personal details out.</p><div class="abtmail" id="abtMail"><button type="button" class="np-link k-link fb2-mail" data-abtmail="show">Show Email&nbsp;›</button></div></aside>`;
   return `<div class="ra gsp infp fb2">${head}${V2.kPlan(V2.kStep(1, 'The tip.', 'what kind of note is it?', `<div class="fb2-two">${form}${anon}</div>`))}</div>`; }};
 /* Turnstile on nastyplot.org (night plan 5, Nov 25): Cloudflare's check that a person is sending, loaded only when this page opens
    on the public site (never in the Claude version, never on other pages). "interaction-only": nothing shows unless Cloudflare needs
@@ -53,7 +53,11 @@ V2.fbSend = async () => { const F = V2.FB, ta = document.getElementById('fbText2
       if (s.exists && (!cur || Object.keys(cur).length < V2.FB_MAX)) await F.ref.update({m: {[k]: entry}});
       else await F.ref.set({m: V2.fbCap(cur, k, entry)}); }
     ta.value = ''; F.draft = ''; F.ctx = ''; F.ctxNums = ''; const cx = document.querySelector('.inf-ctx'); if (cx) cx.remove(); msg.textContent = 'Thanks! Feedback sent.' + (sc.n ? ' Personal details were removed.' : ''); V2.toast('Thanks! Feedback sent.' + (sc.n ? ' Personal details were removed.' : '')); }
-  catch (e) { msg.textContent = "Couldn't send. Try again in a moment."; }
+  catch (e) {
+    msg.textContent = e.message === 'HTTP 403' ? "Verification failed. Refresh the page and try again, or use the contact email."
+      : e.message === 'HTTP 429' ? 'Please wait a minute before trying again.'
+      : "Couldn't send. Try again in a moment or use the contact email.";
+  }
   finally { F.busy = false; btn.disabled = false; } };
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fbk2],[data-fbsend2]'); if (!b) return;
   if (b.dataset.fbk2) { V2.FB.kind = b.dataset.fbk2; document.querySelectorAll('[data-fbk2]').forEach(x => x.setAttribute('aria-pressed', x.dataset.fbk2 === V2.FB.kind)); return; }

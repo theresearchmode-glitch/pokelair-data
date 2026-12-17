@@ -66,6 +66,9 @@ try {
     const v = fs.readFileSync(path.join(D, 'v2.html'), 'utf8');
     ok(!/cloudflareinsights/.test(v) && !/cloudflareinsights/.test(fs.readFileSync(path.join(D, '_headers'), 'utf8')), 'P5 by default no Web Analytics script or host anywhere (page or CSP)');
     hits.length = 0; endpoint = true;
+    const sample = await openWith(null);
+    ok(/^\d+$/.test(await scoreOf(sample.pg)) && !sample.errs.length && hits.length === 0, 'P2a the default sample shows a score without incrementing the counter');
+    await sample.ctx.close();
     const {ctx, pg, errs} = await openWith(SIX_A); const sc = await scoreOf(pg);
     ok(/^\d+$/.test(sc) && hits.length === 1, `P2b My Team draws the six's score (${sc || 'none'}) and sends one count (${hits.length})`);
     for (const h of ['#home', '#team', '#box', '#team', '#meta', '#team']) await go(pg, h);

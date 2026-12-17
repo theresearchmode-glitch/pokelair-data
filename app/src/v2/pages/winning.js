@@ -9,7 +9,7 @@ V2.tourTabs = on => { const T = [['tournaments', 'Winning Teams'], ['events', 'E
 // 1 the group's top team as six roster cards and the page's one pink move (USE THIS TEAM.), 2 the two runners-up as calm panels,
 // 3 (after "More Winning Teams") the rest as rows in words with six small pictures. Only three teams show until asked (Sim's taste, Nov 22).
 V2.wtUi = V2.wtUi || {grp: null, more: 0, sure: null, f: [], q: '', fmore: 0};
-V2.wtList = () => { const d = META.teams; return d && d.teams && d.teams.length ? d.teams.map((t, k) => ({t, k})) : []; };
+V2.wtList = () => { const d = META.teams; return d && d.teams && d.teams.length ? d.teams.map((t, k) => ({t: t.section === 'Last 14 days' ? {...t, section: '8–14 days ago'} : t, k})) : []; };
 V2.wtGroups = () => { const g = new Map(); V2.wtList().forEach(x => g.set(x.t.section, (g.get(x.t.section) || 0) + 1)); return [...g]; };
 V2.wtPlace = t => { const m = String(t.record || '').match(/#(\d+)/); return m ? +m[1] : 0; };
 V2.wtOfficial = t => /official/.test(t.record || '');

@@ -52,7 +52,7 @@ V2.pages.track = {place: 'meta', draw() { const E = V2.esc, T = META.track;
       <h2 class="trk-rt">Top-8 Teams by the Rating We Gave</h2><p class="trk-rs">How often each Pokémon was on a top-8 team, on average · ${n} event${n === 1 ? '' : 's'}, ${CH.n(T.ev.reduce((a, e) => a + e.teams, 0))} top-8 teams</p>
       ${early ? `<p class="trk-early"><b>Early:</b> only ${n} event${n === 1 ? '' : 's'} so far${V2.wkTip('trearly', 'What early means here', `Only ${n} event${n === 1 ? '' : 's'}. Too few to judge yet, so these numbers will move. A verdict appears after ${TR_MIN.verdict} events.`)}</p>` : ''}
       <ul class="trk-lines">${r.map((v, b) => { const m = T.mb[b]; return `<li><span class="trk-ln"><b>Rated ${TR_BANDS[b]}</b><i aria-hidden="true"></i><b class="u">${v == null ? '–' : trPct(v)}</b></span><small>${m[1]} of ${m[0]} made at least one top 8</small></li>`; }).join('')}</ul>
-      ${big ? `<p class="trk-tot"><span>Total</span><b class="u">${x}</b></p><p class="trk-say">${says}</p>` : ''}
+      ${big ? `<p class="trk-tot"><span>Total</span><b class="u">${x}</b></p><p class="trk-say">${says}</p><p class="trk-rs">Popular picks have more chances to appear. This comparison measures appearances and does not adjust for how often each Pokémon entered.</p>` : ''}
       <p class="trk-bar" aria-hidden="true"><i></i><b class="trk-stamp u fair">Fair test</b></p><p class="trk-last">The ratings never saw these events</p></section>`; }
   // the calls: today's hits and misses, same picks and lines
   const ms = T.mons, hits = ms.filter(m => m.r >= 70 && m.c > 0).sort((a, b) => b.c - a.c || b.r - a.r).slice(0, 3);
@@ -66,8 +66,8 @@ V2.pages.track = {place: 'meta', draw() { const E = V2.esc, T = META.track;
   const calls = n ? `<section class="trk-calls"><div class="trk-cols"><div class="trk-hits"><h3 class="trk-gh">Biggest Hits${V2.kTag('good', 'CALLED IT').replace('<span ', '<span aria-hidden="true" ')}</h3>${hitL.length ? `<ul class="k-roster trk-slips" data-n="${hitL.length}">${hitL.join('')}</ul>` : '<p class="trk-none k-none">None yet.</p>'}</div>
       <div class="trk-miss"><h3 class="trk-gh">Biggest Misses${V2.kTag('bad', 'MISSED').replace('<span ', '<span aria-hidden="true" ')}</h3>${missL.length ? `<ul class="k-roster trk-slips" data-n="${missL.length}">${missL.join('')}</ul>` : '<p class="trk-none k-none">None yet.</p>'}${n < TR_MIN.misses ? `<p class="fine">High ratings that miss every top 8 show here after ${TR_MIN.misses} events.</p>` : ''}</div></div>
     <p class="fine">"Rated" is the average of the ratings saved before each event. Tap a Pokémon for its page.</p></section>` : '';
-  const chart = n ? V2.trChart(T) : null, firstWk = n ? trWeek(T.ev[0].date) : T.since, chartAt = trAdd(firstWk, 7 * (TR_MIN.weeks - 1));
-  const weeks = `<section class="trk-wk"><h2 class="u">Week by Week</h2>${chart ? `<p class="fine trk-wkcap">Each date is the Monday that week starts on.</p><div class="trk-paper">${chart}</div>` : `<p class="trk-none k-none"><b>From about ${E(evDate(chartAt))}</b>: a line for each rating band, once there are ${TR_MIN.weeks} weeks of events.</p>`}</section>`;
+  const chart = n ? V2.trChart(T) : null, weekCount = new Set(T.ev.map(e => trWeek(e.date))).size;
+  const weeks = `<section class="trk-wk"><h2 class="u">Week by Week</h2>${chart ? `<p class="fine trk-wkcap">Each date is the Monday that week starts on.</p><div class="trk-paper">${chart}</div>` : `<p class="trk-none k-none"><b>${weekCount} of ${TR_MIN.weeks} tournament weeks recorded.</b> Each rating band gets a line once enough weeks have results.</p>`}</section>`;
   const next = [early ? `A one-line verdict after ${TR_MIN.verdict} events (${n} so far)` : '', n < TR_MIN.misses ? `High-rated misses after ${TR_MIN.misses} events` : ''].filter(Boolean);
   const coming = next.length ? `<section class="trk-next"><h2 class="u">Coming as the Data Grows</h2><ul>${next.map(x => `<li>${x}</li>`).join('')}</ul></section>` : '';
   const evl = n ? `<details class="wk-fold trk-evs"${(() => { try { return LS.get('cc2.chf.trevents', null) ? ' open' : ''; } catch (e) { return ''; } })()}><summary>Events Checked <small>${n} event${n === 1 ? '' : 's'}, newest first</small></summary><ul>${T.ev.slice().reverse().slice(0, 60).map(e => `<li><b>${E(V2.evTitle(e.name))}</b><span>${E(evDate(e.date))} · ${e.players} players${e.off ? ' · official' : ''} · ratings from ${E(evDate(e.snap))}</span></li>`).join('')}</ul></details>` : '';
@@ -77,7 +77,11 @@ V2.pages.track = {place: 'meta', draw() { const E = V2.esc, T = META.track;
   const side = `<div class="trk-say2">${say ? `<p class="trk-big u" aria-hidden="true">${E(say)} more top 8s</p><p class="trk-sl">The ratings called the top 8s before the events were played.</p>` : ''}${V2.kGo('SEE HOW WE RATE.', {href: '#method=rating'})}</div>`;
   const s1 = V2.kStep(1, 'The receipt.', 'top-8 teams, by the rating we gave', `<div class="trk-r1">${receipt}${side}</div>`);
   const s2 = n ? V2.kStep(2, 'The calls.', 'three we called, three we missed', calls) : '';
-  const s3 = V2.kStep(n ? 3 : 2, 'How we check.', 'every rating saved, then checked later', `${how}${weeks}${coming}${evl}${foot}`);
+  const cmp = trUsageComparison(T.ev, META.history);
+  const baseline = cmp.matched < 3 ? '' : `<section class="trk-wk"><h2 class="u">Ratings vs. popularity</h2>
+    <p>Of ${homeNum(cmp.slots)} spots on top-eight teams, Pokémon rated ${E(TR_BANDS[0])} took <b>${homeNum(cmp.rated)}</b>. The most popular picks took <b>${homeNum(cmp.popular)}</b>.</p>
+    <p class="fine">We compared equal-sized lists for ${cmp.matched} events with complete results and matching usage history. Usage covers the 14 days through each pre-event rating date. A Pokémon can appear on both lists. These counts measure appearances, not wins.</p></section>`;
+  const s3 = V2.kStep(n ? 3 : 2, 'How we check.', 'every rating saved, then checked later', `${how}${baseline}${weeks}${coming}${evl}${foot}`);
   return `<div class="ra gsp trk trk2"><div class="trk-top">${head}${stats}</div>${V2.kPlan(s1 + s2 + s3)}</div>`; }};
 
 // Nov 15 (re-audit #14): the chart dates are week starts (trWeek, Monday), so the first point reads Oct 26 while tracking began Thursday Oct 29; the caption says so
