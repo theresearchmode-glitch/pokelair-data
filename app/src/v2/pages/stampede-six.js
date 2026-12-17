@@ -64,7 +64,7 @@ V2.sdSix = () => { const E = V2.esc, ms = members(), has = ms.length > 0, C = ho
   let welcomed = true; try { welcomed = !!LS.get('cc2.welcomed', ''); } catch (e) {}
   const wl = welcomed ? '' : `<section class="sds-wl" aria-labelledby="sds-wlh"><h3 class="u sds-wlh" id="sds-wlh">New here?</h3><ol>
       <li><b>Get a team</b><span>Let us build one from real winning teams, copy a top team, or type your own six.</span></li>
-      <li><b>Read your Strength Score</b><span>How strong your six is, its Matchups against the top threats, and exactly what to change.</span></li>
+      <li><b>Read your Strength Score</b><span>See how your six handle common threats and what you trade off with a swap.</span></li>
       <li><b>Plan each match</b><span>Scout their six, see who moves first, run the damage, and get a turn 1 plan.</span></li></ol>
     <p class="sds-wla"><a class="np-btn sds-btn" href="#tournaments" data-hmwelcome>Copy a Top Team</a><button type="button" class="np-link sds-lk" data-hmwelcome>Got It</button></p></section>`;
   const pair = g => g.map(m => E(m.d)).join(' + ');
