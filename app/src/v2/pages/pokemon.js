@@ -1,3 +1,12 @@
+// The static first screen and interactive profile use the same evidence as the stats card.
+// H.tot describes the whole field. It can be missing even when this Pokémon has results.
+V2.profileLead = (p, H) => {
+  const reg = regName().replace(/ /g, '\u00a0').replace(/-/g, '\u2011');
+  const basis = H.hG > 0
+    ? `${homeNum(H.hG)} tournament game${H.hG === 1 ? '' : 's'} recorded.${H.thinR ? ' Early read. The rating may change as results come in.' : ''}`
+    : V2.standInLead(p) || (V2.unrated(p) ? 'Not enough tournament data for a rating yet.' : 'Estimated from stats, typing and tools. Tournament data is limited.');
+  return `Pokémon Champions · VGC doubles, ${reg}. ${basis}`;
+};
 /* word list (Nov 16 stress test): 'conversion' is not a player word; the shared label reads 'Converts to top cut' */
 V2.bars = p => lairBars(p).map(([l, ...r]) => [l === 'Converts to top cut' ? 'Top cut beyond its use' : l, ...r]);
 // ---------- The Pokémon page, "The file on <name>." (reskin onto the shared kit; Sim approved HH's mock-up Nov 21, 2:55 PM:
@@ -87,7 +96,7 @@ V2.pkBuild = p => { const E = V2.esc, n = p.n, st = V2.pkTry(() => defSet(p), {}
   const add = V2.addState ? V2.addState(n) : 'ok', addLine = add === 'have' ? '<p class="fine ms-add ms-on">On your team ✓</p>' : add === 'full' ? '<p class="fine ms-add">Your team is full: remove one on My Team to add it.</p>' : '';
   const acts = `<div class="pk-acts">${V2.kGo('USE THIS SET.', {'data-v2add': n, 'aria-label': `Use this set: add ${V2.disp(n)} to My Team`})}<button type="button" class="pk-ink u" data-hmaround="${E(n)}">Build Around It</button>
     <span class="pk-qlinks"><button type="button" class="k-link pk-q" data-sdcopy="core:${E(n)}" aria-label="Copy for Showdown — ${E(V2.disp(n))}'s set">Copy for Showdown</button><button type="button" class="k-link pk-q" data-mssets="${E(n)}">Popular Sets</button></span></div>${addLine}`;
-  const sub = noSets ? `No tournament or ladder sets yet: nobody has brought ${E(V2.disp(n))} to the events and ladders we read.` : `Typical set: the one players run most${sbM ? ' · ' + E(V2.txt(sbM.html)) : ''}`;
+  const sub = noSets ? `Too few complete sets to identify a typical build for ${E(V2.disp(n))}. Treat the suggestions below as a starting point.` : `Typical set: the one players run most${sbM ? ' · ' + E(V2.txt(sbM.html)) : ''}`;
   return `<div class="pk-setc"><h2 class="pk-sh u" id="pk-s0">How to build it</h2><p class="pk-sub">${sub}</p>${kv}${slots}${also}${stoneLine}${acts}</div>`; }; /* the lists sit beside the set's card, under the hero card from 960 (no empty half under the card) */
 V2.pkOpen = id => { try { return localStorage.getItem('np2.pkopen.' + id) === '1'; } catch (e) { return false; } };
 
@@ -214,7 +223,7 @@ V2.pages.pokemon = {place: 'meta', after() { V2.pkFocusName(); V2.pkNameFit(); }
   if (!p) return `<div class="ra gsp nf-pg nf2" data-v2pknf><div class="nf2-two"><div class="k-head"><p class="k-kicker np-eyebrow">POKÉMON · NOT FOUND</p><h1 class="k-h1 u">No Pokémon <em>here.</em></h1><p class="k-lead">This address doesn't match a Pokémon in ${V2.esc(regName())}.</p>${V2.kGo('EVERY POKÉMON, BY TIER.', {href: '#meta', class: 'pk-404'})}</div>${V2.nfDog()}</div></div>`; /* scan S33: today's underdog; scan S3 A (Sim, Nov 20): the way out is the slanted outline button on its own line, so it never breaks inside its name */
   try { document.title = V2.pubTitle(V2.disp(p.n)); } catch (e) {} /* a real page title per Pokémon (brief section 10: being found from a search) */
   const H = lairHead(p), dex = V2.pkDex(p);
-  const lead = `Pokémon Champions · VGC doubles, ${regName().replace(/ /g, '\u00a0').replace(/-/g, '\u2011')}. ${H.tot ? `Rated from ${basisNum(H.tot, true)} real tournament teams.` : V2.unrated(p) ? 'No tournament teams yet: not rated yet.' : V2.standInLead(p) || 'No tournament teams yet: rated from its stats, typing and tools.'}${H.thinR && !V2.unrated(p) && !V2.standInLead(p) ? ' Early read: few games so far.' : ''}`;
+  const lead = V2.profileLead(p, H);
   const ty = V2.byName && V2.byName.get(p.n) && V2.byName.get(p.n).t || p.t || [], c1 = V2.TYPES.includes(ty[0]) ? ty[0] : 'Normal', c2 = V2.TYPES.includes(ty[1]) ? ty[1] : c1;
   let top = V2.pkTop(p); top = top.replace('<ul class="k-facts">', '<ul class="k-facts pk-hfx">'); /* Sim, Nov 21 (6:46 PM): the facts as bold type-coloured tiles, under the "On about one tournament team in 3" line */
   return `<div class="ra pk pkf" style="--pk-c1:var(--ty-${c1});--pk-c2:var(--ty-${c2})"><nav class="pk-trail" aria-label="You are here">${window.__NP_PUBLIC ? '<a href="/pokemon">Pokémon A to Z</a><span aria-hidden="true">›</span>' /* Sim, Nov 25: on the public site the trail goes through the A-to-Z page (/pokemon, a static page), matching the Google breadcrumb */ : '<a href="#meta">Meta</a><span aria-hidden="true">›</span><a href="#meta">Ratings</a><span aria-hidden="true">›</span>'}<span aria-current="page">${E(V2.disp(p.n))}</span></nav>

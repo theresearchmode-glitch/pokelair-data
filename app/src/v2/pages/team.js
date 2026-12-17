@@ -444,7 +444,10 @@ V2.mtBeltFit = () => { const h = document.querySelector('.tm-hero.mt'); if (!h) 
 V2.countSeen = new Set();
 V2.countTeamCheck = (ms, G) => { try {
   if (!window.__NP_PUBLIC || !G || G.partial || !ms || ms.length !== 6 || !/^https?:$/.test(location.protocol)) return;
-  const key = ms.map(m => m.p.n).sort().join('|'); if (V2.countSeen.has(key)) return; V2.countSeen.add(key);
+  const key = ms.map(m => m.p.n).sort().join('|'); if (V2.countSeen.has(key)) return;
+  // Exclude the untouched demo. A custom roster counts even if the saved title still says sample.
+  if (teamTitleFor(ms) === DEFAULT_TEAM.name && key === DEFAULT_TEAM.slots.map(s => s.n).sort().join('|')) return;
+  V2.countSeen.add(key);
   /* Rook, Dec 2: a same-origin fetch (cors mode) always carries the page's real Origin. sendBeacon with a text body is a no-cors POST,
      and under our Referrer-Policy: no-referrer Firefox and Safari send it with `Origin: null` and no Referer, so the Worker refused
      every one of their counts. sendBeacon stays only for a browser with no fetch. */
@@ -509,7 +512,7 @@ V2.pages.team = {place: 'team', draw() {
   const mtfHead = `<div class="mtf-head tmk-head"><p class="mtf-k"><span class="mtf-lg">My team · </span>${ms.length} of 6${wx ? ` · ${V2.esc(wx).replace(/ team$/, '<span class="mtf-lg"> team</span>')}` : ''}${ms.length ? ` · ${L.illegal ? 'Not legal yet' : 'Legal<span class="mtf-lg"> for ' + V2.esc(regName()) + '</span> ✓'}` : ''}</p>
     <p class="k-kicker">MY TEAM · THE PARTY</p>
     ${title ? `<h1 class="tm-name k-h1 u"${tName.length > 18 ? ' data-long="1"' : ''}>${nbsp(tHead)}<em>${nbsp(tKey)}</em>${sampleT ? ' <span class="mtf-smp">(sample)</span>' : ''}</h1>` : ''}
-    ${sampleT ? `<p class="fine tm-sample">This is a sample team, here to show how NastyPlot works.</p>` : ''}${goneNote(S.slots) ? `<p class="fine tm-gone" role="status">${goneNote(S.slots)}</p>` : ''}
+    ${sampleT ? `<p class="fine tm-sample">This is a sample team, here to show how NastyPlot works. <button type="button" class="np-link" data-v2import>Paste your own team</button></p>` : ''}${goneNote(S.slots) ? `<p class="fine tm-gone" role="status">${goneNote(S.slots)}</p>` : ''}
     ${s == null ? `<p class="tm-wait mtf-wait">${ms.length} of 6 picked. The Strength Score shows once the team can be rated.</p>` : `<div class="mtf-score" style="--band:var(--band-${bandWord})${sh}"><p class="n u">${s}</p><div class="mtf-sw"><p class="band u">${V2.esc(G ? CH.wordOf(G.s) : word)}</p><p class="lab">Strength Score${G && G.partial ? ' so far' : ''}</p>${win ? `<p class="win"${wh}>${win}.${rank ? ` <b>${V2.esc(rankRec)}.</b>` : ''}</p>` : rank ? `<p class="win"${wh}><b>${V2.esc(rankRec)}</b></p>` : ''}</div></div>`}
     <p class="mtf-acts"><button type="button" class="np-link" data-v2why aria-haspopup="dialog">Why This Score? ›</button><button type="button" class="np-link" data-v2sheetopen aria-haspopup="dialog">Team Sheet <span aria-hidden="true">↗</span></button><button type="button" class="np-link" data-v2share>Share as Image ›</button><button type="button" class="np-link" data-v2saved>Saved Teams ${nSaved} ›</button><button type="button" class="np-link" data-v2more aria-haspopup="dialog">More <span aria-hidden="true">⋯</span></button>${same ? '<button type="button" class="np-link mtf-saved" data-v2save>Saved <span aria-hidden="true">✓</span></button>' : `<button type="button" class="mtf-btn u" data-v2save>${lt ? 'Update Team' : 'Save Team'}</button>`}</p>
     ${sampleT ? `<div class="k-sent u tmk-new" role="group" aria-label="Start another team"><span>New crew?</span> <a class="k-w" href="#build"><span>build me a team</span></a> <span>or</span> <button type="button" class="k-w" data-v2import><span>import a team</span></button></div>` : ''}

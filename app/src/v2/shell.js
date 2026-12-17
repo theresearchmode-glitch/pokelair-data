@@ -494,7 +494,7 @@ V2.preScreen = (route, mon) => {
       const p = typeof ROSTER === 'object' ? ROSTER.find(q => q.n === mon) : null;
       if (!p || !V2.pkTop || !V2.pkDex || !V2.kHead) return '';
       const E = V2.esc, H = lairHead(p), dex = V2.pkDex(p);
-      const lead = `Pokémon Champions · VGC doubles, ${regName().replace(/ /g, '\u00a0').replace(/-/g, '\u2011')}. ${H.tot ? `Rated from ${basisNum(H.tot, true)} real tournament teams.` : V2.unrated(p) ? 'No tournament teams yet: not rated yet.' : V2.standInLead(p) || 'No tournament teams yet: rated from its stats, typing and tools.'}${H.thinR && !V2.unrated(p) && !V2.standInLead(p) ? ' Early read: few games so far.' : ''}`;
+      const lead = V2.profileLead(p, H);
       const ty = (V2.byName && V2.byName.get(p.n) && V2.byName.get(p.n).t) || p.t || [];
       const c1 = V2.TYPES.includes(ty[0]) ? ty[0] : 'Normal', c2 = V2.TYPES.includes(ty[1]) ? ty[1] : c1;
       let top = V2.pkTop(p).replace('<ul class="k-facts">', '<ul class="k-facts pk-hfx">').replace('<img class="k-art"', '<img class="k-art" fetchpriority="high"');

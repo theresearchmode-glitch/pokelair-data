@@ -29,9 +29,10 @@ ok(/so far/.test(r.tape) && !/ahead/.test(r.tape), 'Compare corner: the partial 
 const rcText = () => p.evaluate(() => { const e = document.querySelector('#app .sds-rc'); return e ? {w: (e.querySelector('.sds-w') || {}).textContent || '', rk: (e.querySelector('.sds-rk') || {}).textContent || '', n: (e.querySelector('.sds-n') || {}).textContent || ''} : null; });
 await p.evaluate(() => { location.hash = '#home'; }); await p.waitForTimeout(1500);
 const rc6 = await rcText();
+const early = await p.evaluate(() => window.__ev('CH.early()'));
 await p.evaluate(() => window.__ev(`(() => { S.slots = S.slots.map((s, i) => i < 3 ? s : blank()); V2.redraw(); })()`)); await p.waitForTimeout(1500);
 const rc3 = await rcText();
-ok(rc6 && /\d/.test(rc6.n) && !/so far/.test(rc6.w) && /of tournament teams/.test(rc6.rk), `Home (control): the full six's Strength Score report has a number, no "so far" and its rank line (${JSON.stringify(rc6)})`);
+ok(rc6 && /\d/.test(rc6.n) && !/so far/.test(rc6.w) && (early ? /Early score/.test(rc6.w) && !rc6.rk : /of tournament teams/.test(rc6.rk)), `Home (control): the full six's Strength Score report has a number, no "so far" and its rank line (${JSON.stringify(rc6)})`);
 ok(rc3 && /\d/.test(rc3.n) && /so far/.test(rc3.w) && !rc3.rk, `Home: a 3-Pokémon team's Strength Score report says "so far" and shows no rank line (${JSON.stringify(rc3)})`);
 await b.close();
 console.log(`v2-partial: ${fails.length ? fails.length + ' failed' : 'all passed'}`); process.exit(fails.length ? 1 : 0);

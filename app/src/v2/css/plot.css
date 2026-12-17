@@ -44,9 +44,9 @@ section.pl{position:relative;padding-left:var(--s16);margin-top:var(--s4)} /* sc
 .pl-hc p{margin:0;font:400 var(--t15)/1.5 var(--b);color:var(--ink-2)}
 .pl-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.5em,calc(50% - var(--s1)))),1fr));gap:var(--s2);margin-top:var(--s2)}
 .pl-chip{display:inline-flex;align-items:center;gap:var(--s2);min-width:0;min-height:var(--tap);margin:0;padding:0 var(--s2);border:2px solid var(--plot-text);border-radius:0;background:transparent;color:var(--plot-text);font:700 var(--t15)/1.2 var(--b);cursor:pointer}
-.pl-chip img{width:28px;height:28px;object-fit:contain;flex:none}.pl-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-chip img{width:28px;height:28px;object-fit:contain;flex:none}.pl-chip span{min-width:0;white-space:normal;overflow-wrap:anywhere}
 /* S13 (Sky's test): at 360-420 a two-up chip had 71-77px for its name and cut 'Incineroar' / 'Kingambit' to 'Incinero…': a smaller picture and gap there */
-@media (max-width:419.98px){.pl-chip,.plc .pl-chip{gap:var(--s1);padding:0 var(--s1)}.pl-chip img{width:24px;height:24px}}
+@media (max-width:419.98px){.pl-chip,.plc .pl-chip{gap:var(--s1);padding:0 var(--s1)}.pl-chip img{width:24px;height:24px}.plc .pl-chip span{font-size:var(--t14)}}
 /* (polish, Nov 20: two across (never three) only where a name fits beside its sprite, else one across; at 320 and 1120-1280 two across cut "Kingambit" to "Kinga…") */
 .pl-chip[aria-pressed="true"]{background:var(--plot);border-color:var(--plot);color:var(--on-mark)}
 .pl-waits{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s6);align-items:center;margin-top:var(--s10)}

@@ -9,6 +9,7 @@
 //     whole (static files have no size limit like the old store), each checked for player names (app/test/no-names.mjs)
 // Stops with exit 1 (and deploys nothing) on any missing document, a name, a file over 25 MiB or more than 20,000 files (Cloudflare's limits).
 import fs from 'node:fs'; import path from 'node:path'; import {spawnSync} from 'node:child_process'; import {fileURLToPath} from 'node:url';
+import {checkProfiles} from './app/test/profile-evidence.mjs';
 import {DOC_SOURCES} from './split-docs.mjs'; import {perfDoc} from './app/data-docs.mjs';
 const ROOT = path.dirname(fileURLToPath(import.meta.url)); process.chdir(ROOT);
 const DIR = path.resolve(process.argv[2] || 'site'), DIST = path.join(ROOT, 'app/dist');
@@ -32,6 +33,7 @@ const copy = (from, to) => { for (const e of fs.readdirSync(from, {withFileTypes
   if (SKIP.has(e.name) || e.name.endsWith('.map') || !ALLOW.test(e.name)) { skipped.push(path.relative(DIST, a)); continue; }
   fs.copyFileSync(a, z); files++; } };
 copy(DIST, DIR);
+checkProfiles(DIR);
 // 3. the pictures (both 384px art/ and 240px art-s/ for srcset/thumbnails; skip unused crowd-*.webp and unreferenced duplicate sprites)
 const sprSrc = fs.readFileSync(path.join(ROOT, 'app/src/app/15-visual-helpers.js'), 'utf8');
 const sprMatch = sprSrc.match(/const SPRITE_ID = (\{[^\n]*?\});/);

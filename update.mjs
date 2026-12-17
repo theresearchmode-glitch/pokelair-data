@@ -277,7 +277,7 @@ const DAY = 864e5, lastD = V2.length ? new Date(V2[V2.length - 1].d).getTime() :
   for (const T of [...V2].reverse()) { if (lastD - new Date(T.d) > 14 * DAY || (T.p || 0) < 32) continue;
     for (const p of T.e.filter(p => p.pl != null && p.pl <= 4 && p.dk.length === 6).sort((a, b) => a.pl - b.pl)) {
       const ns = p.dk.map(nameOf); if (ns.some(n => !n)) continue;
-      out.push({player: p.nm, event: `${T.name} · ${T.p} players`, record: `${p.w}-${p.l}${p.ti ? '-' + p.ti : ''} · #${p.pl}`, section: lastD - new Date(T.d) <= 7 * DAY ? 'Last 7 days' : 'Last 14 days', mons: ns}); }
+      out.push({player: p.nm, event: `${T.name} · ${T.p} players`, record: `${p.w}-${p.l}${p.ti ? '-' + p.ti : ''} · #${p.pl}`, section: lastD - new Date(T.d) <= 7 * DAY ? 'Last 7 days' : '8–14 days ago', mons: ns}); }
     if (out.length >= 60) break; }
   // keep yesterday's official-event teams (official.mjs refreshes them next; if its sources are down they'd otherwise vanish)
   const prevT = readJSON('out/teams.json', null), off = prevT && (prevT.reg || 'M-C') === FORMAT && Array.isArray(prevT.teams) ? prevT.teams.filter(t => t && t.section === 'Official events') : [];
@@ -289,7 +289,7 @@ const DAY = 864e5, lastD = V2.length ? new Date(V2[V2.length - 1].d).getTime() :
     for (const id of KEEP) { const T = readJSON(`data/t/${id}.json`, null); if (!T) continue; const t = new Date(T.d).getTime(); if (t > end || t <= end - 14 * DAY) continue;
       for (const [, w, l, ks] of T.e) { const ms = [...new Set(ks.map(lmap).filter(Boolean))]; if (ms.length !== 6) continue; n++; for (const m of ms) c.set(m, (c.get(m) || 0) + 1); } }
     if (!n) continue; days.push({d: new Date(end).toISOString().slice(0, 10), tour: Object.fromEntries([...c].sort((a, b) => b[1] - a[1]).slice(0, 80).map(([m], i) => [m, i + 1]))}); }
-  fs.writeFileSync('out/history.json', JSON.stringify(stampReg({days}, FORMAT))); console.log(`history: ${days.length} days`); }
+  fs.writeFileSync('out/history.json', JSON.stringify(stampReg({days, updated: limUpdated}, FORMAT))); console.log(`history: ${days.length} days`); }
 // 4) game-level results: every pairing with both teams known (for the team model and player skill). Sheets AS TYPED (V2T):
 // the grade's set features keep the players' own spellings (split of the one-spelling fix, Nov 18; see V2T above)
 { const teamIx = new Map(), teams = [], players = new Map(), plist = [], M = [], featIx = new Map(), feats = [], deckIx = new Map(), decks = [];

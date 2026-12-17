@@ -2,7 +2,7 @@
   "name": "nastyplot",
   "license": "UNLICENSED",
   "private": true,
-  "description": "NastyPlot: a team builder for Pokémon Champions VGC doubles. Dependencies are for the build, tests and data jobs only; the site itself ships as one HTML file.",
+  "description": "NastyPlot: a team builder for Pokémon Champions VGC doubles. Dependencies are for the build, tests and data jobs only; the site ships as static HTML, scripts, styles and data with a Cloudflare Worker.",
   "type": "commonjs",
   "scripts": {
     "build:v2": "node app/build.mjs --v2",
