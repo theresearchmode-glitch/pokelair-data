@@ -6,7 +6,7 @@
 //      84-125px past the screen); the page's disp() and app/shared/disp.mjs agree on every name; every other Mega keeps its name
 //   2. a Mega Stone we have no real name for is never made up: no "Heatranite"/"Tatsugiriite" guess; the page says "its Mega Stone" and
 //      Copy for Showdown leaves the item line out; My Team says "Its Mega Stone", not "No item"
-//   3. a Mega with no set data says "No tournament or ladder sets yet", not "Typical set: the one players run most" (its fixed stone
+//   3. a Mega with no set data says "Too few complete sets to identify a typical build", not "Typical set: the one players run most" (its fixed stone
 //      counted as a set); Megas with real sets (Mega Charizard Y, Mega Gengar) still say "Typical set"
 //   4. an Ability not announced yet is plain text, capitalised, never a link or a "tool" in the verdict line
 //   5. the Pokémon page h1 fits at 320-414 for EVERY name (Squawkabilly (Yellow), Crabominable, Meowscarada ran 5-58px past): the h1
@@ -60,7 +60,7 @@ for (const W of [320, 390]) {
     // Dec 1, 11 PM ET: the stones' real names are known (Heatranite, Tatsugirinite: Serebii ItemDex, PokéAPI, the 1.3.0 item list)
     ok(x.stone === 'Heatranite' && /Heatranite/.test(x.basics), `2a ${W}: Mega Heatran holds Heatranite (stoneFor "${x.stone}"; "${x.basics.trim().slice(-30)}")`);
     ok(/ @ Heatranite/.test(x.paste.split('\n')[0]), `2b ${W}: Copy for Showdown names the stone ("${x.paste.split('\n')[0]}")`);
-    ok(/^No tournament or ladder sets yet/.test(x.sub.trim()), `3a ${W}: Mega Heatran with no sets says so ("${x.sub.trim().slice(0, 50)}")`);
+    ok(/^Too few complete sets to identify a typical build/.test(x.sub.trim()), `3a ${W}: Mega Heatran with no sets says so ("${x.sub.trim().slice(0, 50)}")`);
     const t = await h1(p); ok(t && t.over <= 1 && t.side <= 0, `5a ${W}: "${t && t.txt}" fits (${t && t.over}px past at ${t && t.fs})`);
     const nw = await p.evaluate(() => !V2.noItemWord ? ['No item (no V2.noItemWord)', 'No item'] : [V2.noItemWord({p: window.__ev('byName').get('Heatran-Mega')}), V2.noItemWord({p: window.__ev('byName').get('Heatran')})]);
     ok(nw[0] === 'Its Mega Stone' && nw[1] === 'No item', `2e ${W}: My Team says "${nw[0]}" for a Mega with no stone name ("${nw[1]}" for others)`);
@@ -74,7 +74,7 @@ for (const W of [320, 390]) {
           f(g('Heatran'), st('Heatranite')).n, f(g('Heatran'), st('Garchompite')).n, f(g('Garchomp'), st('Garchompite Z')).n, f(g('Garchomp'), st('Garchompite')).n,
           f(g('Charizard'), st('Charizardite X')).n, f(g('Greninja-Bond'), st('Greninjite')).n]; });
       ok(mf.join() === 'Tatsugiri-Curly-Mega,Tatsugiri-Droopy-Mega,Tatsugiri-Stretchy-Mega,Heatran-Mega,Heatran,Garchomp-Mega-Z,Garchomp-Mega,Charizard-Mega-X,Greninja-Mega', `2f ${W}: each stone makes the right Mega (${mf.join(', ')})`); }
-    ok(/^No tournament or ladder sets yet/.test(x.sub.trim()), `3b ${W}: Mega Tatsugiri (Stretchy) with no sets says so ("${x.sub.trim().slice(0, 50)}")`);
+    ok(/^Too few complete sets to identify a typical build/.test(x.sub.trim()), `3b ${W}: Mega Tatsugiri (Stretchy) with no sets says so ("${x.sub.trim().slice(0, 50)}")`);
     // Dec 1, 10:45 PM ET: the Ability was announced (Special Order, Serebii AbilityDex), so the real data now carries it; the
     // check becomes: the page shows it, with its text, and "not announced yet" appears nowhere.
     ok(!/not announced yet/i.test(x.verdict + x.abil) && /Special Order/.test(x.abil) && /Sp\. Atk/.test(x.abil), `4 ${W}: Mega Tatsugiri shows its announced Ability Special Order (verdict "${x.verdict.trim()}"; "${x.abil.trim().slice(0, 60)}")`);
