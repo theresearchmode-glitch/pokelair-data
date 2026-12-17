@@ -539,11 +539,11 @@ t('SUGG-05', 'Planner rules: locked Pokémon stay; Pokémon just swapped out are
 
 t('SUGG-06', 'Lanes: Fix / Small edge / Option lines on My team and on every All suggestions card', async () => {
   { const {ui, close} = await open({team: TEAM, box: BOX}); await ui.go('My Team');
-    has(await ui.waitMySuggestions(), /Small edge about \d+ more wins in 100 games in real play/, 'My team lane');
+    has(await ui.waitMySuggestions(), /Option raises the score on paper/, 'My team lane');
     await ui.go('All Suggestions'); await ui.waitSwaps(); const c = await ui.swapCards(); expect(c.length > 0, 'no cards');
-    for (const x of c) has(x.text, /(Fix|Small edge|Option) (two of|adds|makes|about|covers|a small change)/, 'swap card lane line'); await close(); }
+    for (const x of c) has(x.text, /(Fix|Small edge|Option) (two of|adds|raises|covers|offers)/, 'swap card lane line'); await close(); }
   { const {ui, close} = await open({team: NO_SPEED6, box: BOX}); await ui.go('My Team');
-    has(await ui.waitMySuggestions(), /Fix adds a Mega: teams with no Mega won about \d+ fewer games in 100/, 'Fix lane'); await close(); } });
+    has(await ui.waitMySuggestions(), /Fix adds a Mega to your team/, 'Fix lane'); await close(); } });
 
 t('SUGG-07', 'Add Protect card: shown when few run Protect; Add Protect puts it in their sets', async () => {
   const {ui, close} = await open({team: TEAM, box: BOX});
@@ -564,7 +564,7 @@ t('SUGG-07b', 'Add Protect: the toast offers Undo, and Undo takes Protect back o
 
 t('SUGG-08', 'Nothing to fix: card with Battle and Sets, then side-grades that keep every check', async () => {
   const {ui, close} = await open({team: TEAM, box: BOX}); await ui.go('My Team'); await ui.waitMySuggestions(); await ui.applyMySuggestion(0); const s = await ui.waitMySuggestions();
-  has(s, 'Nothing to fix. Your team has every basic and no swap clearly beats it in real games.', 'card'); has(s, 'Your edge now comes from how you play it', 'card');
+  has(s, 'Nothing to fix. Your team covers the basics. The planner found no clear upgrade in this pool.', 'card'); has(s, 'Your edge now comes from how you play it', 'card');
   if (NEW) has(s, /See All Suggestions/, 'the swaps behind See All Suggestions'); /* new site (Sim's fix plan A3, Nov 12, 'your recommendation'): when no swap raises the score there are no swap cards on My Team; the swaps wait behind See All Suggestions */
   else has(s, /Nothing raises this team.s Strength Score right now\. (These swaps keep every check and about the same (?:grade|score), with a different look:|and every other swap would lower it\.)/, 'side-grade lead');
   await ui.tap(/^(Battle|Battle ›|Plan a Match ›)$/, ui.area('My team suggestions'), 700); /* new: the links say where they go (review fix, Nov 13) */ expect(await ui.current() === 'matchup', 'Battle button did not open Battle'); await close(); });

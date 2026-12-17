@@ -277,7 +277,7 @@ const AS = async () => {
     await q.goto('file://' + PAGE + '#team'); await q.waitForTimeout(2000);
     const st = () => q.waitForFunction(() => window.V2 && V2.plan && V2.plan.plans && V2.plan.key === V2.planKey() && !document.querySelector('#main .sg2-wait'), null, {timeout: 90000}).catch(() => {}).then(() => q.waitForTimeout(800));
     await st(); await sgTab(q); return {q, c, st}; };
-  const NONE = 'Nothing to fix. Your team has every basic and no swap clearly beats it in real games.';
+  const NONE = 'Nothing to fix. Your team covers the basics. The planner found no clear upgrade in this pool.';
   { const {q, c} = await fresh(390); const mt = await T(q, '#tm-sg'); await q.evaluate(() => window.__ev('V2.openAllSugs()')); await q.waitForTimeout(1000);
     const fold = await q.evaluate(() => ((document.querySelector('#main .sg2-fold[data-v2fix] summary .s') || {}).textContent || '').trim());
     const r = await q.evaluate(() => ({n: document.querySelectorAll('.np-sheet .sga2 .tm-sug > li').length, eb: ((document.querySelector('.np-sheet .sga2 .np-eyebrow') || {}).textContent || ''), sh: (document.querySelector('.np-sheet .sga2') || {innerText: ''}).innerText.replace(/\s+/g, ' ')}));
