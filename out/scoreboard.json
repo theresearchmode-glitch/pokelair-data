@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-17T16:14:50.093Z",
+ "updated": "2026-12-18T16:15:12.229Z",
  "reg": "M-D",
  "today": {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "reg": "M-D",
   "model": {
    "heldOutAcc": 0.52,
@@ -13,14 +13,14 @@
   },
   "ratingsForward": {
    "snapshot": "2026-12-02",
-   "acc": 0.5126,
-   "games": 2928,
-   "snapshots": 2,
-   "avgAcc": 0.5114
+   "acc": 0.5104,
+   "games": 3039,
+   "snapshots": 3,
+   "avgAcc": 0.5115
   },
   "replays": {
    "games": 20000,
-   "rated1300": 6687
+   "rated1300": 6840
   },
   "warnings": [
    "Win model held-out accuracy: 0.52 vs 0.5444 recently"
@@ -1169,6 +1169,31 @@
     "warnings": [
      "Win model held-out accuracy: 0.52 vs 0.5444 recently"
     ]
+   },
+   {
+    "date": "2026-12-18",
+    "reg": "M-D",
+    "model": {
+     "heldOutAcc": 0.52,
+     "calibratedLogloss": 0.6902,
+     "eventsBeatCoinFlip": "3/6",
+     "rawWinRateAcc": 0.5078,
+     "games": 3256
+    },
+    "ratingsForward": {
+     "snapshot": "2026-12-02",
+     "acc": 0.5104,
+     "games": 3039,
+     "snapshots": 3,
+     "avgAcc": 0.5115
+    },
+    "replays": {
+     "games": 20000,
+     "rated1300": 6840
+    },
+    "warnings": [
+     "Win model held-out accuracy: 0.52 vs 0.5444 recently"
+    ]
    }
   ]
  },
@@ -1426,6 +1451,31 @@
    "replays": {
     "games": 20000,
     "rated1300": 6687
+   },
+   "warnings": [
+    "Win model held-out accuracy: 0.52 vs 0.5444 recently"
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "reg": "M-D",
+   "model": {
+    "heldOutAcc": 0.52,
+    "calibratedLogloss": 0.6902,
+    "eventsBeatCoinFlip": "3/6",
+    "rawWinRateAcc": 0.5078,
+    "games": 3256
+   },
+   "ratingsForward": {
+    "snapshot": "2026-12-02",
+    "acc": 0.5104,
+    "games": 3039,
+    "snapshots": 3,
+    "avgAcc": 0.5115
+   },
+   "replays": {
+    "games": 20000,
+    "rated1300": 6840
    },
    "warnings": [
     "Win model held-out accuracy: 0.52 vs 0.5444 recently"
