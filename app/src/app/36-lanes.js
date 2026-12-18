@@ -36,7 +36,14 @@ const LANE = {
   apply(out, ms, g0) { if (!out || !ms || ms.length !== 6) return out; const keep = [], moved = [];
     for (const pl of out) { const L = LANE.of(pl, ms, g0); const forced = pl.gap && ((pl.gap.fix && pl.gap.fix.length) || (pl.gap.why || []).some(w => /^Meets the /.test(w)));
       if (L.k === 'fix' || L.k === 'swap' || forced) keep.push(pl); else moved.push(pl); }
-    const rank = pl => pl._lane.k === 'fix' ? 0 : pl._lane.k === 'swap' ? 1 : 2; keep.sort((a, b) => rank(a) - rank(b));
+    /* Dec 18 (Sim's yes, issue #64): a plan that sets the weather a teammate's Ability needs (rain for Swift Swim Mega Swampert) sorts
+       level with swaps, so the planner's own order (29-fix-planner.js wxKey, Nov 24: weather need first) stands. In Early Score mode
+       it was an Option (+1) and fell below two +3/+5 swaps; 78% of real Reg M-D Mega Swampert teams run Pelipper. Label unchanged.
+       Only when it raises the score: the new site shows no cards at all when its first plan is ±0 (sugs.js A3), so a ±0 weather plan
+       keeps its old place below the swaps. */
+    const up = pl => { try { const g1 = typeof planGrade === 'function' ? planGrade(pl) : null; return g0 != null && g1 != null && Math.round(g1) > Math.round(g0); } catch (e) { return false; } };
+    const wxNeed = pl => !!(pl.gap && (pl.gap.fix || []).includes('weather') && (pl.gap.why || []).some(w => /^Sets [a-z ]+ for /.test(w))) && up(pl);
+    const rank = pl => pl._lane.k === 'fix' ? 0 : pl._lane.k === 'swap' || wxNeed(pl) ? 1 : 2; keep.sort((a, b) => rank(a) - rank(b));
     out.length = 0; out.push(...keep); if (Array.isArray(out.more)) out.more.unshift(...moved.filter(pl => !out.more.includes(pl)));
     out.nothing = !keep.some(pl => pl._lane.k !== 'option') && !LANE.protFix(ms); return out; },
   // Describe the suggested change independently of the planner’s internal ranking.
