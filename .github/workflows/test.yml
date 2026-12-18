@@ -266,6 +266,9 @@ jobs:
       # suggestions close the team's own game-plan gaps (e.g. rain for Swift Swim) and never make the game plan worse
       - run: node experiments/suggest-gaps.mjs
         if: ${{ !cancelled() }}
+      # issue #64 (Dec 18): the final lane sort keeps a plan that sets the weather a teammate needs level with swaps (synthetic plans)
+      - run: node experiments/lane-weather-test.mjs
+        if: ${{ !cancelled() }}
       # suggestions audit (Nov 7): no weather nothing uses, no second weather or terrain, no attacker its own weather weakens,
       # no Psychic Terrain on the team's own priority, no Trick Room without slow attackers, no loops when Apply is tapped again and again
       - run: node experiments/suggest-audit.mjs 30 5
