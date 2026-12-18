@@ -850,6 +850,28 @@ t('IO-01f', 'NP-01: a repeated species, a seventh species and an unknown move ar
   const code = await r.ui.peek('teamCode()'); await r.ui.openImport(); await r.pg.fill('[data-impin]', location0(code)); await r.pg.click('[data-impgo]'); await r.pg.waitForTimeout(700);
   ok(await r.ui.waitToast(/^Loaded .*\(3 Pokémon\)/), 'a pasted team link no longer loads in one step: ' + (await r.ui.toasts()).join(' | ')); noErrs(r); await r.close(); });
 const location0 = c => 'https://nastyplot.org/#team=' + c;
+t('IO-01g', 'NP-01: on small phones the review and its confirm button come on screen when it opens; typing and the player\'s own scrolling are left alone', async () => {
+  if (!NEW) return;
+  const where = r => r.pg.evaluate(() => { const sc = document.querySelector('.np-sheet'), h = document.querySelector('.imp2-revh').getBoundingClientRect(), g = document.querySelector('[data-impgo]').getBoundingClientRect(), s = sc.getBoundingClientRect();
+    const top = Math.max(s.top, 0), bot = Math.min(s.bottom, innerHeight); return {st: Math.round(sc.scrollTop), head: h.top >= top && h.bottom <= bot, go: g.top >= top && g.bottom <= bot}; });
+  for (const [from, width, height] of [['homeimport', 320, 640], ['hero', 320, 568], ['homeimport', 360, 640]]) {
+    const r = await aopen({team: TEAM, saved: SAVED, width, height}); await r.ui.go('My Team', 600); await r.ui.settle(); const s0 = await impState(r);
+    await impOpen(r, from); await r.pg.fill('[data-impin]', NP_BAD); await r.pg.click('[data-impgo]'); await r.pg.waitForTimeout(900); let w = await where(r), v = await impState(r);
+    ok(w.head && w.go, `${from}@${width}x${height}: warning heading on screen ${w.head}, confirm button on screen ${w.go}`); ok(v.focus === 'review' && v.team.join() === TEAM.join() && v.undo === null && v.saved === s0.saved, `${from}@${width}x${height}: ${JSON.stringify(v)}`);
+    /* typing in the paste box never scrolls: the sheet is put back at the top, then the paste changes three times (the review recalculates each time) */
+    await r.pg.evaluate(async () => { document.querySelector('.np-sheet').scrollTop = 0; const i = document.querySelector('[data-impin]'); for (const add of ['\n- Tera Blast', 'x', '\n\nAlsoNotReal']) { i.value += add; i.dispatchEvent(new Event('input', {bubbles: true})); await new Promise(k => setTimeout(k, 120)); } });
+    await r.pg.waitForTimeout(700); w = await where(r); v = await impState(r); ok(w.st === 0 && (v.rev.match(/Skipped/g) || []).length === 2, `${from}@${width}x${height}: editing moved the sheet to ${w.st}, or the review did not update: ${v.rev}`);
+    ok(!v.wide, `${from}@${width}x${height}: the page scrolls sideways`); noErrs(r); await r.close(); }
+  /* the player takes over at once: a touch stops every later check, so the sheet stays where they put it */
+  let r = await aopen({team: TEAM, width: 320, height: 640}); await impOpen(r, 'homeimport'); await r.pg.fill('[data-impin]', NP_BAD); await r.pg.click('[data-impgo]');
+  await r.pg.evaluate(() => { document.dispatchEvent(new Event('touchstart', {bubbles: true})); document.querySelector('.np-sheet').scrollTop = 0; }); await r.pg.waitForTimeout(900);
+  ok((await where(r)).st === 0, 'the sheet moved again after the player took over: ' + (await where(r)).st); noErrs(r); await r.close();
+  /* a review taller than the screen: its heading goes to the top (the confirm button is a scroll away), and nothing moves at 1440 where it all fits */
+  r = await aopen({team: TEAM, width: 320, height: 568}); await impOpen(r, 'homeimport');
+  await r.pg.fill('[data-impin]', ['Incineroar\n- Fake Out', ...Array.from({length: 9}, (_, i) => `Fakemon${'ABCDEFGHI'[i]} With A Long Name\n- Protect`)].join('\n\n')); await r.pg.click('[data-impgo]'); await r.pg.waitForTimeout(900);
+  let w = await where(r); ok(w.head && w.st > 0, 'a long review did not bring its heading on screen: ' + JSON.stringify(w)); noErrs(r); await r.close();
+  r = await aopen({team: TEAM, width: 1440}); await impOpen(r, 'team'); await r.pg.fill('[data-impin]', NP_BAD); await r.pg.click('[data-impgo]'); await r.pg.waitForTimeout(900);
+  w = await where(r); ok(w.head && w.go && w.st === 0, 'at 1440 the sheet scrolled or the review is off screen: ' + JSON.stringify(w)); noErrs(r); await r.close(); });
 
 t('IO-02', 'Export to Showdown: Showdown text with item, Ability, Level 50, EVs, nature, moves; Copy', async () => {
   if (NEW) { /* new build (Sim, Nov 12): More menu "Export" opens the sheet "Export to Showdown": a readonly box holding exportPaste()

@@ -365,7 +365,18 @@ V2.openImport = (o = {}) => { let done = false;
   /* NP-01: a paste that would leave something out is shown first; nothing changes until "Import N Pokémon" (rev = the text shown) */
   let rev = null; const show = (d, raw, focus) => { rev = {raw, at: Date.now()}; const li = a => a.map(x => `<li>${V2.esc(x)}</li>`).join('');
     rv.innerHTML = `<h3 class="u imp2-revh" id="imp2-revh">Check Before Replacing</h3><p>${d.names.length} Pokémon will be imported. Your team stays as it is until you confirm.</p><ul class="imp2-revok">${li(d.names)}</ul><p>Left out:</p><ul class="imp2-revlost">${li(d.lost)}</ul><p class="fine"><button type="button" class="np-link" data-impedit>Edit Paste</button> to fix it, or import as is.</p>`;
-    rv.hidden = false; go.textContent = `Import ${d.names.length} Pokémon`; if (focus) rv.focus(); };
+    rv.hidden = false; go.textContent = `Import ${d.names.length} Pokémon`; if (focus) { rv.focus({preventScroll: true}); reveal(); } };
+  /* small phones: when the review first opens (never while typing), bring the warning and the confirm button on screen together;
+     if both can't fit, the warning's heading goes to the top. Nothing moves when they are already in view. The sheet settles after the
+     keyboard closes (kbo, shell.js), so it checks again as it settles, and stops for good once the person touches, wheels or presses a key. */
+  const reveal = () => { const ac = new AbortController(); let live = true; const stop = () => { live = false; ac.abort(); };
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => document.addEventListener(t, stop, {capture: true, passive: true, signal: ac.signal}));
+    const fit = () => { if (!live || rv.hidden || !rv.isConnected) return; let sc = rv.parentElement; while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      const win = !sc || sc === document.body, box = win ? {top: 0, bottom: innerHeight} : sc.getBoundingClientRect(), vt = Math.max(box.top, 0) + 8, vb = Math.min(box.bottom, innerHeight) - 8;
+      const t = rv.getBoundingClientRect().top, b = go.getBoundingClientRect().bottom; if (t >= vt && b <= vb) return;
+      /* an instant move ('auto': no CSS scroll-behavior here), so no animation is left running to fight the person's own scroll */
+      const dy = b - t <= vb - vt ? (t < vt ? t - vt : b - vb) : t - vt; (win ? window : sc).scrollTo({top: (win ? scrollY : sc.scrollTop) + dy, behavior: 'auto'}); };
+    requestAnimationFrame(fit); setTimeout(fit, 160); setTimeout(fit, 480); setTimeout(stop, 800); };
   const hide = () => { rev = null; rv.hidden = true; rv.innerHTML = ''; go.textContent = 'Replace My Team'; };
   rv.addEventListener('click', e => { if (e.target.closest('[data-impedit]') && inp) inp.focus(); });
   /* the sheet's Tab loop starts over from a spot it can't count (the review itself): from the review, Tab goes on to Edit Paste and Shift+Tab back to the box */
