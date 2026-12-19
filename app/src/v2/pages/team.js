@@ -356,15 +356,45 @@ V2.openImport = (o = {}) => { let done = false;
     <p class="tm-sub">A Showdown team or a NastyPlot team link. Undo brings yours back.</p>
     <textarea class="imp2-in" data-impin rows="9" spellcheck="false" autocomplete="off" aria-label="Paste a Showdown team to import" placeholder="Paste here: a team from Showdown, Pokémon Zone, Pikalytics or Victory Road"></textarea>
     <p class="imp2-note" data-impnote role="status" aria-live="polite"></p>
+    <div class="imp2-rev" data-imprev role="group" aria-labelledby="imp2-revh" tabindex="-1" hidden></div>
     <div class="imp2-acts"><button type="button" class="np-btn" data-impgo>Replace My Team</button><p class="fine">Pokepaste links can't be opened from here; copy the team text instead.</p></div>
     ${typeof regNote === 'function' ? regNote('fine imp2-reg') : ''}</div>`, {label: 'Import a Team', small: true, focus: '[data-impin]',
     /* audit Nov 16 (focus order): opened from Home, closing it without importing goes back to Home with focus on its Import button */
     onClose: swap => { if (swap || done || !o.fromHome) return; location.hash = '#home'; setTimeout(() => { const b = document.querySelector(o.fromHero ? '[data-v2heropaste]' : '[data-v2homeimport]'); if (b) b.focus(); }, 150); }});
-  const go = document.querySelector('[data-impgo]'); if (!go) return;
-  go.addEventListener('click', () => { const r = importPaste((document.querySelector('[data-impin]') || {}).value);
+  const go = document.querySelector('[data-impgo]'), inp = document.querySelector('[data-impin]'), rv = document.querySelector('[data-imprev]'); if (!go) return;
+  /* NP-01: a paste that would leave something out is shown first; nothing changes until "Import N Pokémon" (rev = the text shown) */
+  let rev = null; const show = (d, raw, focus) => { rev = {raw, at: Date.now()}; const li = a => a.map(x => `<li>${V2.esc(x)}</li>`).join('');
+    rv.innerHTML = `<h3 class="u imp2-revh" id="imp2-revh">Check Before Replacing</h3><p>${d.names.length} Pokémon will be imported. Your team stays as it is until you confirm.</p><ul class="imp2-revok">${li(d.names)}</ul><p>Left out:</p><ul class="imp2-revlost">${li(d.lost)}</ul><p class="fine"><button type="button" class="np-link" data-impedit>Edit Paste</button> to fix it, or import as is.</p>`;
+    rv.hidden = false; go.textContent = `Import ${d.names.length} Pokémon`; if (focus) { rv.focus({preventScroll: true}); reveal(); } };
+  /* small phones: when the review first opens (never while typing), bring the warning and the confirm button on screen together;
+     if both can't fit, the warning's heading goes to the top. Nothing moves when they are already in view. The sheet settles after the
+     keyboard closes (kbo, shell.js), so it checks again as it settles, and stops for good once the person touches, wheels or presses a key. */
+  const reveal = () => { const ac = new AbortController(); let live = true; const stop = () => { live = false; ac.abort(); };
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => document.addEventListener(t, stop, {capture: true, passive: true, signal: ac.signal}));
+    const fit = () => { if (!live || rv.hidden || !rv.isConnected) return; let sc = rv.parentElement; while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      const win = !sc || sc === document.body, box = win ? {top: 0, bottom: innerHeight} : sc.getBoundingClientRect(), vt = Math.max(box.top, 0) + 8, vb = Math.min(box.bottom, innerHeight) - 8;
+      const t = rv.getBoundingClientRect().top, b = go.getBoundingClientRect().bottom; if (t >= vt && b <= vb) return;
+      /* an instant move ('auto': no CSS scroll-behavior here), so no animation is left running to fight the person's own scroll */
+      const dy = b - t <= vb - vt ? (t < vt ? t - vt : b - vb) : t - vt; (win ? window : sc).scrollTo({top: (win ? scrollY : sc.scrollTop) + dy, behavior: 'auto'}); };
+    requestAnimationFrame(fit); setTimeout(fit, 160); setTimeout(fit, 480); setTimeout(stop, 800); };
+  const hide = () => { rev = null; rv.hidden = true; rv.innerHTML = ''; go.textContent = 'Replace My Team'; };
+  rv.addEventListener('click', e => { if (e.target.closest('[data-impedit]') && inp) inp.focus(); });
+  /* the sheet's Tab loop starts over from a spot it can't count (the review itself): from the review, Tab goes on to Edit Paste and Shift+Tab back to the box */
+  rv.addEventListener('keydown', e => { if (e.key !== 'Tab' || e.target !== rv) return; const t = e.shiftKey ? inp : rv.querySelector('[data-impedit]'); if (t) { e.preventDefault(); e.stopPropagation(); t.focus(); } });
+  if (inp) inp.addEventListener('input', () => { if (!rev) return; const d = V2.importDrops(inp.value); if (d) show(d, inp.value, false); else hide(); }); /* an edit recalculates */
+  go.addEventListener('click', e => { const raw = (inp || {}).value;
+    if (rev && rev.raw === raw) { if (e.detail > 1 || Date.now() - rev.at < 500) return; } /* a double click or a held key never confirms */
+    else { const d = V2.importDrops(raw); if (d) { show(d, raw, true); return; } }
+    const r = importPaste(raw);
     if (r.shared) { done = true; V2.openShared(r.shared); return; }
     if (r.error) { const n = document.querySelector('[data-impnote]'); if (n) n.textContent = r.error; V2.fieldErr(document.querySelector('[data-impin]'), n); return; } /* review Nov 19 #6: the box is marked and gets the focus */
     done = true; V2.closeSheet(true); V2.ui.sel = 0; V2.ui.picked = false; render(); toast(r.msg, true); }); };
+/* NP-01: what a paste would leave out, from the parser's own notes (it stays the source of truth): null for a clean paste (a partial
+   team included), a team link, or a paste with nothing to import (those keep their one-step behaviour). Advisory notes are not losses:
+   a Mega kept as named, an assumed spread, a move listed twice (two Megas and Item Clause are never notes). */
+V2.importDrops = raw => { if (typeof decodeTeam === 'function' && decodeTeam(raw)) return null; const r = parsePaste(raw); if (!r.slots.length) return null;
+  const lost = r.notes.filter(n => !/: kept as named \(|^No stat points in the paste for |: a second ".*" left out$/.test(n)).concat((r.over || []).map(n => `Only 6 fit: "${n}" left out`));
+  return lost.length ? {names: r.slots.map(s => (byName.get(s.n) || {}).d || s.n), lost} : null; };
 /* Sim's design review (Nov 18, P1 #1): Clear Team empties all six, so its Undo stays 10 s (the toast also waits while hovered or
    focused) and the focus goes to that Undo, not the page heading; test app/test/v2-clear.mjs */
 /* Q26 A (Sim, Nov 19, design review #2): Clear Team also keeps the cleared six (Undo's own copy: slots with their sets, and the open

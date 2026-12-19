@@ -775,9 +775,121 @@ t('IO-01', 'Import a team: legal Pokémon load, skipped ones reported, Undo rest
   const r = await myTeam(); await r.ui.openImport(); const p = await r.ui.editPanel();
   if (NEW) { ok(p && p.title === 'Paste a Team', 'import sheet title: ' + (p && p.title)); has(p.text, /^✕ Import Paste a Team A Showdown team or a NastyPlot team link\. /); has(p.text, /Replace My Team/); }
   else { has(p.text, /Import a team/); has(p.text, /Replace my team/); } has(p.text, /Pokepaste links can't be opened from here/);
-  await r.ui.pasteTeam(PASTE); const tt = await r.ui.waitToast(/^Imported 2 Pokémon/); ok(tt, 'no "Imported 2 Pokémon" toast: ' + (await r.ui.toasts()).join(' | '));
+  await r.ui.pasteTeam(PASTE);
+  /* NP-01: the new build shows what would be left out before anything changes, then imports on "Import 2 Pokémon" */
+  if (NEW) { const v = await impState(r); ok(v.rev && /Mewtwo/.test(v.rev) && /Bogus Move/.test(v.rev), 'no review naming what is left out: ' + v.rev); ok(v.go === 'Import 2 Pokémon', 'confirm button reads: ' + v.go);
+    ok((await r.ui.team()).join() === TEAM.join(), 'team changed before confirming: ' + (await r.ui.team()).join()); await r.pg.click('[data-impgo]'); }
+  const tt = await r.ui.waitToast(/^Imported 2 Pokémon/); ok(tt, 'no "Imported 2 Pokémon" toast: ' + (await r.ui.toasts()).join(' | '));
   has(tt, /Mewtwo/, 'toast'); has(tt, /Bogus Move/, 'toast'); ok((await r.ui.team()).join() === 'Garchomp,Incineroar', 'team after import: ' + (await r.ui.team()).join());
   await r.ui.tapToastUndo(); ok((await r.ui.team()).join() === TEAM.join(), 'Undo did not restore'); await r.close(); });
+
+// ---- NP-01: an incomplete paste is reviewed before it replaces a team (new build). Synthetic teams only; nothing leaves the page (file://).
+const NP_BAD = 'Incineroar\nAbility: Intimidate\n- Fake Out\n\nNotARealSpecies\n- Protect';
+// the import sheet and the player's data, read together: review text, button label, focus, team, Undo, saved teams, open team, overflow
+async function impState(r) { await r.pg.waitForTimeout(250); return r.pg.evaluate(() => { const rv = document.querySelector('[data-imprev]'), go = document.querySelector('[data-impgo]'), a = document.activeElement;
+  return {open: !!document.querySelector('[data-impin]'), rev: rv && !rv.hidden ? rv.innerText.replace(/\s+/g, ' ').trim() : '', go: go ? go.textContent.trim() : null,
+    focus: a ? (a.matches('[data-imprev]') ? 'review' : a.matches('[data-impin]') ? 'box' : a.matches('[data-impgo]') ? 'go' : a.matches('[data-impedit]') ? 'edit' : a.tagName) : null,
+    ...JSON.parse(window.__ev(`JSON.stringify({team: S.slots.filter(s => s && s.n).map(s => s.n), undo: ui.undo ? ui.undo.slots.filter(s => s && s.n).map(s => s.n) : null, saved: JSON.stringify(S.teams.map(t => [t.name, t.slots.map(s => s.n)])), loaded: S.loadedId})`)),
+    wide: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1}; }); }
+// open the import sheet the way a player would: Home's hero link, Home's "Import a Team", or My Team's More menu
+async function impOpen(r, from) { if (from === 'team') { if ((await r.ui.current()) !== r.ui.PAGES['My Team']) await r.ui.go('My Team', 900); await r.ui.openImport(); } else { await r.ui.go('Home', 900); await r.pg.click(from === 'hero' ? '[data-v2heropaste]' : '[data-v2homeimport]'); }
+  await r.pg.waitForSelector('[data-impin]', {state: 'visible', timeout: 10000}); await r.pg.waitForTimeout(300); }
+t('IO-01b', 'NP-01: an incomplete paste is shown before replacing, from both Home links and My Team, at 320/390/1440, by keyboard too', async () => {
+  if (!NEW) return;
+  for (const [from, width] of [['hero', 390], ['homeimport', 320], ['team', 1440]]) {
+    const r = await aopen({team: TEAM, saved: SAVED, width}); await r.ui.go('My Team', 600); await r.ui.settle(); const s0 = await impState(r);
+    await impOpen(r, from); await r.pg.fill('[data-impin]', NP_BAD); await r.pg.click('[data-impgo]'); let v = await impState(r);
+    ok(v.open && /Check Before Replacing/.test(v.rev), `${from}@${width}: no review (${v.rev})`); ok(/NotARealSpecies/.test(v.rev) && /Incineroar/.test(v.rev), `${from}@${width}: review does not name both blocks: ${v.rev}`);
+    ok(v.go === 'Import 1 Pokémon', `${from}@${width}: confirm reads "${v.go}"`); ok(v.focus === 'review', `${from}@${width}: focus on ${v.focus}, not the review`);
+    ok(v.team.join() === TEAM.join() && v.undo === null && v.saved === s0.saved && v.loaded === s0.loaded, `${from}@${width}: something changed before confirming: ${JSON.stringify(v)}`); ok(!v.wide, `${from}@${width}: the page scrolls sideways`);
+    if (width === 390) { /* keyboard: Tab from the review reaches Edit Paste, then the confirm button; Enter imports */
+      await r.pg.keyboard.press('Tab'); ok((await impState(r)).focus === 'edit', 'Tab from the review did not reach Edit Paste'); await r.pg.keyboard.press('Enter'); ok((await impState(r)).focus === 'box', 'Edit Paste did not put the focus in the box');
+      await r.pg.focus('[data-impgo]'); await r.pg.waitForTimeout(500); await r.pg.keyboard.press('Enter'); }
+    else { await r.pg.waitForTimeout(500); await r.pg.click('[data-impgo]'); }
+    const tt = await r.ui.waitToast(/^Imported 1 Pokémon/); ok(tt && /NotARealSpecies/.test(tt), `${from}@${width}: no "Imported 1 Pokémon" toast naming what was left out: ${(await r.ui.toasts()).join(' | ')}`);
+    v = await impState(r); ok(v.team.join() === 'Incineroar' && v.undo && v.undo.join() === TEAM.join(), `${from}@${width}: after confirming: ${JSON.stringify(v)}`); ok(v.saved === s0.saved, `${from}@${width}: saved teams changed`);
+    await r.ui.tapToastUndo(); v = await impState(r); ok(v.team.join() === TEAM.join(), `${from}@${width}: one Undo did not bring the team back: ${v.team.join()}`); noErrs(r); await r.close(); } });
+t('IO-01c', 'NP-01: closing at the review, going back and previewing again changes nothing; the Home link returns focus', async () => {
+  if (!NEW) return;
+  const r = await aopen({team: TEAM, saved: SAVED, width: 390}); await r.ui.go('My Team', 600); await r.ui.settle(); const s0 = await impState(r);
+  await impOpen(r, 'hero'); await r.pg.fill('[data-impin]', NP_BAD); await r.pg.click('[data-impgo]'); await r.pg.keyboard.press('Escape'); await r.pg.waitForTimeout(900);
+  let v = await impState(r); ok(!v.open && v.team.join() === TEAM.join() && v.undo === null && v.saved === s0.saved && v.loaded === s0.loaded, 'closing at the review changed something: ' + JSON.stringify(v));
+  ok(await r.pg.evaluate(() => V2.route() === 'home' && !!document.activeElement && document.activeElement.matches('[data-v2heropaste]')), 'closing did not go back to Home with focus on the link');
+  await impOpen(r, 'team'); await r.pg.fill('[data-impin]', NP_BAD); await r.pg.click('[data-impgo]'); v = await impState(r); ok(/NotARealSpecies/.test(v.rev), 'second preview did not show the review');
+  await r.pg.goBack(); await r.pg.waitForTimeout(900); v = await impState(r); ok(v.team.join() === TEAM.join() && v.undo === null && v.saved === s0.saved, 'going back at the review changed something: ' + JSON.stringify(v));
+  ok(!(await r.ui.toasts()).some(x => /^Imported/.test(x)), 'an import toast appeared without confirming'); noErrs(r); await r.close(); });
+t('IO-01d', 'NP-01: fixing the paste recalculates; a corrected or clean paste (a partial team too) still replaces in one step', async () => {
+  if (!NEW) return;
+  const r = await myTeam(); await r.ui.openImport(); await r.pg.fill('[data-impin]', NP_BAD); await r.pg.click('[data-impgo]');
+  await r.pg.focus('[data-impin]'); await r.pg.keyboard.press('End'); await r.pg.keyboard.type('\n\nAlsoNotReal'); let v = await impState(r);
+  ok((v.rev.match(/Skipped/g) || []).length === 2 && v.focus === 'box', 'an added bad block did not update the review in place: ' + v.rev);
+  await r.pg.fill('[data-impin]', 'Incineroar\nAbility: Intimidate\n- Fake Out\n\nGarchomp\n- Protect'); v = await impState(r);
+  ok(!v.rev && v.go === 'Replace My Team', `a corrected paste still shows the review (${v.rev}) or "${v.go}"`); ok(v.team.join() === TEAM.join(), 'editing changed the team');
+  await r.pg.click('[data-impgo]'); ok(await r.ui.waitToast(/^Imported 2 Pokémon/), 'the corrected paste did not import in one step: ' + (await r.ui.toasts()).join(' | '));
+  ok((await r.ui.team()).join() === 'Incineroar,Garchomp', 'team after the corrected paste: ' + (await r.ui.team()).join()); noErrs(r); await r.close(); });
+t('IO-01e', 'NP-01: a double click shows the review once and a double click on the confirm imports once', async () => {
+  if (!NEW) return;
+  const r = await myTeam(); await r.ui.openImport(); await r.pg.fill('[data-impin]', NP_BAD); await r.pg.dblclick('[data-impgo]'); let v = await impState(r);
+  ok(v.open && /NotARealSpecies/.test(v.rev) && v.team.join() === TEAM.join() && v.undo === null, 'a double click on Replace My Team imported or skipped the review: ' + JSON.stringify(v));
+  await r.pg.waitForTimeout(500); await r.pg.dblclick('[data-impgo]'); await r.pg.waitForTimeout(700); v = await impState(r);
+  ok(v.team.join() === 'Incineroar' && v.undo && v.undo.join() === TEAM.join(), 'a double click on the confirm did not import exactly once: ' + JSON.stringify(v));
+  ok((await r.ui.toasts()).filter(x => /^Imported/.test(x)).length === 1, 'more than one import toast: ' + (await r.ui.toasts()).join(' | ')); noErrs(r); await r.close(); });
+t('IO-01f', 'NP-01: a repeated species, a seventh species and an unknown move are reviewed; invalid-only, team links and advisories keep their behaviour', async () => {
+  if (!NEW) return;
+  const r = await myTeam(); const six = ['Garchomp', 'Kingambit', 'Sneasler', 'Basculegion', 'Sinistcha', 'Whimsicott'];
+  const cases = [['a repeated species', 'Incineroar\n- Fake Out\n\nIncineroar\n- Protect', /Skipped a second Incineroar/, 1], ['a seventh species', [...six, 'Rillaboom'].join('\n\n'), /Only 6 fit: "Rillaboom" left out/, 6],
+    ['an unknown move', 'Incineroar\nAbility: Intimidate\n- Fake Out\n- Not A Real Move', /Incineroar: skipped move "Not A Real Move"/, 1], ['markup in a name', '<b>Bold</b>\n\nIncineroar', /<b>Bold<\/b>/, 1]];
+  for (const [what, text, re, n] of cases) { await r.ui.openImport(); await r.pg.fill('[data-impin]', text); await r.pg.click('[data-impgo]'); const v = await impState(r);
+    ok(re.test(v.rev) && v.go === `Import ${n} Pokémon` && v.team.join() === TEAM.join(), `${what}: ${JSON.stringify({rev: v.rev, go: v.go, team: v.team})}`);
+    if (what === 'markup in a name') ok(!(await r.pg.evaluate(() => !!document.querySelector('[data-imprev] b'))), 'a name from the paste was drawn as markup');
+    await r.pg.keyboard.press('Escape'); await r.pg.waitForTimeout(600); }
+  await r.ui.openImport(); await r.pg.fill('[data-impin]', 'just some words, not a team'); await r.pg.click('[data-impgo]'); let v = await impState(r);
+  ok(v.open && !v.rev && /doesn't look like a team/.test(await r.pg.evaluate(() => document.querySelector('[data-impnote]').textContent)), 'invalid-only paste lost its error: ' + JSON.stringify(v)); await r.pg.keyboard.press('Escape'); await r.pg.waitForTimeout(600);
+  await r.ui.openImport(); await r.pg.fill('[data-impin]', 'Charizard-Mega-Y\n\nGengar-Mega\n\nIncineroar'); await r.pg.click('[data-impgo]');
+  ok(await r.ui.waitToast(/^Imported 3 Pokémon.*2 Megas/), 'a clean partial team with two Megas did not import in one step with its advisory: ' + (await r.ui.toasts()).join(' | '));
+  const code = await r.ui.peek('teamCode()'); await r.ui.openImport(); await r.pg.fill('[data-impin]', location0(code)); await r.pg.click('[data-impgo]'); await r.pg.waitForTimeout(700);
+  ok(await r.ui.waitToast(/^Loaded .*\(3 Pokémon\)/), 'a pasted team link no longer loads in one step: ' + (await r.ui.toasts()).join(' | ')); noErrs(r); await r.close(); });
+const location0 = c => 'https://nastyplot.org/#team=' + c;
+t('IO-01h', 'NP-01: a fifth legal move is named before anything changes; four moves import in one step; confirm once, undo once', async () => {
+  if (!NEW) return;
+  const four = 'Incineroar\nAbility: Intimidate\n- Fake Out\n- Flare Blitz\n- Parting Shot\n- Protect', five = four + '\n- Throat Chop';
+  const moves = r => r.pg.evaluate(() => window.__ev(`JSON.stringify(((S.slots.find(s => s && s.n === 'Incineroar') || {}).mv || {}).doubles || null)`));
+  const r = await aopen({team: TEAM, saved: SAVED, width: 390}); await r.ui.go('My Team', 600); await r.ui.settle(); const s0 = await impState(r);
+  await impOpen(r, 'team'); await r.pg.fill('[data-impin]', five); await r.pg.click('[data-impgo]'); let v = await impState(r);
+  ok(/Incineroar: only 4 moves fit, "Throat Chop" left out/.test(v.rev) && v.go === 'Import 1 Pokémon', 'the fifth move was not named in the review: ' + JSON.stringify({rev: v.rev, go: v.go}));
+  ok(v.team.join() === TEAM.join() && v.undo === null && v.saved === s0.saved && v.loaded === s0.loaded, 'something changed before confirming (team, Undo, saved teams or the open team): ' + JSON.stringify(v));
+  await r.pg.fill('[data-impin]', four); v = await impState(r); ok(!v.rev && v.go === 'Replace My Team' && v.team.join() === TEAM.join() && v.undo === null, 'editing down to four moves did not clear the warning: ' + JSON.stringify({rev: v.rev, go: v.go}));
+  await r.pg.fill('[data-impin]', five); await r.pg.click('[data-impgo]'); v = await impState(r); ok(/"Throat Chop" left out/.test(v.rev) && v.team.join() === TEAM.join(), 'the review did not come back for five moves');
+  await r.pg.waitForTimeout(500); await r.pg.click('[data-impgo]'); const tt = await r.ui.waitToast(/^Imported 1 Pokémon/);
+  ok(tt && /only 4 moves fit, "Throat Chop" left out/.test(tt), 'the import toast does not say the fifth move was left out: ' + (await r.ui.toasts()).join(' | '));
+  v = await impState(r); ok(v.team.join() === 'Incineroar' && v.undo && v.undo.join() === TEAM.join() && v.saved === s0.saved, 'after confirming: ' + JSON.stringify(v));
+  ok(await moves(r) === JSON.stringify(['Fake Out', 'Flare Blitz', 'Parting Shot', 'Protect']), 'the first four moves were not kept: ' + await moves(r));
+  await r.ui.tapToastUndo(); v = await impState(r); ok(v.team.join() === TEAM.join() && v.saved === s0.saved, 'one Undo did not bring the six back: ' + v.team.join());
+  await r.ui.clearToasts(); await impOpen(r, 'team'); await r.pg.fill('[data-impin]', four); await r.pg.click('[data-impgo]');
+  ok(await r.ui.waitToast(/^Imported 1 Pokémon/), 'a clean four-move set no longer imports in one step: ' + (await r.ui.toasts()).join(' | '));
+  ok(await moves(r) === JSON.stringify(['Fake Out', 'Flare Blitz', 'Parting Shot', 'Protect']), 'four moves not kept: ' + await moves(r)); noErrs(r); await r.close(); });
+t('IO-01g','NP-01: on small phones the review and its confirm button come on screen when it opens; typing and the player\'s own scrolling are left alone', async () => {
+  if (!NEW) return;
+  const where = r => r.pg.evaluate(() => { const sc = document.querySelector('.np-sheet'), h = document.querySelector('.imp2-revh').getBoundingClientRect(), g = document.querySelector('[data-impgo]').getBoundingClientRect(), s = sc.getBoundingClientRect();
+    const top = Math.max(s.top, 0), bot = Math.min(s.bottom, innerHeight); return {st: Math.round(sc.scrollTop), head: h.top >= top && h.bottom <= bot, go: g.top >= top && g.bottom <= bot}; });
+  for (const [from, width, height] of [['homeimport', 320, 640], ['hero', 320, 568], ['homeimport', 360, 640]]) {
+    const r = await aopen({team: TEAM, saved: SAVED, width, height}); await r.ui.go('My Team', 600); await r.ui.settle(); const s0 = await impState(r);
+    await impOpen(r, from); await r.pg.fill('[data-impin]', NP_BAD); await r.pg.click('[data-impgo]'); await r.pg.waitForTimeout(900); let w = await where(r), v = await impState(r);
+    ok(w.head && w.go, `${from}@${width}x${height}: warning heading on screen ${w.head}, confirm button on screen ${w.go}`); ok(v.focus === 'review' && v.team.join() === TEAM.join() && v.undo === null && v.saved === s0.saved, `${from}@${width}x${height}: ${JSON.stringify(v)}`);
+    /* typing in the paste box never scrolls: the sheet is put back at the top, then the paste changes three times (the review recalculates each time) */
+    await r.pg.evaluate(async () => { document.querySelector('.np-sheet').scrollTop = 0; const i = document.querySelector('[data-impin]'); for (const add of ['\n- Tera Blast', 'x', '\n\nAlsoNotReal']) { i.value += add; i.dispatchEvent(new Event('input', {bubbles: true})); await new Promise(k => setTimeout(k, 120)); } });
+    await r.pg.waitForTimeout(700); w = await where(r); v = await impState(r); ok(w.st === 0 && (v.rev.match(/Skipped/g) || []).length === 2, `${from}@${width}x${height}: editing moved the sheet to ${w.st}, or the review did not update: ${v.rev}`);
+    ok(!v.wide, `${from}@${width}x${height}: the page scrolls sideways`); noErrs(r); await r.close(); }
+  /* the player takes over at once: a touch stops every later check, so the sheet stays where they put it */
+  let r = await aopen({team: TEAM, width: 320, height: 640}); await impOpen(r, 'homeimport'); await r.pg.fill('[data-impin]', NP_BAD); await r.pg.click('[data-impgo]');
+  await r.pg.evaluate(() => { document.dispatchEvent(new Event('touchstart', {bubbles: true})); document.querySelector('.np-sheet').scrollTop = 0; }); await r.pg.waitForTimeout(900);
+  ok((await where(r)).st === 0, 'the sheet moved again after the player took over: ' + (await where(r)).st); noErrs(r); await r.close();
+  /* a review taller than the screen: its heading goes to the top (the confirm button is a scroll away), and nothing moves at 1440 where it all fits */
+  r = await aopen({team: TEAM, width: 320, height: 568}); await impOpen(r, 'homeimport');
+  await r.pg.fill('[data-impin]', ['Incineroar\n- Fake Out', ...Array.from({length: 9}, (_, i) => `Fakemon${'ABCDEFGHI'[i]} With A Long Name\n- Protect`)].join('\n\n')); await r.pg.click('[data-impgo]'); await r.pg.waitForTimeout(900);
+  let w = await where(r); ok(w.head && w.st > 0, 'a long review did not bring its heading on screen: ' + JSON.stringify(w)); noErrs(r); await r.close();
+  r = await aopen({team: TEAM, width: 1440}); await impOpen(r, 'team'); await r.pg.fill('[data-impin]', NP_BAD); await r.pg.click('[data-impgo]'); await r.pg.waitForTimeout(900);
+  w = await where(r); ok(w.head && w.go && w.st === 0, 'at 1440 the sheet scrolled or the review is off screen: ' + JSON.stringify(w)); noErrs(r); await r.close(); });
 
 t('IO-02', 'Export to Showdown: Showdown text with item, Ability, Level 50, EVs, nature, moves; Copy', async () => {
   if (NEW) { /* new build (Sim, Nov 12): More menu "Export" opens the sheet "Export to Showdown": a readonly box holding exportPaste()
