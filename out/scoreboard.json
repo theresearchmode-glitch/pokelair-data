@@ -1,29 +1,29 @@
 {
- "updated": "2026-12-18T16:15:12.229Z",
+ "updated": "2026-12-19T15:27:08.565Z",
  "reg": "M-D",
  "today": {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "reg": "M-D",
   "model": {
-   "heldOutAcc": 0.52,
-   "calibratedLogloss": 0.6902,
+   "heldOutAcc": 0.5196,
+   "calibratedLogloss": 0.69103,
    "eventsBeatCoinFlip": "3/6",
-   "rawWinRateAcc": 0.5078,
-   "games": 3256
+   "rawWinRateAcc": 0.5208,
+   "games": 3519
   },
   "ratingsForward": {
    "snapshot": "2026-12-02",
-   "acc": 0.5104,
-   "games": 3039,
-   "snapshots": 3,
-   "avgAcc": 0.5115
+   "acc": 0.508,
+   "games": 3191,
+   "snapshots": 4,
+   "avgAcc": 0.509
   },
   "replays": {
    "games": 20000,
-   "rated1300": 6840
+   "rated1300": 7055
   },
   "warnings": [
-   "Win model held-out accuracy: 0.52 vs 0.5444 recently"
+   "Win model held-out accuracy: 0.5196 vs 0.53 recently"
   ]
  },
  "byReg": {
@@ -1194,6 +1194,31 @@
     "warnings": [
      "Win model held-out accuracy: 0.52 vs 0.5444 recently"
     ]
+   },
+   {
+    "date": "2026-12-19",
+    "reg": "M-D",
+    "model": {
+     "heldOutAcc": 0.5196,
+     "calibratedLogloss": 0.69103,
+     "eventsBeatCoinFlip": "3/6",
+     "rawWinRateAcc": 0.5208,
+     "games": 3519
+    },
+    "ratingsForward": {
+     "snapshot": "2026-12-02",
+     "acc": 0.508,
+     "games": 3191,
+     "snapshots": 4,
+     "avgAcc": 0.509
+    },
+    "replays": {
+     "games": 20000,
+     "rated1300": 7055
+    },
+    "warnings": [
+     "Win model held-out accuracy: 0.5196 vs 0.53 recently"
+    ]
    }
   ]
  },
@@ -1479,6 +1504,31 @@
    },
    "warnings": [
     "Win model held-out accuracy: 0.52 vs 0.5444 recently"
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "reg": "M-D",
+   "model": {
+    "heldOutAcc": 0.5196,
+    "calibratedLogloss": 0.69103,
+    "eventsBeatCoinFlip": "3/6",
+    "rawWinRateAcc": 0.5208,
+    "games": 3519
+   },
+   "ratingsForward": {
+    "snapshot": "2026-12-02",
+    "acc": 0.508,
+    "games": 3191,
+    "snapshots": 4,
+    "avgAcc": 0.509
+   },
+   "replays": {
+    "games": 20000,
+    "rated1300": 7055
+   },
+   "warnings": [
+    "Win model held-out accuracy: 0.5196 vs 0.53 recently"
    ]
   }
  ]
