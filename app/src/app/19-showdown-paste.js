@@ -133,6 +133,7 @@ function parsePaste(text) {
     for (const l of lines.filter(l => l.startsWith('-'))) { const name = l.replace(/^-\s*/, '').replace(/\s*\[.*\]$/, '').trim();
       const m = [...mvByName.values()].find(x => pnorm(x.name) === pnorm(name));
       if (m && learn.has(m.name) && mv.includes(m.name)) notes.push(`${p.d}: a second "${m.name}" left out`); /* code review A2-M1 */
+      else if (m && learn.has(m.name) && mv.length >= 4) notes.push(`${p.d}: only 4 moves fit, "${m.name}" left out`); /* NP-01: a fifth legal move was dropped without a word */
       else if (m && learn.has(m.name)) mv.push(m.name); else notes.push(`${p.d}: skipped move "${name}"`); }
     if (slots.some(s => byName.get(s.n).b === p.b)) { notes.push(`Skipped a second ${p.b} (one per species)`); continue; }
     const slot = {n: p.n, a: ability, lock: false};
@@ -167,7 +168,7 @@ function importPaste(raw) { const sh = typeof decodeTeam === 'function' ? decode
   const got = new Set(r.slots.map(s => byName.get(s.n).b)), sp = n => { const p = speciesFromPaste(n); return p ? p.b : null; };
   const dup = r.notes.map(n => { const x = n.match(/^Skipped a second (.+?) \(one per species\)/); return x ? ((byName.get(x[1]) || {}).d || x[1]) : null; }).filter(Boolean).concat((r.over || []).filter(n => got.has(sp(n))).map(n => (byName.get(sp(n)) || {}).d || n));
   const over = (r.over || []).filter(n => !got.has(sp(n))), dupN = [...new Set(dup)];
-  const misc = r.notes.filter(n => /: a second "|: kept as named \(|: skipped stat points \(one stat over 32\)/.test(n)), megas = r.slots.filter(s => (byName.get(s.n) || {}).m).length;
+  const misc = r.notes.filter(n => /: a second "|: only 4 moves fit, "|: kept as named \(|: skipped stat points \(one stat over 32\)/.test(n)), megas = r.slots.filter(s => (byName.get(s.n) || {}).m).length;
   return {msg: `Imported ${r.slots.length} Pokémon` + (typo.length ? `. Not found: ${typo.slice(0, 3).join(', ')}${typo.length > 3 ? ` and ${typo.length - 3} more` : ''}` : '') + (clash.length ? `. Item Clause: ${clash.map(([it, a]) => `${a.length} hold ${it} (${a.join(', ')})`).join('; ')}; only one of each item per team` : '') + (skm.length ? `. Not in ${regName()}, left out: ${skm.slice(0, 3).join(', ')}${skm.length > 3 ? ` and ${skm.length - 3} more` : ''}` : '')
     + (sk.length ? `. Not in Champions, skipped: ${sk.slice(0, 3).join(', ')}${sk.length > 3 ? ` and ${sk.length - 3} more` : ''}` : '')
     + (dup.length ? `. One of each Pokémon per team: left out ${dup.length} more ${dupN.slice(0, 3).join(', ')}${dupN.length > 3 ? ` and ${dupN.length - 3} others` : ''}` : '')
