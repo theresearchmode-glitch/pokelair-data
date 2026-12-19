@@ -850,7 +850,25 @@ t('IO-01f', 'NP-01: a repeated species, a seventh species and an unknown move ar
   const code = await r.ui.peek('teamCode()'); await r.ui.openImport(); await r.pg.fill('[data-impin]', location0(code)); await r.pg.click('[data-impgo]'); await r.pg.waitForTimeout(700);
   ok(await r.ui.waitToast(/^Loaded .*\(3 Pokémon\)/), 'a pasted team link no longer loads in one step: ' + (await r.ui.toasts()).join(' | ')); noErrs(r); await r.close(); });
 const location0 = c => 'https://nastyplot.org/#team=' + c;
-t('IO-01g', 'NP-01: on small phones the review and its confirm button come on screen when it opens; typing and the player\'s own scrolling are left alone', async () => {
+t('IO-01h', 'NP-01: a fifth legal move is named before anything changes; four moves import in one step; confirm once, undo once', async () => {
+  if (!NEW) return;
+  const four = 'Incineroar\nAbility: Intimidate\n- Fake Out\n- Flare Blitz\n- Parting Shot\n- Protect', five = four + '\n- Throat Chop';
+  const moves = r => r.pg.evaluate(() => window.__ev(`JSON.stringify(((S.slots.find(s => s && s.n === 'Incineroar') || {}).mv || {}).doubles || null)`));
+  const r = await aopen({team: TEAM, saved: SAVED, width: 390}); await r.ui.go('My Team', 600); await r.ui.settle(); const s0 = await impState(r);
+  await impOpen(r, 'team'); await r.pg.fill('[data-impin]', five); await r.pg.click('[data-impgo]'); let v = await impState(r);
+  ok(/Incineroar: only 4 moves fit, "Throat Chop" left out/.test(v.rev) && v.go === 'Import 1 Pokémon', 'the fifth move was not named in the review: ' + JSON.stringify({rev: v.rev, go: v.go}));
+  ok(v.team.join() === TEAM.join() && v.undo === null && v.saved === s0.saved && v.loaded === s0.loaded, 'something changed before confirming (team, Undo, saved teams or the open team): ' + JSON.stringify(v));
+  await r.pg.fill('[data-impin]', four); v = await impState(r); ok(!v.rev && v.go === 'Replace My Team' && v.team.join() === TEAM.join() && v.undo === null, 'editing down to four moves did not clear the warning: ' + JSON.stringify({rev: v.rev, go: v.go}));
+  await r.pg.fill('[data-impin]', five); await r.pg.click('[data-impgo]'); v = await impState(r); ok(/"Throat Chop" left out/.test(v.rev) && v.team.join() === TEAM.join(), 'the review did not come back for five moves');
+  await r.pg.waitForTimeout(500); await r.pg.click('[data-impgo]'); const tt = await r.ui.waitToast(/^Imported 1 Pokémon/);
+  ok(tt && /only 4 moves fit, "Throat Chop" left out/.test(tt), 'the import toast does not say the fifth move was left out: ' + (await r.ui.toasts()).join(' | '));
+  v = await impState(r); ok(v.team.join() === 'Incineroar' && v.undo && v.undo.join() === TEAM.join() && v.saved === s0.saved, 'after confirming: ' + JSON.stringify(v));
+  ok(await moves(r) === JSON.stringify(['Fake Out', 'Flare Blitz', 'Parting Shot', 'Protect']), 'the first four moves were not kept: ' + await moves(r));
+  await r.ui.tapToastUndo(); v = await impState(r); ok(v.team.join() === TEAM.join() && v.saved === s0.saved, 'one Undo did not bring the six back: ' + v.team.join());
+  await r.ui.clearToasts(); await impOpen(r, 'team'); await r.pg.fill('[data-impin]', four); await r.pg.click('[data-impgo]');
+  ok(await r.ui.waitToast(/^Imported 1 Pokémon/), 'a clean four-move set no longer imports in one step: ' + (await r.ui.toasts()).join(' | '));
+  ok(await moves(r) === JSON.stringify(['Fake Out', 'Flare Blitz', 'Parting Shot', 'Protect']), 'four moves not kept: ' + await moves(r)); noErrs(r); await r.close(); });
+t('IO-01g','NP-01: on small phones the review and its confirm button come on screen when it opens; typing and the player\'s own scrolling are left alone', async () => {
   if (!NEW) return;
   const where = r => r.pg.evaluate(() => { const sc = document.querySelector('.np-sheet'), h = document.querySelector('.imp2-revh').getBoundingClientRect(), g = document.querySelector('[data-impgo]').getBoundingClientRect(), s = sc.getBoundingClientRect();
     const top = Math.max(s.top, 0), bot = Math.min(s.bottom, innerHeight); return {st: Math.round(sc.scrollTop), head: h.top >= top && h.bottom <= bot, go: g.top >= top && g.bottom <= bot}; });
