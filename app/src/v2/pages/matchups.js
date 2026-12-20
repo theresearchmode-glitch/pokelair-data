@@ -38,6 +38,18 @@ V2.calcNote = (R, lv, n) => { const dis = R && ((R.w === 'Unfavoured' && lv >= 2
   /* Sim's Q20 A (Nov 19): on the cards it reads as one short grey line, 'Mirror · Calc: beats it' (CSS hides the long words there);
      the list rows keep 'Mirror match' and 'Calc disagrees: Beats it' */
   return `<small class="mu-dis">${mir ? '<span class="mu-mir">Mirror<span class="mu-long"> match</span></span>' : ''}${mir && dis ? '<span class="mu-sep" aria-hidden="true"> · </span>' : ''}${dis ? `<span class="mu-calc"><span class="mu-cd">Calc<span class="mu-long"> disagrees</span>: </span><span class="mu-lv">${CH.LV[lv]}</span></span>` : ''}</small>`; }; /* Nov 15: 'Beats it' kept together (lone 'it' at 390); text unchanged */
+// NP-02 (Dec 20, mock-up A, go-ahead relayed by Sim): the score box names ONE weak matchup to practise: the first Unfavoured row in
+// Stand-outs' own order (the most common threats first), with the same name and verdict word. A complete personal six with real-game
+// verdicts only; no line for a sample team, a team being built, missing real-game data, or no Unfavoured matchup.
+V2.muTough = D => { if (!D || !D.mu || !D.mu.any || !D.mu.unf || !D.RD) return null;
+  const r = D.RD.rows.find(r => { const R = CH.realVs(r.t.n); return R && R.w === 'Unfavoured'; }); return r ? {n: r.t.n, d: r.t.d} : null; };
+// its tap: Matchups (its phone tab where there are tabs), the matching row focused (Stand-outs if the chosen view doesn't show it),
+// and that threat's sheet opened from the row, so Close / Escape return to the row
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mutough]'); if (!b) return; const n = b.dataset.mutough;
+  const find = () => [...document.querySelectorAll('#tm-mu button[data-muthr]')].find(x => x.dataset.muthr === n && x.getClientRects().length);
+  V2.tmGo('tm-mu'); let row = find(); if (!row) { LS.set('cc2.seg.thr', 'out'); V2.redraw(); V2.tmGo('tm-mu'); row = find(); }
+  if (row) { row.scrollIntoView({block: 'center'}); row.focus({preventScroll: true}); }
+  V2.muOpen(n, row || b); });
 // Stand-outs (Sim, Nov 11): only the threats real games call Unfavoured (worst first) or Favoured; the even ones are one line
 V2.muOut = RD => { const rows = RD.rows.map(r => ({r, R: CH.realVs(r.t.n)})).filter(x => x.R && x.R.w !== 'Even match');
   const unf = rows.filter(x => x.R.w === 'Unfavoured'), fav = rows.filter(x => x.R.w === 'Favoured');

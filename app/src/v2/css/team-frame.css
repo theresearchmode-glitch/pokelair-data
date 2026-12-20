@@ -370,6 +370,11 @@
 /* phones: tighter steps between the band's groups (the page must not be longer than before) */
 @media (max-width:699.98px){.pty2 .mtf{margin-top:var(--s4);gap:var(--s4)}.pty2 .mtf-acts{margin-top:var(--s4)}.pty2 .tmk-new{margin-top:var(--s3)}.tm-hero.pty2{padding-bottom:var(--s5)}.pty2 .mtf-score{margin-top:var(--s3)}}
 .pty2 .mtf-score .win b{color:var(--pty-on)}
+/* NP-02 (Dec 20, mock-up A): one weak matchup under the win line, a hairline above it, the name as the box's sky-blue word */
+.tmk-head .mtf-tough{margin:var(--s3) 0 0;padding-top:var(--s3);border-top:1px solid var(--pty-sub);font-size:var(--t15);line-height:1.5;color:var(--pty-sub)}
+.tmk-head .mtf-tough .np-link{display:inline;min-height:0;padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--pty-sky);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (max-width:699.98px){.tmk-head .mtf-tough{margin-top:var(--s2);padding-top:var(--s2);font-size:var(--t13)}}
+@media (max-width:399.98px){.pty2 .mtf-score .mtf-tough{grid-column:1/-1;grid-row:4}}
 /* the six's hint (Sim, Nov 22: kept from the old page, 'Your six · tap one to see it'): white on the band, never link blue */
 .pty2-tap{margin:0 0 var(--s2);font-size:var(--t13);font-weight:600;line-height:1.5;color:var(--pty-on)}
 /* My Team at 1100+ (HH, design authority for the empty-space fixes, Sim 8:48 PM Nov 22): the plan fills the same width as the party band

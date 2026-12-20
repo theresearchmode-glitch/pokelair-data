@@ -374,7 +374,7 @@ t('TEAM-15', 'Matchups summary: Favoured/Even/Unfavoured add to 30 and match the
   if (NEW) { /* new build (Sim, Nov 12): no Matchups summary in the header; the Matchups section opens with "N Favoured N Even match
     N Unfavoured" (adds to 30), the bar, then "Damage calc: No answer a, Shaky b, Handles it c, Beats it d" (adds to 30) */
     const {ui} = await view('team', {team: TEAM}, 'My Team'); const tx = await ui.text(), at = tx.indexOf('Matchups Against the top 30 threats.');
-    ok(at > 0, 'no Matchups section "Against the top 30 threats."'); const pre = tx.slice(0, at).match(/.{0,60}\b(Favoured|Even match|Unfavoured)\b.{0,60}/);
+    ok(at > 0, 'no Matchups section "Against the top 30 threats."'); const pre = tx.slice(0, at).replace(/Toughest matchup: [^›\d]+ · Unfavoured ›/, '' /* NP-02: one named matchup, not a count (MU-NP02a checks it); the counts stay out of the header */).match(/.{0,60}\b(Favoured|Even match|Unfavoured)\b.{0,60}/);
     ok(!pre, 'a Matchups summary shows before the Matchups section: …' + (pre && pre[0]) + '…');
     const m = tx.slice(at).match(/^Matchups Against the top 30 threats\. Verdicts from real tournament games with your Pokémon; a row notes when the calc disagrees\. (\d+) Favoured (\d+) Even match (\d+) Unfavoured Damage calc: No answer (\d+), Shaky (\d+), Handles it (\d+), Beats it (\d+) /);
     ok(m, 'Matchups section does not open with "N Favoured N Even match N Unfavoured" then "Damage calc: …": ' + tx.slice(at, at + 300));
@@ -868,6 +868,44 @@ t('IO-01h', 'NP-01: a fifth legal move is named before anything changes; four mo
   await r.ui.clearToasts(); await impOpen(r, 'team'); await r.pg.fill('[data-impin]', four); await r.pg.click('[data-impgo]');
   ok(await r.ui.waitToast(/^Imported 1 Pokémon/), 'a clean four-move set no longer imports in one step: ' + (await r.ui.toasts()).join(' | '));
   ok(await moves(r) === JSON.stringify(['Fake Out', 'Flare Blitz', 'Parting Shot', 'Protect']), 'four moves not kept: ' + await moves(r)); noErrs(r); await r.close(); });
+/* NP-02: the score box names one weak matchup (the first Unfavoured row in Stand-outs' own order) and opens it */
+const tough = r => r.pg.evaluate(() => { const vis = x => x && x.getClientRects().length, t = document.querySelector('.mtf-tough'), b = t && t.querySelector('[data-mutough]'), s = document.querySelector('.mtf-score'), w = document.querySelector('.mtf-score .win');
+  const u = [...document.querySelectorAll('#tm-mu ol[aria-label^="Unfavoured"] button[data-muthr]')].filter(vis)[0], n = s && s.querySelector('.n');
+  return {line: vis(t) ? t.textContent.replace(/\s+/g, ' ').trim() : null, n: b ? b.dataset.mutough : null, first: u ? u.dataset.muthr : null, firstD: u ? u.querySelector('.nm').textContent.trim() : null,
+    inBox: !!(vis(t) && s && (r => r.top >= s.getBoundingClientRect().top - 1 && r.bottom <= s.getBoundingClientRect().bottom + 1)(t.getBoundingClientRect())), underWin: !!(vis(t) && w && t.getBoundingClientRect().top >= w.getBoundingClientRect().bottom - 1),
+    score: n ? n.textContent.trim() : null, over: document.documentElement.scrollWidth > innerWidth }; });
+const sheetSel = r => r.pg.evaluate(() => { const a = document.activeElement, st = document.querySelector('.mu-sh .mu-st[aria-pressed="true"]'); return {open: !!document.querySelector('.mu-sh'), sel: st ? st.dataset.muthr : null, focus: a && a.dataset ? a.dataset.muthr || a.dataset.mutough || a.className : null, inMu: !!(a && a.closest && a.closest('#tm-mu')), view: localStorage.getItem('cc2.seg.thr')}; });
+t('MU-NP02a', 'NP-02: a complete six names its first Unfavoured matchup in the score box; one tap (or Enter) opens that row and its sheet; Close returns to the row', async () => {
+  if (!NEW) return;
+  for (const [width, height] of [[320, 640], [390, 844], [1440, 900]]) {
+    const r = await aopen({team: TEAM, width, height}); await r.ui.go('My Team', 600); await r.ui.settle(); const v = await tough(r), at = `@${width}`;
+    ok(v.line && v.n && v.n === v.first, `${at}: the line does not name Stand-outs' first Unfavoured row: ${JSON.stringify(v)}`);
+    ok(v.line === `Toughest matchup: ${v.firstD} · Unfavoured ›`, `${at}: line text: ${v.line}`); ok(v.inBox && v.underWin && !v.over, `${at}: not inside the score box under the win line, or the page overflows: ${JSON.stringify(v)}`);
+    await r.pg.click('[data-mutough]'); await r.pg.waitForTimeout(600); let s = await sheetSel(r);
+    ok(s.open && s.sel === v.n, `${at}: the tap did not open ${v.n}'s sheet: ${JSON.stringify(s)}`);
+    await r.pg.keyboard.press('Escape'); await r.pg.waitForTimeout(400); s = await sheetSel(r);
+    ok(!s.open && s.focus === v.n && s.inMu, `${at}: closing did not return focus to the ${v.n} row in Matchups: ${JSON.stringify(s)}`);
+    ok((await tough(r)).score === v.score, `${at}: the score changed`);
+    if (width === 390) { /* keyboard: Enter on the line from the All 30 view; the player's chosen view is kept when it shows the row */
+      await r.pg.evaluate(() => { localStorage.setItem('cc2.seg.thr', 'all'); window.__ev('V2.redraw()'); scrollTo(0, 0); }); await r.pg.waitForTimeout(300);
+      await r.pg.focus('[data-mutough]'); await r.pg.keyboard.press('Enter'); await r.pg.waitForTimeout(600); s = await sheetSel(r);
+      ok(s.open && s.sel === v.n && s.view === 'all', `keyboard from All 30: ${JSON.stringify(s)}`); await r.pg.keyboard.press('Escape'); await r.pg.waitForTimeout(400); s = await sheetSel(r); ok(s.focus === v.n && s.inMu, `keyboard close: ${JSON.stringify(s)}`); }
+    noErrs(r); await r.close(); } });
+t('MU-NP02b', 'NP-02: no line for the sample team, a team being built, no Unfavoured matchup, or no real-game verdicts', async () => {
+  if (!NEW) return;
+  let r = await aopen({fresh: true, width: 390}); await r.ui.go('My Team', 1500); await r.ui.settle(); ok((await tough(r)).line === null, 'the sample team shows the line'); await r.close();
+  r = await aopen({team: TEAM.slice(0, 5), width: 390}); await r.ui.go('My Team', 600); await r.ui.settle(); ok((await tough(r)).line === null, 'a 5-of-6 team shows the line'); await r.close();
+  for (const [name, stub] of [['every real-game verdict Even match', `CH.realVs = n => ({w: 'Even match'}); V2.redraw()`], ['no real-game verdicts', `CH.realVs = n => null; V2.redraw()`]]) {
+    r = await aopen({team: TEAM, width: 390}); await r.ui.go('My Team', 600); await r.ui.settle(); const before = await tough(r); ok(before.line, 'no line before the synthetic change');
+    await r.pg.evaluate(c => window.__ev(c), stub); await r.pg.waitForTimeout(300); const v = await tough(r);
+    ok(v.line === null && v.score === before.score, `${name}: ${JSON.stringify(v)}`); noErrs(r); await r.close(); } });
+t('MU-NP02c', 'NP-02: the line follows the team: gone after removing a Pokémon, back after one Undo; the same after reordering the six', async () => {
+  if (!NEW) return;
+  const r = await aopen({team: TEAM, width: 390}); await r.ui.go('My Team', 600); await r.ui.settle(); const v0 = await tough(r); ok(v0.line, 'no line');
+  await r.ui.removeFromTeam('Rillaboom'); ok(await r.ui.waitToast(/Removed Rillaboom/), 'no "Removed Rillaboom" toast'); await r.pg.waitForTimeout(300); ok((await tough(r)).line === null, 'line still shown for 5 of 6');
+  await r.ui.tapToastUndo(); await r.pg.waitForTimeout(400); const v1 = await tough(r); ok(v1.line === v0.line && v1.score === v0.score, `after Undo: ${JSON.stringify(v1)} vs ${JSON.stringify(v0)}`); noErrs(r); await r.close();
+  const q = await aopen({team: [...TEAM].reverse(), width: 390}); await q.ui.go('My Team', 600); await q.ui.settle(); const v2 = await tough(q);
+  ok(v2.n === v0.n && v2.score === v0.score, `reordered six: ${JSON.stringify(v2)} vs ${JSON.stringify(v0)}`); noErrs(q); await q.close(); });
 t('IO-01g','NP-01: on small phones the review and its confirm button come on screen when it opens; typing and the player\'s own scrolling are left alone', async () => {
   if (!NEW) return;
   const where = r => r.pg.evaluate(() => { const sc = document.querySelector('.np-sheet'), h = document.querySelector('.imp2-revh').getBoundingClientRect(), g = document.querySelector('[data-impgo]').getBoundingClientRect(), s = sc.getBoundingClientRect();
