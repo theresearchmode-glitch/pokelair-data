@@ -5,10 +5,10 @@
   "frozen": "6b6d257cf2b83ecac25ab7c1a94bb0c7eb79f848",
   "minEvents": 20,
   "minMatches": 2000,
-  "date": "2026-12-17",
-  "source": "d92ad33072f2057228c78beb1072691ba46cd4aa",
-  "matchesUpdated": "2026-12-17T16:08:30.788Z",
-  "modelUpdated": "2026-12-17T16:08:37.428Z",
+  "date": "2026-12-20",
+  "source": "dd499f288c45362b37d01dea1473c1ae1a144432",
+  "matchesUpdated": "2026-12-20T15:35:37.404Z",
+  "modelUpdated": "2026-12-19T15:20:56.999Z",
   "trainedModelActive": false,
   "locked": {
     "shrink": 10,
@@ -25,8 +25,8 @@
   },
   "settingsChanged": false,
   "status": "collecting",
-  "events": 0,
-  "matches": 0,
-  "throughExclusive": "2026-12-17",
+  "events": 1,
+  "matches": 180,
+  "throughExclusive": "2026-12-20",
   "verdict": "Collecting new tournaments. No accuracy verdict or settings change."
 }
