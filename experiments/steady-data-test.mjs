@@ -10,7 +10,10 @@ const model = (o = {}) => ({reg: 'M-D', updated: '2026-12-20T10:00:00Z', ships: 
 const empty = (o = {}) => model({ships: false, mons: {}, pairs: {}, sets: {}, team: {}, dist: null, sixes: undefined, ctr: undefined, ...o});
 fs.mkdirSync(T + '/out', {recursive: true});
 const teams = Array.from({length: 210}, (_, i) => [0, 1, 2, 3, 4, 5].map(k => names[(i + k * 31) % 240]).sort().join('|'));
-const games = d => fs.writeFileSync(T + '/out/matches.json', JSON.stringify({updated: `2026-12-${d}T09:00:00Z`, reg: 'M-D', teams, m: teams.map((_, i) => [i, (i + 1) % 210, 1, 0])}));
+// three sound models that order teams differently: every third game is decided by one of them, so each calls about 2 in 3 games right
+const alt = k => model({mons: k ? Object.fromEntries(names.map((n, i) => [n, +Math.sin(i * k + k).toFixed(4)])) : model().mons}), KS = [0, 2.3, 4.7], TR = KS.map(k => { const m = alt(k).mons; return t => t.split('|').reduce((a, n) => a + m[n], 0); });
+const GM = Array.from({length: 2100}, (_, i) => { const a = i % 210, b = (i * 7 + 3 + Math.floor(i / 210)) % 210, st = TR[i % 3]; return [a, b, st(teams[a]) > st(teams[b]) ? 1 : 0, 0]; }).filter(g => g[0] !== g[1]);
+const games = d => fs.writeFileSync(T + '/out/matches.json', JSON.stringify({updated: `2026-12-${d}T09:00:00Z`, reg: 'M-D', teams, m: GM}));
 const rd = f => JSON.parse(fs.readFileSync(path.join(T, f), 'utf8'));
 let prev = empty({updated: '2026-12-19T10:00:00Z'});
 const reset = p => { prev = p; fs.rmSync(T + '/state.json', {force: true}); };
@@ -41,16 +44,16 @@ console.log('\n== a working model');
   r = day(22, model({mons: Object.fromEntries(names.slice(0, 200).map(n => [n, .1]))})); ok(r.code === 1 && /only 200/.test(r.out) && r.m.updated.startsWith('2026-12-20'), 'losing more than 10% of its Pokémon is refused');
   r = day(23, model({eval: {calibrated_logloss: {with_sets: .6925}}})); ok(r.code === 0, 'log-loss up by less than 0.005 is fine');
   r = day(24, model({eval: {calibrated_logloss: {with_sets: .6999}}})); ok(r.code === 1, 'log-loss at a coin flip is refused'); }
-{ reset(model()); const f = () => flip(model()); let r = day(21, f()); ok(r.code === 1 && r.m.updated.startsWith('2026-12-20'), 'reordered once: refused'); r = day(22, f()); ok(r.code === 1, 'twice: refused');
+{ reset(model()); const f = () => alt(2.3); let r = day(21, f()); ok(r.code === 1 && r.m.updated.startsWith('2026-12-20'), 'reordered once: refused'); r = day(22, f()); ok(r.code === 1, 'twice: refused');
   r = day(23, f()); ok(r.code === 0 && r.m.updated.startsWith('2026-12-23'), 'three runs in a row the same way: taken (no deadlock)'); }
-{ reset(model()); const mix = k => model({mons: Object.fromEntries(names.map((n, i) => [n, +Math.sin(i * k + k).toFixed(4)]))}); const c = [day(21, mix(2.3)), day(22, mix(3.1)), day(23, mix(4.7)), day(24, mix(5.9))].map(r => r.code);
-  ok(c.every(x => x === 1), `a model that jumps around differently every day is never taken (${c.join()})`); }
+{ reset(model()); const c = [day(21, alt(2.3)), day(22, alt(4.7)), day(23, alt(2.3)), day(24, alt(4.7))].map(r => r.code);
+  ok(c.every(x => x === 1), `a sound model that orders teams differently every day is never taken (${c.join()})`); }
 
 { const worse = () => model({eval: {calibrated_logloss: {with_sets: .6955 - .005}}}); reset(model({eval: {calibrated_logloss: {with_sets: .68}}})); const c = [21, 22, 23].map(d => day(d, worse())); ok(c.map(r => r.code).join() === '1,1,0' && c[2].m.updated.startsWith('2026-12-23'), 'a little less accurate than one lucky day: refused twice, then taken');
   const small = () => { const m = model(); for (const n of names.slice(200)) delete m.mons[n]; return m; }; reset(model()); const k = [21, 22, 23].map(d => day(d, small()).code); ok(k.join() === '1,1,0', 'a lasting drop in Pokémon is taken on the third day too');
   reset(model()); const z = [21, 22, 23, 24].map(d => day(d, model({eval: {calibrated_logloss: {with_sets: .6999}}})).code); ok(z.every(x => x === 1), 'worse than a coin flip is never taken, however long it lasts');
   reset(model()); const m = [21, 22, 23, 24].map(d => day(d, model({team: {noMega: .4, protectLow: -.1}})).code); ok(m.every(x => x === 1), 'nor is a clear reward for having no Mega'); }
-{ reset(model()); const f = () => flip(model()); let r; const seen = []; for (const d of [21, 23, 25]) { r = day(d, f()); seen.push(r.code); if (r.code) { const kept = JSON.parse(JSON.stringify(prev)), at = kept.updated; fs.writeFileSync(T + '/out/model.json', JSON.stringify(kept)); games(d + 1); fs.writeFileSync(T + '/prev.json', JSON.stringify(kept));
+{ reset(model()); const f = () => alt(2.3); let r; const seen = []; for (const d of [21, 23, 25]) { r = day(d, f()); seen.push(r.code); if (r.code) { const kept = JSON.parse(JSON.stringify(prev)), at = kept.updated; fs.writeFileSync(T + '/out/model.json', JSON.stringify(kept)); games(d + 1); fs.writeFileSync(T + '/prev.json', JSON.stringify(kept));
       const q = spawnSync(process.execPath, [path.join(ROOT, 'model-guard.mjs')], {cwd: T, encoding: 'utf8', env: {...process.env, GUARD_PREV: T + '/prev.json', GUARD_STATE: T + '/state.json'}}); if (q.status !== 0 || !/no new model today/.test(q.stdout) || rd('out/model.json').updated !== at) seen.push('bad'); } }
   ok(seen.join() === '1,1,0', `a day without a new model in between does not wipe the count (${seen.join()})`); }
 
@@ -60,7 +63,11 @@ console.log('\n== a model that is wrong in itself');
   reset(empty()); let c = [20, 21, 22, 23].map(d => go(d, flip(model()))); ok(c.every(r => r.code === 1 && !r.m.ships && /pick the winner in only/.test(r.out)), 'a first model with every number reversed never turns on');
   reset(model()); c = [21, 22, 23, 24].map(d => go(d, flip(model()))); ok(c.every(r => r.code === 1 && r.m.updated.startsWith('2026-12-20')), 'and never replaces a working one, however many days it repeats');
   reset(empty()); c = [20, 21, 22].map(d => go(d, model())); ok(c.every(r => r.code === 0) && c[2].m.ships, 'the same games with the right numbers turn on after three days'); }
-{ reset(empty()); day(20, model()); day(21, model()); const r = day(22, flip(model())); ok(!r.m.ships && /qualified 1 of 3/.test(r.out), 'a first model that suddenly orders teams the other way starts the count again'); }
+{ reset(empty()); day(20, model()); day(21, model()); const r = day(22, alt(2.3)); ok(!r.m.ships && /qualified 1 of 3/.test(r.out), 'a first model that suddenly orders teams differently starts the count again'); }
+{ const zero = () => model({mons: Object.fromEntries(names.map(n => [n, 0])), pairs: {}}); reset(empty()); let c = [20, 21, 22, 23].map(d => day(d, zero())); ok(c.every(r => r.code === 1 && !r.m.ships && /only 0 games/.test(r.out)), 'a model with every number at zero never turns on');
+  reset(model()); c = [21, 22, 23, 24].map(d => day(d, zero())); ok(c.every(r => r.code === 1 && r.m.updated.startsWith('2026-12-20')), 'and never replaces a working one');
+  reset(empty()); day(20, model()); day(21, model()); const kept = JSON.parse(JSON.stringify(prev)); fs.writeFileSync(T + '/out/model.json', JSON.stringify(kept)); games(22); fs.writeFileSync(T + '/prev.json', JSON.stringify(kept));
+  const q = spawnSync(process.execPath, [path.join(ROOT, 'model-guard.mjs')], {cwd: T, encoding: 'utf8', env: {...process.env, GUARD_PREV: T + '/prev.json', GUARD_STATE: T + '/state.json'}}), r = day(23, model()); ok(q.status === 0 && r.m.ships, 'model.mjs crashing one day does not wipe two good days'); }
 
 console.log('\n== broken files never get through');
 { const raw = (now, before, m = true) => { if (m) games(21); else fs.rmSync(T + '/out/matches.json', {force: true}); fs.writeFileSync(T + '/out/model.json', now); fs.writeFileSync(T + '/prev.json', before); fs.rmSync(T + '/state.json', {force: true});
@@ -70,6 +77,7 @@ console.log('\n== broken files never get through');
   r = raw(cut, JSON.stringify(empty())); ok(r.code === 1 && !r.m.ships && !Object.keys(r.m.mons).length, 'a cut-off file and no working model: the empty not-ready file');
   r = raw(JSON.stringify(model({mons: {Mon000: 1}, calib: 9})), cut); ok(r.code === 1 && !r.m.ships, "a cut-off committed file does not let a bad model through");
   r = raw(JSON.stringify(flip(model({updated: '2026-12-21T10:00:00Z'}))), good, false); ok(r.code === 1 && r.m.updated.startsWith('2026-12-20'), 'no match file to check against: refused');
+  { const full = GM.slice(); GM.length = 0; r = raw(JSON.stringify(flip(model({updated: '2026-12-21T10:00:00Z'}))), good); GM.push(...full); ok(r.code === 1 && r.m.updated.startsWith('2026-12-20'), 'a match file with no games in it: refused'); }
   r = raw(JSON.stringify({...model(), mons: {a: 1}, team: null, dist: 5, eval: null, calib: 'x'}), good); ok(r.code === 1 && r.m.updated.startsWith('2026-12-20'), 'a file with the wrong shape: refused'); }
 
 console.log('\n== health: a kept model is not an alarm');
