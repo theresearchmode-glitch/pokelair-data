@@ -9,7 +9,7 @@
 //                         under the same limit (the best-graded exact six with 30+ games or 3+ players)
 // Usage: node experiments/golden.mjs [out.json]     (exit code 1 if a case fails; build the page first)
 import fs from 'node:fs'; import {createRequire} from 'node:module'; import {offFormat} from '../formats.mjs';
-import {withFixtures, regDayOne, regYoung, FIX} from './md-fixtures.mjs';
+import {withFixtures, regDayOne, regYoung, FIX} from './md-fixtures.mjs'; import {watched} from '../app/test/data-watch.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 const ROOT = new URL('../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), OUT = process.env.GOLDEN_OUT || ROOT + 'out/', rd = f => { try { return JSON.parse(fs.readFileSync(OUT + f, 'utf8')); } catch (e) { return null; } };
 const L = rd('limitless.json');
@@ -135,7 +135,7 @@ R.apply = [];
     const r = await run(`(()=>{ ${THIN ? 'OFFMETA = true;' : ''} if (${JSON.stringify(ns)}.some(n => !byName.get(n))) return JSON.stringify(null); S.format = 'doubles'; S.slots = normSlots(${JSON.stringify(ns)}.map(n => ({n, a: null, lock: false}))); const g = gradeTeam(members());
       if (g == null || g < 55 || g > 88) return JSON.stringify(null); setView('coverage'); render(); return JSON.stringify({g}); })()`);
     if (!r) continue; await pg.waitForTimeout(3500);
-    const card = await pg.evaluate(() => { const c = document.querySelector('#sugs .plan'); if (!c) return null; /* textContent: the list can sit in a closed panel, where innerText is empty (Nov 9) */ /* Nov 9: the card shows only the letter; the exact rank is in the chip's title. Both must match after Apply. */ const t = c.querySelector('[title*="With this change"]'), m = t && t.getAttribute('title').match(/With this change (\d+) \(/); return m ? m[1] : null; /* Strength Score (Nov 9): the promised score */ });
+    const card = await pg.evaluate(() => { const c = document.querySelector('#sugs .plan'); if (!c) return null; /* textContent: the list can sit in a closed panel, where innerText is empty (Nov 9) */ /* Nov 9: the card shows only the letter; the exact rank is in the chip's title. Both must match after Apply. */ const t = c.querySelector('[title*="with this change" i]'), m = t && t.getAttribute('title').match(/with this change (\d+) \(/i) /* Dec 21: while the Early Score shows, the same chip reads "Your grade now 78 (C); with this change 84 (B)": the capital W missed it, so 0 cards were read and the promise went unchecked */; return m ? m[1] : null; /* Strength Score (Nov 9): the promised score */ });
     R.applyTried = (R.applyTried || 0) + 1; if (!card) continue;
     await pg.evaluate(() => { const b = document.querySelector('#sugs .plan [data-plan="0"]'); if (b) b.click(); }); await pg.waitForTimeout(2500);
     const after = await run(`(()=>{ const ms = members(), g = gradeTeam(ms); return JSON.stringify(g == null ? null : String(Math.round(g))); })()`);
@@ -143,6 +143,8 @@ R.apply = [];
 await b.close(); fs.unlinkSync(page);
 // ---- verdicts
 const C = [], add = (name, pass, detail) => C.push({name, pass, detail});
+/* a case whose answer follows the day's metagame (app/test/data-watch.mjs): fails on the frozen data, reported on a new day's data */
+const watch = (name, pass, detail) => add(name, pass || watched(`${name}: ${detail}`), detail);
 const EARLY = !!(D['meta/model'] && D['meta/model'].ships === false);
 R.top = R.top.filter(t => !offFormat(t.ev)); // themed cups (MonoRegion…) are left out of the data, so out of this check too
 { const n = R.top.length, good = R.top.filter(t => t.g >= 80).length, med = R.top.map(t => t.g).sort((a, c) => a - c)[n >> 1];
@@ -155,8 +157,8 @@ R.top = R.top.filter(t => !offFormat(t.ev)); // themed cups (MonoRegion…) are 
      Sim Dec 9): readiness for the top threats minus basics, with no band words. This bar was set on the full Strength Score's bands
      ("Tournament ready"), so while early it is UNKNOWN, with its numbers printed; it counts again by itself once the model ships. */
   else if (EARLY) add(`top-cut teams scoring 80+: UNKNOWN while the early score shows (win model not shipped; the 60% bar is for the full Strength Score)`, true, `${good} of ${n} scored 80+ (${Math.round(good / n * 100)}%), median ${med}`);
-  else add('top-cut teams, graded with their own team sheets, scoring 80+ (Tournament ready; Strength Score, Sim Nov 9) (60%+ of them, twice chance; the forward gate is accuracy-gate.mjs)', n >= 10 && good / n >= .6, `${good} of ${n} scored 80+ (${Math.round(good / n * 100)}%; ${R.top.filter(t => t.sheet).length} with their sheet; with default sets instead: ${R.top.filter(t => t.gDef >= 70).length}), median ${med}; lowest: ${R.top.slice().sort((a, c) => a.g - c.g).slice(0, 3).map(t => `${t.g} (${t.mons.join(', ')})`).join(' · ')}`); }
-add('six of the weakest Pokémon score under 60 (Missing a basic)', R.weak.g != null && R.weak.g < 60, `${R.weak.g} (${R.weak.mons.join(', ')})`);
+  else watch('top-cut teams, graded with their own team sheets, scoring 80+ (Tournament ready; Strength Score, Sim Nov 9) (60%+ of them, twice chance; the forward gate is accuracy-gate.mjs)', n >= 10 && good / n >= .6, `${good} of ${n} scored 80+ (${Math.round(good / n * 100)}%; ${R.top.filter(t => t.sheet).length} with their sheet; with default sets instead: ${R.top.filter(t => t.gDef >= 70).length}), median ${med}; lowest: ${R.top.slice().sort((a, c) => a.g - c.g).slice(0, 3).map(t => `${t.g} (${t.mons.join(', ')})`).join(' · ')}`); }
+watch('six of the weakest Pokémon score under 60 (Missing a basic)', R.weak.g != null && R.weak.g < 60, `${R.weak.g} (${R.weak.mons.join(', ')})`);
 add('two of the same item reads as not legal', R.illegal.flagged, `${R.illegal.clause} item clash${R.illegal.clause === 1 ? '' : 'es'} found`);
 { const s = R.sugg.filter(x => !x.err), worse = s.reduce((a, x) => a + x.worse, 0), tot = s.reduce((a, x) => a + x.n, 0);
   add('no suggestion lowers the grade of a strong (A) team', s.length > 0 && worse === 0, `${s.length} A teams, ${tot} suggestions (${s.reduce((a, x) => a + x.main, 0)} shown first), ${worse} would lower the grade (${s.reduce((a, x) => a + x.worseMain, 0)} of those shown first)${R.sugg.some(x => x.err) ? ' · errors: ' + R.sugg.filter(x => x.err).map(x => x.err).join('; ') : ''}`); }
@@ -169,17 +171,22 @@ if (THIN) { for (const B of R.build) B.best = null; for (const a of R.around) a.
    "must grade B" expectation was wrong. Now: the build holds no Mega and grades clearly below the 1-Mega build (it can fail both ways). */
 { const B0 = R.build.find(B => B.megas === 0), B1 = R.build.find(B => B.megas === 1), t0 = B0 && B0.teams[0], t1 = B1 && B1.teams[0];
   /* day one: "below" rests on real results (no-Mega teams win about a third); with none yet, not above the 1-Mega build */
-  if (B0 && !B0.best) add('Build for Me, whole roster, 0 Megas: holds no Mega and grades below the 1-Mega build' + (THIN ? ' (day one / young: not above it; "below" needs Reg M-D results)' : ''), !!t0 && !!t1 && t0.megas === 0 && (THIN ? t0.g <= t1.g : t0.g < t1.g), `built ${B0.teams.map(t => t.g + (t.megas ? ' (' + t.megas + ' Mega!)' : '')).join(' / ')} · 1-Mega build ${t1 ? t1.g : '—'} · ${(B0.ms / 1000).toFixed(1)} s`); }
+  if (B0) add('Build for Me, whole roster, 0 Megas: holds no Mega', !!t0 && t0.megas === 0, `${B0.teams.map(t => t.megas).join(' / ')} Megas`);
+  if (B0 && !B0.best) watch('Build for Me, whole roster, 0 Megas: holds no Mega and grades below the 1-Mega build' + (THIN ? ' (day one / young: not above it; "below" needs Reg M-D results)' : ''), !!t0 && !!t1 && t0.megas === 0 && (THIN ? t0.g <= t1.g : t0.g < t1.g), `built ${B0.teams.map(t => t.g + (t.megas ? ' (' + t.megas + ' Mega!)' : '')).join(' / ')} · 1-Mega build ${t1 ? t1.g : '—'} · ${(B0.ms / 1000).toFixed(1)} s`); }
 for (const B of R.build) { if (B.megas === 0 && !B.best) continue; const top = B.teams[0], gap = top && B.best ? B.best.g - top.g : null;
-  add(`Build for Me, whole roster, ${B.megas} Mega${B.megas === 1 ? '' : 's'}: ${B.best ? 'within 3 of the best real team' : 'no real team to compare, so the first team must grade B (70+)'}${D1}`, B.best ? gap != null && gap <= 3 : !!top && top.g >= 70, `built ${B.teams.map(t => t.g).join(' / ')} · best real team ${B.best ? B.best.g : '—'}${gap != null ? ` · gap ${gap.toFixed(1)}` : ''} · ${(B.ms / 1000).toFixed(1)} s`); }
+  if (!top || top.g == null) add(`Build for Me, whole roster, ${B.megas} Mega${B.megas === 1 ? '' : 's'}: builds a team`, false, 'no team');
+  else watch(`Build for Me, whole roster, ${B.megas} Mega${B.megas === 1 ? '' : 's'}: ${B.best ? 'within 3 of the best real team' : 'no real team to compare, so the first team must grade B (70+)'}${D1}`, B.best ? gap != null && gap <= 3 : !!top && top.g >= 70, `built ${B.teams.map(t => t.g).join(' / ')} · best real team ${B.best ? B.best.g : '—'}${gap != null ? ` · gap ${gap.toFixed(1)}` : ''} · ${(B.ms / 1000).toFixed(1)} s`); }
 { const A = R.around, bad = A.filter(a => !a.has || a.g == null || (a.best ? a.g < a.best.g - 3 : a.g < 70));
-  add('Build around a Pokémon (10 picks): holds it, within 3 of the best real team with it' + D1, A.length >= 8 && !bad.length, A.map(a => `${a.lock} ${a.g == null ? '—' : a.g.toFixed(0)}${a.best ? '/' + a.best.g.toFixed(0) : ''}${a.has ? '' : ' (missing!)'}`).join(' · ') + ` · slowest ${(Math.max(...A.map(a => a.ms)) / 1000).toFixed(1)} s`); }
+  add('Build around a Pokémon (10 picks): every team holds its Pokémon and gets a score', A.length >= 8 && A.every(a => a.has && a.g != null), `${A.filter(a => a.has && a.g != null).length} of ${A.length}`);
+  watch('Build around a Pokémon (10 picks): holds it, within 3 of the best real team with it' + D1, A.length >= 8 && !bad.length, A.map(a => `${a.lock} ${a.g == null ? '—' : a.g.toFixed(0)}${a.best ? '/' + a.best.g.toFixed(0) : ''}${a.has ? '' : ' (missing!)'}`).join(' · ') + ` · slowest ${(Math.max(...A.map(a => a.ms)) / 1000).toFixed(1)} s`); }
 { const B = R.boxes, bad = B.filter(b => !b.inBox || b.g == null || (b.best && b.g < b.best.g - 3) || (THIN && b.g < 70));
-  add('Build for Me from a 40-Pokémon box (3 boxes): only box Pokémon, within 3 of the best real team in the box' + D1, B.length === 3 && !bad.length, B.map(b => `box ${b.box}: ${b.g == null ? '—' : b.g.toFixed(0)}${b.best ? ' vs best real ' + b.best.g.toFixed(0) : ' (no real team fits)'}${b.inBox ? '' : ' OUTSIDE BOX'}`).join(' · ')); }
+  add('Build for Me from a 40-Pokémon box (3 boxes): a scored team from box Pokémon only', B.length === 3 && B.every(b => b.inBox && b.g != null), `${B.filter(b => b.inBox && b.g != null).length} of ${B.length}`);
+  watch('Build for Me from a 40-Pokémon box (3 boxes): only box Pokémon, within 3 of the best real team in the box' + D1, B.length === 3 && !bad.length, B.map(b => `box ${b.box}: ${b.g == null ? '—' : b.g.toFixed(0)}${b.best ? ' vs best real ' + b.best.g.toFixed(0) : ' (no real team fits)'}${b.inBox ? '' : ' OUTSIDE BOX'}`).join(' · ')); }
 { const A = R.apply, bad = A.filter(a => a.promised !== a.after);
   /* day one: a suggestion needs a swap that "clearly beats it in real games", and Reg M-D has none yet, so cards may not appear at all
      (the page says "Nothing to fix"); then how many is unknown, but every card that does appear must keep its promise, and 4+ teams must load */
-  add('Apply gives exactly the grade the suggestion card promised' + (THIN ? ` (day one / young: mixed fixture teams, off-meta; ${A.length} cards on ${R.applyTried || 0} teams, a count of 0 is unknown, not a pass on promises)` : ''), (THIN ? (R.applyTried || 0) >= 4 : A.length >= 4) && !bad.length, A.map(a => `${a.promised} → ${a.after}`).join(' · ')); }
+  watch('Suggestions show cards on real mid-grade teams (4+)', THIN || A.length >= 4, `${A.length} cards on ${R.applyTried || 0} teams`);
+  add('Apply gives exactly the grade the suggestion card promised' + (THIN ? ` (day one / young: mixed fixture teams, off-meta; ${A.length} cards on ${R.applyTried || 0} teams, a count of 0 is unknown, not a pass on promises)` : ''), (R.applyTried || 0) >= (THIN ? 4 : 1) && !bad.length, A.map(a => `${a.promised} → ${a.after}`).join(' · ')); }
 if (errs.length) add('no page errors', false, errs.slice(0, 3).join(' | '));
 for (const c of C) console.log(`${c.pass ? '  ok  ' : '  FAIL'} ${c.name}\n         ${c.detail}`);
 console.log(`\n${C.filter(c => c.pass).length} of ${C.length} known-answer cases pass`);

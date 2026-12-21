@@ -4,6 +4,7 @@
 import fs from 'node:fs'; import {execFileSync} from 'node:child_process'; import {chromium} from 'playwright'; import {fileURLToPath} from 'node:url';
 // fileURLToPath works on Windows too (URL.pathname gives "/C:/..." there)
 import {perfDoc} from '../data-docs.mjs';
+import {watched} from './data-watch.mjs';
 import {withFixtures, regDayOne, regYoung, ladderWait, resultsThin} from '../../experiments/md-fixtures.mjs';
 const APP = fileURLToPath(new URL('..', import.meta.url)), OUT = APP + '../out/';
 execFileSync('node', [APP + 'build.mjs'], {stdio: 'inherit'});
@@ -27,6 +28,8 @@ const LADW = ladderWait(OUT), NOLAD = DAY1.on || YOUNG.on || LADW.on; if (LADW.o
 withFixtures(DOCS, {young: YOUNG.on}); /* Reg M-D day (gap G11): no real teams yet -> the fixture teams, with a "fixture teams" line (experiments/md-fixtures.mjs) */
 const VIEWS = ['home', 'report', 'auto', 'matchup', 'speed', 'calc', 'gauntlet', 'arch', 'coverage', 'types', 'ratings', 'meta', 'top', 'events', 'sets', 'teams', 'box'];
 let fails = 0; const ok = (c, msg) => { if (!c) { fails++; console.log('  FAIL', msg); } else console.log('  ok  ', msg); };
+/* a check whose answer follows the day's metagame (app/test/data-watch.mjs): blocks on the frozen data, reported on a new day's data */
+const watch = (c, msg) => { if (c || !watched(msg)) ok(c, msg); };
 const browser = await chromium.launch();
 async function open(width, now) {
   const ctx = await browser.newContext({viewport: {width, height: 900}, isMobile: width < 700, hasTouch: width < 700});
@@ -195,9 +198,11 @@ for (const width of [1280, 390]) {
      doesn't OHKO Gholdengo, so the five had no Fire answer at all (0 -> 0) and the rain rule went unchecked */
   // which Fire user answers Gholdengo first follows the day's sets (Nov 2: Mega Dragonite's Heat Wave now leads); the rule is that a
   // Fire answer on a rain team stays, marked as needing the rain setter left out
-  ok(r.g6 >= r.g5 && /(Delphox|Dragonite|Charizard|Heat Wave|Flamethrower|Fire)[^|]*only if your rain isn't up/.test(r.g6why), `adding Pelipper keeps a Fire answer to Gholdengo, marked "only if your rain isn't up" (${r.g5} -> ${r.g6})`);
-  ok(!r.basSolid && /needs your rain/.test(r.basSoft), `an answer that needs a teammate's rain counts as soft, with the condition (${r.basSoft})`);
-  ok(r.pelSolid && !/needs your|isn't up/.test(r.pelSolid), `Pelipper's own rain is always up while it's out, so its answer is not conditional (${r.pelSolid})`);
+  watch(r.g6 >= r.g5 && /(Delphox|Dragonite|Charizard|Heat Wave|Flamethrower|Fire)[^|]*only if your rain isn't up/.test(r.g6why), `adding Pelipper keeps a Fire answer to Gholdengo, marked "only if your rain isn't up" (${r.g5} -> ${r.g6})`);
+  ok(!r.basSolid, `an answer that needs a teammate's rain is never counted as solid`);
+  watch(/needs your rain/.test(r.basSoft), `an answer that needs a teammate's rain counts as soft, with the condition (${r.basSoft})`);
+  ok(!/needs your|isn't up/.test(r.pelSolid), `Pelipper's own rain is never a condition on its own answer`);
+  watch(!!r.pelSolid, `Pelipper's own rain is always up while it's out, so its answer is not conditional (${r.pelSolid})`);
   ok(r.drops.length === 0 && r.pairs >= 200, `adding a Pokémon never lowers a threat's verdict or readiness (${r.pairs} threat checks${r.drops.length ? ': ' + r.drops.slice(0, 2).join('; ') : ''})`);
   await ctx.close(); }
 // replay import and Showdown export
@@ -256,15 +261,15 @@ for (const width of [1280, 390]) {
     return {zard: R('Charizard-Mega-Y').total, ann: R('Annihilape').total, kom: R('Kommo-o').total, first: all[0].n, firstUse: use(all[0]), minTop10Use: Math.min(...top10.map(use)),
       youngS_A: all.filter(x => +use(x) >= 25 && x.r.total < 70).map(x => x.n + ' ' + x.r.total + ' on ' + Math.round(use(x)) + '%'), youngN: all.filter(x => +use(x) >= 25).length,
       staplesS_A: ['Charizard-Mega-Y', 'Incineroar', 'Rillaboom', 'Sneasler', 'Kingambit', 'Floette-Mega', 'Raichu-Mega-Y', 'Gholdengo', 'Salamence-Mega', 'Arcanine-Hisui'].filter(n => R(n).total < 70) }; });
-  ok(r.zard > r.ann, `Mega Charizard Y (${r.zard}) outranks Annihilape (${r.ann})`);
+  watch(r.zard > r.ann, `Mega Charizard Y (${r.zard}) outranks Annihilape (${r.ann})`);
   if (DAY1.on) { /* day one: no Reg M-D results or usage, so no rating may rest on any (the old page still ranks by stats: a note for Sim) */
     const claim = await pg.evaluate(() => { const P = window.__PL; return [...P.byName.values()].filter(p => { const r = P.rating(p); return r && (r.tc || (+r.usage > 0)); }).map(p => p.n).slice(0, 5); });
     ok(!claim.length, `ratings: day one, no Pokémon's rating claims Reg ${DAY1.reg} results or usage${claim.length ? ': ' + claim.join(', ') : ''}`); }
-  else { ok(r.firstUse >= 10, `#1 (${r.first}) is on ${r.firstUse}% of teams (10%+ needed)`);
-  ok(r.minTop10Use >= 3, `every top-10 Pokémon is on 3%+ of teams (lowest ${r.minTop10Use}%)`);
+  else { watch(r.firstUse >= 10, `#1 (${r.first}) is on ${r.firstUse}% of teams (10%+ needed)`);
+  watch(r.minTop10Use >= 3, `every top-10 Pokémon is on 3%+ of teams (lowest ${r.minTop10Use}%)`);
   /* a young regulation: the Reg M-C staples list isn't its meta yet; its own staples (on 25%+ of its teams) must sit in S or A instead */
-  if (YOUNG.on || (REGF.id && REGF.id !== 'M-C')) ok(r.youngN >= 1 && !r.youngS_A.length, `${YOUNG.on ? 'young regulation' : 'Reg ' + REGF.id}: its own staples (${r.youngN} on 25%+ of teams) sit in S or A${r.youngS_A.length ? ': not ' + r.youngS_A.join(', ') : ''}`);
-  else ok(!r.staplesS_A.length, `format staples sit in S or A${r.staplesS_A.length ? ': not ' + r.staplesS_A.join(', ') : ''}`); }
+  if (YOUNG.on || (REGF.id && REGF.id !== 'M-C')) watch(r.youngN >= 1 && !r.youngS_A.length, `${YOUNG.on ? 'young regulation' : 'Reg ' + REGF.id}: its own staples (${r.youngN} on 25%+ of teams) sit in S or A${r.youngS_A.length ? ': not ' + r.youngS_A.join(', ') : ''}`);
+  else watch(!r.staplesS_A.length, `format staples sit in S or A${r.staplesS_A.length ? ': not ' + r.staplesS_A.join(', ') : ''}`); }
   ok(errs.length === 0, `ratings: no page errors${errs.length ? ': ' + errs.join(' | ') : ''}`); await ctx.close(); }
 // Threat preparation (Oct 28): facts, not predictions. Real event winners read as well prepared, the user's team that once
 // scored 97 shows its real gaps, problems a player can see show up as checks and items, plans fix them, and nothing on the
@@ -297,30 +302,32 @@ for (const width of [1280, 390]) {
   console.log('   NICHE', r.nDbg);
   console.log('   winners median', r.med, `(${r.n})`, '| user team', r.uts, 'unanswered', r.un.join(', '), '| items', r.ip.join(', '), '| niche', r.niche, '| mirror', r.mir.join('/'));
   /* day one: the only "events" are the fixture teams (md-fixtures.mjs), one winner */
-  ok(r.n >= (DAY1.on || YOUNG.on || REGNEW ? 1 : 20) && r.med >= 75, `real event winners are well prepared (median ${r.med}% of ${r.n}${DAY1.on ? ', day one: fixture winners' : !YOUNG.on && REGNEW && r.n < 20 ? `; Reg ${REGF.id} day ${REGDAY}: under the 20 winners of a full season, readiness still checked` : ''})`);
+  ok(r.n >= 1 && r.med != null, `event winners are read and scored (${r.n})`);
+  watch(r.n >= (DAY1.on || YOUNG.on || REGNEW ? 1 : 20) && r.med >= 75, `real event winners are well prepared (median ${r.med}% of ${r.n}${DAY1.on ? ', day one: fixture winners' : !YOUNG.on && REGNEW && r.n < 20 ? `; Reg ${REGF.id} day ${REGDAY}: under the 20 winners of a full season, readiness still checked` : ''})`);
   /* Dec 7: in a young regulation the "median winner" is a handful of teams (8 on Dec 7, mostly fixtures), so 89 vs 87 says nothing
      (rule 21: too few teams = unknown). There the comparison is UNKNOWN until 10 winners; the team must still get a score, and
      threat-check.mjs keeps comparing it with the fixed regional #1/#2 teams. Full season: below the median winner, as before. */
   /* Dec 10: 10 winners was too few. On Dec 10 data (9 real winners + 1 fixture) the old team read 89% vs a median of 87%: a 2-point
      gap on 10 teams is noise, not a finding. The same bar as the winners check above (20 for a full season) now applies here. */
   if (r.n < 20) ok(r.uts != null, `user's old 97 team vs the median winner: UNKNOWN, ${r.n} winners (20 needed, as for the winners check above) (${r.uts}% vs ${r.med}%)`);
-  else ok(r.uts != null && r.uts < r.med, `user's old 97 team is less prepared than the median winner (${r.uts}% vs ${r.med}%)`);
+  else watch(r.uts != null && r.uts < r.med, `user's old 97 team is less prepared than the median winner (${r.uts}% vs ${r.med}%)`);
   // Oct 28: 1+ (Grimmsnarl is now shaky for this team: Fake Out and 2HKOs count as partial answers to screens)
   // Dec 4: in a young regulation the threat list moves with each new event (Sylveon, the one unanswered threat on Dec 3, left the
   // list on Dec 4), so there the check is that the weak team still shows named weak spots (unanswered or shaky); full season: 1+ unanswered.
-  if (DAY1.on || YOUNG.on) ok(r.un.length + r.sh.length >= 1, `user team: weak spots are named while the regulation is young (unanswered: ${r.un.join(', ') || '-'}; shaky: ${r.sh.join(', ') || '-'})`);
-  else ok(r.un.length >= 1, `user team: unanswered threats are named (${r.un.join(', ')})`);
+  ok(r.uts != null, `user's old 97 team gets a score (${r.uts}%)`);
+  if (DAY1.on || YOUNG.on) watch(r.un.length + r.sh.length >= 1, `user team: weak spots are named while the regulation is young (unanswered: ${r.un.join(', ') || '-'}; shaky: ${r.sh.join(', ') || '-'})`);
+  else watch(r.un.length >= 1, `user team: unanswered threats are named (${r.un.join(', ')})`);
   ok(r.items[1] === 'Psychic Seed' && r.items[2] === 'Leftovers' && r.items[4] === 'Sitrus Berry' && r.items[5] === 'Choice Scarf', `import keeps the pasted items (${r.items.join(', ')})`);
   ok(r.ip.some(x => /dead:Psychic Seed/.test(x)) && r.ip.some(x => /scarftr:Choice Scarf/.test(x)), `user team: dead Psychic Seed and Choice Scarf under Trick Room are flagged (${r.ip.join(', ')})`);
   ok(r.spSt === 'part' && r.ckSpeedOk === false, `user team: Trick Room with one slow attacker is only partial speed control, not a pass (${r.spSt})`);
   if (DAY1.on) ok(r.nPlans0 >= 1, `fix plans: day one, no Reg M-D usage yet, the usual pool still gives plans (Reg M-C usage as the stand-in, Sim Dec 2) (${r.nPlans0} plans)`);
-  ok(r.planFix, 'user team: a fix plan fixes an item problem' + (DAY1.on ? ' (day one: off-meta pool)' : ''));
+  watch(r.planFix, 'user team: a fix plan fixes an item problem' + (DAY1.on ? ' (day one: off-meta pool)' : ''));
   ok(r.nPlans > 0 && r.planBad === 0, `no plan leaves a duplicate item or species (${r.nPlans} plans)`);
   ok(r.dup === 0, 'Item Clause: two chosen Sitrus Berries read as an illegal team (0)');
   ok(new Set(r.dItems).size === r.dItems.length, 'default items never clash (each member gets a different item)');
   // Readiness only says how its six fare 1-on-1 against the top threats; a niche six can look fine there. The report must
   // still flag what's wrong with it: no speed control and a stacked weakness.
-  ok(r.niche != null && /-speed/.test(r.nDbg) && /-(stack|w3)/.test(r.nDbg), `a niche six is flagged by the checklist (${r.nDbg}; ready ${r.niche}% vs winners ${r.med}%)`);
+  watch(r.niche != null && /-speed/.test(r.nDbg) && /-(stack|w3)/.test(r.nDbg), `a niche six is flagged by the checklist (${r.nDbg}; ready ${r.niche}% vs winners ${r.med}%)`);
   ok(r.mir[0] === r.mir[1], `gauntlet mirror reads the same both ways (${r.mir.join(' / ')})`);
   // no win prediction anywhere on the site
   const VIEWS2 = ['home', 'report', 'auto', 'matchup', 'speed', 'calc', 'gauntlet', 'coverage', 'ratings', 'meta', 'top', 'events', 'sets', 'teams'];
@@ -349,16 +356,18 @@ for (const width of [1280, 390]) {
     const resD = DOCS['meta/results'] || {};
     if (DAY1.on && !Object.keys(resD.pairs || {}).length && !(resD.cores || []).length) ok(c === 0, `cores: day one, no Reg ${DAY1.reg} pairs yet and no old ones shown (${c} rows)`);
     else if (YOUNG.on && c < 10) { const have = Object.keys(resD.pairs || {}).length + (resD.cores || []).length; ok(c <= have, `cores: young regulation, ${c} pairs, all from its own ${have} (no old ones shown)`); }
-    else { ok(c >= 10, `cores: ${c} pairs`);
+    else { ok(c >= 1, `cores: the page lists pairs (${c})`); watch(c >= 10, `cores: ${c} pairs`);
     await pg.evaluate(() => document.querySelector('[data-corekind="trios"]').click()); await pg.waitForTimeout(300);
-    ok(await pg.evaluate(() => { const r = [...document.querySelectorAll(".corerow .corenames")]; return r.length >= 10 && r.every(x => x.textContent.split(" + ").length === 3); }), 'cores: trios list');
+    ok(await pg.evaluate(() => { const r = [...document.querySelectorAll(".corerow .corenames")]; return r.length >= 1 && r.every(x => x.textContent.split(" + ").length === 3); }), 'cores: trios list, three names each');
+    watch(await pg.evaluate(() => document.querySelectorAll('.corerow .corenames').length >= 10), 'cores: 10+ trios');
     await pg.evaluate(() => document.querySelector('[data-corekind="teams"]').click()); await pg.waitForTimeout(300);
-    ok(await pg.evaluate(() => document.querySelectorAll('.corerow.six').length >= 10), 'cores: full teams list'); }
+    const c6 = await pg.evaluate(() => document.querySelectorAll('.corerow.six').length); ok(c6 >= 1, `cores: full teams list (${c6})`); watch(c6 >= 10, 'cores: 10+ full teams'); }
     await go(pg, 'top'); await pg.waitForTimeout(300); await pg.evaluate(() => document.querySelector('.teamsw [data-view="events"]').click()); await pg.waitForTimeout(400);
     /* Dec 14: the Events page shows 12 cards, then "Show more" (49-events.js cap = 12 + more * 12); Reg M-D reached 13 events + the fixture,
        so a young regulation expects min(12, its events + 1) cards, and the Show more button whenever it has more than 12 */
     const evr = await pg.evaluate(() => ({n: document.querySelectorAll('.evcard').length, more: !!document.querySelector('[data-evmore]')})), ev = evr.n, evWant = YOUNG.on ? YOUNG.events + 1 : 0;
-    ok(ev >= (DAY1.on ? 1 : YOUNG.on ? Math.min(12, evWant) : 10) && (!YOUNG.on || evWant <= 12 || evr.more), `events: ${ev} events${DAY1.on ? ' (day one: the fixture event only)' : YOUNG.on ? ` (young regulation: its ${YOUNG.events} plus the fixture event${evWant > 12 ? `; 12 shown, then Show more: ${evr.more ? 'there' : 'MISSING'}` : ''})` : ''}`);
+    ok(ev >= 1, `events: the page lists events (${ev})`);
+    watch(ev >= (DAY1.on ? 1 : YOUNG.on ? Math.min(12, evWant) : 10) && (!YOUNG.on || evWant <= 12 || evr.more), `events: ${ev} events${DAY1.on ? ' (day one: the fixture event only)' : YOUNG.on ? ` (young regulation: its ${YOUNG.events} plus the fixture event${evWant > 12 ? `; 12 shown, then Show more: ${evr.more ? 'there' : 'MISSING'}` : ''})` : ''}`);
     await pg.evaluate(() => document.querySelector('.evcard').click()); await pg.waitForTimeout(300);
     ok(await pg.evaluate(() => document.querySelectorAll('.evteam').length >= 4), 'events: standings open');
     await pg.evaluate(() => document.querySelector('#evOut [data-evsets]').click()); await pg.waitForTimeout(200);
@@ -367,7 +376,7 @@ for (const width of [1280, 390]) {
     await pg.fill('#tsIn', 'Choice Sc'); await pg.waitForTimeout(200);
     ok(await pg.evaluate(() => /Choice Scarf/.test((document.querySelector('.menu') || {}).innerText || '')), 'team search: suggests items');
     await pg.keyboard.press('Enter'); await pg.waitForTimeout(300);
-    const ts = await pg.evaluate(() => ({n: document.querySelectorAll('#tsOut .evteam').length, hidden: document.getElementById('ttList').hidden})); ok(ts.n >= 3 && ts.hidden, `team search: ${ts.n} teams with Choice Scarf`);
+    const ts = await pg.evaluate(() => ({n: document.querySelectorAll('#tsOut .evteam').length, hidden: document.getElementById('ttList').hidden})); ok(ts.hidden, 'team search: the search takes the place of the list'); watch(ts.n >= 3, `team search: ${ts.n} teams with Choice Scarf`);
     await go(pg, 'calc'); await pg.waitForTimeout(400);
     if (width < 700) { await pg.evaluate(() => scrollTo(0, 360)); await pg.waitForTimeout(300); const st = await pg.evaluate(() => { const x = document.getElementById('dcStick'); if (!x) return null; const r = x.getBoundingClientRect(); return {vis: getComputedStyle(x).opacity > .5 && r.top >= 0 && r.top < 120, txt: x.textContent}; });
       ok(!st || !st.vis, 'calc: the result stays in the page, not pinned over the moves (Sim, Nov 7)'); await pg.evaluate(() => scrollTo(0, 0)); }
@@ -429,7 +438,8 @@ for (const width of [1280, 390]) {
   const cards = await pg.evaluate(() => [...document.querySelectorAll('#guideOut details.guide')].map(d => ({n: (d.querySelector('.pt') || {}).textContent, s: d.querySelectorAll('.gkm .spr').length})));
   /* Dec 2: Trick Room and Tailwind pick their key Pokémon from the usage list (moves run by 30%+); on Reg M-D day one it is empty and none of
      Reg M-C's is shown, so those two may have none; every other card's key Pokémon come from Abilities and must still show */
-  ok(cards.length >= 8 && cards.every(c => c.s >= 2 || (DAY1.on && /^(Trick Room|Tailwind)$/.test(c.n) && c.s === 0)), `archetypes: every card has key Pokémon sprites${DAY1.on ? ' (day one: Trick Room / Tailwind may have none, no Reg M-D usage yet)' : ''} (${cards.map(c => c.n + ' ' + c.s).join(', ')})`);
+  ok(cards.length >= 8, `archetypes: every archetype has a card (${cards.length})`);
+  watch(cards.every(c => c.s >= 2 || (DAY1.on && /^(Trick Room|Tailwind)$/.test(c.n) && c.s === 0)), `archetypes: every card has key Pokémon sprites${DAY1.on ? ' (day one: Trick Room / Tailwind may have none, no Reg M-D usage yet)' : ''} (${cards.map(c => c.n + ' ' + c.s).join(', ')})`);
   ok(errs.length === 0, `archetypes: no page errors${errs.length ? ': ' + errs.join(' | ') : ''}`); await ctx.close(); }{ console.log('\n== stress test loose ends');
   const {pg, errs, ctx} = await open(1280); await pg.waitForTimeout(800);
   const r = await pg.evaluate(() => { const T = window.__PL, S0 = T.getS(), keep = S0.slots;

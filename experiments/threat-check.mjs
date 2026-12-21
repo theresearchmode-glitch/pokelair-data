@@ -7,6 +7,7 @@
 // Usage: node experiments/threat-check.mjs
 import fs from 'node:fs'; import {createRequire} from 'node:module';
 import {withFixtures, withFixturesOfficial, regDayOne, regYoung} from './md-fixtures.mjs';
+import {watched} from '../app/test/data-watch.mjs';
 const require = createRequire(import.meta.url), {chromium} = require('playwright'), SC = require('@smogon/calc'), {Generations, Pokemon, Move, Field, calculate} = SC, G0 = Generations.get(0);
 const APP = new URL('../app/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), OUT = APP + '../out/', rd = f => { try { return JSON.parse(fs.readFileSync(OUT + f, 'utf8')); } catch (e) { return null; } };
 const L = rd('limitless.json'), DOCS = {'meta/results': L.results, 'meta/perf': {adj: L.adj, updated: L.updated.slice(0, 10)}, 'meta/doubles_tour': rd('meta_tour.json'), 'meta/teams': rd('teams.json'), 'meta/history': rd('history.json'), 'meta/model': rd('model.json'), 'meta/doubles': rd('meta_ladder.json'), 'meta/doubles_ingame': rd('meta_ingame.json'), 'meta/events': rd('events.json')};
@@ -173,8 +174,14 @@ const S2 = [
   [[{n: 'Charizard-Mega-Y'}, {n: 'Garchomp'}, {n: 'Kingambit', moves: ['Kowtow Cleave', 'Sucker Punch', 'Taunt', 'Protect']}], 'Indeedee-F', 'handled', 'spread attacks beat Follow Me and a normal-priority Taunt stops Trick Room'],
   [[{n: 'Charizard-Mega-Y'}, {n: 'Garchomp'}, {n: 'Whimsicott', moves: ['Taunt', 'Tailwind', 'Moonblast', 'Protect']}], 'Indeedee-F', 'not-handled', 'Prankster Taunt fails into Indeedee-F in its own Psychic Terrain'],
 ];
+/* Dec 21: the threat's own set is pinned to the job each case is about. By name alone it took the day's most common set, and when
+   Indeedee-F's stopped carrying Trick Room (Dec 21 data) "nothing stops its Trick Room" had nothing to judge. The rule is what is
+   tested here; which set players run today is not. */
+const PIN = {'Indeedee-F': {ability: 'Psychic Surge', moves: ['Follow Me', 'Trick Room', 'Psychic', 'Helping Hand']},
+  Farigiraf: {ability: 'Armor Tail', moves: ['Trick Room', 'Psychic', 'Helping Hand', 'Protect']},
+  Grimmsnarl: {ability: 'Prankster', moves: ['Reflect', 'Light Screen', 'Spirit Break', 'Thunder Wave']}};
 let p2 = 0; const l2 = [];
-for (const [team, t, exp, note] of S2) { let r; try { r = await ev(`(a) => THR.teamVs(a[0], a[1])`, [team, {n: t}]); } catch (e) { r = {label: 'error: ' + e.message.slice(0, 80), level: -1}; }
+for (const [team, t, exp, note] of S2) { let r; try { r = await ev(`(a) => THR.teamVs(a[0], a[1])`, [team, {n: t, ...(PIN[t] || {})}]); } catch (e) { r = {label: 'error: ' + e.message.slice(0, 80), level: -1}; }
   const ok = exp === 'handled' ? r.level >= 2 : r.level <= 1; if (ok) p2++; else fails.push(`support ${t} vs ${team.map(x => x.n).join('/')}: expected ${exp}, got ${r.label}`);
   l2.push(`${ok ? 'PASS' : 'FAIL'} ${t} vs ${team.map(x => x.n).join(', ')}: expected ${exp}, got ${r.label}${r.mode ? ' [judged by ' + r.mode.join(', ') + ']' : ''}${r.solid && r.solid.length ? ' — ' + r.solid[0] : r.soft && r.soft.length ? ' — ' + r.soft[0] : ''}  (${note})`); }
 // Grimmsnarl's screens: Fake Out (+3) moves before its Prankster screens, so it is a partial answer (Shaky), not nothing
@@ -206,10 +213,13 @@ const regScores = regs.filter(r => r.score != null).map(r => r.score).sort((a, b
 // Dec 4: in a young regulation (experiments/md-fixtures.mjs regYoung) the threat list moves with each new event (Sylveon, Dec 3's one
 // unanswered threat, left the list on Dec 4); there the weak team must still show named weak spots (unanswered or shaky).
 const DAY1 = regDayOne(OUT), YOUNG = regYoung(OUT);
-if (DAY1.on || YOUNG.on) { if (!(user.un.length + user.shaky.length >= 1)) fails.push(`user team should show 1+ weak spots while the regulation is young (got none)`); }
-else if (!(user.un.length >= 1)) fails.push(`user team should show 1+ unanswered threats (got ${user.un.join(', ') || 'none'})`);
-if (!(med >= 80)) fails.push(`regional #1/#2 median readiness should be 80+ (got ${med})`);
-if (!(user.score < med)) fails.push(`user team (${user.score}) should be below the regional median (${med})`);
+/* these three follow the day's threat list and results (app/test/data-watch.mjs): they block on the frozen data, and are reported on a new day's */
+const drift = m => { if (!watched(m)) fails.push(m); };
+if (!(user.score != null && med != null)) fails.push(`the user team and the regional teams must get a readiness score (got ${user.score} and ${med})`);
+if (DAY1.on || YOUNG.on) { if (!(user.un.length + user.shaky.length >= 1)) drift(`user team should show 1+ weak spots while the regulation is young (got none)`); }
+else if (!(user.un.length >= 1)) drift(`user team should show 1+ unanswered threats (got ${user.un.join(', ') || 'none'})`);
+if (!(med >= 80)) drift(`regional #1/#2 median readiness should be 80+ (got ${med})`);
+if (!(user.score < med)) drift(`user team (${user.score}) should be below the regional median (${med})`);
 const report = [...lines, '', `one-on-one verdict+numbers pass: ${pass}/${C.length}; damage within 1% of Smogon: ${nPass}/${nCmp}${nNoItem ? ` (${nNoItem} compared with an item Smogon's calc doesn't know taken off both sides: ${[...noItem].join(', ')})` : ''}`, '', ...l2, `support threats pass: ${p2}/${S2.length}`, '',
   `user team readiness ${user.score}%: unanswered ${user.un.join(', ') || '-'}; shaky ${user.shaky.join(', ') || '-'}`,
   ...regs.map(r => `${r.who}: ${r.error || r.score + '%' + (r.un.length ? ' (unanswered ' + r.un.join(', ') + ')' : '')}`), `regional #1/#2 median readiness: ${med}%`,
