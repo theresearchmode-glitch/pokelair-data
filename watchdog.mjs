@@ -1,7 +1,7 @@
 // Watchdog (Sim, Nov 9: "make sure we have checks so we know if anything fails. silent failures are the worst").
 // One daily summary of every job that keeps the live site right, judged by what actually happened, not by whether a job
 // said "success": a job that stopped running at all is the silent failure this exists to catch.
-//   daily data job     a successful run in the last 26 h
+//   daily data job     a successful run in the last 36 h (26 until Dec 21: GitHub starts it up to 10 h late, so a good day read red)
 //   tests on main      the latest finished run passed
 //   live branch        its data (live/out/limitless.json "updated") is from the last 30 h (it only moves after tests pass)
 //   promote            the latest run succeeded (cancelled / timed_out / startup_failure = red)
@@ -34,7 +34,7 @@ export async function runWatchdog({
   async function check(name, f) { try { await f(); } catch (e) { add(name, 'red', `could not check: ${e.message}`); } }
   await check('Daily data job', async () => { const R = await runs('update.yml'), ok = lastOk(R);
     if (!ok) return add('Daily data job', 'red', 'no successful run found');
-    const h = (now - Date.parse(ok.updated_at)) / H; add('Daily data job', h <= 26 ? 'green' : 'red', `last success ${ago(ok.updated_at)}${h > 26 ? ' (expected daily: it has stopped or keeps failing)' : ''}`); });
+    const h = (now - Date.parse(ok.updated_at)) / H; add('Daily data job', h <= 36 ? 'green' : 'red', `last success ${ago(ok.updated_at)}${h > 36 ? ' (expected daily: it has stopped or keeps failing)' : ''}`); });
   await check('Tests on main', async () => { const R = (await runs('test.yml', '&branch=main')).filter(r => r.status === 'completed' && r.conclusion !== 'cancelled' && r.conclusion !== 'skipped'), r = R[0];
     if (!r) return add('Tests on main', 'red', 'no finished run found');
     add('Tests on main', r.conclusion === 'success' ? 'green' : 'red', `latest finished run ${r.conclusion} (${ago(r.updated_at)}, ${r.head_sha.slice(0, 7)}) ${r.html_url}`); });
