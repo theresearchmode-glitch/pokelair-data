@@ -238,7 +238,7 @@ const DAY = 864e5, lastD = V2.length ? new Date(V2[V2.length - 1].d).getTime() :
   for (const T of V2) { if (lastD - new Date(T.d) > 28 * DAY) continue;
     for (const p of T.e) { if (p.dk.length !== 6) continue; const ns = p.dk.map(nameOf); if (ns.some(n => !n)) continue; nT++;
       p.dk.forEach((m, i) => { const n = ns[i]; let o = S.get(n); if (!o) S.set(n, o = {t: 0, w: 0, g: 0, mv: new Map(), it: new Map(), ab: new Map(), tm: new Map(), na: new Map(), cs: new Map()});
-        o.t++; o.w += p.w; o.g += p.w + p.l; if (m.nt) o.na.set(m.nt, (o.na.get(m.nt) || 0) + 1);
+        o.t++; if (p.w + p.l >= 3) { o.w += p.w; o.g += p.w + p.l; } /* Dec 21: win rates count teams with 3+ games, the same rule as every other win rate here (step 2); early drop-outs pulled this list's average down to 48% and it disagreed with the Ratings page */ if (m.nt) o.na.set(m.nt, (o.na.get(m.nt) || 0) + 1);
         for (const x of new Set(m.mv)) o.mv.set(x, (o.mv.get(x) || 0) + 1);
         if (m.i) o.it.set(m.i, (o.it.get(m.i) || 0) + 1); if (m.a) o.ab.set(m.a, (o.ab.get(m.a) || 0) + 1);
         /* the most common COMPLETE set (Sim, Nov 8: show the most popular moveset as one real build, not separate top picks) */

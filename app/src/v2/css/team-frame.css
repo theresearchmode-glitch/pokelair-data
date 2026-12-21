@@ -433,3 +433,6 @@
 @media (max-width:359.98px){.tmk-work .mu-out .mu-row{grid-template-columns:36px minmax(0,1fr)}.tmk-work .mu-out .mu-row > img{width:36px;height:36px}}
 /* Sim, Nov 25 12:39 PM (took 4.35 screens): phones: step 1's heading gets the same space above it as steps 2 and 3 */
 @media (max-width:699.98px){.tmk-work .k-step:first-child .k-sec{margin-top:var(--s4)}}
+/* Dec 21: My Team, every threat even: the hardest ones by the damage calc (V2.muEven); one line per row on wide screens, names level */
+.tmk-work .mu-evl{margin-top:var(--s3)}.tmk-work .mu-evl .mu-row .nm .mg.none{display:none}
+@media (min-width:1000px){.tmk-work .mu-evl .mu-out .mu-row .nm,.tmk-work .mu-evl .mu-out .mu-row .mu-lv{grid-row:1 / span 2;align-self:center}}
