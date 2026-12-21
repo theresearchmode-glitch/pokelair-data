@@ -41,6 +41,7 @@ function guard() {
   const days = a => { const l = (Array.isArray(a) ? a : []).filter(d => d !== day), last = l[l.length - 1]; return last && Date.parse(day) > Date.parse(last) && Date.parse(day) - Date.parse(last) <= GAP ? l : []; };
   // model.mjs did not ship today and left the committed file in place: nothing new to judge, and the day counts stay as they are
   if (prev && now.ships && now.updated === prev.updated && JSON.stringify([now.mons, now.pairs, now.team, now.dist]) === JSON.stringify([prev.mons, prev.pairs, prev.team, prev.dist])) { console.log(`model guard: no new model today; the ${curReg} model of ${String(prev.updated).slice(0, 10)} stays`); return 0; }
+  if (!prev && !now.ships && rawPrev && prevReg === curReg && now.updated && now.updated === rawPrev.updated && nMons(now) === 0) { console.log(`model guard: no new model today; the Early Score stays`); return 0; }
   if (!now.ships) { if (prev) { console.log(`::warning::model guard: ${curReg} model did not ship -> kept previous ${curReg} model`); write(F, prevTxt); return 1; }
     save({qualified: [], unsteady: []});
     console.log(`model guard: ${curReg} not ready (${now.games || 0} games, ${now.events || 0} events); no previous ${curReg} model, accepted`); return 0; }
@@ -56,7 +57,8 @@ function guard() {
   else { const s = teams.map(t => strength(now, t)); let n = 0, right = 0;
     for (const g of M.m) { if (g[2] === .5 || g[0] === g[1] || s[g[0]] === s[g[1]]) continue; n++; if ((s[g[0]] > s[g[1]]) === (g[2] === 1)) right++; }
     console.log(`model guard: its own numbers pick the winner in ${n ? (right / n * 100).toFixed(1) : '—'}% of ${n} games`);
-    if (n >= MIN_GAMES && right / n <= DIRECTION) bad.push(`its own numbers pick the winner in only ${(right / n * 100).toFixed(1)}% of games (more than ${DIRECTION * 100}% needed)`); }
+    if (n < MIN_GAMES) bad.push(`only ${n} games its numbers can judge (${MIN_GAMES} needed)`); // no games, or numbers that call every game a tie
+    else if (right / n <= DIRECTION) bad.push(`its own numbers pick the winner in only ${(right / n * 100).toFixed(1)}% of games (more than ${DIRECTION * 100}% needed)`); }
   if (nMons(now) < MIN_FIRST) bad.push(`only ${nMons(now)} Pokémon (${MIN_FIRST} needed)`);
   const broken = bad.length > 0;
   for (const k of ['noMega', 'protectLow']) if (tf(k) == null || tf(k) >= .1) bad.push(`team factor ${k} missing or clearly positive (${tf(k)})`);
