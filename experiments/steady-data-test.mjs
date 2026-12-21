@@ -10,11 +10,11 @@ const model = (o = {}) => ({reg: 'M-D', updated: '2026-12-20T10:00:00Z', ships: 
 const empty = (o = {}) => model({ships: false, mons: {}, pairs: {}, sets: {}, team: {}, dist: null, sixes: undefined, ctr: undefined, ...o});
 fs.mkdirSync(T + '/out', {recursive: true});
 const teams = Array.from({length: 210}, (_, i) => [0, 1, 2, 3, 4, 5].map(k => names[(i + k * 31) % 240]).sort().join('|'));
-fs.writeFileSync(T + '/out/matches.json', JSON.stringify({reg: 'M-D', teams, m: teams.map((_, i) => [i, (i + 1) % 210, 1, 0])}));
+const games = d => fs.writeFileSync(T + '/out/matches.json', JSON.stringify({updated: `2026-12-${d}T09:00:00Z`, reg: 'M-D', teams, m: teams.map((_, i) => [i, (i + 1) % 210, 1, 0])}));
 const rd = f => JSON.parse(fs.readFileSync(path.join(T, f), 'utf8'));
 let prev = empty({updated: '2026-12-19T10:00:00Z'});
 const reset = p => { prev = p; fs.rmSync(T + '/state.json', {force: true}); };
-const day = (d, m) => { m.updated = `2026-12-${d}T10:00:00Z`; fs.writeFileSync(T + '/out/model.json', JSON.stringify(m)); fs.writeFileSync(T + '/prev.json', JSON.stringify(prev));
+const day = (d, m, gamesDay = d) => { games(gamesDay); m.updated = `2026-12-${d}T10:00:00Z`; fs.writeFileSync(T + '/out/model.json', JSON.stringify(m)); fs.writeFileSync(T + '/prev.json', JSON.stringify(prev));
   const r = spawnSync(process.execPath, [path.join(ROOT, 'model-guard.mjs')], {cwd: T, encoding: 'utf8', env: {...process.env, GUARD_PREV: T + '/prev.json', GUARD_STATE: T + '/state.json'}});
   prev = rd('out/model.json'); return {code: r.status, out: r.stdout + r.stderr, m: prev}; };
 const flip = m => ({...m, mons: Object.fromEntries(Object.entries(m.mons).map(([k, v]) => [k, -v]))});
@@ -31,6 +31,9 @@ console.log('\n== the first model of a regulation');
   r = day(24, model({team: {noMega: .04, protectLow: -.1}})); ok(r.code === 0 && !r.m.ships && /noMega/.test(r.out), 'a model that rewards having no Mega does not qualify');
   r = day(25, model()); ok(/qualified 1 of 3/.test(r.out), 'and that resets the count too');
   r = day(26, model({mons: {Mon000: 1}})); ok(r.code === 1 && !r.m.ships && !Object.keys(r.m.mons).length, 'a broken first model fails the step and is never saved as working'); }
+{ reset(empty()); day(20, model()); day(21, model(), 20); let r = day(22, model(), 20); ok(r.code === 0 && !r.m.ships && /qualified 1 of 3/.test(r.out), 'the same match data trained again on later days counts once');
+  r = day(22, model()); ok(/qualified 2 of 3/.test(r.out), 'one missed day between two data days keeps the count');
+  r = day(26, model()); ok(!r.m.ships && /qualified 1 of 3/.test(r.out), 'a longer gap starts it again'); }
 
 console.log('\n== a working model');
 { const good = model({updated: '2026-12-19T10:00:00Z'}); reset(good); let r = day(20, model()); ok(r.code === 0 && r.m.updated.startsWith('2026-12-20'), 'a steady new model is taken the same day');

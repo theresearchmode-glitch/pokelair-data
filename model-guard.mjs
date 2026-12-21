@@ -25,7 +25,11 @@ const same = rawPrev && prevReg === curReg ? rawPrev : null, nMons = m => Object
 const prev = same && same.ships && nMons(same) ? same : null; // only a model that really works can be compared with
 if (rawPrev && !same) console.log(`model guard: ignoring previous ${prevReg} model (active ${curReg})`);
 let state = {}; try { state = JSON.parse(fs.readFileSync(SF, 'utf8')); } catch (e) {} if (state.reg !== curReg) state = {reg: curReg};
-const day = String(now.updated || new Date().toISOString()).slice(0, 10), days = a => (Array.isArray(a) ? a : []).filter(d => d !== day);
+// a day is a day of match data, not of training: a day the match source was down retrains yesterday's games and must not count again.
+// "In a row" allows one missed day (a late or skipped update) between two data days; a longer gap starts the count again.
+let dataDay = null; try { dataDay = JSON.parse(fs.readFileSync('out/matches.json', 'utf8')).updated; } catch (e) {}
+const day = String(dataDay || now.updated || new Date().toISOString()).slice(0, 10), GAP = 2 * 864e5;
+const days = a => { const l = (Array.isArray(a) ? a : []).filter(d => d !== day), last = l[l.length - 1]; return last && Date.parse(day) > Date.parse(last) && Date.parse(day) - Date.parse(last) <= GAP ? l : []; };
 const save = o => { fs.mkdirSync(path.dirname(SF), {recursive: true}); fs.writeFileSync(SF, JSON.stringify({reg: curReg, checked: day, ...o})); };
 // the shape model.mjs writes when a model doesn't ship: no numbers at all, so nothing on the page can read half a model
 const notReady = why => { const {sixes, sixesNote, ctr, ctrNote, ...m} = now;
