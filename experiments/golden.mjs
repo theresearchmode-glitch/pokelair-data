@@ -84,8 +84,12 @@ if (process.env.GOLDEN_TOPCUT_ONLY === '1') { const E = Number.isFinite(R.even) 
 R.sugg = await run(`(()=>{ const out = []; const A = ${JSON.stringify(R.top.filter(t => t.g >= 90).slice(0, 8).map(t => t.mons))};
   for (const ns of A) { try { S.format = 'doubles'; S.slots = normSlots(ns.map(n => ({n, a: null, lock: false}))); const ms = members(), base = gradeTeam(ms);
     const plans = planFixes(ms, [...byName.values()], true) || [], all = [...plans, ...(plans.more || [])];
+    /* Dec 21: a card that meets a missing basic may cost a little, if it says so ("Meets the ... check, for 1 grade point", Sim Nov 8);
+       every other card must hold the grade, and so must one whose text leaves the cost out */
+    const honest = pl => { const c = Math.round(base - planGrade(pl)); return ((pl.gap && pl.gap.why) || []).some(w => new RegExp('^Meets the .* check, for ' + c + ' grade point').test(w)); };
+    const low = pl => { const x = planGrade(pl); return x != null && x < base - .5 && !honest(pl); };
     const gs = all.map(pl => planGrade(pl)).filter(x => x != null), gm = [...plans].map(pl => planGrade(pl)).filter(x => x != null);
-    out.push({mons: ns, base, n: all.length, main: plans.length, worse: gs.filter(x => x < base - .5).length, worseMain: gm.filter(x => x < base - .5).length, grades: gs.slice(0, 6), why: [...plans].slice(0, 3).map(pl => ({g: planGrade(pl), fix: !!(pl.gap && pl.gap.fix && pl.gap.fix.length), ch: (pl.ch || []).map(c => (c.out && c.out.p ? c.out.p.n : '?') + '→' + (c.in && c.in.p ? c.in.p.n : (c.p ? c.p.n : '?')))}))}); } catch (e) { out.push({mons: ns, err: e.message}); } }
+    out.push({mons: ns, base, n: all.length, main: plans.length, worse: all.filter(low).length, worseMain: plans.filter(low).length, paid: plans.filter(pl => planGrade(pl) < base - .5 && honest(pl)).map(pl => pl.gap.why.join(' · ')), grades: gs.slice(0, 6), why: [...plans].slice(0, 3).map(pl => ({g: planGrade(pl), fix: !!(pl.gap && pl.gap.fix && pl.gap.fix.length), ch: (pl.ch || []).map(c => (c.out && c.out.p ? c.out.p.n : '?') + '→' + (c.in && c.in.p ? c.in.p.n : (c.p ? c.p.n : '?')))}))}); } catch (e) { out.push({mons: ns, err: e.message}); } }
   return JSON.stringify(out); })()`);
 // 5: Build for Me against the best real team under the same Mega limit
 R.build = [];
@@ -157,11 +161,12 @@ R.top = R.top.filter(t => !offFormat(t.ev)); // themed cups (MonoRegion…) are 
      Sim Dec 9): readiness for the top threats minus basics, with no band words. This bar was set on the full Strength Score's bands
      ("Tournament ready"), so while early it is UNKNOWN, with its numbers printed; it counts again by itself once the model ships. */
   else if (EARLY) add(`top-cut teams scoring 80+: UNKNOWN while the early score shows (win model not shipped; the 60% bar is for the full Strength Score)`, true, `${good} of ${n} scored 80+ (${Math.round(good / n * 100)}%), median ${med}`);
-  else watch('top-cut teams, graded with their own team sheets, scoring 80+ (Tournament ready; Strength Score, Sim Nov 9) (60%+ of them, twice chance; the forward gate is accuracy-gate.mjs)', n >= 10 && good / n >= .6, `${good} of ${n} scored 80+ (${Math.round(good / n * 100)}%; ${R.top.filter(t => t.sheet).length} with their sheet; with default sets instead: ${R.top.filter(t => t.gDef >= 70).length}), median ${med}; lowest: ${R.top.slice().sort((a, c) => a.g - c.g).slice(0, 3).map(t => `${t.g} (${t.mons.join(', ')})`).join(' · ')}`); }
+  else { add('top-cut teams: at least half score 80+ (under that the score itself is wrong, not the metagame; a reversed model gives 48%)', n < 10 || good / n >= .5, `${good} of ${n}`);
+    watch('top-cut teams, graded with their own team sheets, scoring 80+ (Tournament ready; Strength Score, Sim Nov 9) (60%+ of them, twice chance; the forward gate is accuracy-gate.mjs)', n >= 10 && good / n >= .6, `${good} of ${n} scored 80+ (${Math.round(good / n * 100)}%; ${R.top.filter(t => t.sheet).length} with their sheet; with default sets instead: ${R.top.filter(t => t.gDef >= 70).length}), median ${med}; lowest: ${R.top.slice().sort((a, c) => a.g - c.g).slice(0, 3).map(t => `${t.g} (${t.mons.join(', ')})`).join(' · ')}`); } }
 watch('six of the weakest Pokémon score under 60 (Missing a basic)', R.weak.g != null && R.weak.g < 60, `${R.weak.g} (${R.weak.mons.join(', ')})`);
 add('two of the same item reads as not legal', R.illegal.flagged, `${R.illegal.clause} item clash${R.illegal.clause === 1 ? '' : 'es'} found`);
 { const s = R.sugg.filter(x => !x.err), worse = s.reduce((a, x) => a + x.worse, 0), tot = s.reduce((a, x) => a + x.n, 0);
-  add('no suggestion lowers the grade of a strong (A) team', s.length > 0 && worse === 0, `${s.length} A teams, ${tot} suggestions (${s.reduce((a, x) => a + x.main, 0)} shown first), ${worse} would lower the grade (${s.reduce((a, x) => a + x.worseMain, 0)} of those shown first)${R.sugg.some(x => x.err) ? ' · errors: ' + R.sugg.filter(x => x.err).map(x => x.err).join('; ') : ''}`); }
+  add('no suggestion lowers the grade of a strong (A) team without saying so', s.length > 0 && worse === 0, `${s.length} A teams, ${tot} suggestions (${s.reduce((a, x) => a + x.main, 0)} shown first), ${worse} would lower the grade (${s.reduce((a, x) => a + x.worseMain, 0)} of those shown first)${s.some(x => x.paid.length) ? ' · fixes a missing basic at a stated cost: ' + s.flatMap(x => x.paid).join('; ') : ''}${R.sugg.some(x => x.err) ? ' · errors: ' + R.sugg.filter(x => x.err).map(x => x.err).join('; ') : ''}`); }
 /* Reg M-D day one (Dec 2, Sim's OK): "within 3 of the best real team" needs Reg M-D results; the only teams are the fixtures (made-up
    records), so that comparison is unknown today and is dropped. What is left still fails on a broken build: the first team must hold
    the lock / stay in the box / keep the Mega count and grade B (70+), as the code already asks when no real team fits. */
@@ -185,6 +190,7 @@ for (const B of R.build) { if (B.megas === 0 && !B.best) continue; const top = B
 { const A = R.apply, bad = A.filter(a => a.promised !== a.after);
   /* day one: a suggestion needs a swap that "clearly beats it in real games", and Reg M-D has none yet, so cards may not appear at all
      (the page says "Nothing to fix"); then how many is unknown, but every card that does appear must keep its promise, and 4+ teams must load */
+  if (!THIN) add('Suggestions show at least one card on real mid-grade teams', A.length > 0 || (R.applyTried || 0) < 4, `${A.length} cards on ${R.applyTried || 0} teams`); /* none at all = the check reads nothing or the list is broken (Dec 21) */
   watch('Suggestions show cards on real mid-grade teams (4+)', THIN || A.length >= 4, `${A.length} cards on ${R.applyTried || 0} teams`);
   add('Apply gives exactly the grade the suggestion card promised' + (THIN ? ` (day one / young: mixed fixture teams, off-meta; ${A.length} cards on ${R.applyTried || 0} teams, a count of 0 is unknown, not a pass on promises)` : ''), (R.applyTried || 0) >= (THIN ? 4 : 1) && !bad.length, A.map(a => `${a.promised} → ${a.after}`).join(' · ')); }
 if (errs.length) add('no page errors', false, errs.slice(0, 3).join(' | '));

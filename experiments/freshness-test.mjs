@@ -138,13 +138,16 @@ const check = (id, ok, detail = '') => {
   } finally { fs.rmSync(d, {recursive: true, force: true}); }
 }
 
-// F5: Reg-switch Day 1 with real staleness (model.json 5 days old) -> STILL fails exit 1
+// F5: Reg-switch Day 1 with real staleness (model.json 9 days old, limit 7) -> STILL fails exit 1;
+// 5 days old is inside the limit since the first model must qualify three days running (Dec 21) -> passes
 {
-  const d = makeFixture({launch: true, overrides: {'model.json': o => ({...o, updated: isoDaysAgo(5)})}});
+  const d = makeFixture({launch: true, overrides: {'model.json': o => ({...o, updated: isoDaysAgo(9)})}});
+  const d2 = makeFixture({launch: true, overrides: {'model.json': o => ({...o, updated: isoDaysAgo(5)})}});
   try {
-    const r = runHealth(d);
-    check('F5-reg-switch-real-staleness-fails', r.status === 1 && r.md.includes('Win model: data from') && r.md.includes('5 days old'), `status=${r.status}`);
-  } finally { fs.rmSync(d, {recursive: true, force: true}); }
+    const r = runHealth(d), r2 = runHealth(d2);
+    check('F5-reg-switch-real-staleness-fails', r.status === 1 && r.md.includes('Win model: data from') && r.md.includes('9 days old'), `status=${r.status}`);
+    check('F5b-model-inside-the-limit-passes', r2.status === 0, `status=${r2.status}`);
+  } finally { fs.rmSync(d, {recursive: true, force: true}); fs.rmSync(d2, {recursive: true, force: true}); }
 }
 
 // F6: split/index.json 4 days old -> fails exit 1 as stale
