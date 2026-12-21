@@ -9,8 +9,9 @@ Anything whose script file was not in the review package is marked **not checked
 ## 1. When the job runs
 
 - **Daily run:** `7 9 * * *` UTC (4:07 AM New York winter, 5:07 AM summer; GitHub may start up to ~1 hour late).
-- **4-hourly mode (ready to flip):** `7 1,5,13,17,21 * * *` UTC. Only runs when GitHub repository variable `FAST_DATA` is `1`. Otherwise those runs exit immediately as skipped.
-- **Manual run:** `workflow_dispatch` (sets `MAX_FETCH=400` in `update.mjs` instead of `40`).
+- **Catch-up:** `catch-up.yml` looks every 3 hours (`37 */3 * * *` UTC, `catch-up.mjs`). It starts this job when the newest data is 30 hours old or the last run saved nothing, and moves held data along to live and nastyplot.org. Two tries per step, then it says a person is needed.
+- **4-hourly mode (ready to flip):** set the GitHub repository variable `FAST_DATA` to `1`; catch-up then counts the data as due after 3.5 hours.
+- **Manual run:** `workflow_dispatch` (reads up to 400 new events, `max_fetch`; the daily run and catch-up read 40).
 - **Concurrency:** `group: update-data`, `cancel-in-progress: false`. Runs queue one at a time (timeout: 150 minutes).
 - **Permissions:** `contents: write` (commit `data/` and `out/`) and `issues: write` (manage the single "Daily data problem" issue).
 
