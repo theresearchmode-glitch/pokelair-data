@@ -367,7 +367,10 @@ for (const width of [1280, 390]) {
        so a young regulation expects min(12, its events + 1) cards, and the Show more button whenever it has more than 12 */
     const evr = await pg.evaluate(() => ({n: document.querySelectorAll('.evcard').length, more: !!document.querySelector('[data-evmore]')})), ev = evr.n, evWant = YOUNG.on ? YOUNG.events + 1 : 0;
     ok(ev >= 1, `events: the page lists events (${ev})`);
-    watch(ev >= (DAY1.on ? 1 : YOUNG.on ? Math.min(12, evWant) : 10) && (!YOUNG.on || evWant <= 12 || evr.more), `events: ${ev} events${DAY1.on ? ' (day one: the fixture event only)' : YOUNG.on ? ` (young regulation: its ${YOUNG.events} plus the fixture event${evWant > 12 ? `; 12 shown, then Show more: ${evr.more ? 'there' : 'MISSING'}` : ''})` : ''}`);
+    /* Dec 21 (Wren's review): the cards and the Show more button must match the page's own event list -> blocks; "10+ events" follows the season -> watch */
+    const evAll = await pg.evaluate(() => +(document.querySelector('#evSource .wdc b') || {textContent: 'NaN'}).textContent.replace(/,/g, '')); /* the page's own "N events" */
+    ok(ev === Math.min(12, evAll) && evr.more === (evAll > 12), `events: ${ev} cards for its ${evAll} events, Show more ${evr.more ? 'there' : 'not there'}`);
+    watch(ev >= (DAY1.on ? 1 : YOUNG.on ? Math.min(12, evWant) : 10), `events: ${ev} events${DAY1.on ? ' (day one: the fixture event only)' : YOUNG.on ? ` (young regulation: its ${YOUNG.events} plus the fixture event)` : ''}`);
     await pg.evaluate(() => document.querySelector('.evcard').click()); await pg.waitForTimeout(300);
     ok(await pg.evaluate(() => document.querySelectorAll('.evteam').length >= 4), 'events: standings open');
     await pg.evaluate(() => document.querySelector('#evOut [data-evsets]').click()); await pg.waitForTimeout(200);

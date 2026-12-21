@@ -46,6 +46,32 @@ console.log('\n== a working model');
 { reset(model()); const mix = k => model({mons: Object.fromEntries(names.map((n, i) => [n, +Math.sin(i * k + k).toFixed(4)]))}); const c = [day(21, mix(2.3)), day(22, mix(3.1)), day(23, mix(4.7)), day(24, mix(5.9))].map(r => r.code);
   ok(c.every(x => x === 1), `a model that jumps around differently every day is never taken (${c.join()})`); }
 
+{ const worse = () => model({eval: {calibrated_logloss: {with_sets: .6955 - .005}}}); reset(model({eval: {calibrated_logloss: {with_sets: .68}}})); const c = [21, 22, 23].map(d => day(d, worse())); ok(c.map(r => r.code).join() === '1,1,0' && c[2].m.updated.startsWith('2026-12-23'), 'a little less accurate than one lucky day: refused twice, then taken');
+  const small = () => { const m = model(); for (const n of names.slice(200)) delete m.mons[n]; return m; }; reset(model()); const k = [21, 22, 23].map(d => day(d, small()).code); ok(k.join() === '1,1,0', 'a lasting drop in Pokémon is taken on the third day too');
+  reset(model()); const z = [21, 22, 23, 24].map(d => day(d, model({eval: {calibrated_logloss: {with_sets: .6999}}})).code); ok(z.every(x => x === 1), 'worse than a coin flip is never taken, however long it lasts');
+  reset(model()); const m = [21, 22, 23, 24].map(d => day(d, model({team: {noMega: .4, protectLow: -.1}})).code); ok(m.every(x => x === 1), 'nor is a clear reward for having no Mega'); }
+{ reset(model()); const f = () => flip(model()); let r; const seen = []; for (const d of [21, 23, 25]) { r = day(d, f()); seen.push(r.code); if (r.code) { const kept = JSON.parse(JSON.stringify(prev)), at = kept.updated; fs.writeFileSync(T + '/out/model.json', JSON.stringify(kept)); games(d + 1); fs.writeFileSync(T + '/prev.json', JSON.stringify(kept));
+      const q = spawnSync(process.execPath, [path.join(ROOT, 'model-guard.mjs')], {cwd: T, encoding: 'utf8', env: {...process.env, GUARD_PREV: T + '/prev.json', GUARD_STATE: T + '/state.json'}}); if (q.status !== 0 || !/no new model today/.test(q.stdout) || rd('out/model.json').updated !== at) seen.push('bad'); } }
+  ok(seen.join() === '1,1,0', `a day without a new model in between does not wipe the count (${seen.join()})`); }
+
+console.log('\n== a model that is wrong in itself');
+{ const base = model(), st = t => t.split('|').reduce((a, n) => a + base.mons[n], 0), real = d => fs.writeFileSync(T + '/out/matches.json', JSON.stringify({updated: `2026-12-${d}T09:00:00Z`, reg: 'M-D', teams, m: Array.from({length: 2000}, (_, i) => { const a = i % 210, b = (i * 7 + 3) % 210; return [a, b, (st(teams[a]) > st(teams[b])) === (i % 10 < 6) ? 1 : 0, 0]; })}));
+  const go = (d, m) => { m.updated = `2026-12-${d}T10:00:00Z`; real(d); fs.writeFileSync(T + '/out/model.json', JSON.stringify(m)); fs.writeFileSync(T + '/prev.json', JSON.stringify(prev)); const r = spawnSync(process.execPath, [path.join(ROOT, 'model-guard.mjs')], {cwd: T, encoding: 'utf8', env: {...process.env, GUARD_PREV: T + '/prev.json', GUARD_STATE: T + '/state.json'}}); prev = rd('out/model.json'); return {code: r.status, out: r.stdout, m: prev}; };
+  reset(empty()); let c = [20, 21, 22, 23].map(d => go(d, flip(model()))); ok(c.every(r => r.code === 1 && !r.m.ships && /pick the winner in only/.test(r.out)), 'a first model with every number reversed never turns on');
+  reset(model()); c = [21, 22, 23, 24].map(d => go(d, flip(model()))); ok(c.every(r => r.code === 1 && r.m.updated.startsWith('2026-12-20')), 'and never replaces a working one, however many days it repeats');
+  reset(empty()); c = [20, 21, 22].map(d => go(d, model())); ok(c.every(r => r.code === 0) && c[2].m.ships, 'the same games with the right numbers turn on after three days'); }
+{ reset(empty()); day(20, model()); day(21, model()); const r = day(22, flip(model())); ok(!r.m.ships && /qualified 1 of 3/.test(r.out), 'a first model that suddenly orders teams the other way starts the count again'); }
+
+console.log('\n== broken files never get through');
+{ const raw = (now, before, m = true) => { if (m) games(21); else fs.rmSync(T + '/out/matches.json', {force: true}); fs.writeFileSync(T + '/out/model.json', now); fs.writeFileSync(T + '/prev.json', before); fs.rmSync(T + '/state.json', {force: true});
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'model-guard.mjs')], {cwd: T, encoding: 'utf8', env: {...process.env, GUARD_PREV: T + '/prev.json', GUARD_STATE: T + '/state.json'}}); return {code: r.status, m: rd('out/model.json')}; };
+  const good = JSON.stringify(model()), next = JSON.stringify(model({updated: '2026-12-21T10:00:00Z'})), cut = next.slice(0, 900);
+  let r = raw(cut, good); ok(r.code === 1 && r.m.ships && r.m.updated.startsWith('2026-12-20'), "a cut-off file today: yesterday's model stays");
+  r = raw(cut, JSON.stringify(empty())); ok(r.code === 1 && !r.m.ships && !Object.keys(r.m.mons).length, 'a cut-off file and no working model: the empty not-ready file');
+  r = raw(JSON.stringify(model({mons: {Mon000: 1}, calib: 9})), cut); ok(r.code === 1 && !r.m.ships, "a cut-off committed file does not let a bad model through");
+  r = raw(JSON.stringify(flip(model({updated: '2026-12-21T10:00:00Z'}))), good, false); ok(r.code === 1 && r.m.updated.startsWith('2026-12-20'), 'no match file to check against: refused');
+  r = raw(JSON.stringify({...model(), mons: {a: 1}, team: null, dist: 5, eval: null, calib: 'x'}), good); ok(r.code === 1 && r.m.updated.startsWith('2026-12-20'), 'a file with the wrong shape: refused'); }
+
 console.log('\n== health: a kept model is not an alarm');
 { const src = fs.readFileSync(path.join(ROOT, 'health.mjs'), 'utf8'), H = fs.mkdtempSync(path.join(os.tmpdir(), 'steady-h-')); fs.mkdirSync(H + '/out');
   const w = (f, o) => fs.writeFileSync(path.join(H, 'out', f), JSON.stringify(o)); w('reg.json', {id: 'M-D', since: '2026-12-02', checked: '2026-12-21'}); w('skips.json', {runs: [{day: '2026-12-20', steps: ['new model', 'events']}, {day: '2026-12-21', steps: ['new model', 'events']}]});
