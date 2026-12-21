@@ -161,7 +161,7 @@ R.top = R.top.filter(t => !offFormat(t.ev)); // themed cups (MonoRegion…) are 
      Sim Dec 9): readiness for the top threats minus basics, with no band words. This bar was set on the full Strength Score's bands
      ("Tournament ready"), so while early it is UNKNOWN, with its numbers printed; it counts again by itself once the model ships. */
   else if (EARLY) add(`top-cut teams scoring 80+: UNKNOWN while the early score shows (win model not shipped; the 60% bar is for the full Strength Score)`, true, `${good} of ${n} scored 80+ (${Math.round(good / n * 100)}%), median ${med}`);
-  else { add('top-cut teams: at least half score 80+ (under that the score itself is wrong, not the metagame; a reversed model gives 48%)', n < 10 || good / n >= .5, `${good} of ${n}`);
+  else { add('top-cut teams: at least half score 80+ (under that the score itself is wrong, not the metagame)', n < 10 || good / n >= .5, `${good} of ${n}`);
     watch('top-cut teams, graded with their own team sheets, scoring 80+ (Tournament ready; Strength Score, Sim Nov 9) (60%+ of them, twice chance; the forward gate is accuracy-gate.mjs)', n >= 10 && good / n >= .6, `${good} of ${n} scored 80+ (${Math.round(good / n * 100)}%; ${R.top.filter(t => t.sheet).length} with their sheet; with default sets instead: ${R.top.filter(t => t.gDef >= 70).length}), median ${med}; lowest: ${R.top.slice().sort((a, c) => a.g - c.g).slice(0, 3).map(t => `${t.g} (${t.mons.join(', ')})`).join(' · ')}`); } }
 watch('six of the weakest Pokémon score under 60 (Missing a basic)', R.weak.g != null && R.weak.g < 60, `${R.weak.g} (${R.weak.mons.join(', ')})`);
 add('two of the same item reads as not legal', R.illegal.flagged, `${R.illegal.clause} item clash${R.illegal.clause === 1 ? '' : 'es'} found`);
