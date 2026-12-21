@@ -79,7 +79,7 @@ V2.sdSix = () => { const E = V2.esc, ms = members(), has = ms.length > 0, C = ho
   const band = G ? ({A: 'top', B: 'ready', C: 'solid', D: 'work', F: 'miss'})[CH.grade(G.s)] || 'solid' : '';
   const bands = [['miss', 'Missing a basic'], ['work', 'Needs work'], ['solid', 'Solid'], ['ready', 'Tournament ready'], ['top', 'Top tier']];
   const early = !!(CH.early && CH.early()); /* Dec 21: the Early Score has no band word, so no band is marked on the strip either */
-  const strip = `<ol class="sds-bands" aria-label="Strength Score bands, low to high">${bands.map(([k, w]) => `<li class="sds-b${k === band && !early ? ' on' : ''}" style="--bd:var(--band-${k})"${k === band && !early ? ' aria-current="true"' : ''}><i aria-hidden="true"></i><span>${w}</span></li>`).join('')}</ol>`;
+  const strip = `<ol class="sds-bands${early ? ' early' : ''}" aria-label="Strength Score bands, low to high">${bands.map(([k, w]) => `<li class="sds-b${k === band && !early ? ' on' : ''}" style="--bd:var(--band-${k})"${k === band && !early ? ' aria-current="true"' : ''}><i aria-hidden="true"></i><span>${w}</span></li>`).join('')}</ol>`;
   const rk = G && !G.partial && G.rk != null ? CH.rankShort(G.rk) + ' of tournament teams' : '';
   const num = G ? `<p class="sds-sc"><b class="u sds-n" style="--bd:var(--band-${band})">${Math.round(G.s)}</b><span class="u sds-of100">/100</span></p>
       <p class="sds-w"><i aria-hidden="true" style="--bd:var(--band-${band})"></i><span class="u">${E(CH.wordOf(G.s))}</span>${G.partial ? ' <small>so far</small>' : ''}</p>${rk ? `<p class="sds-rk">${E(rk)}</p>` : ''}`
