@@ -3,7 +3,7 @@
 // said "success": a job that stopped running at all is the silent failure this exists to catch.
 //   daily data job     a successful run in the last 36 h (26 until Dec 21: GitHub starts it up to 10 h late, so a good day read red)
 //   tests on main      the latest finished run passed
-//   live branch        its data (live/out/limitless.json "updated") is from the last 30 h (it only moves after tests pass)
+//   live branch        its data (live/out/limitless.json "updated") is from the last 36 h (it only moves after tests pass)
 //   promote            the latest run succeeded (cancelled / timed_out / startup_failure = red)
 //   deploy             the latest run succeeded or was skipped while DEPLOY_ENABLED is false (any other conclusion = red)
 //   weekly re-check    a successful run in the last 8 days (once it has run at all)
@@ -42,7 +42,7 @@ export async function runWatchdog({
     const r = await fetchImpl(`https://raw.githubusercontent.com/${repo}/live/out/limitless.json`, {signal: AbortSignal.timeout(15000)});
     if (!r.ok) throw new Error(`live/out/limitless.json HTTP ${r.status}`);
     const u = (await r.json()).updated, h = (now - Date.parse(u)) / H;
-    add('Live data (live branch)', h <= 30 ? 'green' : h <= 54 ? 'amber' : 'red', `data from ${String(u).slice(0, 16)} (${Math.round(h)} h old)${h > 30 ? ': live has not moved today (tests failing, or promote did not run)' : ''}`); });
+    add('Live data (live branch)', h <= 36 ? 'green' : h <= 54 ? 'amber' : 'red', `data from ${String(u).slice(0, 16)} (${Math.round(h)} h old)${h > 36 ? ': live has not moved today (tests failing, or promote did not run)' : ''}`); });
   await check('Promote to live', async () => { const R = (await runs('promote.yml')).filter(r => r.status === 'completed'), r = R[0];
     if (!r) return add('Promote to live', 'amber', 'has not run yet');
     add('Promote to live', r.conclusion === 'success' ? 'green' : 'red', `latest run ${r.conclusion} (${ago(r.updated_at)})`); });

@@ -3,8 +3,12 @@ on:
   schedule:
     - cron: '7 9 * * *'   # daily, about 5:07 AM New York time in summer, 4:07 AM in winter (GitHub can start it up to an hour late), before NastyPlot's 6:52 refresh
     # Dec 21: the five extra times (they did nothing unless FAST_DATA was 1, and left 15 "skipped" runs a day) moved to catch-up.yml: it
-    # starts this job when no update has worked for 25 hours, or for 3.5 hours with the repository variable FAST_DATA = 1.
+    # starts this job when the newest data is 30 hours old, or 3.5 hours with the repository variable FAST_DATA = 1.
   workflow_dispatch:
+    inputs:
+      max_fetch:
+        description: 'How many new events to read (catch-up asks for the daily 40)'
+        default: '400'
 permissions:
   contents: write   # commit the day's data
   issues: write     # open, refresh or close the one "Daily data problem" issue (last step)
@@ -39,7 +43,7 @@ jobs:
       - run: node update.mjs
         env:
           NP_PID_KEY: ${{ secrets.NP_PID_KEY || secrets.THE_NP_PID_KEY }}
-          MAX_FETCH: ${{ github.event_name == 'workflow_dispatch' && '400' || '40' }}
+          MAX_FETCH: ${{ inputs.max_fetch || '40' }}
       # Official events (Reg M-C Regionals/Internationals, Masters top 64 open team sheets): Victory Road's event pages and
       # VR Pastes, checked against Liquipedia's API. Polite: one request a second per site, our User-Agent, only new or
       # edited events, every paste read once. If anything fails or disagrees with yesterday's file, out/official.json is kept.
