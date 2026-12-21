@@ -50,8 +50,8 @@ const r = await p.evaluate(() => window.__ev(`(() => { const M0 = META.model, ou
   META.model = {...(M0 || {}), ships: true}; out.lateW68 = CH.wordOf(68); out.lateRes = typeof V2.f3Res === 'function' ? V2.f3Res({place: 1, record: '9-2', players: 76}) : 'none';
   delete META.model; out.loadingW68 = CH.wordOf(68);
   // Dec 21: nothing stands out in real games: say so and list the hardest by damage calc, never a blank step
-  { const real = CH.realVs, RD = lv => ({rows: ['Incineroar','Garchomp','Pelipper','Farigiraf','Archaludon','Sneasler','Amoonguss','Whimsicott','Kingambit','Dragonite','Tyranitar'].slice(0, lv.length).map((n, i) => ({t: {n, d: n, w: 1}, level: lv[i]}))}), view = (w, lv) => { CH.realVs = () => w && {w, pts: 0}; const d = document.createElement('div'); d.innerHTML = V2.muOut(RD(lv)); return {n: [...d.querySelectorAll('.mu-evl .mu-lv')].map(x => x.textContent.replace(/[^a-z ]/gi, '')).join(), t: d.textContent}; };
-    try { out.even = view('Even match', [3, 1, 0, 2, 1, 1]); out.even9 = view('Even match', Array(11).fill(0)).n.split(',').length; out.even1 = view('Even match', [3, 1, 2]).n; out.even0 = view('Even match', [3, 2]); out.noGames = view(null, [3, 1, 0]); out.stand = view('Favoured', [1, 0]); } finally { CH.realVs = real; } }
+  { const real = CH.realVs, RD = lv => ({rows: ['Incineroar','Garchomp','Pelipper','Farigiraf','Archaludon','Sneasler','Amoonguss','Whimsicott','Kingambit','Dragonite','Tyranitar'].slice(0, lv.length).map((n, i) => ({t: {n, d: n, w: 1}, level: lv[i]}))}), view = (w, lv) => { CH.realVs = typeof w === 'function' ? w : () => w && {w, pts: 0}; const d = document.createElement('div'); d.innerHTML = V2.muOut(RD(lv)); return {a: [...d.querySelectorAll('.mu-evl [data-muthr]')].map(x => x.getAttribute('aria-label')).join('|'), n: [...d.querySelectorAll('.mu-evl .mu-lv')].map(x => x.textContent.replace(/[^a-z ]/gi, '')).join(), t: d.textContent}; };
+    try { out.even = view('Even match', [3, 1, 0, 2, 1, 1]); out.even9 = view('Even match', Array(11).fill(0)).n.split(',').length; out.even1 = view('Even match', [3, 1, 2]).n; out.even0 = view('Even match', [3, 2]); out.noGames = view(null, [3, 1, 0]); out.part = view(n => n === 'Garchomp' ? {w: 'Even match', pts: 0} : null, [3, 1, 0]); out.stand = view('Favoured', [1, 0]); } finally { CH.realVs = real; } }
   META.model = M0; return JSON.stringify(out); })()`));
 const o = JSON.parse(r); let fails = 0; const ok = (c, t) => { console.log(`  ${c ? 'pass' : 'FAIL'}  ${t}`); if (!c) fails++; };
 ok(o.inputs && o.complete, 'flag missing moves, defaults and limited protection only when applicable');
@@ -68,7 +68,8 @@ ok(o.lateW68 === 'Needs work' && o.lateRes === null, `model shipped: band words 
 ok(o.loadingW68 === 'Needs work', `no model data yet (still loading) is not "early" (68: ${o.loadingW68})`);
 ok(o.even.n === 'No answer,Shaky,Shaky,Shaky' && /every top threat an even match.*hardest ones by damage calc/.test(o.even.t), `every threat even: the hardest by damage calc, worst first (${o.even.n})`);
 ok(o.even9 === 8 && o.even1 === 'Shaky' && !o.even0.n && /even match/.test(o.even0.t), `at most 8, never an odd one out, and just the line when none is hard (${o.even9}, ${o.even1}, "${o.even0.n}")`);
-ok(/No real games with these Pok.mon yet/.test(o.noGames.t) && !/Real games call/.test(o.noGames.t), 'no real games yet (a new regulation): it says that instead');
-ok(!/even match for this team|No real games/.test(o.stand.t), 'something stands out: no such line');
+ok(/Real-game verdicts aren.t ready yet/.test(o.noGames.t) && !/even match|Real games call/.test(o.noGames.t + o.noGames.a), `no verdicts yet (a new regulation): it says that, and claims no result to a screen reader either (${o.noGames.a})`);
+ok(/No top threat stands out in real games so far/.test(o.part.t) && (o.part.a.match(/even match/g) || []).length === 1 && (o.even.a.match(/even match/g) || []).length === 4, `verdicts for some threats only: it doesn't say "every" (${o.part.a})`);
+ok(!/even match for this team|aren.t ready|stands out/.test(o.stand.t), 'something stands out: no such line');
 ok(!errs.length, `no page errors (${errs.length}${errs.length ? ': ' + errs[0] : ''})`);
 console.log(fails ? `v2-early: ${fails} failed` : 'v2-early: all passed'); await b.close(); process.exit(fails ? 1 : 0);

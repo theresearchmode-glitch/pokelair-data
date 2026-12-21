@@ -67,7 +67,7 @@ V2.usHow = (R, d) => { const E = V2.esc, t = R.t, p = R.p, nm = V2.usName(R), sb
   const cc = t.cc && t.cc.length ? `<p class="fine us-cc"><b>Checks and counters:</b> ${t.cc.slice(0, 5).map(([n, v]) => { const q = byName.get(n); return E(q ? q.d : n) + ` <small>${(+v).toFixed(0)}</small>`; }).join(', ')}</p>` : '';
   const add = st === 'ok' ? `<button type="button" class="np-btn2 k-btn" data-v2add="${E(p.n)}" aria-label="Add ${E(nm)} to My Team"><span>Add to My Team</span></button>` : st === 'have' ? '<p class="ra-mine"><i aria-hidden="true"></i>On your team</p>' : '';
   return `<section class="k-step us-how" data-ushow="${E(t.n)}"${p ? ` style="--ty-a:var(--ty-${p.t[0]});--ty-b:var(--ty-${p.t[1] || p.t[0]})"` : ''}><span class="k-n" aria-hidden="true">2</span><div class="k-sec us-hh"><h2 class="k-h2 u">How ${E(nm)} is played</h2><span class="k-note">Tap one above to switch.</span></div>
-    ${t.w ? `<p class="us-w">Win rate: <b class="u">${(+t.w).toFixed(1)}%</b>${t.teams ? ' ' + basis(t.teams, 'team', 'teams', {pre: 'from its'}) : ''}</p>` : ''}
+    ${t.w ? `<p class="us-w">Win rate: <b class="u">${(+t.w).toFixed(1)}%</b>${t.wt || t.teams ? ' ' + basis(t.wt || t.teams, 'team', 'teams', {pre: 'from its'}) : ''}</p>` : ''}
     ${groups.length ? `<div class="us-groups">${groups.join('')}</div>` : '<p class="tm-sub">No set details for this one yet.</p>'}${cc}${mates}
     <div class="us-add">${add}<p class="fine">% = share of its sets${t0src(R)}.</p></div></section>`; };
 const t0src = R => R.p && !(V2.usDoc() && (V2.usDoc().top || []).find(x => x.n === R.t.n && x.mv && x.mv.length)) ? '. Sets come from tournament teams where this list gives none' : '';
