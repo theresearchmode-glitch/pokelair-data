@@ -36,7 +36,7 @@ fs.mkdirSync(W); must(`git init -q --bare "${BARE}"`, tmp);
 must('git init -q -b main && git config user.name t && git config user.email t@t && git config commit.gpgsign false && git config core.hooksPath .git/hooks');
 for (const s of scripts) { const f = path.join(W, s); fs.mkdirSync(path.dirname(f), {recursive: true});
   fs.writeFileSync(f, `import fs from 'node:fs';\nconst d = fs.readFileSync('out/data.txt', 'utf8').trim();\n` +
-    `fs.appendFileSync(process.env.GATE_LOG, ${JSON.stringify(s)} + (process.argv.length > 2 ? ' ' + process.argv.slice(2).join(' ') : '') + ' @' + d + '\\n');\n` +
+    `fs.appendFileSync(process.env.GATE_LOG, ${JSON.stringify(s)} + (process.argv.length > 2 ? ' ' + process.argv.slice(2).join(' ') : '') + ' @' + d + (process.env.DATA_WATCH ? ' +watch' : '') + '\\n');\n` +
     `if (process.env.GATE_FAIL === ${JSON.stringify(s)}) { console.log('FAIL fake failure'); process.exit(1); }\nconsole.log('fake ok');\n`); }
 fs.mkdirSync(path.join(W, 'docs/rebuild'), {recursive: true}); fs.mkdirSync(path.join(W, 'out')); fs.mkdirSync(path.join(W, '.github/workflows'), {recursive: true});
 fs.writeFileSync(path.join(W, 'docs/rebuild/merge-check.sh'), GATE); fs.writeFileSync(path.join(W, 'docs/rebuild/pre-push-hook.sh'), HOOK);
@@ -70,8 +70,9 @@ const MAIN_FROZEN = ['app/test/run.mjs', 'experiments/replays-test.mjs', 'experi
   'experiments/threat-check.mjs', 'experiments/fields-audit.mjs', 'experiments/suggest-gaps.mjs', 'experiments/suggest-audit.mjs 30 5',
   'experiments/build-logic.mjs', 'experiments/lead-logic.mjs', 'experiments/sync-logic.mjs', 'experiments/typing-sync.mjs',
   'experiments/sync-quiet.mjs', 'experiments/golden.mjs', 'experiments/same-grade.mjs', 'experiments/plan-cache-test.mjs'].map(s => s + ' @frozen');
-const MAIN_TODAY = ['app/build.mjs', 'app/test/run.mjs', 'experiments/threat-check.mjs', 'experiments/lead-logic.mjs', 'experiments/golden.mjs',
-  'app/build.mjs', 'experiments/accuracy-gate.mjs'].map(s => s + ' @today');
+// Dec 21: the day's-data steps run with the data watch on, as in test.yml's data checks, and its gate closes them; nothing else has it on
+const MAIN_TODAY = ['app/build.mjs @today', ...['app/test/run.mjs', 'experiments/threat-check.mjs', 'experiments/lead-logic.mjs', 'experiments/golden.mjs',
+  'app/test/data-watch.mjs gate'].map(s => s + ' @today +watch'), 'app/build.mjs @today', 'experiments/accuracy-gate.mjs @today'];
 // design6's list (with Kip job 144 words step prepended); the scratch tree has today's out/
 const D6 = ['app/build.mjs', 'app/test/run.mjs', 'experiments/strength-invariants.mjs', 'app/build.mjs --v2 --preview-data',
   'experiments/commander-test.mjs', 'experiments/score-src-test.mjs', 'experiments/unrated-test.mjs', 'experiments/a11y-code.mjs',

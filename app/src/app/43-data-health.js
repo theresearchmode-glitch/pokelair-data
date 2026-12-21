@@ -4,7 +4,8 @@
 // was last updated, so stale numbers are never shown as if they were fresh. A missing document is simply not listed.
 // In-game rankings: 4 days (Pokémon Champions Battle Data, daily, dated by THEIR data date; Nov 29). cbd.mjs removes the list
 // once their data is over 7 days old, so it is never shown out of date; between 4 and 7 days this note says how old it is.
-const HEALTH = [['doubles_tour', 'Tournament sets', 2], ['perf', 'Tournament win rates', 2], ['teams', 'Top teams', 2], ['model', 'Win model', 2], ['events', 'Events', 3], ['doubles_ingame', 'In-game rankings', 4], ['practice', 'Team preview practice', 4], ['track', 'Ratings track record', 2], ['doubles', 'Showdown ladder stats', 45]];
+// Win model: 7 days (Dec 21): the daily job keeps the last working model on days a new one misses its bar.
+const HEALTH = [['doubles_tour', 'Tournament sets', 2], ['perf', 'Tournament win rates', 2], ['teams', 'Top teams', 2], ['model', 'Win model', 7], ['events', 'Events', 3], ['doubles_ingame', 'In-game rankings', 4], ['practice', 'Team preview practice', 4], ['track', 'Ratings track record', 2], ['doubles', 'Showdown ladder stats', 45]];
 const healthDay = t => { try { return new Date(t).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); } catch (e) { return ''; } };
 function healthStale(now) { now = now || Date.now(); const out = []; const at = typeof DATA_AT === 'object' ? DATA_AT : {};
   for (const [k, label, days] of HEALTH) { const t = at[k]; if (!t) continue;

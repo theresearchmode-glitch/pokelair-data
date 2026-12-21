@@ -106,10 +106,14 @@ step f-plan-cache   "node experiments/plan-cache-test.mjs"
 put_out_back
 echo "  data checks and accuracy gate on today's out/:"
 step d-build        "node app/build.mjs"
+# Dec 21: as in test.yml, a check that only moves with the day's data is a watch note here, and the last step stops at more than 8 of them
+export DATA_WATCH="$LOG/data-watch.jsonl"
 step d-run          "node app/test/run.mjs"
 step d-threat       "node experiments/threat-check.mjs"
 step d-lead         "node experiments/lead-logic.mjs"
 step d-golden       "node experiments/golden.mjs"
+step d-watch        "node app/test/data-watch.mjs gate"
+unset DATA_WATCH
 step a-build        "node app/build.mjs"
 step a-accuracy     "node experiments/accuracy-gate.mjs"
 }
@@ -131,6 +135,6 @@ case "$TARGET" in
     ;;
   claude/design6) tests_design6;;
 esac
-rm -rf "$LOG"
+[ "$FAILS" -eq 0 ] && rm -rf "$LOG" || echo "  the failed steps' full output: $LOG"
 if [ "$FAILS" -eq 0 ]; then D="$(git rev-parse --git-common-dir)/merge-ok"; mkdir -p "$D"; echo "$(git rev-parse HEAD) $TARGET" > "$D/$(git rev-parse HEAD)"; echo "merge-check: ALL PASSED for $TARGET. Stamp written; the push to $TARGET may go."; exit 0
 else echo "merge-check: $FAILS FAILED. Do not push; fix or report."; exit 1; fi

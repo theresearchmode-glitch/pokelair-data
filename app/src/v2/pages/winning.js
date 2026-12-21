@@ -40,7 +40,7 @@ V2.wtEv = t => V2.esc(t.event || '') + (V2.wtOfficial(t) ? ' · official event' 
 V2.wtWho = t => teamWho(t) + (t.event ? ', ' + V2.evTitle(t.event).replace(/ · [\d,]+ players$/, '') : '');
 // step 1: the group's top team, its six as roster cards (6 across on desktop, 3 x 2 on phones)
 V2.wtTop = (x, sameEv) => { const {t, k} = x, E = V2.esc, pl = V2.wtPlace(t) || 1, wl = V2.wtWL(t), g = gradeNames(t.mons);
-  const note = [t.event, wl ? wl + ' record' : '', V2.wtOfficial(t) ? 'official event' : ''].filter(Boolean).join(' · ');
+  const note = [V2.evTitle(String(t.event || '').replace(/ · [\d,]+ players$/, '')), (String(t.event || '').match(/[\d,]+ players$/) || [''])[0], wl ? wl + ' record' : '', V2.wtOfficial(t) ? 'official event' : ''].filter(Boolean).join(' · ');
   const cards = V2.kRoster(t.mons.filter(n => byName.get(n)).map(n => V2.kCard(n, {attrs: {'data-v2mon': n, 'aria-label': `${V2.disp(n)}: open its page`}})));
   return V2.kStep(1, pl === 1 ? 'The champion.' : `The ${ordTxt(pl)} place team.`, note, `<article class="wt2-top" aria-label="${E(teamWho(t))}">${cards}<p class="k-hint wt2-tap">Tap a card for its page.</p>${V2.wtPl(g, t.mons, ' big')}${V2.wtActs(k, V2.wtWho(t), 'go')}</article>`); };
 // step 2: the next two, as calm panels side by side (stacked on phones)

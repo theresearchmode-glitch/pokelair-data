@@ -197,3 +197,4 @@ div.mu-gr[data-muthr]{cursor:pointer}div.mu-gr[data-muthr]:hover .nm{color:var(-
 @container (min-width:341px){.mu-row:not(.mu-nk) .tm-v{grid-column:-2}}
 .mu-row.mu-nk .mu-dis{grid-column:2/-1}
 @container (max-width:340.98px){.mu-row .tm-v{grid-row:auto}.mu-row .mu-dis{grid-area:auto;grid-column:3/-1;grid-row:3}.mu-row.mu-nk .mu-dis{grid-column:2/-1}}
+.mu-even{margin-top:var(--s2);font:400 var(--t15)/1.5 var(--b);color:var(--ink-2)}

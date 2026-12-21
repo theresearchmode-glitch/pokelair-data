@@ -82,6 +82,16 @@ const seedHealthy = (dir, reg, since, date, padBytes = true) => {
   wr(dir, 'out/matches.json', {reg, updated: iso, events: [['e1', date, 64]], players: 64, teams: ['Mon000|Mon001|Mon002|Mon003|Mon004|Mon005', 'Mon006|Mon007|Mon008|Mon009|Mon010|Mon011'], m: [[0, 1, 1, 0, 0, 1]], pad: padBytes ? 'x'.repeat(5500) : ''});
 };
 
+// the guard only takes a model whose own numbers pick the winner in 300+ real games: 400 games the test model calls right about 60% of the time
+const guardRun = (dir, prevFile, reg) => {
+  const f = path.join(dir, 'out/matches.json'), was = fs.readFileSync(f, 'utf8'), v = makeFullModel(reg, '2026-12-01T10:00:00Z').mons, N = Object.keys(v);
+  const teams = Array.from({length: 200}, (_, i) => [0, 1, 2, 3, 4, 5].map(k => N[(i + k * 43) % 260]).sort().join('|')), st = t => t.split('|').reduce((a, n) => a + v[n], 0);
+  const m = Array.from({length: 1000}, (_, i) => [i % 200, (i * 7 + 3) % 200]).filter(([a, b]) => Math.abs(st(teams[a]) - st(teams[b])) > .01).slice(0, 400).map(([a, b], i) => [a, b, (st(teams[a]) > st(teams[b])) === (i % 5 > 1) ? 1 : 0, 0, 0, 1]);
+  assert.equal(m.length, 400);
+  fs.writeFileSync(f, JSON.stringify({...JSON.parse(was), teams, m}));
+  try { return run('model-guard.mjs', dir, [], {GUARD_PREV: path.join(dir, prevFile)}); } finally { fs.writeFileSync(f, was); }
+};
+
 let passed = 0;
 const test = async (name, fn) => { await fn(); passed++; console.log(`PASS: ${name}`); };
 
@@ -108,7 +118,7 @@ await test('2. health on day before passes with 0 problems', () => {
 });
 
 await test('3. model-guard on day before accepts valid M-C model vs prev M-C', () => {
-  const r = run('model-guard.mjs', d1, [], {GUARD_PREV: path.join(d1, 'out/prev_mc_model.json')});
+  const r = guardRun(d1, 'out/prev_mc_model.json', 'M-C');
   assert.equal(r.code, 0, r.stdout);
   assert.match(r.stdout, /model guard: ok/);
 });
@@ -365,7 +375,7 @@ await test('22. model-guard.mjs on day 20 catches rank reordering against prev M
   wr(d4, 'out/matches.json', {reg: 'M-D', updated: '2026-12-21T10:00:00Z', events: [['e1', '2026-12-21', 64]], players: 64, teams, m: teams.map((_, i) => [i, (i + 1) % teams.length, 1, 0, 0, 1])});
   wr(d4, 'out/model.json', badMD);
   wr(d4, 'out/prev_md.json', prevMD);
-  const r = run('model-guard.mjs', d4, [], {GUARD_PREV: path.join(d4, 'out/prev_md.json')});
+  const r = guardRun(d4, 'out/prev_md.json', 'M-D');
   assert.equal(r.code, 1);
   assert.match(r.stdout, /rank correlation/);
   assert.equal(rd(d4, 'out/model.json').updated, '2026-12-20T10:00:00Z');

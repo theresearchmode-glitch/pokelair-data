@@ -1,7 +1,7 @@
 // Stress test: the checklist, item problems, game plan rows, archetype labels and the legality header on crafted teams
 // where the right answer is known. Every case states what must be true; any mismatch is a failure.
 // Usage: node experiments/stress-checks.mjs   (exit 1 on any failure)
-import {openPage, baseDocs, OUT} from './stress-lib.mjs'; import {withFixtures, regDayOne, regYoung} from './md-fixtures.mjs';
+import {openPage, baseDocs, OUT} from './stress-lib.mjs'; import {withFixtures, regDayOne, regYoung} from './md-fixtures.mjs'; import {watched} from '../app/test/data-watch.mjs';
 /* Reg M-D day one (Dec 2): no events yet, so the event checks read the fixture teams (md-fixtures.mjs); the real-teams counts are unknown */
 const DAY1 = regDayOne(OUT), YOUNG = regYoung(OUT), DOCS = baseDocs(); if (DAY1.on) { withFixtures(DOCS); console.log(`day one: ${DAY1.why}; event checks use the fixture teams`); }
 else if (YOUNG.on) { withFixtures(DOCS, {young: true}); console.log(`young regulation: ${YOUNG.why}; event checks use the real event plus the fixture teams`); }
@@ -54,6 +54,8 @@ const res = await ev(`(()=>{
   out.empty=(()=>{S.slots=[];fixSlots();const ms=members();return {ck:proChecks(ms,true),arch:teamArchetype(ms),ts:tsOf(ms),ip:itemProblems(ms).length}})();
   return out})()`);
 const fails = []; const must = (c, msg) => { if (!c) fails.push(msg); };
+/* a check whose answer follows the day's metagame (app/test/data-watch.mjs): blocks on the frozen data, reported on a new day's data */
+const watch = (c, msg) => { if (!c && !watched(msg)) fails.push(msg); };
 const r = res;
 must(r.trFast.gp.speed !== 'ok', 'Trick Room with no slow Pokémon must not pass speed control: ' + JSON.stringify(r.trFast.gp));
 must(r.trFast.gp.trfit === 'miss', 'Trick Room with no slow attackers: trfit must be miss, got ' + r.trFast.gp.trfit);
@@ -84,12 +86,13 @@ must(r.electricStack.ck.stack === 'no', '4 Electric types: major weak spot (Grou
 must(/Perish/.test(r.perish.arch || ''), 'Perish Song + Shadow Tag is Perish Trap: ' + r.perish.arch);
 must(r.empty.ck == null && r.empty.arch == null && r.empty.ts == null && r.empty.ip === 0, 'empty team: no checklist, no archetype, no readiness');
 must(!r.scarfTailroom.ip.length, 'Choice Scarf on a Tailwind team with a backup Trick Room setter is fine: ' + r.scarfTailroom.ip);
-must((DAY1.on || YOUNG.on || (r.realScarfTR.n >= 20 && r.realScarfTR.tw >= 5 && r.realScarfTR.n - r.realScarfTR.tw >= 5)) && !r.realScarfTR.wrong.length, (DAY1.on || YOUNG.on ? '(day one / young regulation: too few teams to require a count; every one must still be judged right) ' : '') + 'real top-cut Trick Room + Scarf teams: flagged exactly when Trick Room is the only speed mode (no Tailwind, no weather speed, no Imprison Trick Room): ' + JSON.stringify(r.realScarfTR).slice(0, 600));
+watch(DAY1.on || YOUNG.on || (r.realScarfTR.n >= 20 && r.realScarfTR.tw >= 5 && r.realScarfTR.n - r.realScarfTR.tw >= 5), `enough real top-cut Trick Room + Scarf teams to judge the rule on (${r.realScarfTR.n}: ${r.realScarfTR.tw} with another speed mode; 20 and 5 of each needed)`);
+must(!r.realScarfTR.wrong.length, (DAY1.on || YOUNG.on ? '(day one / young regulation: too few teams to require a count; every one must still be judged right) ' : '') + 'real top-cut Trick Room + Scarf teams: flagged exactly when Trick Room is the only speed mode (no Tailwind, no weather speed, no Imprison Trick Room): ' + JSON.stringify(r.realScarfTR).slice(0, 600));
 console.log(`real top-cut teams with Trick Room + Choice Scarf: ${r.realScarfTR.n}, ${r.realScarfTR.tw} also run Tailwind or weather speed, or Imprison Trick Room (not flagged), ${r.realScarfTR.flagged} flagged\n  not flagged e.g. ${r.realScarfTR.exTw}\n  flagged e.g. ${r.realScarfTR.exTr}`);
 must(r.canon.join() === 'Make It Rain,U-turn,Kowtow Cleave,Last Respects,Psychic Fangs,Earth Power,Fake Out,Thunder', 'move names resolve: ' + r.canon.join());
 must(!r.evMovesBad.length, 'every event sheet move resolves: ' + r.evMovesBad.slice(0, 8).join(', '));
 must(r.buildMegas.every((ts, g) => ts.length && ts.every(m => m === g)), 'Build me a team gives exactly 0/1/2 Megas: ' + JSON.stringify(r.buildMegas));
-must(r.gems.every(([, gs]) => gs == null || gs >= .8), 'hidden gems are stable: ' + JSON.stringify(r.gems));
+watch(r.gems.every(([, gs]) => gs == null || gs >= .8), 'hidden gems are stable: ' + JSON.stringify(r.gems));
 for (const [k, v] of Object.entries(r)) if (!['slowAtt', 'empty', 'canon', 'evMovesBad', 'buildMegas', 'gems', 'realScarfTR'].includes(k)) console.log(k.padEnd(20), (v.arch || '').padEnd(32), JSON.stringify(v.ck), (v.ip || []).join(','), 'ts=' + v.ts, 'legal=' + v.legal);
 console.log('slow attackers used:', r.slowAtt.join(', '));
 for (const f of fails) console.log('  FAIL', f);

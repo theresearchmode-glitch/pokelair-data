@@ -45,7 +45,7 @@ const FILES = [
   ['teams.json', 'Top teams', 2, d => d.updated, [2e3, 2e6], d => arr(d.teams, 5) || 'fewer than 5 teams', [20, d => Array.isArray(d.teams)], 'daily update.mjs + 1d buffer'],
   ['history.json', 'Usage history', 2, d => d.updated || (arr(d.days) && d.days[d.days.length - 1].d) || (inLaunch ? d.updated || (RG && RG.checked) || todayIso : ''), [1e3, 2e6], d => arr(d.days, 2) || 'fewer than 2 days', [20, d => Array.isArray(d.days)], 'daily update.mjs + 1d buffer'],
   ['matches.json', 'Game-level matches', 2, d => d.updated, [5e3, 20e6], d => Array.isArray(d.m) || 'no match array', [20, d => Array.isArray(d.m)], 'daily update.mjs + 1d buffer'],
-  ['model.json', 'Win model', 2, d => d.updated, [5e3, 2e6], d => !!(d.mons && typeof d.mons === 'object') || 'no Pokémon', [80, d => !!(d.mons && typeof d.mons === 'object')], 'daily model.mjs + 1d buffer'],
+  ['model.json', 'Win model', 7, d => d.updated, [5e3, 2e6], d => !!(d.mons && typeof d.mons === 'object') || 'no Pokémon', [80, d => !!(d.mons && typeof d.mons === 'object')], 'daily model.mjs; a working model is kept on days the new one misses its bar (model-guard.mjs), 7d limit'],
   ['replays.json', 'Showdown ladder replays', 3, d => d.updated, [1e3, 15e6], d => Array.isArray(d.games) || Array.isArray(d) || 'no games list', [20, d => Array.isArray(d.games) || Array.isArray(d)], 'daily replays.mjs (optional step, 2d+1d buffer)', {optional: true}],
   ['replays_bo3.json', 'Showdown Bo3 replays', 4, d => d.updated, [100, 60e6] /* Nov 25: the real file is 30.3 MB on main; 15 MB failed every daily run */, d => Array.isArray(d.games) || Array.isArray(d) || 'no games list', [20, d => Array.isArray(d.games) || Array.isArray(d)], 'daily Bo3 replays (optional, lower volume)', {optional: true}],
   ['meta_ingame.json', 'In-game rankings (Pokémon Champions Battle Data)', 7, d => d.updated, [20, 1e6], d => Array.isArray(d.top) || 'no top list', [20, d => Array.isArray(d.top)], 'daily cbd.mjs (their data date; cbd.mjs removes it past 7 days)', {optional: true, skipRegCheck: true, only: d => d.via === 'cbd', onlyWhy: 'old op.gg file, not used (replaced by cbd.mjs at the next data run)'}],
@@ -133,7 +133,11 @@ if (X) for (const c of X.checks || []) { if (c.skipped) { console.log(`cross-che
 // (the ratings snapshot failed quietly on Nov 6 because a skipped step only printed a warning).
 { const SK = rd('skips.json'), today = new Date(now).toISOString().slice(0, 10), yday = new Date(now - DAY).toISOString().slice(0, 10);
   const on = d => new Set(((SK && SK.runs) || []).filter(r => r.day === d).flatMap(r => r.steps || []));
-  const t = on(today), y = on(yday); for (const st of t) if (y.has(st)) problems.push(`Daily job: the "${st}" step was skipped two days in a row (${yday} and ${today}); see the run log for why`); }
+  /* Dec 21: "model" and "new model" skipped means model.mjs / model-guard.mjs kept the last working model of this regulation, which is what
+     they are for; near the bar that can happen days in a row (Reg M-D, Dec 16-20: on, off, on, off, on). Quiet while that kept model is
+     within its own 7-day limit above; past it, or with no working model kept, it is a problem again. */
+  const MD = rd('model.json'), kept = !!(MD && MD.ships && stampOf(MD) === REG && age(MD.updated) <= 7), fine = st => kept && (st === 'model' || st === 'new model');
+  const t = on(today), y = on(yday); for (const st of t) if (y.has(st) && !fine(st)) problems.push(`Daily job: the "${st}" step was skipped two days in a row (${yday} and ${today}); see the run log for why`); }
 // One summary line listing every source's age (for the job summary)
 const ageSummary = 'Source ages (days): ' + rows.filter(r => r.status !== 'absent').map(r => {
   const k = r.file.replace(/\.json$/, '');

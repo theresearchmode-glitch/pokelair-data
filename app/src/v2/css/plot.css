@@ -44,7 +44,7 @@ section.pl{position:relative;padding-left:var(--s16);margin-top:var(--s4)} /* sc
 .pl-hc p{margin:0;font:400 var(--t15)/1.5 var(--b);color:var(--ink-2)}
 .pl-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.5em,calc(50% - var(--s1)))),1fr));gap:var(--s2);margin-top:var(--s2)}
 .pl-chip{display:inline-flex;align-items:center;gap:var(--s2);min-width:0;min-height:var(--tap);margin:0;padding:0 var(--s2);border:2px solid var(--plot-text);border-radius:0;background:transparent;color:var(--plot-text);font:700 var(--t15)/1.2 var(--b);cursor:pointer}
-.pl-chip img{width:28px;height:28px;object-fit:contain;flex:none}.pl-chip span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.pl-chip img{width:28px;height:28px;object-fit:contain;flex:none}.pl-chip span{min-width:0;white-space:normal;overflow-wrap:break-word}
 /* S13 (Sky's test): at 360-420 a two-up chip had 71-77px for its name and cut 'Incineroar' / 'Kingambit' to 'Incinero…': a smaller picture and gap there */
 @media (max-width:419.98px){.pl-chip,.plc .pl-chip{gap:var(--s1);padding:0 var(--s1)}.pl-chip img{width:24px;height:24px}.plc .pl-chip span{font-size:var(--t14)}}
 /* (polish, Nov 20: two across (never three) only where a name fits beside its sprite, else one across; at 320 and 1120-1280 two across cut "Kingambit" to "Kinga…") */
@@ -496,6 +496,7 @@ button.pl-mv{width:100%;border:0;color:inherit;cursor:pointer}button.pl-mv .pl-t
 .plc .pl-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);margin:0}@media (max-width:1399.98px){.plc .pl-chips{grid-template-columns:repeat(2,minmax(0,1fr))}} /* S13: was 1279.98; at 1280-1399 four a row cut 'Sneasl…' */
 .plc .pl-chip{border-color:var(--rc-good);color:var(--rc-good);padding:0 var(--s2);transform:skewX(-8deg)}.plc .pl-chip > *{transform:skewX(8deg)}
 .plc .pl-chip:hover{background:var(--rc-tape)}
+@media (min-width:1400px){.plc .pl-chip{gap:var(--s1)}.plc .pl-chip span{font-size:var(--t14);font-stretch:88%}} /* Dec 21: four across broke 'Basculegio/n' */
 .pl-tot{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:var(--s4) var(--s6);padding-top:var(--s4)}
 .pl-tot p{display:grid;margin:0;font:400 var(--t15)/1.5 var(--b);color:var(--rc-ink2)}.pl-tot b{font:800 var(--t17)/1.5 var(--b);letter-spacing:.06em;text-transform:uppercase;color:var(--rc-ink)}
 .plc .pl-tot .np-link{padding:var(--s3) 0;margin:calc(-1 * var(--s3)) 0;color:var(--rc-good)}
