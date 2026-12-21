@@ -16,6 +16,9 @@ ok(is(day(31), U, 'no new data for 31 hours').inputs?.max_fetch === '40', 'and i
 is(day(31, {updates: [run(9, 'skipped'), run(5, 'skipped'), run(31.3, 'success')]}), U, 'skipped runs are not tries');
 for (const c of ['failure', 'cancelled', 'timed_out']) { is(day(24, {updates: [run(2, c), run(24.3, 'success')]}), U, `the newest update ended ${c} without saving`);
   is(day(26, {updates: [run(2, c), run(4, c), run(26.3, 'success')]}), N, `two in a row ended ${c}`, 1); is(day(80, {updates: [run(30, c), run(60, c), run(80.3, 'success')]}), N, `and it stays stopped days later (${c})`, 1); }
+is(day(24, {updates: [run(1, 'cancelled', {event: 'workflow_dispatch', ...sim}), run(24.3, 'success')]}), N, 'an update a person started and stopped: left alone');
+{ const f = run(25, 'failure'), two = [run(2, 'failure'), run(4, 'failure'), run(26.3, 'success')]; is(held(26, {updates: two, tests: [f]}), `rerun #${f.id}`, 'two updates saved nothing, but older data still waits: move that first');
+  is(held(26, {updates: two, tests: [{...f, run_attempt: 2}]}), N, 'and when that is stuck too', 1); is(day(26, {updates: two}), N, 'nothing left to move', 1); }
 is(day(5, {updates: [run(5.3, 'failure', {len: .5})]}), N, 'an update that saved its data and failed only at the health check'); is(day(31, {updates: []}), U, 'no update on record');
 is(day(24, {updates: [run(.2, null), run(24.3, 'success')]}), N, 'an update is running'); is(day(31, {updates: [run(7, null)]}), N, 'an update has hung for 7 hours', 1); is(held(9, {tests: [run(8, null, {status: 'waiting'})]}), N, 'a test has waited for 8 hours', 1);
 is(day(5, {fast: true}), U, 'FAST_DATA: due after 3.5 hours'); is(day(3, {fast: true}), N, 'FAST_DATA: 3 hours old is fine');
@@ -34,7 +37,8 @@ console.log('\n== from live to nastyplot.org');
 is(day(5, {deploys: []}), D, 'promoted but never deployed'); is(day(5, {deploys: [run(28, 'failure')]}), D, 'only an old deploy on record'); is(day(.9, {deploys: []}), N, 'promoted minutes ago');
 { const d = run(4.5, 'failure'); is(day(5, {deploys: [d]}), `rerun #${d.id}`, 'deploy failed once'); is(day(5, {deploys: [{...d, run_attempt: 2}]}), N, 'deploy failed twice', 1); }
 is(day(5, {deploys: [run(2, 'failure', {event: 'workflow_dispatch', ...sim}), run(4.5, 'success')]}), N, 'a rollback by hand failed: never run again by itself'); is(day(5, {deploys: [run(2, 'success', {event: 'workflow_dispatch', ...sim}), run(4.5, 'failure')]}), N, 'a rollback by hand worked: left as it is');
-is(day(5, {deploys: [run(4.5, 'skipped')]}), N, 'deploys are switched off');
+is(day(5, {deploys: [run(4.59, 'skipped', {len: .01})]}), N, 'deploys are switched off');
+{ const d = run(4.5, 'failure'), sk = () => run(2, 'skipped', {len: .01}); is(day(5, {deploys: [sk(), d]}), `rerun #${d.id}`, 'a later skipped deploy does not hide a failed one'); is(day(5, {deploys: [sk()]}), D, 'nor a deploy that never started'); is(day(5, {deploys: [sk(), run(4.5, 'success')]}), N, 'nor does it undo a good one'); }
 // however long a fault lasts, one day's data never gets more than two tries of a step (a week of checks, every 3 hours)
 { const s = held(1, {tests: [run(.9, 'failure')]}); let n = 0; for (let k = 0; k < 9; k++) { const a = decide({...s, now: now + k * 3 * 36e5}); if (a.do === 'rerun') { n++; s.tests[0] = {...s.tests[0], run_attempt: s.tests[0].run_attempt + 1}; } } ok(n === 1, `a test that always fails is run again once in a day (${n})`);
   const d = day(24); n = 0; for (let k = 0; k < 56; k++) { const at = now + k * 3 * 36e5, a = decide({...d, now: at}); if (a.do === 'dispatch') { n++; d.updates.push(run(-k * 3, 'cancelled')); } } ok(n === 2, `an update that always gets cancelled is started twice in a week (${n})`); }
