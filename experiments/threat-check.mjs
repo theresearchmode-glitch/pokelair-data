@@ -222,7 +222,9 @@ const USER = [
   {n: 'Charizard-Mega-Y', item: 'Charizardite Y', ability: 'Blaze', nat: 'Timid', sp: {hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32}, moves: ['Heat Wave', 'Protect', 'Weather Ball', 'Solar Beam']},
   {n: 'Farigiraf', item: 'Sitrus Berry', ability: 'Armor Tail', nat: 'Bold', sp: {hp: 27, atk: 0, def: 20, spa: 0, spd: 19, spe: 0}, moves: ['Trick Room', 'Helping Hand', 'Psychic', 'Thunderbolt']}, HYD];
 const OFF = withFixturesOfficial(rd('official.json')), REG = [];
-for (const e of OFF.events) for (const t of e.teams) if (t.st <= 2 && REG.length < 10 && t.mons.length === 6) REG.push({who: `${t.player} #${t.st} · ${e.name}`, team: t.mons.map(m => ({n: m.n, item: m.i, ability: m.a, nat: m.nt, moves: m.mv}))});
+/* each event's two best-placed teams with a readable sheet: #1 and #2, or the next ones when a winner's sheet could not be read (Dec 22; with one
+   event and both missing there was nothing to compare, and the check failed with nothing wrong) */
+for (const e of OFF.events) for (const t of e.teams.filter(t => t.mons.length === 6).sort((a, b) => a.st - b.st).slice(0, 2)) if (REG.length < 10) REG.push({who: `${t.player} #${t.st} · ${e.name}`, team: t.mons.map(m => ({n: m.n, item: m.i, ability: m.a, nat: m.nt, moves: m.mv}))});
 const rep = async team => ev(`(a) => { const r = THR.report(a); return {score: r.score, un: r.rows.filter(x => x.level === 0).map(x => x.t.n), shaky: r.rows.filter(x => x.level === 1).map(x => x.t.n)} }`, team);
 const user = await rep(USER), regs = []; for (const r of REG) { try { regs.push({who: r.who, ...(await rep(r.team))}); } catch (e) { regs.push({who: r.who, error: e.message.slice(0, 80)}); } }
 const regScores = regs.filter(r => r.score != null).map(r => r.score).sort((a, b) => a - b), med = regScores[regScores.length >> 1];
