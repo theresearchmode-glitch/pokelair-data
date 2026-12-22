@@ -1,0 +1,16 @@
+// Research only: rebuilds out/matches.json-shaped data (same rules as update.mjs step 4) from raw event files, with natures added
+// ("Mon~Nature" features). Usage (repo root): node experiments/research-dec22/build-matches.mjs mc|old <in> <out.json> [formatTag]
+import fs from 'node:fs'; import {lkey, lmap, canonNature, canonSet} from '../../names.mjs'; import {offFormat, oddEvents} from '../../formats.mjs';
+const FOLD = process.env.FOLD === '1' /* list spelling for every item, Ability, move (names.mjs canonSet) */, [kind, IN, OUT, TAG] = process.argv.slice(2), rd = f => JSON.parse(fs.readFileSync(f, 'utf8'));
+let T = [];
+if (kind === 'mc') for (const f of fs.readdirSync(IN + '/t2')) { const t = rd(`${IN}/t2/${f}`); let P = []; try { P = rd(`${IN}/p/${f}`); } catch (e) {} T.push({id: f.replace('.json', ''), ...t, pr: P}); }
+else for (const f of fs.readdirSync(IN + '/ev')) { const t = rd(`${IN}/ev/${f}`); if (!t.d || t.f !== TAG) continue; T.push({id: f.replace('.json', ''), ...t}); }
+T = T.filter(t => t.d.slice(0, 10) < '2026-11-09' && !offFormat(t.name)); const by0 = new Map(T.map(t => [t.id, t])), nameOf = m => lmap(lkey({name: m.n, item: m.i}));
+const odd = oddEvents([...by0.keys()], id => ({e: by0.get(id).e.map(p => [p.id, p.w, p.l, p.dk.map(m => lkey({name: m.n, item: m.i}))])}), () => {}); T = T.filter(t => !odd.has(t.id)).sort((a, b) => a.d < b.d ? -1 : 1);
+const mk = () => { const m = new Map(), l = []; return {l, ix: k => { if (!m.has(k)) { m.set(k, l.length); l.push(k); } return m.get(k); }}; }; const F = mk(), TM = mk(), PL = mk(), DK = mk(), decks = [], M = [], sides = [];
+T.forEach((t, ti) => { const by = new Map(); for (const p of t.e) { if (p.dk.length !== 6) continue; const ns = p.dk.map(nameOf); if (ns.some(n => !n) || new Set(ns).size !== 6) continue; const f = [];
+    (FOLD ? p.dk.map(canonSet) : p.dk).forEach((m, i) => { if (m.i && !/^[mfMF]$/.test(m.i)) f.push(F.ix(ns[i] + '@' + m.i)); if (m.a) f.push(F.ix(ns[i] + '#' + m.a.replace(/\b\w/g, c => c.toUpperCase()))); for (const x of new Set(m.mv)) f.push(F.ix(ns[i] + ':' + x)); const nt = canonNature(m.nt); if (nt) f.push(F.ix(ns[i] + '~' + nt)); });
+    f.sort((a, b) => a - b); const k = f.join(','), n0 = DK.l.length, d = DK.ix(k); if (d === n0) decks.push(f); const o = {t: TM.ix([...ns].sort().join('|')), pl: PL.ix(p.id), d}; by.set(p.id, o); sides.push([ti, o.t, o.pl, d, p.pl, p.w, p.l]); }
+  const seen = new Set(); for (const [r, a, b, win] of t.pr || []) { const A = by.get(a), B = by.get(b); if (!A || !B || a === b) continue; const gk = r + ':' + [a, b].sort().join(':'); if (seen.has(gk)) continue; seen.add(gk); M.push([A.t, B.t, win === a ? 1 : win === b ? 0 : .5, ti, A.pl, B.pl, r, A.d, B.d]); } });
+let modes = {}; try { modes = rd(IN + '/../tour-modes.json'); } catch (e) {} for (const g of M) { const ph = modes[T[g[3]].id], u = ph && new Set(ph.map(p => p[2])); g.push(u && u.size === 1 ? [...u][0].toLowerCase() : 'unknown'); }
+fs.writeFileSync(OUT, JSON.stringify({events: T.map(t => [t.id, t.d.slice(0, 10), t.p]), teams: TM.l, players: PL.l.length, feats: F.l, decks, m: M, sides})); console.log(kind, TAG || '', T.length, 'events', M.length, 'games', odd.size, 'odd events out');
