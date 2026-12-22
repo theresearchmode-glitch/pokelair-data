@@ -41,6 +41,14 @@ log = run('official.mjs'); o = rd('out/official.json');
 ok(o.events.length === 1 && /Newtown/.test(o.events[0].name) && o.events[0].teams.length === 16 && o.events[0].teams[0].mons.length === 6, `this regulation's finished event is in the output (${o.events.map(e => e.name + ' ' + e.teams.length).join() || log.slice(-500)})`);
 ok(!o.events.some(e => /Oldville/.test(e.name)), 'the old-rules event is not');
 
+// 2b) a late switch: the next regulation starts by event counts, days after this one ended. An event played in that gap under the old rules was
+// read while M-D was still current ("done", its page unchanged): it must not turn up in the next regulation's results
+const keepReg = [rd('regulation.json'), rd('out/reg.json'), rd('data/official/index.json'), o];
+{ const R = rd('regulation.json'); R.regs['M-D'].end = day(-5) + 'T01:59:00Z'; wr('regulation.json', R); wr('out/reg.json', {id: 'M-E', since: day(-4), sd: 'gen9championsvgc2027regme'}); log = run('official.mjs');
+  const n = rd('out/official.json'); ok(ix()[EV[1].slug].reg === 'M-D' && n.reg === 'M-E' && n.events.length === 0, `a late switch: an M-D event dated after the new start is not counted as M-E (${n.reg}, ${n.events.map(e => e.name).join() || 'none'})`);
+  const I = rd('data/official/index.json'); I.events[EV[1].slug].reg = 'M-E'; wr('data/official/index.json', I); run('official.mjs'); ok(rd('out/official.json').events.length === 1, 'control: the same event with M-E on its page is counted'); }
+wr('regulation.json', keepReg[0]); wr('out/reg.json', keepReg[1]); wr('data/official/index.json', keepReg[2]); wr('out/official.json', keepReg[3]);
+
 // 3) control: if every event suddenly vanishes, yesterday's results are kept (and age, so health.mjs says so)
 const kept = {...o, updated: old}; wr('out/official.json', kept); wr('data/official/index.json', {events: {}}); setPages(0); run('official.mjs');
 ok(rd('out/official.json').events.length === 1 && rd('out/official.json').updated === old, 'control: results never turn into an empty list, and their old date shows');

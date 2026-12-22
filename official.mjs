@@ -178,7 +178,8 @@ async function run() {
     } catch (e) { pageErrors++; console.log(`official: ${p.slug} skipped: ${e.message}`); } }
   fs.writeFileSync(`${DIR}/index.json`, JSON.stringify(index));
   // 2) Liquipedia check, one batched API query for the events not yet confirmed (an event is re-checked for 14 days)
-  const evSlugs = RG_ID ? Object.keys(index.events).filter(s => index.events[s].teams && !index.events[s].skip && inRegWindow(index.events[s].date, ACT)) : [];
+  /* read under this regulation's rules AND dated in it: an event read before a late switch keeps its own rules (Wren's review, Dec 22: a Mar 6 event still on M-D) */
+  const evSlugs = RG_ID ? Object.keys(index.events).filter(s => index.events[s].teams && !index.events[s].skip && (index.events[s].reg || RG_ID) === RG_ID && inRegWindow(index.events[s].date, ACT)) : [];
   const lq = readJSON(`${DIR}/liquipedia.json`, {});
   const want = evSlugs.filter(s => { const L = lq[s]; return !L || (!L.missing && (Date.now() - Date.parse(index.events[s].date + 'T12:00:00Z')) / 864e5 < 14 && L.fetched !== now.toISOString().slice(0, 10)); });
   const titles = new Map(want.map(s => [lqTitle(index.events[s].title), s]).filter(x => x[0]));
@@ -208,13 +209,15 @@ async function run() {
     checks.push(c); }
   const prev = readJSON('out/official.json', null);
   const partialOutage = pageErrors > 0 || lqError;
-  // Job 102: a partial VR event-page or Liquipedia outage must not re-date out/official.json; keep previous updated and log via skip.mjs
-  const outUpdated = partialOutage
+  // Job 102: a partial VR event-page outage must not re-date out/official.json; keep previous updated and log via skip.mjs.
+  // Liquipedia only double-checks the placings: a miss is logged, but the results themselves were read today, so the date moves
+  // (Dec 22: a lasting Liquipedia block froze it for good, and health.mjs went red on day 4)
+  const outUpdated = pageErrors > 0
     ? ((prev && (prev.reg || 'M-C') === STAMP_REG && prev.updated) || (evs[0] && evs[0].E && evs[0].E.date) || now.toISOString())
     : now.toISOString();
   if (partialOutage) {
     const why = [pageErrors ? `${pageErrors} event page(s) failed` : '', lqError ? 'Liquipedia check failed' : ''].filter(Boolean).join('; ');
-    console.log(`::warning::official: partial outage (${why}); kept previous updated timestamp`);
+    console.log(`::warning::official: partial outage (${why}); ${pageErrors ? 'kept previous updated timestamp' : 'results read, placings not double-checked'}`);
     try { execFileSync('node', [SKIP_SCRIPT, `official partial outage (${why})`], {stdio: 'inherit'}); } catch (e) {}
   }
   const out = {updated: outUpdated, source: `Victory Road + VR Pastes · official VGC events (Masters top ${TOP}) · checked against Liquipedia`,
@@ -226,7 +229,7 @@ async function run() {
   fs.writeFileSync('out/official_compare.json', JSON.stringify(stampReg(cmp, STAMP_REG)));
   console.log(`official: vs previous file (${cmp.previous}): ${cmp.summary}`);
   const prevTeams = prev ? (prev.events || []).reduce((a, e) => a + (e.teams || []).length, 0) : 0, newTeams = out.events.reduce((a, e) => a + e.teams.length, 0);
-  /* no event of this regulation has finished yet and none is being dropped: a real, dated answer (an old date would stop the daily data, health.mjs) */
+  /* no event of this regulation has finished yet and none is being dropped: a real, dated answer (an old date turns the daily run red, health.mjs) */
   if (!out.events.length) { if (!prevTeams || (prev.reg || 'M-C') !== STAMP_REG) { fs.writeFileSync('out/official.json', JSON.stringify(stampReg(out, STAMP_REG))); console.log(`official: 0 events for ${ACT.name}; wrote empty stamped out/official.json`); return; } console.log('::warning::official: no events read; kept the previous out/official.json'); return; }
   if (prevTeams && newTeams < prevTeams * .8) { console.log(`::warning::official: only ${newTeams} teams (had ${prevTeams}); kept the previous out/official.json`); return; }
   if (!cmp.pass) { console.log(`::warning::official: the new sheets disagree with the previous file beyond the gate (${cmp.summary}); kept the previous out/official.json`); return; }

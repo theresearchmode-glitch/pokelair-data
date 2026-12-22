@@ -229,9 +229,9 @@ try {
     });
     const off = JSON.parse(fs.readFileSync(path.join(dir, 'out/official.json'), 'utf8'));
     const sk = fs.existsSync(path.join(dir, 'out/skips.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'out/skips.json'), 'utf8')) : null;
-    const kept = off.updated === OLD_ISO;
+    const moved = String(off.updated).slice(0, 10) === TODAY && off.events.length === 1; /* Dec 22: the results were read; only the double-check was missed */
     const skipped = !!(sk && (sk.runs || []).some(x => x.day === TODAY && (x.steps || []).some(s => /official/i.test(s))));
-    ok(r.status === 0 && kept && skipped, `3b. official.mjs Liquipedia outage keeps old updated date and records skip.mjs (exit=${r.status}, updated=${off.updated}, skipped=${skipped})`);
+    ok(r.status === 0 && moved && skipped, `3b. official.mjs Liquipedia outage: results dated today, the missed double-check recorded by skip.mjs (exit=${r.status}, updated=${off.updated}, skipped=${skipped})`);
   }
 } finally {
   limSrv.close();
