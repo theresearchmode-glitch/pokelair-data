@@ -19,7 +19,7 @@ const HOOK = fs.readFileSync(path.join(ROOT, 'docs/rebuild/pre-push-hook.sh'), '
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'merge-gate-')), W = path.join(tmp, 'w'), BARE = path.join(tmp, 'origin.git');
 const LOG = path.join(tmp, 'gate.log'), BIN = path.join(tmp, 'bin');
 let fails = 0; const ok = (c, m) => { console.log((c ? '  PASS  ' : '  FAIL  ') + m); if (!c) fails++; };
-const sh = (cmd, env = {}, cwd = W) => { const r = spawnSync('bash', ['-c', cmd], {cwd, encoding: 'utf8', env: {...process.env, ...env}}); return {code: r.status, out: (r.stdout || '') + (r.stderr || '')}; };
+const sh = (cmd, env = {}, cwd = W) => { const r = spawnSync('bash', ['-c', cmd], {cwd, encoding: 'utf8', env: {...process.env, DATA_WATCH: '/tmp/left-over' /* the gate clears it: no step but the day's-data ones may see the watch on */, ...env}}); return {code: r.status, out: (r.stdout || '') + (r.stderr || '')}; };
 const must = (cmd, cwd = W) => { const r = sh(cmd, {}, cwd); if (r.code !== 0) throw new Error(`setup failed: ${cmd}\n${r.out}`); return r.out.trim(); };
 
 // the scripts the gate runs, read from the gate itself

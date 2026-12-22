@@ -25,6 +25,7 @@ case "$TARGET" in main|claude/design6) ;; *) echo "merge-check: target '${TARGET
 PW_SCRATCH="${PW_SCRATCH:-/tmp/claude-0/-home-user-pokelair-data/5a2ca412-013a-531d-8d29-85256f62e64d/scratchpad/pw1148}" # Rook's session (Nov 29); set PW_SCRATCH in another session
 if [ ! -d "${PLAYWRIGHT_BROWSERS_PATH:-/nonexistent}/chromium_headless_shell-1148" ] && [ -d "$PW_SCRATCH/chromium_headless_shell-1148" ]; then export PLAYWRIGHT_BROWSERS_PATH="$PW_SCRATCH"; fi
 FAILS=0; LOG="$(mktemp -d)"
+unset DATA_WATCH # only the day's-data steps below turn it on; a value left in the shell must not soften the others
 step() { local name="$1"; shift; if bash -c "$*" >"$LOG/$name.txt" 2>&1; then echo "  PASS  $name   ($(grep -v '^\s*$' "$LOG/$name.txt" | tail -1 | cut -c1-110))"; else echo "  FAIL  $name   ($(grep -v '^\s*$' "$LOG/$name.txt" | tail -1 | cut -c1-110))"; grep -E 'FAIL|MISSING' "$LOG/$name.txt" | head -5 | sed 's/^/          /' | cut -c1-200; FAILS=$((FAILS+1)); fi; }
 
 echo "merge-check for $(git log --oneline -1 | cut -c1-90)  (merging $SRC)"
