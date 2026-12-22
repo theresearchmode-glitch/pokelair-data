@@ -14,5 +14,8 @@ const CAL = {
     if (e.s === e.e) return a.toLocaleDateString('en-US', o); return a.getMonth() === b.getMonth() ? `${a.toLocaleDateString('en-US', o)}–${b.getDate()}` : `${a.toLocaleDateString('en-US', o)} – ${b.toLocaleDateString('en-US', o)}`; },
   /* a finished official event with results in meta/events: same city, within 3 days */
   results: e => { const E = META.events; if (!E) return null; const nz = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), c = nz(e.city.split(',')[0]);
-    return c ? E.events.find(x => x.src === 'official' && nz(x.name).includes(c) && Math.abs(CAL.days(x.date, e.s)) <= 3) || null : null; }
+    return c ? E.events.find(x => x.src === 'official' && nz(x.name).includes(c) && Math.abs(CAL.days(x.date, e.s)) <= 3) || null : null; },
+  /* a finished official event without results here: say why. Its own page names the rules it was played under (calendar.mjs), and only
+     this regulation's results are shown, so an old-rules event will never have them (Las Vegas, Dec 5, 2026, was still Reg M-C) */
+  noResults: e => { const R = regInfo() || {}; return e.reg && R.id && e.reg !== R.id ? `played under Reg ${e.reg}` : R.since && e.e < R.since ? `before Reg ${R.id}` : 'results not in yet'; }
 };

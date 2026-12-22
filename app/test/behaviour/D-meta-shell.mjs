@@ -703,9 +703,9 @@ t('EVT-02', 'Next events calendar: countdowns, Show all, recent results open the
   await ui.go('Events'); const c = await d.calendar(); expect(c.rows.length === 4, 'rows: ' + c.rows.length); expect(/(\d+) on the calendar/.test(c.head), 'head: ' + c.head);
   for (const r of c.rows) expect(r.countdownOk, 'countdown wrong: ' + r.text); expect(c.newTab, 'calendar rows do not open a new tab');
   await ui.tap(/^Show all \d+$/); const all = await d.calendar(); expect(all.rows.length === +c.head.match(/(\d+) on/)[1], 'Show all shows ' + all.rows.length);
-  // "Recent:" lists the last three official events by today's date; once newer ones finish without results in the frozen data it says "results not in yet"
+  // "Recent:" lists the last three official events by today's date; once newer ones finish without results in the frozen data it says why (CAL.noResults)
   if (await ui.sees(/results ›/)) { await ui.tap(/results ›$/); expect(has(await ui.text(), '‹ All events'), 'results link did not open the event'); }
-  else expect(has(await ui.text(), 'results not in yet'), 'Recent: has neither a results link nor "results not in yet"'); }));
+  else expect(/results not in yet|played under Reg|before Reg/.test(await ui.text()), 'Recent: has neither a results link nor a reason'); }));
 t('EVT-03', 'Event filter Official keeps only official events', run({team: TEAM}, async ({ui, d}) => {
   await ui.go('Events'); const all = await d.eventCards(); await d.chooseEventFilter('Official'); const off = await d.eventCards();
   expect(off.length && off.length < all.length + 100 && off.every(x => /official/i.test(x)), 'non-official card under Official'); await d.chooseEventFilter('100+ players');

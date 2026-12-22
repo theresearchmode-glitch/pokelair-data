@@ -68,7 +68,7 @@ function cleanWeekly(v) { try {
 function cleanCalendar(v) { try {
   if (!v || typeof v !== 'object' || !Array.isArray(v.ev)) return null; const day = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s)) ? String(s) : '';
   const T = ['worlds', 'international', 'regional', 'sc', 'pbl', 'national', 'online'];
-  const ev = v.ev.slice(0, 120).map(e => e && typeof e === 'object' && str(e.n, 80) && day(e.s) && day(e.e) && e.e >= e.s ? {n: str(e.n, 80), city: str(e.city, 50), cc: /^[A-Z]{2}$/.test(e.cc) ? e.cc : '', s: e.s, e: e.e, t: T.includes(e.t) ? e.t : 'regional', url: /^https:\/\//.test(e.url) ? str(e.url, 200) : ''} : null).filter(Boolean);
+  const ev = v.ev.slice(0, 120).map(e => e && typeof e === 'object' && str(e.n, 80) && day(e.s) && day(e.e) && e.e >= e.s ? {n: str(e.n, 80), city: str(e.city, 50), cc: /^[A-Z]{2}$/.test(e.cc) ? e.cc : '', s: e.s, e: e.e, t: T.includes(e.t) ? e.t : 'regional', url: /^https:\/\//.test(e.url) ? str(e.url, 200) : '', ...(/^[A-Z]-[A-Z]$/.test(e.reg) ? {reg: e.reg} : {})} : null).filter(Boolean);
   return ev.length ? {ev, checked: day(v.checked) || str(v.updated, 10), src: {name: str(v.src && v.src.name, 80) || 'Victory Road', url: /^https:\/\//.test(v.src && v.src.url) ? str(v.src.url, 200) : ''}} : null; } catch (e) { return null; } }
 // from 64-track.js
 function cleanTrack(v) { try {
