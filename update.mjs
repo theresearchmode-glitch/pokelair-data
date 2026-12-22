@@ -14,7 +14,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {topcut} from './topcut.mjs';
 import {offFormat, oddEvents, activeReg, sameReg, REG_END, nextRegIds} from './formats.mjs';
-import {stampReg} from './reg-stamp.mjs';
+import {stampReg, archiveMatches} from './reg-stamp.mjs';
 import {politeFetch} from './http.mjs';
 import {lkey, lmap, reportUnknown, canonSet, canonReport, canonNature} from './names.mjs';
 import {primaryStatus, fetchBackupEvents} from './sources/fallback.mjs';
@@ -306,6 +306,8 @@ const DAY = 864e5, lastD = V2.length ? new Date(V2[V2.length - 1].d).getTime() :
     const seenG = new Set(); /* data audit Nov 8: skip repeated pairings (same round, same two players) and self-pairings */
     for (const row of P) { const [r, a, b, win, phase = null] = row; const A = by.get(a), B = by.get(b); if (!A || !B || a === b || A.pl === B.pl) continue; const gk = r + ':' + [a, b].sort().join(':'); if (seenG.has(gk)) continue; seenG.add(gk); const res = win === a ? 1 : win === b ? 0 : .5; M.push([A.t, B.t, res, ti, A.pl, B.pl, r, A.d, B.d, roundMode(ph, r, phase)]); } });
   const prevM = readJSON('out/matches.json', null);
+  // the day the regulation switches: the old one's full game file is kept, for the win model's carry-over (model.mjs, Dec 22). Kept once.
+  try { const kept = archiveMatches(prevM, FORMAT); if (kept) console.log(`kept ${prevM.m.length} ${prevM.reg} games in ${kept}`); } catch (e) { console.log(`::warning::the old regulation's games could not be archived (${e.message})`); }
   fs.writeFileSync('out/matches.json', JSON.stringify(stampReg({updated: keepIso(prevM, staleMatches), events: V2T.map(T => [T.id, T.d.slice(0, 10), T.p, eventMode(MODES[T.id])]), teams, players: plist.length, feats, decks, m: M}, FORMAT)));
   console.log(`matches: ${M.length} games, ${teams.length} distinct teams, ${plist.length} players`); }
 // 5) top-cut evidence for the ratings (top-cut share, conversion, win rate, rating-weighted usage, bring/lead rates
