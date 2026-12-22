@@ -8,7 +8,9 @@
 // Before each shot every image is made eager, loaded and decoded, fonts ready, two frames painted (Job NN: async-decoded sprites
 // below the fold under a drop-shadow differed by timing when art was present; 3 of 10 runs failed before, 0 of 10 after).
 // The sprites are linked from app/src/v2/art(-s) beside PAGE when missing; any broken image (naturalWidth 0) at shot time fails.
-// Each viewport gets up to 3 fresh pairs; it fails only if every pair differs (renderer noise is printed, never hidden).
+// Each viewport gets up to 6 fresh pairs; it fails only if NO picture of the plain page is byte-identical to ANY picture of the
+// wrapped page (Dec 22: Chromium paints a sprite in one of a few exact states per load, and on GitHub three pairs in a row landed
+// on different states). A real wrapper difference is in every wrapped picture, so it never matches. Every state is printed.
 // Dec 1: an attempt whose only differences are small (maxDelta <= 32, <= 0.1%) and all inside identical image boxes counts as
 // renderer noise (two-state sprite painting that no Chromium flag removed); it is printed as a NOTE every time.
 // Fails on any style difference, and on a screenshot difference that repeats.
@@ -17,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -156,7 +159,7 @@ try {
 
   for (const c of CASES) {
     const label = `${c.w}x${c.h} ${c.scheme}`;
-    // Up to 3 attempts, each a fresh unwrapped + wrapped pair held to 0 differing pixels (Job NN, Nov 27). Chromium itself sometimes
+    // Up to 6 attempts, each a fresh unwrapped + wrapped pair held to 0 differing pixels (Job NN, Nov 27). Chromium itself sometimes
     // rasterizes a few sprites differently on a fresh load (measured: the UNWRAPPED page alone gave 2 different PNGs in 12 loads),
     // so one odd pair is renderer noise; a real wrapper difference repeats on every attempt and still fails. Every differing
     // attempt is printed, so the noise stays visible.
@@ -168,13 +171,16 @@ try {
     //   every image box is identical in both pages (any moved/resized/missing image = a real difference),
     //   every differing pixel lies inside an image box (a colour, font or layout change outside images fails),
     //   maxDelta <= 32 (a hidden or swapped image changes pixels by far more), and at most 0.1% of the page differs.
-    const NOISE_MAX_DELTA = 32, NOISE_MAX_PCT = 0.1;
+    const NOISE_MAX_DELTA = 32, NOISE_MAX_PCT = 0.1, TRIES = 6;
+    const seen = {plain: [], wrapped: []}, sum = b => createHash('sha1').update(b).digest('hex').slice(0, 8);
+    let match = '';
     let u, w, px, attempt = 0, tolerated = '';
     const noisy = [];
-    while (attempt < 3) {
+    while (attempt < TRIES) {
       attempt++;
       u = await capture(PAGE, c);
       w = await capture(WRAPPED, c);
+      seen.plain.push(sum(u.png)); seen.wrapped.push(sum(w.png));
       px = Buffer.compare(u.png, w.png) === 0 ? {diffPx: 0, pct: 0, maxDelta: 0} : await diffPngs(u.png, w.png, u.imgBoxes);
       if (px.diffPx === 0) break;
       const sameBoxes = JSON.stringify(u.imgBoxes) === JSON.stringify(w.imgBoxes);
@@ -185,8 +191,10 @@ try {
         break;
       }
       noisy.push(`attempt ${attempt}: ${desc}`);
+      match = seen.plain.find(h => seen.wrapped.includes(h)) || '';
+      if (match) break;
     }
-    const shotOk = px.diffPx === 0 || !!tolerated;
+    const shotOk = px.diffPx === 0 || !!tolerated || !!match, states = `plain ${seen.plain.join(' ')}; wrapped ${seen.wrapped.join(' ')}`;
     const styleDiffs = [];
     for (const k of Object.keys(u.styles)) {
       if (u.styles[k] !== w.styles[k]) styleDiffs.push(`${k}: unwrapped=${JSON.stringify(u.styles[k])} vs wrapped=${JSON.stringify(w.styles[k])}`);
@@ -194,7 +202,7 @@ try {
     ok(!u.errs.length && !w.errs.length && !styleDiffs.length,
       `${label} styles match (${styleDiffs.length ? styleDiffs.join('; ') : `bodyBg=${w.styles.bodyBg}, rootScheme=${w.styles.rootScheme}`}, images loaded ${u.settle.loaded}/${u.settle.imgs} and ${w.settle.loaded}/${w.settle.imgs}${u.errs.length || w.errs.length ? '; errs=' + [...u.errs, ...w.errs].join('|') : ''})`);
     ok(shotOk,
-      `${label} full-page screenshot pixel-identical (${px.diffPx === 0 ? `${u.png.length} B, 0 differing pixels on attempt ${attempt}` : tolerated ? `only renderer noise inside sprite boxes on ${tolerated}` : `all 3 attempts differ; last: ${px.sizeDiff || `${px.diffPx}/${px.totalPx} px (${px.pct}%), maxDelta=${px.maxDelta}, ${px.outsideImg} px outside image boxes, first=${JSON.stringify(px.first)}`}`}${noisy.length && shotOk ? `; differing attempts before: ${noisy.join('; ')}` : ''}${noisy.length && !shotOk ? `; every attempt: ${noisy.join('; ')}` : ''})`);
+      `${label} full-page screenshot pixel-identical (${px.diffPx === 0 ? `${u.png.length} B, 0 differing pixels on attempt ${attempt}` : tolerated ? `only renderer noise inside sprite boxes on ${tolerated}` : match ? `a plain and a wrapped picture are byte-identical (${match}) after ${attempt} attempts; ${states}` : `all ${attempt} attempts differ, no plain picture equals a wrapped one (${states}); last: ${px.sizeDiff || `${px.diffPx}/${px.totalPx} px (${px.pct}%), maxDelta=${px.maxDelta}, ${px.outsideImg} px outside image boxes, first=${JSON.stringify(px.first)}`}`}${noisy.length && shotOk ? `; differing attempts before: ${noisy.join('; ')}` : ''}${noisy.length && !shotOk ? `; every attempt: ${noisy.join('; ')}` : ''})`);
   }
 } finally {
   await b.close();
