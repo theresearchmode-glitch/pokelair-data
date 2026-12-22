@@ -11,10 +11,10 @@ const API = 'https://play.limitlesstcg.com/api', sleep = ms => new Promise(r => 
 async function get(p) { for (let k = 0; k < 5; k++) { await sleep(6500); let r; try { r = await fetch(API + p, {headers: {'User-Agent': 'vgc-research/1.0'}, signal: AbortSignal.timeout(60000)}); } catch (e) { continue; }
   if (r.status === 429) { await sleep(((+r.headers.get('retry-after')) || 60) * 1000 + 2000); continue; } if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); } throw new Error(p + ' failed'); }
 // windows, most useful first: [format tag, from, to)
-const WIN = [['M-B', '2026-08-01', '2026-09-08'], ['M-B', '2026-06-17', '2026-07-22'], ['M-A', '2026-05-10', '2026-06-17'], ['M-B', '2026-07-22', '2026-08-01']];
-const lists = {}; for (const F of ['M-B', 'M-A']) { lists[F] = []; for (let p = 1; p < 30; p++) { const r = await get(`/tournaments?game=VGC&format=${F}&limit=100&page=${p}`); if (!r.length) break; lists[F].push(...r.map(t => ({id: t.id, d: t.date, p: t.players, name: t.name}))); } }
+const WIN = [['M-B', '2026-06-17', '2026-07-15', 24], ['M-A', '2026-05-15', '2026-06-17', 40]]; // the Aug 1 to Sep 8 M-B window (24+ players, largest first) was fetched first, 163 events
+const LF = OUT + '/lists.json', lists = fs.existsSync(LF) ? JSON.parse(fs.readFileSync(LF)) : {}; if (!lists['M-B']) for (const F of ['M-B', 'M-A']) { lists[F] = []; for (let p = 1; p < 30; p++) { const r = await get(`/tournaments?game=VGC&format=${F}&limit=100&page=${p}`); if (!r.length) break; lists[F].push(...r.map(t => ({id: t.id, d: t.date, p: t.players, name: t.name}))); } }
 fs.writeFileSync(OUT + '/lists.json', JSON.stringify(lists)); for (const F in lists) console.log(F, lists[F].length, 'events listed');
-for (const [F, a, b] of WIN) { const L = lists[F].filter(t => t.d >= a && t.d < b && t.p >= 12 && !offFormat(t.name)).sort((x, y) => y.p - x.p); console.log(F, a, b, L.length, 'events');
+for (const [F, a, b, minP] of WIN) { const L = lists[F].filter(t => t.d >= a && t.d < b && t.p >= minP && !offFormat(t.name)).sort((x, y) => y.p - x.p); console.log(F, a, b, L.length, 'events');
   for (const t of L) { const f = `${OUT}/ev/${t.id}.json`; if (fs.existsSync(f)) continue;
     try { const s = await get(`/tournaments/${t.id}/standings`); if (!s.some(x => (x.decklist || []).length)) { fs.writeFileSync(f, '{"e":[]}'); continue; } const P = await get(`/tournaments/${t.id}/pairings`);
       const W = w => w == null ? null : String(w) === '0' || String(w) === '-1' ? String(w) : pid(w);

@@ -2,7 +2,7 @@
 Judges: J1 = plain (today's rule); J2 = the same edges + a fixed player-skill offset learned from the training weeks (one reference, the
 same for every variant), so a variant can't win by smuggling player quality into the team number."""
 from lab import *; import time, pickle, sys
-d = load(); CUTS = EXPLORE + CONFIRM
+RSF = os.environ.get('RSFILE'); d = load(f'{D}/{RSF}.json' if RSF else None); CUTS = os.environ['RSCUTS'].split(',') if 'RSCUTS' in os.environ else EXPLORE + CONFIRM
 SPL = {c: (tr, te) for c, tr, te in cutweeks(d, CUTS)}
 def fit2(d, tr, S, F=None, wt=None, wsk=None, useSets=True, solve=True):
     """fit with separate recency for players: skill rows can't have their own weights in one likelihood, so skill half-life only changes w"""
@@ -22,7 +22,7 @@ def ref_skill(c):
         tr, te = SPL[c]; S = dict(SET, ls=2.5, half=45); F, th, sk = fit_site(d, tr, S); _ref[c] = sk[d.pA[te]] - sk[d.pB[te]]
     return _ref[c]
 def run(name, fn, cuts=CUTS, cache=True):
-    f = f'{D}/pred/{name}.pkl'; os.makedirs(D + '/pred', exist_ok=True)
+    pd_ = f'{D}/pred' + (f'_{RSF}' if RSF else ''); f = f'{pd_}/{name}.pkl'; os.makedirs(pd_, exist_ok=True)
     if cache and os.path.exists(f): return pickle.load(open(f, 'rb'))
     o = {}
     for c in cuts: tr, te = SPL[c]; o[c] = fn(d, tr, te)
