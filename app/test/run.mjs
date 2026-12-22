@@ -226,7 +226,9 @@ for (const width of [1280, 390]) {
   const newest = Math.max(...Object.values(DOCS).map(v => { const t = v && (v.updated || v.pulled || v.date); const ms = t ? Date.parse(String(t).length === 10 ? t + 'T12:00:00' : t) : NaN; return isNaN(ms) ? 0 : ms; }));
   const at = new Date(newest + 36e5);
   const fresh = await open(1280, at); ok(await fresh.pg.evaluate(() => document.getElementById('healthBar').hidden), 'health: no banner with fresh data'); await fresh.ctx.close();
-  const old = DOCS['meta/model']; DOCS['meta/model'] = {...old, updated: '2026-01-01T00:00:00Z'};
+  const old = DOCS['meta/model']; DOCS['meta/model'] = {...old, ships: false, updated: '2026-01-01T00:00:00Z'};
+  const off = await open(1280, at); ok(await off.pg.evaluate(() => document.getElementById('healthBar').hidden), "health: an old win model that isn't on yet is not reported"); await off.ctx.close();
+  DOCS['meta/model'] = {...old, ships: true, updated: '2026-01-01T00:00:00Z'};
   const stale = await open(1280, at); ok(await stale.pg.evaluate(() => { const b = document.getElementById('healthBar'); return !b.hidden && /Win model/.test(b.textContent); }), 'health: banner names a stale source'); await stale.ctx.close();
   DOCS['meta/model'] = old; }
 // share card: draws the team and opens the dialog

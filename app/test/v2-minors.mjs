@@ -958,9 +958,9 @@ ok(dd.app === 'none' && dd.arrow, `Sim Q1 (Nov 17): Edit Set dropdowns draw our 
       META.reg = {id: 'M-C', since: '2026-09-09', now: null}; if (P) P.reg = META.reg; out.push(at('2026-11-25T12:00:00Z')); return out; }
     finally { META.reg = o1; if (P) P.reg = o2; META.events = oe; } })()`));
   ok(rd[0] === 'Day 1 of Reg M\u2011D · 1 event' && rd[1] === 'Day 3 of Reg M\u2011D · 3 events' && /^Day 28 /.test(rd[2]) && rd.slice(3).every(x => x === ''), `Day N note (Nov 25): Day 1 from 02:00 UTC Dec 2, counts only the new regulation's events, shows days 1-28, hidden before the start, on bad input, while the data is still the old regulation, and for M-C now (${JSON.stringify(rd).slice(0, 260)})`); }
-{ const fa = await p.evaluate(() => window.__ev(`(() => { const o = {...DATA_AT}; for (const k of Object.keys(DATA_AT)) delete DATA_AT[k]; const t = Date.parse('2026-11-24T10:38:00Z');
+{ const fa = await p.evaluate(() => window.__ev(`(() => { const o = {...DATA_AT}, off = modelOff; modelOff = false; for (const k of Object.keys(DATA_AT)) delete DATA_AT[k]; const t = Date.parse('2026-11-24T10:38:00Z');
     DATA_AT.results = t; DATA_AT.teams = t + 6e4; DATA_AT.events = t; DATA_AT.model = t - 36e5; DATA_AT.extra = t - 10 * 864e5;
-    try { return [V2.freshAgo(t + 7 * 36e5), V2.freshAgo(t - 40 * 6e4), V2.freshAgo(t + 3 * 864e5), V2.freshAgo(t - 36e5 + 59.5 * 6e4), V2.freshAgo(NaN)]; } finally { for (const k of Object.keys(DATA_AT)) delete DATA_AT[k]; Object.assign(DATA_AT, o); } })()`));
+    try { return [V2.freshAgo(t + 7 * 36e5), V2.freshAgo(t - 40 * 6e4), V2.freshAgo(t + 3 * 864e5), V2.freshAgo(t - 36e5 + 59.5 * 6e4), V2.freshAgo(NaN)]; } finally { for (const k of Object.keys(DATA_AT)) delete DATA_AT[k]; Object.assign(DATA_AT, o); modelOff = off; } })()`));
   ok(fa[0] === 'updated 8 h ago' && fa[1] === 'updated 20 min ago' && fa[2] === 'updated 3 days ago' && fa[3] === 'updated 1 h ago' && fa[4] === '', `Freshness stamp (Nov 24): counts from the oldest core part, in min / h / days (${JSON.stringify(fa)})`); }
 { const lin = [];
   /* Home's ranks and most used moved for Sim's Nov 18 redesign (the Stampede): the hero's plates, tags and ticker (ratings) and the six's ring

@@ -41,7 +41,7 @@ console.log('\n== data date and the "older than usual" note');
   ok(/data as of [A-Z][a-z]{2} \d{1,2}/.test(await pg.textContent('[data-pane="ratings"]')), 'Meta ratings head shows "data as of <date>"');
   ok(!errs.length, 'no page errors ' + errs.join(' | ')); await ctx.close(); }
 for (const scheme of ['light', 'dark']) {
-  const D = fresh(), now = Date.now(); D['meta/model'] = {...D['meta/model'], updated: iso(now - 9 * DAY)}; D['meta/teams'] = {...D['meta/teams'], updated: iso(now - 4 * DAY)}; delete D['meta/practice'];
+  const D = fresh(), now = Date.now(); D['meta/model'] = {...D['meta/model'], ships: true, updated: iso(now - 9 * DAY)}; D['meta/teams'] = {...D['meta/teams'], updated: iso(now - 4 * DAY)}; delete D['meta/practice'];
   const {pg, ctx, errs, ev} = await open(D, {scheme});
   await ev("setView('home')"); await settled(pg);
   const t = await pg.textContent('#healthBar'), day = new Date(now - 9 * DAY).toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
