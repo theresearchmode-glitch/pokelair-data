@@ -1433,7 +1433,7 @@ for (const [nm, T] of [['next suggestion', ['Flapple', 'Pikachu', 'Garchomp', 'I
     ok(!tyl.length, `Stampede tools (Sim, Nov 28: option D): the Type Chart shows at every width as its own slip, one link to #types, its type colours each named in text (3 at 1380+, 1 under), inside the slip, no Pokémon, at 390, 820, 1024, 1100 and 1440${tyl.length ? ': ' + tyl.join(' | ') : ''}`);
     await q.setViewportSize({width: 1440, height: 900}); await q.waitForTimeout(300); }
   ok(m.tieOk && m.nums, `Stampede tools: the podium's steps follow the Ratings rank and #1 stands tallest (Sim, Nov 25; D: #1's sprite the biggest, each step's number its Ratings-page rating); Events and How We Calculate show the Events page's count and RES.teams, Events prints the next event from the calendar and How We Calculate the rated and events counts (Sim, Nov 28: option D) (${JSON.stringify(m.pod)}, ${JSON.stringify(m.big)}, ${JSON.stringify(m.nxt)}, ${JSON.stringify(m.rl)})`);
-  const lay = []; for (const [w, th] of [[320, 'day'], [390, 'night'], [820, 'day'], [1100, 'night'], [1440, 'day']]) { await q.evaluate(t => { try { localStorage.setItem('np2.theme', t); } catch (e) {} }, th); await q.setViewportSize({width: w, height: 900}); await q.goto('file://' + PAGE + '#home'); await q.waitForTimeout(1800);
+  const lay = []; for (const [w, th] of [[320, 'day'], [375, 'day'], [390, 'night'], [820, 'day'], [1100, 'night'], [1440, 'day']]) { await q.evaluate(t => { try { localStorage.setItem('np2.theme', t); } catch (e) {} }, th); await q.setViewportSize({width: w, height: 900}); await q.goto('file://' + PAGE + '#home'); await q.waitForTimeout(1800);
     await q.evaluate(() => document.fonts.ready.then(() => 1)); await q.waitForTimeout(200); /* measure in the real fonts: a fallback font is wider (a name 'spilling' under load, Nov 18) */
     lay.push(w + ': ' + await q.evaluate(() => { const s = document.querySelector('#main .sdt'); if (!s) return 'no band'; const out = []; if (document.documentElement.scrollWidth > innerWidth) out.push('sideways');
       /* D: every word in the band (slip names, numbers and their labels, lines, type tags, the next event, receipt lines, stubs, Open tabs,
@@ -1448,13 +1448,13 @@ for (const [nm, T] of [['next suggestion', ['Flapple', 'Pikachu', 'Garchomp', 'I
       const rs = Object.values(rows); for (const x of rs) if (Math.min(...x.map(r => r.left)) - gb.left > 2 || gb.right - Math.max(...x.map(r => r.right)) > 2) out.push('row not full');
       if (new Set(rs.map(x => x.length)).size > 1) out.push('rows of ' + rs.map(x => x.length).join('/'));
       return out.length ? out.join(', ') : 'ok'; })); }
-  ok(lay.every(x => / ok$/.test(x)), `Stampede tools: at 320 / 390 / 820 / 1100 / 1440 (day and night) no sideways scroll, no text under 13px or out of its spot, every row of slips full and even (Sim, Nov 28: option D) (${lay.join(' | ')})`);
+  ok(lay.every(x => / ok$/.test(x)), `Stampede tools: at 320 / 375 / 390 / 820 / 1100 / 1440 (day and night) no sideways scroll, no text under 13px or out of its spot, every row of slips full and even (Sim, Nov 28: option D) (${lay.join(' | ')})`);
   await q.evaluate(() => { try { localStorage.removeItem('np2.theme'); } catch (e) {} }); await q.close(); }
 await SDE(); /* Stampede tools, no empty picture spot and Events' long names (HH, Nov 28), defined above; ONLY=SDE runs it alone */
 /* Stampede tile fixes (polish sweep Nov 18 night, defects 2-5; docs/rebuild/audits/polish-sweep-nov18-night.md). Each failed on the build before. */
 { const q = await b.newPage({viewport: {width: 1440, height: 900}}); await q.addInitScript(() => { window.__PL_TEST = 1; }); await q.goto('file://' + PAGE + '#home'); await q.waitForTimeout(2500);
   const bt = [], tr = [], dc = [], bars = [], tags = [];
-  for (const w of [320, 390, 520, 700, 820, 880, 1024, 1100, 1180, 1280, 1366, 1440, 1500, 1920, 2560]) { await q.setViewportSize({width: w, height: 900}); await q.waitForTimeout(350); await q.evaluate(() => document.fonts.ready.then(() => 1));
+  for (const w of [320, 375, 390, 520, 699, 700, 820, 880, 1024, 1100, 1180, 1280, 1366, 1440, 1500, 1920, 2560]) { await q.setViewportSize({width: w, height: 900}); await q.waitForTimeout(350); await q.evaluate(() => document.fonts.ready.then(() => 1));
     const m = await q.evaluate(() => { const R = e => e.getBoundingClientRect(), o = {bt: '', tr: '', dc: '', bars: ''};
       const vis = e => e && e.getClientRects().length && R(e).width > 0, out = (r, B, s = 1) => r.left < B.left - s || r.right > B.right + s || r.top < B.top - s || r.bottom > B.bottom + s;
       const sts = e => [...e.querySelectorAll('.np-mon .st')].filter(vis).map(R), big = innerWidth >= 1380 /* D: full slips at 1380+, short slips (one picture) under */;

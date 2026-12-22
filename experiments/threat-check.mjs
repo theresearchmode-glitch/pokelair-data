@@ -238,11 +238,11 @@ const drift = m => { if (!watched(m)) fails.push(m); };
 if (!(user.score != null && med != null)) fails.push(`the user team and the regional teams must get a readiness score (got ${user.score} and ${med})`);
 if (DAY1.on || YOUNG.on) { if (!(user.un.length + user.shaky.length >= 1)) drift(`user team should show 1+ weak spots while the regulation is young (got none)`); }
 else if (!(user.un.length >= 1)) drift(`user team should show 1+ unanswered threats (got ${user.un.join(', ') || 'none'})`);
-if (!(med >= 80)) drift(`regional #1/#2 median readiness should be 80+ (got ${med})`);
+if (!(med >= 80)) drift(`best-placed readable regional teams, median readiness should be 80+ (got ${med})`);
 if (!(user.score < med)) drift(`user team (${user.score}) should be below the regional median (${med})`);
 const report = [...lines, '', `one-on-one verdict+numbers pass: ${pass}/${C.length}; damage within 1% of Smogon: ${nPass}/${nCmp}${nNoItem ? ` (${nNoItem} compared with an item Smogon's calc doesn't know taken off both sides: ${[...noItem].join(', ')})` : ''}`, '', ...l2, `support threats pass: ${p2}/${S2.length}`, '',
   `user team readiness ${user.score}%: unanswered ${user.un.join(', ') || '-'}; shaky ${user.shaky.join(', ') || '-'}`,
-  ...regs.map(r => `${r.who}: ${r.error || r.score + '%' + (r.un.length ? ' (unanswered ' + r.un.join(', ') + ')' : '')}`), `regional #1/#2 median readiness: ${med}%`,
+  ...regs.map(r => `${r.who}: ${r.error || r.score + '%' + (r.un.length ? ' (unanswered ' + r.un.join(', ') + ')' : '')}`), `best-placed readable regional teams, median readiness: ${med}%`,
   ...(errs.length ? ['page errors: ' + errs.slice(0, 3).join(' | ')] : [])];
 fs.writeFileSync(APP + '../threat-check.out.txt', report.join('\n') + '\n'); console.log(report.join('\n'));
 await b.close(); fs.unlinkSync(page);
