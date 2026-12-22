@@ -130,6 +130,27 @@ try {
   process.exit(2);
 }
 
+// Words moved out of app/src/v2/ into today's logic that the v2 build carries (app/parts-v2.json "logic") are still on the page (Dec 22:
+// "results not in yet" went from pages/events.js to the shared CAL.noResults). Only a line this same range ADDED to one of those files
+// counts, so an old leftover there still can't hide a deletion.
+const sharedLogic = (() => {
+  try {
+    const P = JSON.parse(targetRef ? execFileSync('git', ['show', `${targetRef}:app/parts-v2.json`], {cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']})
+      : fs.readFileSync(path.join(ROOT, 'app/parts-v2.json'), 'utf8'));
+    return (P.logic || []).map(f => f.replace(/^.*app\/src\//, '').replace(/^src\//, ''));
+  } catch (err) { return []; }
+})();
+let movedToShared = '';
+{
+  let f = '';
+  for (const ln of diffOut.split('\n')) {
+    if (ln.startsWith('+++ ')) { f = ln.replace(/^\+\+\+ (b\/)?/, '').trim(); continue; }
+    if (!ln.startsWith('+') || !sharedLogic.some(x => f === 'app/src/' + x)) continue;
+    const t = ln.slice(1).trimStart();
+    if (!t.startsWith('//') && !t.startsWith('*')) movedToShared += ln.slice(1).toLowerCase() + '\n';
+  }
+}
+
 let curFile = '', oldLine = 0;
 const touched = []; // {phrase, testLoc, srcLoc, missing}
 const seen = new Set();
@@ -151,7 +172,7 @@ for (const ln of diffOut.split('\n')) {
         const sig = `${k}|${curFile}:${oldLine}`;
         if (seen.has(sig)) continue;
         seen.add(sig);
-        const missing = !treeFor(curFile).includes(k);
+        const missing = !treeFor(curFile).includes(k) && !(curFile.startsWith('app/src/v2/') && movedToShared.includes(k));
         touched.push({phrase: info.phrase, testLoc: info.tests[0], srcLoc: `${curFile}:${oldLine}`, missing});
       }
     }
