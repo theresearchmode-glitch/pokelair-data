@@ -32,7 +32,9 @@ V2.PC_PCT_FIRST = true;
 V2.pcPctOf = (v, hp) => Math.round(100 * v / hp); /* rounded like the KO Board (calc.js kobRow) */
 V2.pcPct = r => r.min === r.max ? `${V2.pcPctOf(r.min, r.hp)}%` : `${V2.pcPctOf(r.min, r.hp)}–${V2.pcPctOf(r.max, r.hp)}%`;
 V2.pcPctH = r => V2.pcPct(r).replace(/%$/, '<span class="pc-pc">%</span>'); /* the % sign smaller, so the number keeps its width */
-V2.pcLeft = (lo, hi, hp) => V2.PC_PCT_FIRST ? `${lo === hi ? V2.pcPctOf(lo, hp) : V2.pcPctOf(lo, hp) + '–' + V2.pcPctOf(hi, hp)}%` : `${lo === hi ? lo : lo + '–' + hi} HP`;
+/* what is left after a hit it survives: never "0%" (1 of 207 HP is alive: "under 1%"), never the same number twice */
+V2.pcLeft = (lo, hi, hp) => { if (V2.PC_PCT_FIRST) { const a = V2.pcPctOf(lo, hp), b = V2.pcPctOf(hi, hp); return b === 0 ? 'under 1%' : a === 0 ? `up to ${b}%` : a === b ? `${b}%` : `${a}–${b}%`; }
+  return `${lo === hi ? lo : lo + '–' + hi} HP`; };
 // a photo: the Pokémon on its tint (blue attacker, pink defender, the defender circled), its form line ('Mega') and name (Sim, Nov 21: names, not 'the muscle' / 'the target'); the photo is the picker button
 V2.pcPhoto = (X, role, id) => { const E = V2.esc, W = V2.PC_W, d = V2.disp(X.p.n), mega = d.startsWith('Mega ');
   return `<div class="pc-ph ${role}"><span class="pc-pic">${V2.arnImg(X.p.n)}</span><small>${mega ? 'Mega' : '&nbsp;'}</small>
