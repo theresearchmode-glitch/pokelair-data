@@ -139,7 +139,8 @@ let ui={recSrc:LS.get('cc2.recsrc','box')==='all'?'all':'box',abSrc:LS.get('cc2.
 
 // "Data as of …" in the header: the newest date any data document carries (pre-launch, Nov 2: "as of" reads as a date stamp).
 const DATA_AT={};
-function noteDataDate(k,v){try{const t=v&&(v.updated||v.pulled||v.date);const ms=t?Date.parse(String(t).length===10?t+'T12:00:00':t):NaN;if(!isNaN(ms))DATA_AT[k]=ms;showDataDate()}catch(e){}}
+/* Dec 21: a win model that isn't on yet (ships: false) scores nothing, so its old date can't make the day's data read as stale */
+function noteDataDate(k,v){try{if(k==='model'&&v&&v.ships===false){delete DATA_AT.model;showDataDate();return}const t=v&&(v.updated||v.pulled||v.date);const ms=t?Date.parse(String(t).length===10?t+'T12:00:00':t):NaN;if(!isNaN(ms))DATA_AT[k]=ms;showDataDate()}catch(e){}}
 // days are counted as calendar days, as Events counts them (stress test Nov 16: the footer said "5 days old" while Events said "6 days ago" for the same date)
 const calDays=(a,b)=>{const x=new Date(a),y=new Date(b);return Math.round((Date.UTC(y.getFullYear(),y.getMonth(),y.getDate())-Date.UTC(x.getFullYear(),x.getMonth(),x.getDate()))/864e5)};
 /* code review A2-M8: the date of the data the scores stand on (results, teams, events, model: the oldest of those that arrived), so one fresher
