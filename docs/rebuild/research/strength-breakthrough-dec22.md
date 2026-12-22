@@ -79,3 +79,13 @@ The research itself used no Reg M-D game. Afterwards the carry-over was tried on
 **Mistake, found in review:** the first run also scored 1,148 games of events from Dec 19 on, which belong to the sealed M-D trial
 (`experiments/md-trial.mjs`). The trial's frozen forecast is untouched, but Reg M-D events of Dec 19 to 21 are no longer unseen for the
 carry-over and must not be used as its independent proof. The row above leaves them out, and nothing was chosen from them.
+
+### The finished code, at rolling dates (Rook, Dec 22)
+`experiments/research-dec22/finished-model-check.mjs` ran model.mjs as merged in 4ecfe7f34 (one later change, only to how the regulation's start date is
+found, is not in it). Each stretch was scored by a model trained only on earlier events. Dec 18 is not covered, so there are 178 fewer Reg M-D
+games than in the table above. These are the numbers on How We Calculate.
+
+| Stretches | Games | Without | With | Log-loss without | Log-loss with |
+|---|---|---|---|---|---|
+| Reg M-D, Dec 6 to 17 (3) | 2,444 | 51.31% | 54.09% | 0.6927 | 0.6868 |
+| Reg M-C, Sep 21 to Oct 11 (3) | 16,615 | 53.96% | 55.06% | 0.6878 | 0.6844 |
