@@ -1,6 +1,6 @@
 # Looking for a breakthrough in the Strength Score (Dec 22, 2026): research only, nothing live changed
 
-No game on or after Nov 9, 2026 (sealed start) was scored or read; every Reg M-D game is later than that, so none was used.
+In the research itself (Rook's later Reg M-D run is at the end): no game on or after Nov 9, 2026 (sealed start) was scored or read; every Reg M-D game is later than that, so none was used.
 Code: `experiments/research-dec22/`. Data stays outside the repo. Log-loss change: minus = better. "Skill held fixed" = the same test
 with each player's known skill added to both sides, so an idea can't win by guessing who is playing.
 
