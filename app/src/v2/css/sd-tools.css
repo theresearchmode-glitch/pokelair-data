@@ -200,3 +200,20 @@
   .sdt-D .sdt-more{margin-top:var(--s6)}.sdt-D .sdt-ml{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2) var(--s3);width:100%}
   /* 13px tickets are Instrument Sans (type rule, Sim Nov 11: Unbounded only at 15px and up; v2-unbounded.mjs) */
   .sdt-D .sdt-ml a{justify-content:space-between;padding:0 var(--s3);font:700 var(--t13)/1.2 var(--b);white-space:nowrap}}
+/* Shorter Home on phones (Dec 21): the slips stand two across, picture beside the name, its number and what the number is.
+   From 390: at 375 "Archetypes" and the longest damage numbers don't fit, so the smallest phones keep one tool a line */
+@media (min-width:390px) and (max-width:699.98px){
+  .sdt-D .sdt-six{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sdt-D .sdt-tile,.sdt-D .sdt-tile:first-child{grid-template-columns:44px minmax(0,1fr);grid-template-rows:repeat(3,auto);align-content:center;column-gap:var(--s1);min-height:84px;padding:var(--s2) var(--s1) var(--s2) var(--s2);border-top:1px dashed var(--sd-rd-rule)}
+  .sdt-D .sdt-tile:nth-child(-n+2){border-top:0}.sdt-D .sdt-tile:nth-child(odd){border-right:1px dashed var(--sd-rd-rule)}
+  .sdt-D .sdt-pic,.sdt-D .sdt-calc .sdt-pic,.sdt-D .sdt-method .sdt-pic{grid-row:1/4;align-self:center;height:44px}
+  .sdt-D .sdt-t{align-self:end}
+  .sdt-D .sdt-tile .sdt-fig b{grid-column:2;grid-row:2;justify-self:start;align-self:start;padding-top:0;font-size:var(--t20)}
+  .sdt-D .sdt-tile .sdt-fig small{grid-column:2;grid-row:3;line-height:1.25}
+  /* the calc number's longer shapes step down, as at 1100-1379, so "94–100%" stays whole; a sprite fits its 44px picture */
+  .sdt-D .sdt-tile.sdt-calc .sdt-fig b.sdt-pct2,.sdt-D .sdt-tile.sdt-calc .sdt-fig b.sdt-pct3{font-size:var(--t17)}
+  .sdt-D .sdt-tile .sdt-pic .np-mon,.sdt-D .sdt-tile .sdt-pic>.sdt-m .np-mon,.sdt-D .sdt-tile .sdt-side .np-mon,.sdt-D .sdt-tile .sdt-six6 .np-mon,.sdt-D .sdt-tile .sdt-six6.sm .np-mon,.sdt-D .sdt-tile .sdt-wxi .np-mon,.sdt-D .sdt-tile .sdt-pod.s1 .np-mon,.sdt-D .sdt-tile.sdt-calc .sdt-pic>.sdt-m .np-mon,.sdt-D .sdt-tile.sdt-cores .sdt-pic>.sdt-m .np-mon{--iw:44px}
+  .sdt-D .sdt-tile .sdt-d{grid-column:2;grid-row:2/4;line-height:1.25}
+  .sdt-D .sdt-tile .sdt-open{position:absolute;width:0;height:0;overflow:hidden}
+  .sdt-D .sdt-tile .sdt-pic>.sdt-stub:has(>b){scale:.72;transform-origin:center;translate:-8px 0}
+}

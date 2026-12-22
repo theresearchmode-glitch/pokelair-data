@@ -76,6 +76,32 @@ try {
   git('add', '.'); git('commit', '-m', 'patch the number');
   const r4 = spawnSync(process.execPath, [GUARD, `${negSha}..HEAD`], {cwd: TMP, encoding: 'utf8'});
   ok(r4.status === 0, `removing a phrase that a test asserts is absent (!/.../.test) passes (exit=${r4.status}; ${r4.stdout.trim().split('\n').pop()})`);
+
+  // 5. (Dec 22) The phrase moves from app/src/v2 into today's logic: passes only when the v2 build carries that file AND the move is in the range
+  fs.writeFileSync(testFile, `const ok = text => has(text, 'results not in yet');\n`);
+  fs.writeFileSync(usageFile, `const msg = 'results not in yet';\n`); fs.rmSync(otherFile, {force: true});
+  fs.writeFileSync(path.join(TMP, 'app/parts-v2.json'), JSON.stringify({logic: ['src/app/shared.js']}));
+  git('add', '.'); git('commit', '-m', 'phrase in v2');
+  const movSha = git('rev-parse', 'HEAD').trim(), move = (file, msg) => {
+    git('checkout', '-q', movSha); fs.writeFileSync(usageFile, `const msg = CAL.noResults();\n`);
+    fs.writeFileSync(path.join(TMP, file), `const noResults = () => 'results not in yet';\n`); git('add', '.'); git('commit', '-m', msg);
+    return spawnSync(process.execPath, [GUARD, `${movSha}..HEAD`], {cwd: TMP, encoding: 'utf8'}); };
+  const r5 = move('app/src/app/shared.js', 'move to a shared file');
+  ok(r5.status === 0, `moving a phrase into logic the v2 build carries passes (exit=${r5.status})`);
+  const afterMove = git('rev-parse', 'HEAD').trim();
+  const r6 = move('app/src/app/not-shared.js', 'move to a file v2 does not carry');
+  ok(r6.status === 1, `moving it into a file the v2 build does not carry still fails (exit=${r6.status})`);
+  git('checkout', '-q', afterMove); fs.writeFileSync(usageFile, `const msg = 'results not in yet';\n`); git('add', '.'); git('commit', '-m', 'both'); const bothSha = git('rev-parse', 'HEAD').trim();
+  fs.writeFileSync(usageFile, `const msg = '';\n`); git('add', '.'); git('commit', '-m', 'delete from v2');
+  const r7 = spawnSync(process.execPath, [GUARD, `${bothSha}..HEAD`], {cwd: TMP, encoding: 'utf8'});
+  ok(r7.status === 1, `a copy already in the shared file doesn't hide a deletion from v2 (exit=${r7.status})`);
+  git('checkout', '-q', bothSha); fs.writeFileSync(usageFile, `const msg = '';\n`); fs.writeFileSync(path.join(TMP, 'app/src/app/shared.js'), `const a = 2, noResults = () => 'results not in yet';\n`); git('add', '.'); git('commit', '-m', 'delete from v2, edit the old copy');
+  const r8 = spawnSync(process.execPath, [GUARD, `${bothSha}..HEAD`], {cwd: TMP, encoding: 'utf8'});
+  ok(r8.status === 1, `an old shared copy whose line is edited doesn't hide it either (exit=${r8.status})`);
+  for (const c of [`const a = 2; // was: results not in yet`, `/* results not in yet */ const a = 2;`]) {
+    git('checkout', '-q', movSha); fs.writeFileSync(usageFile, `const msg = '';\n`); fs.writeFileSync(path.join(TMP, 'app/src/app/shared.js'), c + '\n'); git('add', '.'); git('commit', '-m', 'comment only');
+    const r9 = spawnSync(process.execPath, [GUARD, `${movSha}..HEAD`], {cwd: TMP, encoding: 'utf8'});
+    ok(r9.status === 1, `the phrase only in a comment doesn't count: ${c} (exit=${r9.status})`); }
 } finally {
   fs.rmSync(TMP, {recursive: true, force: true});
 }

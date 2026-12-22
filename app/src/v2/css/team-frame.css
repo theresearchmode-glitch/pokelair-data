@@ -300,6 +300,7 @@
 .pty2 .mtf-row .k-art{position:static;grid-column:1;grid-row:1/4;width:84px;height:72px;transform:none;object-fit:contain;object-position:50% 100%}
 .pty2 .mtf-row .k-id{grid-column:2;grid-row:1;color:var(--pty-on)}
 .pty2 .mtf-row .k-form{color:var(--pty-sky)}
+.pty2 .mtf .mtf-row .k-form.k-on{margin-left:0;padding-inline:0;background:none} /* the row is dark and nothing hangs over the word: no paper behind it */
 .pty2 .mtf-row .k-name{color:var(--pty-on)}
 .pty2 .mtf-row .k-sc{grid-column:4;grid-row:1/3;align-self:end;display:flex;align-items:baseline;justify-content:flex-end;gap:var(--s2)}
 .pty2 .mtf-row .k-score{color:var(--pty-on)}

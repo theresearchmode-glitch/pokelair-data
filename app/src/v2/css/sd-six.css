@@ -210,3 +210,14 @@ button.sds-nm::before{content:"";position:absolute;left:50%;top:50%;width:max(10
   .sds-wl ol{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s5);max-width:none}
   .sds-wl li{grid-template-columns:minmax(0,1fr)}.sds-wl li::before{grid-row:auto}
 }
+/* Shorter Home on phones (Dec 21): the three welcome steps are one line each (the sentence stays for screen readers and wider screens), the
+   band key waits for the full score, and the six stand closer to their names */
+@media (max-width:699.98px){
+  .sds-wl{margin-top:var(--s4);padding-top:var(--s3);padding-bottom:var(--s3)}
+  .sds-wl ol{gap:var(--s1)}.sds-wl li{align-items:baseline}
+  .sds-wl li span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .sds-wla{margin-top:var(--s3)}
+  .sds-bands.early{display:none}
+  .sds-in{row-gap:var(--s6)}
+  .sds-nm{min-height:0}.sds-rings{row-gap:var(--s4)}
+}

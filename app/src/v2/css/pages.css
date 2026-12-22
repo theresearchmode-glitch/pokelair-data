@@ -4718,5 +4718,7 @@ button.k-link{margin:0;padding:0;border:0;background:none;font-family:var(--b);t
 .pk-tyl::before{content:"";flex:0 0 auto;width:8px;height:20px;transform:skewX(-12deg);background:var(--mk)}
 .pk-tyr.wk{--mk:var(--bad)}.pk-tyr.rs{--mk:var(--good)}.pk-tyr.im{--mk:var(--ink)}
 .pk-tyc{display:flex;flex-wrap:wrap;gap:var(--s2)}
-@media (max-width:429.98px){.pk-tyr{grid-template-columns:minmax(0,1fr);gap:var(--s2)}}
+/* phones (Dec 22): the label sits beside its types, one row each, and the rap sheet's parts stand three across */
+@media (max-width:699.98px){.pk-tyr{grid-template-columns:116px minmax(0,1fr);gap:var(--s2)}
+  .k-step .pk-sw{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.k-step .pk-sw .k-chip{width:auto;min-width:0;padding-inline:var(--s1);font-size:var(--t13);line-height:1.2;white-space:normal;text-align:center}}
 @media (min-width:380px) and (max-width:419.98px){.sh-file .k-moves{column-gap:var(--s1)}} /* Sky R3: the two 88px move tiles get 4px more between them for their names (Safari draws names about 2% wider) */

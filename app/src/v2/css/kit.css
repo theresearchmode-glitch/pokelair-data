@@ -61,6 +61,8 @@ button.k-card{cursor:pointer;width:100%}
 .k-card .k-name[data-kf="3"],.k-card .k-name[data-kf="4"],.k-card .k-name[data-kf="5"]{font-family:var(--b);font-weight:700;letter-spacing:0;font-size:var(--t15)}
 .k-card .k-name[data-kf="4"]{font-stretch:80%}
 .k-card .k-name[data-kf="5"]{font-size:var(--t13);font-stretch:75%;letter-spacing:-.02em;padding-right:0;white-space:normal}
+/* wide art (Mega Salamence's wing) can hang down over the form line: the word sits on its own bit of the card's paper, so it always reads (Dec 22) */
+.k-roster .k-form.k-on,.k-small .k-form.k-on{width:fit-content;max-width:100%;margin-left:-4px;padding-inline:4px;background:var(--k-card)}
 .k-form[data-kf="1"]{font-stretch:75%}
 .k-form[data-kf="2"]{font-stretch:75%;white-space:normal}
 /* hero: the one star Pokémon */

@@ -58,7 +58,7 @@ try {
     const fn = Function('RG_ID', 'index', 'inRegWindow', 'ACT', `return ${mSlugs[1]};`);
     const fakeIndex = {events: {'2026-laic': {teams: 64, done: true, date: '2026-11-20'}}};
     const fakeInWin = (d, reg) => d >= reg.since && (!reg.end || d < reg.end);
-    // On Dec 2, RG_ID is null -> must return []
+    // With no id at all -> must return []
     assert.deepEqual(fn(null, fakeIndex, fakeInWin, {id: 'M-D', since: '2026-12-02', end: '2027-03-03'}), [], 'RG_ID=null must yield 0 evSlugs');
     // Even if RG_ID is set to 'M-D', cached M-C event dated 2026-11-20 must be excluded
     assert.deepEqual(fn('M-D', fakeIndex, fakeInWin, {id: 'M-D', since: '2026-12-02', end: '2027-03-03'}), [], 'cached M-C event must be excluded from M-D evSlugs');

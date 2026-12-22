@@ -78,6 +78,9 @@ const keep = ev.filter(e => e.e >= cut).sort((a, b) => a.s < b.s ? -1 : a.s > b.
 const prev = readJSON('out/calendar.json', null), prevUp = prev && Array.isArray(prev.ev) ? prev.ev.filter(e => e.e >= today).length : 0, up = keep.filter(e => e.e >= today).length;
 // fail-safe: nothing parsed, or far fewer upcoming events than yesterday, means the page changed shape: keep yesterday's file
 if (!up || (prevUp >= 6 && up < prevUp * .5)) { console.log(`::warning::calendar: ${up} upcoming events parsed (had ${prevUp}); kept the existing file`); process.exit(0); }
+// the rules an event is played under, from its own event page (official.mjs reads those just before this step): Las Vegas, Dec 5, 2026, was still M-C
+const PG = readJSON('data/official/index.json', {events: {}}).events || {};
+for (const e of keep) { const g = PG[(e.url.match(/victoryroad\.pro\/([A-Za-z0-9_-]+)\/?$/) || [])[1]]; if (g && /^[A-Z]-[A-Z]$/.test(g.reg || '')) e.reg = g.reg; }
 const doc = {v: 1, updated: now.toISOString(), checked: today, src: {name: 'Victory Road season calendar', url: (pages[0] && pages[0].link) || 'https://victoryroad.pro/', modified: String((pages[0] && pages[0].modified) || '').slice(0, 19)},
   note: 'VGC days; Regionals often start a day earlier for other games', ev: keep};
 while (Buffer.byteLength(JSON.stringify(doc)) > CAP && doc.ev.length > 10) doc.ev.pop();

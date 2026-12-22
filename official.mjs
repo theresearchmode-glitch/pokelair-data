@@ -26,10 +26,11 @@ import {UA as HTTP_UA} from './http.mjs';
 export const UA = HTTP_UA;
 const SKIP_SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'skip.mjs');
 // gap G1 (Nov 24): the regulation and its first day come from the regulation profile (regulation.json, the regulation our numbers
-// are built from). With no official id listed for it, every event is skipped as not this regulation's, never read as another one's.
-const ACT = activeReg(), RGP = regProfile(ACT.id) || {}, RG_ID = (RGP.sources || {}).official || null;
+// are built from). An event counts only when its own page names that regulation, so the regulation's id is all that is needed (Dec 22:
+// it used to wait for an id typed into the profile; M-D never got one, and January's Regionals would have been skipped).
+const ACT = activeReg(), RGP = regProfile(ACT.id) || {}, RG_ID = (RGP.sources || {}).official || ACT.id;
 const STAMP_REG = process.env.OFFICIAL_REG || ACT.id;
-const TOP = +(process.env.OFFICIAL_TOP || 64), REG = process.env.OFFICIAL_REG || RG_ID || 'not-available-yet', REG_START = RGP.since || ACT.since, CACHE = process.env.OFFICIAL_CACHE || '';
+const TOP = +(process.env.OFFICIAL_TOP || 64), REG = process.env.OFFICIAL_REG || RG_ID, REG_START = RGP.since || ACT.since, CACHE = process.env.OFFICIAL_CACHE || '';
 const DIR = 'data/official', VR = process.env.OFFICIAL_VR || 'https://victoryroad.pro/wp-json/wp/v2/pages', LQ = process.env.OFFICIAL_LQ || 'https://liquipedia.net/pokemon/api.php';
 const OFFICIAL_TIMEOUT_MS = +(process.env.OFFICIAL_TIMEOUT_MS || 60000);
 const OFFICIAL_RETRY_MS = process.env.OFFICIAL_RETRY_MS != null ? +process.env.OFFICIAL_RETRY_MS : null;
@@ -156,10 +157,10 @@ async function run() {
   const pages = list.map(p => ({slug: String(p.slug || ''), modified: p.modified, title: strip(p.title && p.title.rendered)})).filter(p => /^[A-Za-z0-9_-]{1,80}$/.test(p.slug) /* a slug becomes a file name (Kip job 36 A #3) */ && /^\d{4} .+ (Regional|International|Special|World) Championships$/.test(p.title));
   let pageErrors = 0, lqError = false;
   for (const p of pages) { const E = index.events[p.slug];
-    if (E && E.modified === p.modified && (E.done || E.skip || !E.failed)) continue;  /* unchanged page: read again only to retry failed pastes */
+    if (E && E.modified === p.modified && (E.done || (E.skip ? E.skip.endsWith(' ' + REG) : !E.failed))) continue;  /* unchanged page: read again only to retry failed pastes, or when it was skipped while another regulation was the current one */
     try { const j = JSON.parse(await get(`${VR}?slug=${p.slug}&_fields=id,slug,modified,title,content`))[0]; if (!j) continue;
       const P = parseEventPage(j.content.rendered);
-      const base = {title: p.title, name: offName(p.title), modified: p.modified, date: P.date, players: P.masters};
+      const base = {title: p.title, name: offName(p.title), modified: p.modified, date: P.date, players: P.masters, ...(/Champions/.test(P.game) && (P.season.match(/Regulation Set ([A-Z]-[A-Z])\b/) || [])[1] ? {reg: P.season.match(/Regulation Set ([A-Z]-[A-Z])\b/)[1]} : {})};  /* reg: the rules it was played under (calendar.mjs) */
       if (!/Champions/.test(P.game) || !new RegExp(`Regulation Set ${REG}\\b`).test(P.season)) { index.events[p.slug] = {...base, skip: `not Pokémon Champions Reg ${REG}`}; continue; }
       if (!P.date || P.date < REG_START) { index.events[p.slug] = {...base, skip: 'before Reg ' + REG}; continue; }
       const rows = P.rows.filter(r => r.st <= TOP);
@@ -177,7 +178,8 @@ async function run() {
     } catch (e) { pageErrors++; console.log(`official: ${p.slug} skipped: ${e.message}`); } }
   fs.writeFileSync(`${DIR}/index.json`, JSON.stringify(index));
   // 2) Liquipedia check, one batched API query for the events not yet confirmed (an event is re-checked for 14 days)
-  const evSlugs = RG_ID ? Object.keys(index.events).filter(s => index.events[s].teams && !index.events[s].skip && inRegWindow(index.events[s].date, ACT)) : [];
+  /* read under this regulation's rules AND dated in it: an event read before a late switch keeps its own rules (Wren's review, Dec 22: a Mar 6 event still on M-D) */
+  const evSlugs = RG_ID ? Object.keys(index.events).filter(s => index.events[s].teams && !index.events[s].skip && (index.events[s].reg || RG_ID) === RG_ID && inRegWindow(index.events[s].date, ACT)) : [];
   const lq = readJSON(`${DIR}/liquipedia.json`, {});
   const want = evSlugs.filter(s => { const L = lq[s]; return !L || (!L.missing && (Date.now() - Date.parse(index.events[s].date + 'T12:00:00Z')) / 864e5 < 14 && L.fetched !== now.toISOString().slice(0, 10)); });
   const titles = new Map(want.map(s => [lqTitle(index.events[s].title), s]).filter(x => x[0]));
@@ -207,14 +209,17 @@ async function run() {
     checks.push(c); }
   const prev = readJSON('out/official.json', null);
   const partialOutage = pageErrors > 0 || lqError;
-  // Job 102: a partial VR event-page or Liquipedia outage must not re-date out/official.json; keep previous updated and log via skip.mjs
-  const outUpdated = partialOutage
+  // Job 102: a partial VR event-page outage must not re-date out/official.json; keep previous updated and log via skip.mjs.
+  // Liquipedia only double-checks the placings: a miss is a warning, but the results themselves were read today, so the date moves
+  // (Dec 22: a lasting Liquipedia block froze it for good, and health.mjs went red on day 4)
+  const outUpdated = pageErrors > 0
     ? ((prev && (prev.reg || 'M-C') === STAMP_REG && prev.updated) || (evs[0] && evs[0].E && evs[0].E.date) || now.toISOString())
     : now.toISOString();
   if (partialOutage) {
     const why = [pageErrors ? `${pageErrors} event page(s) failed` : '', lqError ? 'Liquipedia check failed' : ''].filter(Boolean).join('; ');
-    console.log(`::warning::official: partial outage (${why}); kept previous updated timestamp`);
-    try { execFileSync('node', [SKIP_SCRIPT, `official partial outage (${why})`], {stdio: 'inherit'}); } catch (e) {}
+    console.log(`::warning::official: partial outage (${why}); ${pageErrors ? 'kept previous updated timestamp' : 'results read, placings not double-checked'}`);
+    /* skips.json is for results not read: health.mjs goes red when a step is in it two days running. A missed double-check stays a warning here and "not checked" on the event */
+    if (pageErrors) try { execFileSync('node', [SKIP_SCRIPT, `official partial outage (${why})`], {stdio: 'inherit'}); } catch (e) {}
   }
   const out = {updated: outUpdated, source: `Victory Road + VR Pastes · official VGC events (Masters top ${TOP}) · checked against Liquipedia`,
     attribution: 'Standings and team sheets: Victory Road (victoryroad.pro, vrpastes.com). Placement check: Liquipedia (liquipedia.net), CC-BY-SA 3.0.',
@@ -225,7 +230,8 @@ async function run() {
   fs.writeFileSync('out/official_compare.json', JSON.stringify(stampReg(cmp, STAMP_REG)));
   console.log(`official: vs previous file (${cmp.previous}): ${cmp.summary}`);
   const prevTeams = prev ? (prev.events || []).reduce((a, e) => a + (e.teams || []).length, 0) : 0, newTeams = out.events.reduce((a, e) => a + e.teams.length, 0);
-  if (!out.events.length) { if (!RG_ID || (prev && (prev.reg || 'M-C') !== STAMP_REG)) { fs.writeFileSync('out/official.json', JSON.stringify(stampReg(out, STAMP_REG))); console.log(`official: 0 events for ${ACT.name}; wrote empty stamped out/official.json`); return; } console.log('::warning::official: no events read; kept the previous out/official.json'); return; }
+  /* no event of this regulation has finished yet and none is being dropped: a real, dated answer (an old date turns the daily run red, health.mjs) */
+  if (!out.events.length) { if (!prevTeams || (prev.reg || 'M-C') !== STAMP_REG) { fs.writeFileSync('out/official.json', JSON.stringify(stampReg(out, STAMP_REG))); console.log(`official: 0 events for ${ACT.name}; wrote empty stamped out/official.json`); return; } console.log('::warning::official: no events read; kept the previous out/official.json'); return; }
   if (prevTeams && newTeams < prevTeams * .8) { console.log(`::warning::official: only ${newTeams} teams (had ${prevTeams}); kept the previous out/official.json`); return; }
   if (!cmp.pass) { console.log(`::warning::official: the new sheets disagree with the previous file beyond the gate (${cmp.summary}); kept the previous out/official.json`); return; }
   fs.writeFileSync('out/official.json', JSON.stringify(stampReg(out, STAMP_REG)));

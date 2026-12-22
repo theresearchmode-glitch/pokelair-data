@@ -100,6 +100,7 @@ ok(ev(`V2.pcVerdict({min:0, max:0, hp:180}).big`) === 'No effect', `calc-plot no
 ok(ev(`!!V2.pcVerdict({min:200, max:240, hp:180}).big`), `calc-plot normal: pcVerdict OHKO returns non-empty verdict`);
 ok(ev(`V2.pcDmg({min:90, max:110})`) === '90–110' && ev(`V2.pcDmg({min:100, max:100})`) === '100', `calc-plot normal: pcDmg range + exact`);
 ok(ev(`V2.pcPct({min:90, max:108, hp:180})`) === '50–60%' && ev(`V2.pcLeft(90, 90, 180)`) === '50%', `calc-plot normal: pcPct & pcLeft`);
+ok(ev(`V2.pcLeft(1, 1, 207)`) === 'under 1%' && ev(`V2.pcLeft(1, 25, 207)`) === 'up to 12%' && ev(`V2.pcLeft(99, 100, 200)`) === '50%' && ev(`V2.pcLeft(40, 80, 200)`) === '20–40%', 'calc-plot: a survivor never "hangs on with 0%", and a range never repeats a number');
 ok(ev(`V2.pcVerdict(null)`) === null, `calc-plot empty: pcVerdict(null) === null`);
 const koEmpty = ev(`V2.pcKoStep({ms:[]}).body`);
 ok(/My Team/i.test(strip(koEmpty)) && clean(strip(koEmpty)), `calc-plot empty: pcKoStep with 0 mons shows My Team prompt`);
