@@ -10,7 +10,8 @@
 // The sprites are linked from app/src/v2/art(-s) beside PAGE when missing; any broken image (naturalWidth 0) at shot time fails.
 // Each viewport gets up to 6 fresh pairs; it fails only if NO picture of the plain page is byte-identical to ANY picture of the
 // wrapped page (Dec 22: Chromium paints a sprite in one of a few exact states per load, and on GitHub three pairs in a row landed
-// on different states). A real wrapper difference is in every wrapped picture, so it never matches. Every state is printed.
+// on different states). The extra tries are for sprite pixels
+// only: two pairs that differ in anything else (size, image boxes, pixels outside images, styles, errors) fail. Every state is printed.
 // Dec 1: an attempt whose only differences are small (maxDelta <= 32, <= 0.1%) and all inside identical image boxes counts as
 // renderer noise (two-state sprite painting that no Chromium flag removed); it is printed as a NOTE every time.
 // Fails on any style difference, and on a screenshot difference that repeats.
@@ -175,7 +176,7 @@ try {
     const seen = {plain: [], wrapped: []}, sum = b => createHash('sha1').update(b).digest('hex').slice(0, 8);
     let match = '';
     let u, w, px, attempt = 0, tolerated = '';
-    const noisy = [];
+    const noisy = [], real = []; // real: pairs that differ in more than sprite pixels; one odd load is forgiven, a second fails (Wren)
     while (attempt < TRIES) {
       attempt++;
       u = await capture(PAGE, c);
@@ -191,10 +192,14 @@ try {
         break;
       }
       noisy.push(`attempt ${attempt}: ${desc}`);
+      if (px.sizeDiff || !sameBoxes || px.outsideImg || JSON.stringify(u.styles) !== JSON.stringify(w.styles) || u.errs.length || w.errs.length) {
+        real.push(attempt);
+        if (real.length > 1) break;
+      }
       match = seen.plain.find(h => seen.wrapped.includes(h)) || '';
       if (match) break;
     }
-    const shotOk = px.diffPx === 0 || !!tolerated || !!match, states = `plain ${seen.plain.join(' ')}; wrapped ${seen.wrapped.join(' ')}`;
+    const shotOk = real.length < 2 && (px.diffPx === 0 || !!tolerated || !!match), states = `plain ${seen.plain.join(' ')}; wrapped ${seen.wrapped.join(' ')}`;
     const styleDiffs = [];
     for (const k of Object.keys(u.styles)) {
       if (u.styles[k] !== w.styles[k]) styleDiffs.push(`${k}: unwrapped=${JSON.stringify(u.styles[k])} vs wrapped=${JSON.stringify(w.styles[k])}`);
@@ -202,7 +207,7 @@ try {
     ok(!u.errs.length && !w.errs.length && !styleDiffs.length,
       `${label} styles match (${styleDiffs.length ? styleDiffs.join('; ') : `bodyBg=${w.styles.bodyBg}, rootScheme=${w.styles.rootScheme}`}, images loaded ${u.settle.loaded}/${u.settle.imgs} and ${w.settle.loaded}/${w.settle.imgs}${u.errs.length || w.errs.length ? '; errs=' + [...u.errs, ...w.errs].join('|') : ''})`);
     ok(shotOk,
-      `${label} full-page screenshot pixel-identical (${px.diffPx === 0 ? `${u.png.length} B, 0 differing pixels on attempt ${attempt}` : tolerated ? `only renderer noise inside sprite boxes on ${tolerated}` : match ? `a plain and a wrapped picture are byte-identical (${match}) after ${attempt} attempts; ${states}` : `all ${attempt} attempts differ, no plain picture equals a wrapped one (${states}); last: ${px.sizeDiff || `${px.diffPx}/${px.totalPx} px (${px.pct}%), maxDelta=${px.maxDelta}, ${px.outsideImg} px outside image boxes, first=${JSON.stringify(px.first)}`}`}${noisy.length && shotOk ? `; differing attempts before: ${noisy.join('; ')}` : ''}${noisy.length && !shotOk ? `; every attempt: ${noisy.join('; ')}` : ''})`);
+      `${label} full-page screenshot pixel-identical (${px.diffPx === 0 ? `${u.png.length} B, 0 differing pixels on attempt ${attempt}` : tolerated ? `only renderer noise inside sprite boxes on ${tolerated}` : match ? `a plain and a wrapped picture are byte-identical (${match}) after ${attempt} attempts; ${states}` : `${real.length > 1 ? `attempts ${real.join(' and ')} differ in more than sprite pixels` : `all ${attempt} attempts differ, no plain picture equals a wrapped one`} (${states}); last: ${px.sizeDiff || `${px.diffPx}/${px.totalPx} px (${px.pct}%), maxDelta=${px.maxDelta}, ${px.outsideImg} px outside image boxes, first=${JSON.stringify(px.first)}`}`}${noisy.length && shotOk ? `; differing attempts before: ${noisy.join('; ')}` : ''}${noisy.length && !shotOk ? `; every attempt: ${noisy.join('; ')}` : ''})`);
   }
 } finally {
   await b.close();
