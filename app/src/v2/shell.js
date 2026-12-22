@@ -450,8 +450,8 @@ V2.canStore = (() => { try { localStorage.setItem('np2.probe', '1'); localStorag
 V2.noStoreTxt = 'This browser blocks saving, so it lasts until you close the page.';
 /* Nov 24 (competitor scan: rivals show how fresh their data is; freshness is our specialty): "updated 7 h ago" from the OLDEST of the
    core parts (results, teams, events, model), the same parts "Data as of" stands on, so it never claims fresher than the slowest part */
-V2.freshAgo = (now = Date.now()) => { try { if (!Number.isFinite(now) || typeof DATA_AT !== 'object' || !DATA_AT || typeof DATA_CORE === 'undefined') return '';
-  const ts = DATA_CORE.map(k => DATA_AT[k]).filter(Number.isFinite); if (!ts.length) return '';
+V2.freshAgo = (now = Date.now()) => { try { if (!Number.isFinite(now) || typeof DATA_AT !== 'object' || !DATA_AT || typeof dataCore !== 'function') return '';
+  const ts = dataCore().map(k => DATA_AT[k]).filter(Number.isFinite); if (!ts.length) return '';
   /* round first, then pick the unit, so 59.5 min reads "1 h" and 47.5 h reads "2 days" (code review, Nov 24) */
   const m = Math.max(0, (now - Math.min(...ts)) / 6e4), mins = Math.max(1, Math.round(m)), hrs = Math.round(m / 60);
   return mins < 60 ? `updated ${mins} min ago` : hrs < 48 ? `updated ${hrs} h ago` : `updated ${Math.round(m / 1440)} days ago`; } catch (e) { return ''; } };

@@ -104,7 +104,7 @@ build([], 'build with the test hook');
   const dropOk = (DAY1.on || YOUNG.on) && h.builtin === false && h.res == null, lost = lost0.filter(k => !(dropOk && (rowless(k) || thin(k))));
   ok(!h.err && !lost.length, `D2 the page kept every document it was given (${h.err || (lost.length ? 'thrown away: ' + lost.join(', ') : Object.keys(h.held).length + ' kept')})${lost0.length > lost.length ? `; ${DAY1.on ? 'day one' : 'young regulation'}: ${lost0.filter(k => !lost.includes(k)).join(', ')} ${DAY1.on ? 'have no rows' : 'are too thin for the page (under 100 proven teams or 100 cores)'} and were dropped with the built-in numbers refused` : ''}`);
   /* meta/results carries no date of its own (limitless.json's results has no updated field); the page dates the data from the others */
-  const undated = h.core ? h.core.filter(k => k !== 'results' && !(k === 'model' && WHOLE.model && WHOLE.model.ships === false) /* Dec 21: a model that isn't on yet scores nothing, so its date doesn't count */ && !h.dated.includes(k)) : ['?'];
+  const undated = h.core ? h.core.filter(k => k !== 'results' && !h.dated.includes(k)) : ['?'];
   ok(!h.err && !undated.length && /^Data as of /.test(h.date), `D2 teams, events and model each carry a date the page reads ("${h.date || ''}"${undated.length ? '; no date: ' + undated.join(', ') : ''})`);
   ok(!p.errs.length, `D2 no page errors on the hook build${p.errs.length ? ': ' + p.errs.slice(0, 2).join(' | ') : ''}`);
   await p.context().close(); }
