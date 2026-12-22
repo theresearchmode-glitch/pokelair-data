@@ -5,6 +5,10 @@
 // 3) Real teams: the user's team that once scored 97 shows its real gaps; regional #1/#2 teams score high readiness.
 // Needs playwright and @smogon/calc (npm install --no-save --no-package-lock playwright@1.49.1 @smogon/calc@0.12.0).
 // Usage: node experiments/threat-check.mjs
+// Dec 22: the verdicts are about the engine, so every case keeps the full sets it was written for (fixtures/threat-sets.json). By name alone a
+// case took the day's most common spread, and the first month of Reg M-D ladder stats (about Jan 1) would have flipped three of them and held
+// the daily data back. The damage is still compared with Smogon on the day's own sets as well (1a2). After adding or changing a case, run it
+// once with --write-sets: it saves the sets of new cases only, and drops those no case uses.
 import fs from 'node:fs'; import {createRequire} from 'node:module';
 import {withFixtures, withFixturesOfficial, regDayOne, regYoung} from './md-fixtures.mjs';
 import {watched} from '../app/test/data-watch.mjs';
@@ -18,7 +22,13 @@ pg.on('pageerror', e => errs.push(e.message));
 await pg.addInitScript(D => { window.claude = {use: async n => n === 'db' ? {doc: p => ({onSnapshot: cb => { setTimeout(() => cb({exists: !!D[p], data: () => D[p]}), 5); return () => {}; }, get: async () => ({exists: false}), set: async () => {}})} : null}; }, DOCS);
 await pg.goto('file://' + page); await pg.waitForTimeout(3500);
 const ev = (c, a) => pg.evaluate(([c, a]) => window.__ev(`(${c})`)(a), [c, a]);
+const SETS_FILE = new URL('./fixtures/threat-sets.json', import.meta.url), SETS = JSON.parse(fs.readFileSync(SETS_FILE, 'utf8')), WRITE = process.argv.includes('--write-sets'), usedSets = {};
 const n = x => typeof x === 'string' ? {n: x} : x;
+// the case's own full set (item, ability, nature, points, moves) for what the case names
+const pin = async x => { const spec = n(x), k = JSON.stringify(spec); if (!SETS[k]) { if (!WRITE) throw new Error(`threat-check: no saved set for ${k}: run it once with --write-sets`);
+    const {spe, ...set} = await ev(`(a) => THR.pair(a, a, {}).a`, spec); SETS[k] = set; }
+  return usedSets[k] = SETS[k]; };
+const pins = async t => t ? Promise.all(t.map(pin)) : null;
 const SNEAS_SEED = {n: 'Sneasler', item: 'Psychic Seed', ability: 'Unburden', nat: 'Adamant', sp: {hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32}, moves: ['Close Combat', 'Dire Claw', 'Protect', 'Fake Out']};
 const HYD = {n: 'Hydreigon', item: 'Choice Scarf', ability: 'Levitate', nat: 'Modest', sp: {hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32}, moves: ['Dark Pulse', 'Draco Meteor', 'Earth Power', 'Snarl']};
 const TORK = {n: 'Torkoal'}, FARI = {n: 'Farigiraf'};
@@ -92,9 +102,8 @@ function smogon(aS, dS, mv, field) {
     const d = Array.isArray(r.damage) ? r.damage : [r.damage]; const hp = r.defender.maxHP(); return [+(100 * Math.min(...d) / hp).toFixed(1), +(100 * Math.max(...d) / hp).toFixed(1)]; }
   catch (e) { return null; } }
 let pass = 0, nPass = 0, nCmp = 0, nNoItem = 0; const lines = [], fails = [], noItem = new Set();
-for (const [m, t, team, exp, note] of C) {
-  const ms = n(m), ts = n(t), tm = team ? team.map(n) : null;
-  const r = await ev(`(a) => THR.one(a[0], a[1], a[2])`, [ms, ts, tm]);
+// the damage behind a verdict against Smogon's calc, both ways: {num: the printed line, numOK}
+const vsSmogon = async (ms, ts, r) => {
   const pr = await ev(`(a) => [THR.pair(a[0], a[1], a[2]), THR.pair(a[1], a[0], a[2])]`, [ms, ts, r.field]);
   let num = '', numOK = true;
   for (let [P, mv] of [[pr[0], r.o && (r.o.name || r.o.mv)], [pr[1], r.d && (r.d.name || r.d.mv)]]) { if (!mv) continue;
@@ -106,16 +115,25 @@ for (const [m, t, team, exp, note] of C) {
     const mine = P.out.find(x => x.mv === mv); if (!mine) continue; const ref = smogon(P.a, P.d, mv, r.field); if (!ref) continue; nCmp++;
     const ok = Math.abs(ref[0] - mine.pct[0]) <= 1 && Math.abs(ref[1] - mine.pct[1]) <= 1; if (ok) nPass++; else numOK = false;
     num += ` | ${P.a.n} ${mv}: page ${mine.pct[0]}-${mine.pct[1]}% vs Smogon ${ref.join('-')}%`; }
+  return {num, numOK}; };
+for (const [m, t, team, exp, note] of C) {
+  const ms = await pin(m), ts = await pin(t), tm = await pins(team);
+  const r = await ev(`(a) => THR.one(a[0], a[1], a[2])`, [ms, ts, tm]);
+  const {num, numOK} = await vsSmogon(ms, ts, r);
   const got = r.kind, verdictOK = exp === 'any' || (exp === 'answer' && (got === 'solid' || got === 'soft')) || (exp === 'not-solid' ? got !== 'solid' : exp === 'solid+warn' ? got === 'solid' : got === exp);
   if (verdictOK && numOK) pass++; else fails.push(`${ms.n} vs ${ts.n}: expected ${exp}, got ${got}${numOK ? '' : ' (damage differs from Smogon)'}`);
   lines.push(`${verdictOK && numOK ? 'PASS' : 'FAIL'} ${ms.n} vs ${ts.n}: expected ${exp}, got ${got}${r.why ? ' (' + r.why + ')' : ''} [field ${r.field.weather || '-'}/${r.field.terrain || '-'}; speed ${r.sm} vs ${r.st}${r.first ? ', first ' + r.how : ''}; hits ${r.nM} vs ${r.nT}]${num}`);
 }
+// 1a2) the same pairs on the day's own sets: only the damage is compared (which set is popular today decides who wins, not the engine)
+let dayN = 0, dayOK = 0; for (const [m, t, team] of [...C]) { const ms = n(m), ts = n(t), r = await ev(`(a) => THR.one(a[0], a[1], a[2])`, [ms, ts, team ? team.map(n) : null]), {num, numOK} = await vsSmogon(ms, ts, r); dayN++;
+  if (numOK) dayOK++; else { fails.push(`${ms.n} vs ${ts.n} on today's sets: damage differs from Smogon${num}`); lines.push(`FAIL ${ms.n} vs ${ts.n} on today's sets${num}`); } }
+lines.push(`${dayOK === dayN ? 'PASS' : 'FAIL'} damage on today's own sets agrees with Smogon in ${dayOK} of ${dayN} pairs`);
 // 1b) accuracy: a sub-85% move can't make a solid answer; No Guard and rain-Hurricane always hit
 for (const [m, t, chk, note] of [
   [{n: 'Hydreigon', moves: ['Focus Blast']}, 'Kingambit', r => r.o && r.o.acc === 70 && r.kind !== 'solid', 'Focus Blast is 70%: never a solid answer'],
   [{n: 'Raichu-Mega-Y', moves: ['Focus Blast']}, 'Kingambit', r => r.o && r.o.acc === 100, 'No Guard: Focus Blast always hits'],
   [{n: 'Pelipper', ability: 'Drizzle', moves: ['Hurricane']}, 'Rillaboom', r => r.o && r.o.acc === 100, 'Hurricane always hits in rain']]) {
-  const r = await ev(`(a) => THR.one(a[0], a[1], null)`, [n(m), n(t)]); const ok = !!chk(r);
+  const r = await ev(`(a) => THR.one(a[0], a[1], null)`, [await pin(m), await pin(t)]); const ok = !!chk(r);
   if (ok) pass++; else fails.push(`accuracy: ${note} (got ${r.kind}, ${r.o && r.o.mv})`); C.push(0);
   lines.push(`${ok ? 'PASS' : 'FAIL'} accuracy: ${note} (${r.kind}; ${r.o && r.o.mv})`); }
 // 1c) mechanics from the move data: priority brackets, two-turn moves, guaranteed drops, ally-hitting spread moves
@@ -130,11 +148,11 @@ for (const [m, t, chk, note] of [
     [M.ggT === 1 && M.gg === 0, `Grassy Glide +1 only in Grassy Terrain (${M.ggT} / ${M.gg})`],
     [M.eqAlly && !M.eqFly && !M.eqLev && !M.eqBal && !M.dcAlly && !M.hvFoes, `Earthquake hits a grounded partner, not Flying / Levitate / Air Balloon; Discharge doesn't touch Ground types; Hyper Voice never hits the ally`]]) {
     if (ok) pass++; else fails.push('mechanics: ' + note); C.push(0); lines.push(`${ok ? 'PASS' : 'FAIL'} mechanics: ${note}`); }
-  const arch = {n: 'Archaludon', moves: ['Electro Shot']}, tgt = {n: 'Gyarados'};
-  const sun = await ev(`(a) => THR.one(a[0], a[1], a[2])`, [arch, tgt, [arch, {n: 'Charizard-Mega-Y'}]]), rain = await ev(`(a) => THR.one(a[0], a[1], a[2])`, [arch, tgt, [arch, {n: 'Pelipper'}]]);
+  const arch = await pin({n: 'Archaludon', moves: ['Electro Shot']}), tgt = await pin('Gyarados');
+  const sun = await ev(`(a) => THR.one(a[0], a[1], a[2])`, [arch, tgt, [arch, await pin('Charizard-Mega-Y')]]), rain = await ev(`(a) => THR.one(a[0], a[1], a[2])`, [arch, tgt, [arch, await pin('Pelipper')]]);
   const okE = sun.o && sun.o.charge && rain.o && !rain.o.charge; if (okE) pass++; else fails.push(`mechanics: Electro Shot charges in sun, fires at once in rain (sun ${sun.o && sun.o.mv}, rain ${rain.o && rain.o.mv})`); C.push(0);
   lines.push(`${okE ? 'PASS' : 'FAIL'} mechanics: Electro Shot charges first next to sun (${sun.o && sun.o.mv}, ${sun.nM} hits), fires at once in rain (${rain.o && rain.o.mv}, ${rain.nM} hits)`);
-  const gh = {n: 'Primarina', moves: ['Moonblast']}, sn = await ev(`(a) => THR.one(a[0], a[1], null)`, [{n: 'Incineroar', moves: ['Snarl']}, gh]), bi = await ev(`(a) => THR.one(a[0], a[1], null)`, [{n: 'Incineroar', moves: ['Bite']}, gh]);
+  const gh = await pin({n: 'Primarina', moves: ['Moonblast']}), sn = await ev(`(a) => THR.one(a[0], a[1], null)`, [await pin({n: 'Incineroar', moves: ['Snarl']}), gh]), bi = await ev(`(a) => THR.one(a[0], a[1], null)`, [await pin({n: 'Incineroar', moves: ['Bite']}), gh]);
   const okS = sn.nT > bi.nT; if (okS) pass++; else fails.push(`mechanics: Snarl lowers its later hits (${sn.nT} vs ${bi.nT} hits to KO)`); C.push(0);
   lines.push(`${okS ? 'PASS' : 'FAIL'} mechanics: after Incineroar's Snarl, Primarina needs ${sn.nT} Moonblasts to KO it (${bi.nT} after a Bite)`); }
 // 1c) fixed damage (Oct 28: Super Fang / Ruination returned 0 because the move data's fixed: 0 read as a fixed amount)
@@ -181,11 +199,11 @@ const PIN = {'Indeedee-F': {ability: 'Psychic Surge', moves: ['Follow Me', 'Tric
   Farigiraf: {ability: 'Armor Tail', moves: ['Trick Room', 'Psychic', 'Helping Hand', 'Protect']},
   Grimmsnarl: {ability: 'Prankster', moves: ['Reflect', 'Light Screen', 'Spirit Break', 'Thunder Wave']}};
 let p2 = 0; const l2 = [];
-for (const [team, t, exp, note] of S2) { let r; try { r = await ev(`(a) => THR.teamVs(a[0], a[1])`, [team, {n: t, ...(PIN[t] || {})}]); } catch (e) { r = {label: 'error: ' + e.message.slice(0, 80), level: -1}; }
+for (const [team, t, exp, note] of S2) { let r; try { r = await ev(`(a) => THR.teamVs(a[0], a[1])`, [await pins(team), await pin({n: t, ...(PIN[t] || {})})]); } catch (e) { r = {label: 'error: ' + e.message.slice(0, 80), level: -1}; }
   const ok = exp === 'handled' ? r.level >= 2 : r.level <= 1; if (ok) p2++; else fails.push(`support ${t} vs ${team.map(x => x.n).join('/')}: expected ${exp}, got ${r.label}`);
   l2.push(`${ok ? 'PASS' : 'FAIL'} ${t} vs ${team.map(x => x.n).join(', ')}: expected ${exp}, got ${r.label}${r.mode ? ' [judged by ' + r.mode.join(', ') + ']' : ''}${r.solid && r.solid.length ? ' — ' + r.solid[0] : r.soft && r.soft.length ? ' — ' + r.soft[0] : ''}  (${note})`); }
 // Grimmsnarl's screens: Fake Out (+3) moves before its Prankster screens, so it is a partial answer (Shaky), not nothing
-{ const r = await ev(`(a) => THR.teamVs(a[0], a[1])`, [[{n: 'Incineroar', moves: ['Fake Out', 'Parting Shot', 'Flare Blitz', 'Protect']}], {n: 'Grimmsnarl'}]);
+{ const r = await ev(`(a) => THR.teamVs(a[0], a[1])`, [[await pin({n: 'Incineroar', moves: ['Fake Out', 'Parting Shot', 'Flare Blitz', 'Protect']})], await pin({n: 'Grimmsnarl', ...PIN.Grimmsnarl})]);
   const ok = r.level === 1 && (r.soft || []).some(s => /Fake Out/.test(s)); l2.push(`${ok ? 'PASS' : 'FAIL'} Grimmsnarl vs Incineroar (Fake Out): expected Shaky via Fake Out, got ${r.label}${r.soft && r.soft.length ? ' — ' + r.soft[0] : ''}`);
   if (!ok) fails.push(`Grimmsnarl vs Fake Out Incineroar: expected Shaky via Fake Out, got ${r.label}`); }
 // A threat holds its most common complete set's item, so every threat is one real build (Sim, Dec 9: "what is best for the
@@ -226,5 +244,6 @@ const report = [...lines, '', `one-on-one verdict+numbers pass: ${pass}/${C.leng
   ...(errs.length ? ['page errors: ' + errs.slice(0, 3).join(' | ')] : [])];
 fs.writeFileSync(APP + '../threat-check.out.txt', report.join('\n') + '\n'); console.log(report.join('\n'));
 await b.close(); fs.unlinkSync(page);
+if (WRITE) { fs.writeFileSync(SETS_FILE, '{\n' + Object.keys(usedSets).map(k => `${JSON.stringify(k)}: ${JSON.stringify(usedSets[k])}`).join(',\n') + '\n}\n'); console.log(`\nsaved ${Object.keys(usedSets).length} sets`); }
 if (pass < C.length || p2 < S2.length || fails.length || errs.length) { console.log('\nFAIL:\n  ' + fails.join('\n  ')); process.exit(1); }
 console.log('\nPASS');
