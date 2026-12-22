@@ -39,7 +39,7 @@ for (const k of ['limitless', 'teams', 'events', 'model']) {
   for (const f of [`out/${k}.json`, `out/split/${k}.json`]) {
     try {
       const v = JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
-      const t = v && (v.updated || v.pulled || v.date);
+      const t = v && (v.updated || v.pulled || v.date); if (k === 'model' && v && v.ships === false) break; /* not on yet: its date doesn't count */
       if (t && !isNaN(Date.parse(t))) {
         dataDates.push(new Date(Date.parse(String(t).length === 10 ? t + 'T12:00:00Z' : t)).toISOString().slice(0, 10));
         break;
