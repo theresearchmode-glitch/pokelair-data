@@ -1,0 +1,24 @@
+--- model.mjs	2026-12-22 15:09:17.132420746 +0000
++++ chk-model.mjs	2026-12-22 16:34:59.159876624 +0000
+@@ -119,9 +119,11 @@
+   const P = [b, q, s, c, T], Mm = P.map(a => new Float64Array(a.length)), V = P.map(a => new Float64Array(a.length)), L = [lb, lp, ls, lc, 1];
+   // weights are scaled to average 1, so the shrinkage means the same thing with or without recency
+   let last = -Infinity; for (const g of games) last = Math.max(last, day(evDates[g[3]]));
+-  const W = games.map(g => half ? Math.pow(.5, (last - day(evDates[g[3]])) / half) : 1), Wn = games.length / (W.reduce((a, x) => a + x, 0) || 1);
++  const NOE = M.nOldEvents || 0, CW = +(process.env.CARRY || 0), isOld = g => g[3] < NOE;
++  const nNew = games.filter(g => !isOld(g)).length || 1, W = games.map(g => half ? Math.pow(.5, (last - day(evDates[g[3]])) / half) : 1), Wn = nNew / (W.reduce((a, x, i) => a + (isOld(games[i]) ? 0 : x), 0) || 1);
++  if (CW) games.forEach((g, i) => { if (isOld(g)) W[i] = CW / Wn; });
+   // the team-wide basics' own game weights (v7): the same as W unless teamHalf differs from half
+-  const WT = teamHalf === half ? W : games.map(g => teamHalf ? Math.pow(.5, (last - day(evDates[g[3]])) / teamHalf) : 1), WTn = games.length / (WT.reduce((a, x) => a + x, 0) || 1);
++  const WT = teamHalf === half ? W : games.map(g => isOld(g) && CW ? CW : teamHalf ? Math.pow(.5, (last - day(evDates[g[3]])) / teamHalf) : 1), WTn = teamHalf === half ? Wn : 1;
+   // a deck's set features as [feature, value]: 1 − freq when the deck has it, −freq when the species is there without it
+   const dv = new Map(), deckVec = (t, d) => { if (!useSets || d == null) return []; const key = t * DECK_STRIDE + d; let v = dv.get(key); if (v) return v; v = []; const has = new Set(deckF[d]);
+     for (const n of teams[t]) for (const j of (spFeats.get(n) || [])) v.push([j, (has.has(j) ? 1 : 0) - freq[j]]); dv.set(key, v); return v; };
+@@ -202,6 +204,7 @@
+   fs.writeFileSync('out/model_splits.json', JSON.stringify({fitPart: mm(fp), train: mm(species)})); console.log('wrote out/model_splits.json'); }
+ const evS = species ? score(species, test, false) : null, evW = withSets ? score(withSets, test, false) : null, cS = species ? calibOf(species, test) : {ll: 9}, cW = withSets ? calibOf(withSets, test) : null;
+ const useSets = !!(cW && cW.ll < cS.ll), full = useSets ? withSets : species;
++{ const mm = withSets || species; fs.writeFileSync(process.env.DUMP, JSON.stringify(test.map(g => [mm.x(g[0], g[7]) - mm.x(g[1], g[8]), g[2], g[3]]))); process.exit(0); }
+ // Locked runs skip expensive ablations. An unmeasured result must stay unavailable.
+ const noSkill = FAST ? null : fit(train, {...LAM, useSkill: false, useSets, lc: LC ? LC.lc : 40}, trFeat), noPairs = FAST ? null : fit(train, {...LAM, usePairs: false, useSets, lc: LC ? LC.lc : 40}, trFeat), raw = rawBaseline(train, trFeat);
+ // how many held-out events the model calls better than a coin flip (so one big event can't carry the result)

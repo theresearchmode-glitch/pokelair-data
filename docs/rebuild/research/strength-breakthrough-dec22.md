@@ -53,3 +53,18 @@ late-season threat lists, which favours the Early Score. Tree models, ensembles,
 ## To reproduce
 RSFILE=mbmc NEWDAY=2026-09-09 RSCUTS=2026-09-15,2026-09-21,... python3 carry2.py, then fair.py; RSFILE=mamb NEWDAY=2026-06-17
 RSCUTS=2026-06-22,2026-06-29,2026-07-06,2026-07-13 for the second test. Data: fetch-old-regs.mjs, build-matches.mjs, merge.py.
+
+## Repeated in the real model (Rook, Dec 22)
+Independent check with `model.mjs` itself (patch: `experiments/research-dec22/real-model-carry.patch`, driver: `real-model-check.mjs`), same dates,
+old games at weight 0.3, stretch 1, events resampled 2,000 times. Change against starting from zero:
+
+| Test | Weeks | Games | Log-loss (95%) | Games called right (95%) | Coin-flip old results |
+|---|---|---|---|---|---|
+| M-B to M-C | 1-2 | 8,680 | -0.0047 (-0.0071, -0.0024) | +3.04 (+2.06, +4.15) | +0.0019, -0.75 |
+| M-B to M-C | 2-4 | 16,615 | -0.0028 (-0.0037, -0.0019) | +0.88 (+0.37, +1.36) | +0.0001, -0.07 |
+| M-B to M-C | 5-8 | 18,651 | -0.0018 (-0.0025, -0.0011) | +0.27 (-0.09, +0.67) | +0.0006, -0.33 |
+| M-A to M-B | 1-2 | 12,340 | -0.0122 (-0.0161, -0.0064) | +2.38 (+1.44, +3.01) | -0.0076, 0.00 |
+| M-A to M-B | 2-4 | 23,543 | -0.0016 (-0.0031, -0.0010) | +0.31 (-0.04, +1.26) | -0.0001, +0.02 |
+
+Much of the pick-rate gain in weeks 1-2 comes from week 1, when starting from zero has almost no games to learn from. From week 2 it is about
+half a point to a point. Not yet done: a run on Reg M-D, and the daily job keeping the old regulation's games.
