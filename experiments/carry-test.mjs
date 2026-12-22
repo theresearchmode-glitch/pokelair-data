@@ -44,6 +44,8 @@ try {
     const usual = (m, f) => m.setFreq[f], f1 = Object.keys(none.m.setFreq).find(f => /@Item$/.test(f)); ok(f1 && usual(none.m, f1) > .6 && usual(none.m, f1) < .95 && usual(on.m, f1) === usual(none.m, f1), `"the usual build" is this regulation's (${f1}: ${usual(none.m, f1)} → ${usual(on.m, f1)})`);
     const late = run({CARRY: '.3', CARRY_DIR: dir('late', {'M-C': J({...OLDS, events: OLDS.events.map((e, i) => i === 29 ? [e[0], '2026-12-04', e[2], e[3]] : e)})})});
     ok(late.m && late.m.carry, 'one old event dated after the new start does not switch it off');
+    fs.writeFileSync(TMP + '/early.json', J({...NEW, events: NEW.events.map((e, i) => i === 0 ? [e[0], '2026-10-05', e[2], e[3]] : e)}));
+    const early = run({MATCHES: TMP + '/early.json', CARRY_DIR: `${TMP}/on`}); ok(early.m && early.m.carry, 'nor does one event of this regulation dated far too early');
     const sh = d => run({MODEL_SHADOW: '1', MODEL_SHADOW_OUT: `${TMP}/sh-${d}.json`, CARRY_DIR: `${TMP}/${d}`}), s1 = sh('on'), s0 = sh('empty'), rd = d => { const m = JSON.parse(fs.readFileSync(`${TMP}/sh-${d}.json`, 'utf8')); delete m.updated; return J(m); };
     ok(!s1.err && !s0.err && s1.m.carry && rd('on') === rd('empty') && JSON.parse(rd('on')).shadow === 'combo' && JSON.parse(rd('on')).ships, `the shadow model runs with the carry-over on, and is the same as without it${s1.err ? ': ' + s1.err : ''}`);
     const d0 = NEW.events[0][1], nt = run({TRAIN_ONLY: '1', TEST_DATE: d0, CARRY_DIR: `${TMP}/on`}), nt0 = run({TRAIN_ONLY: '1', TEST_DATE: d0, CARRY_DIR: `${TMP}/empty`});

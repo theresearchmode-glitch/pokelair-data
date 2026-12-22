@@ -27,12 +27,13 @@ if (OLD) { const O = OLD.doc, ti = new Map(M.teams.map((t, i) => [t, i])), fi = 
   GO = O.m.filter(g => g[2] !== .5 && g[0] !== g[1]).map(g => [tm[g[0]], tm[g[1]], g[2], g[3] + nEv, g[4] + nPl, g[5] + nPl, g[6], g[7] + nD, g[8] + nD]);
   console.log(`carry-over: ${GO.length} ${OLD.reg} games kept at weight ${CARRY}`); }
 /* the newest archived regulation that ended before this one's games began, with the full game file; null = none (the model as before) */
-function lastRegulation(M) { const dir = process.env.CARRY_DIR || 'out/archive', first = M.events.map(e => e[1]).sort()[0]; let best = null;
+function lastRegulation(M) { const dir = process.env.CARRY_DIR || 'out/archive', days = M.events.map(e => e[1]).sort(), first = days[Math.ceil(.1 * (days.length - 1))]; let best = null;
   if (!Array.isArray(M.decks) || !Array.isArray(M.feats) || !M.feats.length) return null;
   let ids = []; try { ids = fs.readdirSync(dir); } catch (e) { return null; }
   for (const id of ids) { let doc; try { doc = JSON.parse(fs.readFileSync(`${dir}/${id}/matches.json`, 'utf8')); } catch (e) { continue; }
     if (id === (M.reg || '') || ![doc.m, doc.events, doc.teams, doc.decks, doc.feats].every(a => Array.isArray(a) && a.length) || !(doc.players > 0) || doc.m[0].length < 9) continue;
-    /* ended before this one: at least 9 in 10 of its events come first (one late old event must not switch the carry-over off, Wren) */
+    /* ended before this one: at least 9 in 10 of its events come first (one late old
+       event, or one early new one, must not switch the carry-over off, Wren), counted before this one's own first tenth */
     const ds = doc.events.map(e => e[1]).sort(), last = ds[Math.floor(.9 * (ds.length - 1))];
     if (last > first) { console.log(`carry-over: ${id} left out (most of its events are not before ${first})`); continue; } if (!best || last > best.last) best = {reg: id, doc, last}; }
   return best; }
