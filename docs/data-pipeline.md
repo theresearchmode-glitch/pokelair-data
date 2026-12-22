@@ -126,7 +126,7 @@ node experiments/accuracy-gate.mjs
 ```
 
 ## A new regulation doesn't start from zero (Dec 22)
-`model.mjs` keeps the last regulation's games in the win model at a small weight (`carry` 0.3 in `model-settings.json`; 0 = off). They come from
+`model.mjs` keeps the last regulation's games in the win model at a small weight (`CARRY` 0.3 at the top of `model.mjs`; 0 = off). They come from
 `out/archive/<id>/matches.json`, which `update.mjs` saves by itself on the day the regulation switches (Reg M-C's was added by hand from the
 Dec 1 data). Everything shown or judged still counts the current regulation only. With no archive the model is exactly the one without it.
 Why and how much it helps: `docs/rebuild/research/strength-breakthrough-dec22.md` (branch `rook/score-research`). Test: `experiments/carry-test.mjs`.

@@ -24,7 +24,7 @@ const write = (f, txt) => { fs.mkdirSync(path.dirname(f), {recursive: true}); fs
 const parse = t => { try { return JSON.parse(t); } catch (e) { return null; } }, read = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
 let prevTxt = null; try { prevTxt = process.env.GUARD_PREV ? fs.readFileSync(process.env.GUARD_PREV, 'utf8') : execSync('git show HEAD:' + F, {encoding: 'utf8', maxBuffer: 64e6}); } catch (e) {}
 const rawPrev = prevTxt ? parse(prevTxt) : null; if (prevTxt && !rawPrev) console.log('::warning::model guard: the committed model file cannot be read; treated as no model');
-const now = read(F), curReg = (now && now.reg) || activeReg().id, prevReg = rawPrev && (rawPrev.reg || SITE_REG.id), nMons = m => Object.keys((m && m.mons) || {}).length;
+const now = read(F), curReg = (now && now.reg) || activeReg().id, prevReg = rawPrev && (rawPrev.reg || SITE_REG.id), nMons = m => { const old = new Set((m && m.oldMons) || []); return Object.keys((m && m.mons) || {}).filter(n => !old.has(n)).length; }; // carry-over: only Pokémon with games in this regulation count
 const prev = rawPrev && prevReg === curReg && rawPrev.ships && nMons(rawPrev) ? rawPrev : null; // only a model that really works can be compared with
 // the shape model.mjs writes when a model doesn't ship: no numbers at all, so nothing on the page can read half a model
 const notReady = why => { const {sixes, sixesNote, ctr, ctrNote, ...m} = now || {v: 3, updated: new Date().toISOString(), games: 0, events: 0};
@@ -63,6 +63,9 @@ function guard() {
   const broken = bad.length > 0;
   for (const k of ['noMega', 'protectLow']) if (tf(k) == null || tf(k) >= .1) bad.push(`team factor ${k} missing or clearly positive (${tf(k)})`);
   if (!(now.calib >= .6 && now.calib <= 1.2)) bad.push(`calibration ${now.calib} outside 0.6-1.2`);
+  // carry-over: the stretch is fixed at 1, so the check above can't fail; the measured slope must still be clearly positive. It is noisy in a
+  // young regulation (0.46 on a good Reg M-C model), so this only stops a model whose numbers say almost nothing
+  if (now.carry) { const sl = now.eval && now.eval.model_teams_only_calibrated ? now.eval.model_teams_only_calibrated.slope : null; if (!(sl >= .3)) bad.push(`measured stretch ${sl} (0.3 needed with the carry-over)`); }
   if (!(now.dist && Array.isArray(now.dist.q) && now.dist.q.length > 10)) bad.push('grade reference distribution missing');
   const ll = m => m && m.eval && m.eval.calibrated_logloss ? m.eval.calibrated_logloss.with_sets : null, l1 = ll(now), l0 = ll(prev);
   if (l1 == null || !(l1 < .693)) bad.push(`held-out log-loss ${l1} (coin flip 0.693)`);

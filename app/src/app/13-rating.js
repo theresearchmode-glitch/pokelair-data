@@ -109,7 +109,7 @@ function ratings() {
   const SRC = PD ? perfModel(PD, EX) : null;
   // Win model (real games, player skill removed): half of each Pokémon's win-rate score, so support Pokémon that strong
   // players run aren't judged only on raw win rates.
-  let MP = null; if (typeof modelOK === 'function' && modelOK()) { const ks = Object.keys(META.model.mons).filter(n => byName.has(n)); const pr = pctRanks(ks.map(n => META.model.mons[n])); MP = new Map(ks.map((n, i) => [n, pr[i]])); }
+  let MP = null; if (typeof modelOK === 'function' && modelOK()) { const old = new Set(Array.isArray(META.model.oldMons) ? META.model.oldMons : []), ks = Object.keys(META.model.mons).filter(n => byName.has(n) && !old.has(n)); /* oldMons: no game in this regulation yet (the carry-over, model.mjs) */ const pr = pctRanks(ks.map(n => META.model.mons[n])); MP = new Map(ks.map((n, i) => [n, pr[i]])); }
   raw.forEach((r, i) => { const p = r.p, intr = pIntr[i];
     let evidence = 0, conf = 0, usage = null, wr = null, matches = null, perf = null, src = null, pop = null, wrMean = null;
     let popC = null;

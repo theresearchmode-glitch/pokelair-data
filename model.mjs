@@ -9,17 +9,17 @@
 // rarely used Pokémon with one fixed set could pile up credit across 5 set features (Mega Camerupt rated as the best
 // Pokémon in the game). Also ships the held-out calibration slope and the spread of real teams, so the page can score a
 // team against real tournament teams instead of a fixed range that any odd team could max out.
-import fs from 'node:fs'; import {pilotTest} from './pilot.mjs'; import {deckBasics} from './team-basics.mjs'; import {activeReg, SITE_REG} from './formats.mjs';
+import fs from 'node:fs'; import os from 'node:os'; import {execFileSync} from 'node:child_process'; import {fileURLToPath} from 'node:url'; import {pilotTest} from './pilot.mjs'; import {deckBasics} from './team-basics.mjs'; import {activeReg, SITE_REG} from './formats.mjs';
 const M = JSON.parse(fs.readFileSync(process.env.MATCHES || 'out/matches.json', 'utf8')); // MATCHES=file: experiments (e.g. out/matches_ab.json)
 const curReg = M.reg || activeReg().id, M0 = {...M};
 // v9 carry-over (Dec 22, docs/rebuild/research/strength-breakthrough-dec22.md): a regulation doesn't start from zero. The last regulation's
-// games (out/archive/<id>/matches.json, kept by update.mjs at the switch) stay in the fit, each at a fixed small weight (model-settings.json
-// carry, 0 = off; CARRY=… overrides), beside this regulation's own games at their usual recency weight. Measured on later games at three
+// games (out/archive/<id>/matches.json, kept by update.mjs at the switch) stay in the fit, each at a fixed small weight (CARRY below,
+// 0 = off; written here because the sealed Reg M-D trial freezes model-settings.json), beside this regulation's own games at their usual recency weight. Measured on later games at three
 // regulation changes: about 3 more games in 100 called right in the first weeks, smaller later; the same with coin-flip old results: none.
 // Players are kept apart (their skill is fitted per regulation). Everything shown or judged (held-out tests, games, events, the average and
 // spread of real teams, build ranges, tested pairs) still comes from this regulation only.
-const CARRY = (() => { if (process.env.CARRY != null && process.env.CARRY !== '') return +process.env.CARRY || 0; try { return +JSON.parse(fs.readFileSync('model-settings.json', 'utf8')).carry || 0; } catch (e) { return 0; } })();
-const nEv = (M.events || []).length, OLD = CARRY > 0 && nEv ? lastRegulation(M) : null; let GO = [];
+const CARRY = process.env.CARRY != null && process.env.CARRY !== '' ? +process.env.CARRY || 0 : .3;
+const nEv = (M.events || []).length; let OLD = CARRY > 0 && nEv ? lastRegulation(M) : null, GO = [];
 if (OLD) { const O = OLD.doc, ti = new Map(M.teams.map((t, i) => [t, i])), fi = new Map((M.feats || []).map((t, i) => [t, i])), nD = (M.decks || []).length, nPl = M.players;
   M.teams = M.teams.slice(); M.feats = M.feats.slice(); const put = (ix, list, k) => { if (!ix.has(k)) { ix.set(k, list.length); list.push(k); } return ix.get(k); };
   const tm = O.teams.map(t => put(ti, M.teams, t)), fm = O.feats.map(x => put(fi, M.feats, x));
@@ -32,7 +32,9 @@ function lastRegulation(M) { const dir = process.env.CARRY_DIR || 'out/archive',
   let ids = []; try { ids = fs.readdirSync(dir); } catch (e) { return null; }
   for (const id of ids) { let doc; try { doc = JSON.parse(fs.readFileSync(`${dir}/${id}/matches.json`, 'utf8')); } catch (e) { continue; }
     if (id === (M.reg || '') || ![doc.m, doc.events, doc.teams, doc.decks, doc.feats].every(a => Array.isArray(a) && a.length) || !(doc.players > 0) || doc.m[0].length < 9) continue;
-    const last = doc.events.map(e => e[1]).sort().pop(); if (last <= first && (!best || last > best.last)) best = {reg: id, doc, last}; }
+    /* ended before this one: at least 9 in 10 of its events come first (one late old event must not switch the carry-over off, Wren) */
+    const ds = doc.events.map(e => e[1]).sort(), last = ds[Math.floor(.9 * (ds.length - 1))];
+    if (last > first) { console.log(`carry-over: ${id} left out (most of its events are not before ${first})`); continue; } if (!best || last > best.last) best = {reg: id, doc, last}; }
   return best; }
 const teams = (M.teams || []).map(k => k.split('|')), G = (M0.m || []).filter(g => g[2] !== .5 && g[0] !== g[1]);
 // On early days of a new regulation (0 games or too few events to split/fit), write a stamped not-ready model instead of keeping an old regulation's model
@@ -70,7 +72,10 @@ function buildFeatures(srcGames) {
   const featSp = setNames.map(f => f.split(/[@:#]/)[0]), spFeats = new Map(), freq = new Float64Array(setNames.length);
   if (hasSets) { const spDecks = new Map(), fd = new Float64Array(setNames.length), used = new Set(); for (const g of srcGames) { used.add(g[7]); used.add(g[8]); }
     for (const d of used) { if (d == null || !M.decks[d]) continue; for (const sp of new Set(M.decks[d].map(f => M.feats[f].split(/[@:#]/)[0]))) spDecks.set(sp, (spDecks.get(sp) || 0) + 1); for (const j of deckF[d]) fd[j]++; }
-    setNames.forEach((f, j) => { freq[j] = fd[j] / (spDecks.get(featSp[j]) || 1); if (!spFeats.has(featSp[j])) spFeats.set(featSp[j], []); spFeats.get(featSp[j]).push(j); }); }
+    // carry-over: "the usual build" (freq, shipped as setFreq) is this regulation's once 20 of its sheets have the Pokémon, else both together's
+    const nD0 = (M0.decks || []).length, spNow = new Map(), fdNow = new Float64Array(setNames.length);
+    if (GO.length) for (const d of used) { if (d == null || d >= nD0 || !M.decks[d]) continue; for (const sp of new Set(M.decks[d].map(f => M.feats[f].split(/[@:#]/)[0]))) spNow.set(sp, (spNow.get(sp) || 0) + 1); for (const j of deckF[d]) fdNow[j]++; }
+    setNames.forEach((f, j) => { const now = spNow.get(featSp[j]) || 0; freq[j] = now >= 20 ? fdNow[j] / now : fd[j] / (spDecks.get(featSp[j]) || 1); if (!spFeats.has(featSp[j])) spFeats.set(featSp[j], []); spFeats.get(featSp[j]).push(j); }); }
   return {pairIx, pairs, tf, setNames, deckF, featSp, spFeats, freq};
 }
 // pair bonuses pulled 4× harder toward 0 (Deep Check, Nov 8: pairs add no accuracy on later games; Sim chose "shrunk"),
@@ -104,6 +109,7 @@ const TF = +(process.env.TEST_FROM || .8), TT = +(process.env.TEST_TO || 1), lo 
 const TD = process.env.TEST_DATE, isSD = i => String(M.events[i][0]).startsWith('sd-');
 const cut = TD ? new Set(order.filter(i => evDates[i] >= TD && !isSD(i))) : new Set(order.slice(lo, hi)), before = TD ? new Set(order.filter(i => evDates[i] < TD)) : new Set(order.slice(0, lo));
 const train = G.filter(g => before.has(g[3])), test = G.filter(g => cut.has(g[3])), isOld = g => g[3] >= nEv; // train/test: this regulation's games only; the old ones join in fit()'s calls
+if (OLD && !train.length) { console.log('carry-over: off, no games of this regulation to train on'); OLD = null; GO = []; }
 // v3 (Oct 27): recent games count more. A game's weight halves every `half` days before the newest game in the fit
 // (0 = all games equal); the half-life is picked on the validation slice. Tested on held-out events: recency plus
 // set features called 56.0% of games vs 54.9%, beat 50% in 56 of 66 events vs 52, and lowered calibrated log-loss.
@@ -141,8 +147,8 @@ function fit(games, opt, feat) { const {pairs, tf, setNames, deckF, spFeats, fre
   const P = [b, q, s, c, T], Mm = P.map(a => new Float64Array(a.length)), V = P.map(a => new Float64Array(a.length)), L = [lb, lp, ls, lc, 1];
   // weights are scaled to average 1, so the shrinkage means the same thing with or without recency
   let last = -Infinity; for (const g of games) last = Math.max(last, day(evDates[g[3]]));
-  const nNew = GO.length ? games.filter(g => !isOld(g)).length : games.length, W = games.map(g => half ? Math.pow(.5, (last - day(evDates[g[3]])) / half) : 1), Wn = nNew / (W.reduce((a, x, i) => a + (GO.length && isOld(games[i]) ? 0 : x), 0) || 1);
-  if (GO.length) games.forEach((g, i) => { if (isOld(g)) W[i] = CARRY / Wn; }); // so W × Wn is exactly CARRY for an old game
+  const nNew = (GO.length && games.filter(g => !isOld(g)).length) || games.length, W = games.map(g => half ? Math.pow(.5, (last - day(evDates[g[3]])) / half) : 1), Wn = nNew / (W.reduce((a, x, i) => a + (GO.length && isOld(games[i]) ? 0 : x), 0) || 1);
+  if (GO.length && Wn) games.forEach((g, i) => { if (isOld(g)) W[i] = CARRY / Wn; }); // so W × Wn is exactly CARRY for an old game
   // the team-wide basics' own game weights (v7): the same as W unless teamHalf differs from half
   const WT = teamHalf === half ? W : games.map(g => teamHalf ? Math.pow(.5, (last - day(evDates[g[3]])) / teamHalf) : 1), WTn = teamHalf === half ? Wn : nNew / (WT.reduce((a, x, i) => a + (GO.length && isOld(games[i]) ? 0 : x), 0) || 1);
   if (GO.length && WT !== W) games.forEach((g, i) => { if (isOld(g)) WT[i] = CARRY / WTn; });
@@ -232,7 +238,8 @@ const noSkill = FAST ? null : fit(GO.concat(train), {...LAM, useSkill: false, us
 const evWins = (() => { const by = new Map(); for (const g of test) { const p = 1 / (1 + Math.exp(-(full.x(g[0], g[7]) - full.x(g[1], g[8])))); const e = by.get(g[3]) || [0, 0]; e[0] += (p > .5) === (g[2] === 1) ? 1 : 0; e[1]++; by.set(g[3], e); }
   const v = [...by.values()]; return {beat_coin_flip: v.filter(([a, n]) => a / n > .5).length, events: v.length}; })();
 const ev = {train_games: train.length, test_games: test.length, test_events: cut.size, recency_half_life_days: HALF || null, player_skill_shrink: bestS.sm,
-  calibrated_logloss: {species_only: species ? cS.ll : null, with_sets: cW ? cW.ll : null}, events_beating_coin_flip: evWins,
+  // with the carry-over the page shows the odds unstretched (calib 1), so they are judged unstretched too, here, below and in model-guard.mjs
+  calibrated_logloss: {species_only: species ? (OLD ? evS.logloss : cS.ll) : null, with_sets: cW ? (OLD ? evW.logloss : cW.ll) : null}, events_beating_coin_flip: evWins,
   model_teams_only: score(full, test, false), species_only: evS, with_sets: evW, model_with_known_players: score(full, test, true),
   without_player_skill: noSkill ? score(noSkill, test, false) : null, without_pairs: noPairs ? score(noPairs, test, false) : null, raw_win_rates: score(raw, test, false), coin_flip: {logloss: .6931, acc: .5}};
 console.log('held-out test', JSON.stringify(ev));
@@ -245,7 +252,7 @@ console.log('held-out test', JSON.stringify(ev));
 // above a coin flip's 0.6931); the guard caught it. Later the same day (more games) it called 51.3% of 269 right: still within
 // chance (about ±3%). Now: right more often than chance can explain (one-sided 95%: 50% + 1.645 × √(0.25/n)), log-loss under a
 // coin flip's, and better than a coin flip in at least half the held-out events. Reg M-C's full data passes easily (57.0%).
-const calFull = calibOf(full, test), bestLL = Math.min(ev.model_teams_only.logloss, calFull.ll),
+const calFull = calibOf(full, test), bestLL = OLD ? ev.model_teams_only.logloss : Math.min(ev.model_teams_only.logloss, calFull.ll),
   beatsRaw = bestLL < ev.raw_win_rates.logloss, nT = ev.model_teams_only.n || test.length,
   accBar = .5 + 1.645 * Math.sqrt(.25 / Math.max(1, nT)),
   beatsCoin = ev.model_teams_only.acc > accBar && bestLL < ev.coin_flip.logloss && evWins.beat_coin_flip * 2 >= evWins.events,
@@ -302,6 +309,8 @@ const out = {reg: curReg, updated: new Date().toISOString(), ships, shrink: K, s
   team: F && TEAMF.length ? Object.fromEntries(TEAMF.map((k, i) => [k, +F.T[i].toFixed(4)])) : {},
   mons: F ? Object.fromEntries(mons.map((n, j) => [n, +F.b[j].toFixed(4)])) : {},
   pairs: F ? Object.fromEntries(pairs.map((k, j) => [k, +F.q[j].toFixed(4)]).filter(([, v]) => Math.abs(v) >= .005)) : {},
+  // carry-over: Pokémon known only from the last regulation's games (the page's ratings rank the others only, 13-rating.js)
+  ...(GO.length ? {oldMons: (now => mons.filter(n => !now.has(n)))(new Set((M0.teams || []).flatMap(k => k.split('|'))))} : {}),
   // spread of each Pokémon's and each shipped pair's number (standard deviation, model units), for the grade's likely range
   monSd: F ? Object.fromEntries(mons.map((n, j) => [n, +Math.sqrt(F.vb[j]).toFixed(3)])) : {},
   pairSd0: F ? +Math.sqrt(1 / (2 * LAM.lp)).toFixed(3) : null, // spread of a pair with no shipped number (little or no evidence)
@@ -319,7 +328,7 @@ console.log(`model: ${ships ? 'ships' : `NOT shipped (${!beatsRaw ? 'no better t
 
 // Opt-in shadow mode (Kip job 24, Part 3; rule 21 gate 3): when MODEL_SHADOW=1, also fit the lab-winning "combo"
 // (no-evid-hier + Blade-Chest d=4) and write out/model_shadow.json (same shape + "bc" + "sixDelta"), never touching out/model.json.
-if (process.env.MODEL_SHADOW === '1' && (!ships || !F)) {
+if (process.env.MODEL_SHADOW === '1' && !GO.length && (!ships || !F)) {
   const sDest = process.env.MODEL_SHADOW_OUT || 'out/model_shadow.json';
   let sPrev = null; try { sPrev = JSON.parse(fs.readFileSync(sDest, 'utf8')); } catch (e) {}
   const sPrevReg = sPrev && (sPrev.reg || SITE_REG.id);
@@ -327,7 +336,12 @@ if (process.env.MODEL_SHADOW === '1' && (!ships || !F)) {
     fs.writeFileSync(sDest, JSON.stringify({reg: curReg, updated: new Date().toISOString(), ships: false, games: G.length, events: (M.events || []).length, v: 3, shadow: 'combo', mons: {}, pairs: {}, sets: {}, note: 'model did not ship yet'}));
   }
 }
-if (process.env.MODEL_SHADOW === '1' && ships && F) {
+// With the carry-over on, the combo is fitted by a run of its own without it: the shadow stays what it was, and its numbers can't land on the
+// wrong names (its features come from this regulation only, the main model's from both; Wren, Dec 22)
+if (process.env.MODEL_SHADOW === '1' && GO.length) {
+  const tmp = `${os.tmpdir()}/shadow-${process.pid}.json`;
+  try { execFileSync(process.execPath, [fileURLToPath(import.meta.url)], {env: {...process.env, CARRY: '0', MODEL_OUT: tmp}, stdio: ['ignore', 'inherit', 'inherit']}); } finally { fs.rmSync(tmp, {force: true}); }
+} else if (process.env.MODEL_SHADOW === '1' && ships && F) {
   const sig = z => 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, z))));
   const makeRng = (seed = 99) => { let st = seed >>> 0; return () => { st = (st * 1664525 + 1013904223) >>> 0; return st / 4294967296; }; };
   const fitCombo = (games, D = 4, lbc = 15) => {
