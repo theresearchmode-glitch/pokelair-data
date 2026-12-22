@@ -210,7 +210,7 @@ async function run() {
   const prev = readJSON('out/official.json', null);
   const partialOutage = pageErrors > 0 || lqError;
   // Job 102: a partial VR event-page outage must not re-date out/official.json; keep previous updated and log via skip.mjs.
-  // Liquipedia only double-checks the placings: a miss is logged, but the results themselves were read today, so the date moves
+  // Liquipedia only double-checks the placings: a miss is a warning, but the results themselves were read today, so the date moves
   // (Dec 22: a lasting Liquipedia block froze it for good, and health.mjs went red on day 4)
   const outUpdated = pageErrors > 0
     ? ((prev && (prev.reg || 'M-C') === STAMP_REG && prev.updated) || (evs[0] && evs[0].E && evs[0].E.date) || now.toISOString())
@@ -218,7 +218,8 @@ async function run() {
   if (partialOutage) {
     const why = [pageErrors ? `${pageErrors} event page(s) failed` : '', lqError ? 'Liquipedia check failed' : ''].filter(Boolean).join('; ');
     console.log(`::warning::official: partial outage (${why}); ${pageErrors ? 'kept previous updated timestamp' : 'results read, placings not double-checked'}`);
-    try { execFileSync('node', [SKIP_SCRIPT, `official partial outage (${why})`], {stdio: 'inherit'}); } catch (e) {}
+    /* skips.json is for results not read: health.mjs goes red when a step is in it two days running. A missed double-check stays a warning here and "not checked" on the event */
+    if (pageErrors) try { execFileSync('node', [SKIP_SCRIPT, `official partial outage (${why})`], {stdio: 'inherit'}); } catch (e) {}
   }
   const out = {updated: outUpdated, source: `Victory Road + VR Pastes · official VGC events (Masters top ${TOP}) · checked against Liquipedia`,
     attribution: 'Standings and team sheets: Victory Road (victoryroad.pro, vrpastes.com). Placement check: Liquipedia (liquipedia.net), CC-BY-SA 3.0.',

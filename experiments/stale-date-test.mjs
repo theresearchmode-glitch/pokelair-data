@@ -231,7 +231,7 @@ try {
     const sk = fs.existsSync(path.join(dir, 'out/skips.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'out/skips.json'), 'utf8')) : null;
     const moved = String(off.updated).slice(0, 10) === TODAY && off.events.length === 1; /* Dec 22: the results were read; only the double-check was missed */
     const skipped = !!(sk && (sk.runs || []).some(x => x.day === TODAY && (x.steps || []).some(s => /official/i.test(s))));
-    ok(r.status === 0 && moved && skipped, `3b. official.mjs Liquipedia outage: results dated today, the missed double-check recorded by skip.mjs (exit=${r.status}, updated=${off.updated}, skipped=${skipped})`);
+    ok(r.status === 0 && moved && !skipped && /Liquipedia check failed/.test(r.stdout + r.stderr) && off.checks[0].liquipedia === 'not checked', `3b. official.mjs Liquipedia outage: results dated today, a warning and "not checked", no skipped step (exit=${r.status}, updated=${off.updated}, skipped=${skipped})`);
   }
 } finally {
   limSrv.close();
