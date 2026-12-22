@@ -67,7 +67,7 @@ ok(fs.existsSync(path.join(D, 'og-image.png')) && fs.readFileSync(path.join(D, '
 // SEO fix 10 (Nov 25): every sitemap address has <lastmod> = the data date (the oldest of the core parts the page's "Data as of" line
 // stands on: results, teams, events, model, read from out/), and the on-device pages (/box, /compare) are left out
 const dataDate = (() => { const ds = []; for (const k of ['results', 'teams', 'events', 'model']) for (const f of [`out/${k}.json`, `out/split/${k}.json`]) {
-  try { const v = JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), t = v && (v.updated || v.pulled || v.date); if (t && !isNaN(Date.parse(t))) { ds.push(new Date(Date.parse(String(t).length === 10 ? t + 'T12:00:00Z' : t)).toISOString().slice(0, 10)); break; } } catch (e) {} }
+  try { const v = JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), t = v && (v.updated || v.pulled || v.date); if (k === 'model' && v && v.ships === false) break; if (t && !isNaN(Date.parse(t))) { ds.push(new Date(Date.parse(String(t).length === 10 ? t + 'T12:00:00Z' : t)).toISOString().slice(0, 10)); break; } } catch (e) {} }
   return ds.sort()[0] || null; })();
 const smUrls = [...sm.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(x => x[1]);
 ok(!!dataDate && smUrls.length > 360 && smUrls.every(u => u.includes(`<lastmod>${dataDate}</lastmod>`)), `every sitemap address has <lastmod>${dataDate}</lastmod>, the data date (${smUrls.filter(u => u.includes(`<lastmod>${dataDate}</lastmod>`)).length} of ${smUrls.length})`);

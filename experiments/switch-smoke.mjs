@@ -49,7 +49,7 @@ for (const k of Object.keys(DOCS)) if (DOCS[k] == null) delete DOCS[k];
 // Check required out/ files & compute expected "Data as of <Mon D>" from DATA_CORE (limitless/teams/events/model)
 ok(Boolean(POST && Array.isArray(POST.news) && POST.news.length > 0), `out/post.json present with news (${POST && Array.isArray(POST.news) ? POST.news.length : 0} stories)`);
 const coreMs = ['limitless.json', 'teams.json', 'events.json', 'model.json']
-  .map(f => rd(f))
+  .map(f => rd(f)).filter(v => !(v && v.ships === false)) // a model that isn't on yet doesn't count
   .map(v => v && (v.updated || v.pulled || v.date))
   .map(t => t ? Date.parse(String(t).length === 10 ? t + 'T12:00:00' : t) : NaN)
   .filter(Number.isFinite);
