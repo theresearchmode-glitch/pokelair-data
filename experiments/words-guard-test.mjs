@@ -95,6 +95,13 @@ try {
   fs.writeFileSync(usageFile, `const msg = '';\n`); git('add', '.'); git('commit', '-m', 'delete from v2');
   const r7 = spawnSync(process.execPath, [GUARD, `${bothSha}..HEAD`], {cwd: TMP, encoding: 'utf8'});
   ok(r7.status === 1, `a copy already in the shared file doesn't hide a deletion from v2 (exit=${r7.status})`);
+  git('checkout', '-q', bothSha); fs.writeFileSync(usageFile, `const msg = '';\n`); fs.writeFileSync(path.join(TMP, 'app/src/app/shared.js'), `const a = 2, noResults = () => 'results not in yet';\n`); git('add', '.'); git('commit', '-m', 'delete from v2, edit the old copy');
+  const r8 = spawnSync(process.execPath, [GUARD, `${bothSha}..HEAD`], {cwd: TMP, encoding: 'utf8'});
+  ok(r8.status === 1, `an old shared copy whose line is edited doesn't hide it either (exit=${r8.status})`);
+  for (const c of [`const a = 2; // was: results not in yet`, `/* results not in yet */ const a = 2;`]) {
+    git('checkout', '-q', movSha); fs.writeFileSync(usageFile, `const msg = '';\n`); fs.writeFileSync(path.join(TMP, 'app/src/app/shared.js'), c + '\n'); git('add', '.'); git('commit', '-m', 'comment only');
+    const r9 = spawnSync(process.execPath, [GUARD, `${movSha}..HEAD`], {cwd: TMP, encoding: 'utf8'});
+    ok(r9.status === 1, `the phrase only in a comment doesn't count: ${c} (exit=${r9.status})`); }
 } finally {
   fs.rmSync(TMP, {recursive: true, force: true});
 }
