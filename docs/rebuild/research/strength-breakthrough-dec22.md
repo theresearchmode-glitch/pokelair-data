@@ -68,3 +68,14 @@ old games at weight 0.3, stretch 1, events resampled 2,000 times. Change against
 
 Much of the pick-rate gain in weeks 1-2 comes from week 1, when starting from zero has almost no games to learn from. From week 2 it is about
 half a point to a point. Not yet done: a run on Reg M-D, and the daily job keeping the old regulation's games.
+
+## Reg M-D, and an overlap with the sealed trial (Rook, Dec 22)
+The research itself used no Reg M-D game. Afterwards the carry-over was tried on Reg M-D with the same patch, at 0.3, chosen before:
+
+| Reg M-D events | Games | Games called right | Change (95%) | Log-loss change (95%) | Coin-flip old results |
+|---|---|---|---|---|---|
+| Dec 6 to 18 | 2,622 | 51.1% to 54.3% | +3.24 (+1.86, +4.81) | -0.0059 (-0.0099, -0.0021) | +0.38 (-1.40, +2.68) |
+
+**Mistake, found in review:** the first run also scored 1,148 games of events from Dec 19 on, which belong to the sealed M-D trial
+(`experiments/md-trial.mjs`). The trial's frozen forecast is untouched, but Reg M-D events of Dec 19 to 21 are no longer unseen for the
+carry-over and must not be used as its independent proof. The row above leaves them out, and nothing was chosen from them.
