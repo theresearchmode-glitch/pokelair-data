@@ -1,0 +1,14 @@
+// Grades the sixes of early Reg M-C games with the page's own Early Score (readiness minus 6 per missing basic, model off).
+// Usage: node early-score.mjs <codeRootWithBuiltPage> <matches.json> <from> <to> <out.json>. Leak that FAVOURS the Early Score: readiness is
+// measured against the season's later top threats and usual sets (the committed data files), not what was known in week one.
+import fs from 'node:fs'; import path from 'node:path'; import {createRequire} from 'node:module';
+const [R, MF, A, Z, O] = process.argv.slice(2), ROOT = path.resolve(R) + '/', rd = f => JSON.parse(fs.readFileSync(ROOT + 'out/' + f, 'utf8')), {chromium} = createRequire(ROOT + 'x.js')('playwright');
+const M = JSON.parse(fs.readFileSync(MF, 'utf8')); const need = [...new Set(M.m.filter(g => M.events[g[3]][1] >= A && M.events[g[3]][1] < Z).flatMap(g => [g[0], g[1]]))];
+const L = rd('limitless.json'), D = {'meta/results': L.results, 'meta/perf': {adj: L.adj, updated: L.updated.slice(0, 10)}, 'meta/doubles_tour': rd('meta_tour.json'), 'meta/model': {reg: 'M-C', ships: false, mons: {}, updated: '2026-09-15'}, 'meta/doubles': rd('meta_ladder.json'), 'meta/doubles_ingame': rd('meta_ingame.json')};
+const page = ROOT + 'app/early-check.html'; fs.writeFileSync(page, '<!doctype html><meta charset="utf-8">' + fs.readFileSync(ROOT + 'app/dist/page.html', 'utf8').replace('render();setView(view,false);', 'window.__ev=c=>eval(c);render();setView(view,false);'));
+const b = await chromium.launch({executablePath: '/opt/pw-browsers/chromium'.replace(/$/, fs.statSync('/opt/pw-browsers/chromium').isDirectory() ? '-1148/chrome-linux/chrome' : '')}), pg = await (await b.newContext()).newPage();
+await pg.addInitScript(D => { localStorage.setItem('cc2.welcomed', '"1"'); window.__PL_TEST = 1; window.claude = {use: async n => n === 'db' ? {doc: p => ({onSnapshot: cb => { setTimeout(() => cb({exists: !!D[p], data: () => D[p]}), 5); return () => {}; }, get: async () => ({exists: false}), set: async () => {}, update: async () => {}})} : null}; }, D);
+await pg.goto('file://' + page); await pg.waitForTimeout(4000); console.log('teams', need.length, 'early mode', await pg.evaluate(() => window.__ev('CH.early()')));
+const out = {}; let err = '';
+for (let i = 0; i < need.length; i += 60) { const r = JSON.parse(await pg.evaluate(ch => window.__ev(`(()=>{const out={};let e1='';for(const [t,k] of ${JSON.stringify(ch)}){try{const ps=k.split('|').map(n=>byName.get(n));if(ps.length!==6||ps.some(p=>!p))continue;const ms=assignItems(ps.map(p=>abMember(p))),g=CH.gradeOf(THR.teamReport(ms),proChecks(ms,true),ms);out[t]=[g.s,g.r]}catch(e){e1=e.message}}return JSON.stringify([out,e1])})()`), need.slice(i, i + 60).map(t => [t, M.teams[t]]))); Object.assign(out, r[0]); err = r[1] || err; }
+await b.close(); fs.unlinkSync(page); fs.writeFileSync(O, JSON.stringify(out)); console.log('graded', Object.keys(out).length, 'of', need.length, err);
