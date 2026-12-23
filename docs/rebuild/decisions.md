@@ -3501,3 +3501,4 @@ Sim's own decisions are marked "Sim". Newest first.
 - 3:11 PM: Rook: the first test of that idea also scored 1,148 games from the sealed M-D trial window (Dec 19 on). Redone without them; Dec 19-21 can't count as its proof. Clean day 1 = Dec 22. Sim is told before the full score turns on (3 good data days).
 - 5:47 PM: Correction: the 51.3 to 54.1 of 100 result covers Reg M-D Dec 6 to 17 (2,444 games), not Dec 6 to 18.
 - 7:13 PM: Sim: pause into maintenance mode on Dec 26 (the day after the full score can first switch on), Rook's plan. No new building after the How We Calculate text. If the switch-on slips the pause moves with it; not on by Dec 31 = it stays off and we pause anyway. Back around Jan 9; then the Mar 3 regulation change.
+- 8:45 PM: Sim: building does NOT restart by itself in January; he says when. Jan 9 = only a small reminder to him (scheduled, 10 AM Eastern).
