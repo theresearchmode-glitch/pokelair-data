@@ -1,26 +1,26 @@
 {
- "updated": "2026-12-23T17:01:38.509Z",
+ "updated": "2026-12-24T16:55:23.469Z",
  "reg": "M-D",
  "today": {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "reg": "M-D",
   "model": {
-   "heldOutAcc": 0.5594,
-   "calibratedLogloss": 0.6811,
-   "eventsBeatCoinFlip": "6/8",
-   "rawWinRateAcc": 0.5306,
-   "games": 4957
+   "heldOutAcc": 0.5576,
+   "calibratedLogloss": 0.68,
+   "eventsBeatCoinFlip": "7/9",
+   "rawWinRateAcc": 0.5469,
+   "games": 5590
   },
   "ratingsForward": {
    "snapshot": "2026-12-02",
-   "acc": 0.5111,
-   "games": 4627,
-   "snapshots": 8,
-   "avgAcc": 0.5105
+   "acc": 0.5118,
+   "games": 5260,
+   "snapshots": 9,
+   "avgAcc": 0.513
   },
   "replays": {
    "games": 20000,
-   "rated1300": 8221
+   "rated1300": 8603
   },
   "warnings": []
  },
@@ -1311,6 +1311,29 @@
      "rated1300": 8221
     },
     "warnings": []
+   },
+   {
+    "date": "2026-12-24",
+    "reg": "M-D",
+    "model": {
+     "heldOutAcc": 0.5576,
+     "calibratedLogloss": 0.68,
+     "eventsBeatCoinFlip": "7/9",
+     "rawWinRateAcc": 0.5469,
+     "games": 5590
+    },
+    "ratingsForward": {
+     "snapshot": "2026-12-02",
+     "acc": 0.5118,
+     "games": 5260,
+     "snapshots": 9,
+     "avgAcc": 0.513
+    },
+    "replays": {
+     "games": 20000,
+     "rated1300": 8603
+    },
+    "warnings": []
    }
   ]
  },
@@ -1714,6 +1737,29 @@
    "replays": {
     "games": 20000,
     "rated1300": 8221
+   },
+   "warnings": []
+  },
+  {
+   "date": "2026-12-24",
+   "reg": "M-D",
+   "model": {
+    "heldOutAcc": 0.5576,
+    "calibratedLogloss": 0.68,
+    "eventsBeatCoinFlip": "7/9",
+    "rawWinRateAcc": 0.5469,
+    "games": 5590
+   },
+   "ratingsForward": {
+    "snapshot": "2026-12-02",
+    "acc": 0.5118,
+    "games": 5260,
+    "snapshots": 9,
+    "avgAcc": 0.513
+   },
+   "replays": {
+    "games": 20000,
+    "rated1300": 8603
    },
    "warnings": []
   }
