@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T16:55:23.469Z",
+ "updated": "2026-12-24T19:32:18.296Z",
  "reg": "M-D",
  "today": {
   "date": "2026-12-24",
@@ -10,6 +10,11 @@
    "eventsBeatCoinFlip": "7/9",
    "rawWinRateAcc": 0.5469,
    "games": 5590
+  },
+  "teamStrengthOnEvents": {
+   "acc": 0.5614,
+   "pairs": 725,
+   "events": 26
   },
   "ratingsForward": {
    "snapshot": "2026-12-02",
@@ -1322,6 +1327,11 @@
      "rawWinRateAcc": 0.5469,
      "games": 5590
     },
+    "teamStrengthOnEvents": {
+     "acc": 0.5614,
+     "pairs": 725,
+     "events": 26
+    },
     "ratingsForward": {
      "snapshot": "2026-12-02",
      "acc": 0.5118,
@@ -1749,6 +1759,11 @@
     "eventsBeatCoinFlip": "7/9",
     "rawWinRateAcc": 0.5469,
     "games": 5590
+   },
+   "teamStrengthOnEvents": {
+    "acc": 0.5614,
+    "pairs": 725,
+    "events": 26
    },
    "ratingsForward": {
     "snapshot": "2026-12-02",
