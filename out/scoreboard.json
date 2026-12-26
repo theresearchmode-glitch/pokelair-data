@@ -1,31 +1,31 @@
 {
- "updated": "2026-12-25T16:59:47.078Z",
+ "updated": "2026-12-26T16:11:04.346Z",
  "reg": "M-D",
  "today": {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "reg": "M-D",
   "model": {
-   "heldOutAcc": 0.5535,
-   "calibratedLogloss": 0.6812,
-   "eventsBeatCoinFlip": "7/10",
-   "rawWinRateAcc": 0.5399,
-   "games": 5668
+   "heldOutAcc": 0.5568,
+   "calibratedLogloss": 0.6798,
+   "eventsBeatCoinFlip": "8/11",
+   "rawWinRateAcc": 0.5395,
+   "games": 5719
   },
   "teamStrengthOnEvents": {
-   "acc": 0.557,
-   "pairs": 754,
+   "acc": 0.5523,
+   "pairs": 755,
    "events": 27
   },
   "ratingsForward": {
    "snapshot": "2026-12-02",
-   "acc": 0.5122,
-   "games": 5338,
-   "snapshots": 10,
-   "avgAcc": 0.5136
+   "acc": 0.5129,
+   "games": 5389,
+   "snapshots": 11,
+   "avgAcc": 0.514
   },
   "replays": {
    "games": 20000,
-   "rated1300": 8851
+   "rated1300": 9065
   },
   "warnings": []
  },
@@ -1367,6 +1367,34 @@
      "rated1300": 8851
     },
     "warnings": []
+   },
+   {
+    "date": "2026-12-26",
+    "reg": "M-D",
+    "model": {
+     "heldOutAcc": 0.5568,
+     "calibratedLogloss": 0.6798,
+     "eventsBeatCoinFlip": "8/11",
+     "rawWinRateAcc": 0.5395,
+     "games": 5719
+    },
+    "teamStrengthOnEvents": {
+     "acc": 0.5523,
+     "pairs": 755,
+     "events": 27
+    },
+    "ratingsForward": {
+     "snapshot": "2026-12-02",
+     "acc": 0.5129,
+     "games": 5389,
+     "snapshots": 11,
+     "avgAcc": 0.514
+    },
+    "replays": {
+     "games": 20000,
+     "rated1300": 9065
+    },
+    "warnings": []
    }
   ]
  },
@@ -1821,6 +1849,34 @@
    "replays": {
     "games": 20000,
     "rated1300": 8851
+   },
+   "warnings": []
+  },
+  {
+   "date": "2026-12-26",
+   "reg": "M-D",
+   "model": {
+    "heldOutAcc": 0.5568,
+    "calibratedLogloss": 0.6798,
+    "eventsBeatCoinFlip": "8/11",
+    "rawWinRateAcc": 0.5395,
+    "games": 5719
+   },
+   "teamStrengthOnEvents": {
+    "acc": 0.5523,
+    "pairs": 755,
+    "events": 27
+   },
+   "ratingsForward": {
+    "snapshot": "2026-12-02",
+    "acc": 0.5129,
+    "games": 5389,
+    "snapshots": 11,
+    "avgAcc": 0.514
+   },
+   "replays": {
+    "games": 20000,
+    "rated1300": 9065
    },
    "warnings": []
   }
