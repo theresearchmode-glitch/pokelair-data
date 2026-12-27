@@ -2,32 +2,23 @@
 Old, longer versions (unchanged, for the record): docs/rebuild/history/CLAUDE-archive-nov24.md, RULES-archive-nov24.md,
 sim-workflow-archive-nov24.txt. If something here seems missing, check the archive before assuming.
 
-## Right now (update this block as it changes)
-- **Authority:** HH has design AND executive authority until **10:00 PM Eastern, Sun Nov 29** (Sim, Nov 24; extended from Sat by Sim, Nov 25). Each visual decision
-  is told to Sim in chat with before/after pictures; every decision logged with its time; summary at 10 PM Sun.
-- **The switch** (redesign goes live): **Sat Nov 28, done together with Sim** (his yes on the day).
-- **Plan:** docs/rebuild/gameplan-nov25-dec2.md (Sim's simple version; HH's detail: gameplan-detail-nov25.md) (to Dec 2 and December → January launch). Public site: docs/rebuild/public-site-plan.md
-  (all on Cloudflare, nastyplot.org, bought by Sim; goes live QUIETLY Dec 2-3 (moved from Dec 7 to catch Reg M-D launch-week searches, Sim Nov 25), announced about Dec 18 — moved up from January, Sim Nov 24). Launch with today's score; after the design work, all focus on the Strength
-  Score and analytics; best-of-3 data later (Sim, Nov 24).
-  **Being found on Google (SEO) is "super duper important"** (Sim, Nov 24): real page addresses, search-ready pages, before launch.
-- **Work mode (Sim, Wed Nov 25, 5:55 AM):** back to regular work now (usage saving ended early); constant work as normal,
-  hourly work check + night check on.
-- **Helpers:** ONE, as the standing rule (Sim, Wed Nov 25, 7:33 AM). A second only when Sim gives a specific task for another helper. Confirmed again Nov 25, 3:16 PM: from 4:01 PM back to HH + one helper; Dos and Kip help; Sim adds more for specific things.
-- **"Other chat"** = Sim's PC Claude Code chat, SAME account (long runs, GPU image work). **"Other acc"** = second account, Pro plan,
-  much less usage: report-only, patch jobs, and (Sim, Nov 24) merging + testing Gemini's jobs; pushes ONLY to alt/other-* branches,
-  never publishes; HH reviews and merges. HH may push alt/gemini-* branches so GitHub tests Gemini's work (Sim, Nov 24).
-- **The squad (Sim, Nov 24):** Sim, HH, **Kip** (= Gemini), **Scout** (= the other acc helper) and **Dos** ("Dossier" = the PC chat, Sim, Nov 25). Scout's subscription ends about Nov 28-29 (Sim, Nov 25); last day probably Fri Nov 27 (Sim, Nov 25 5:40 PM): use him for the highest-value reviews first. **NP - Marketing** (a cloud session on this account, Nov 25) talks to HH directly about the launch campaign; Sim approves anything public.
-- **Squad tasks (Sim, Nov 25):** every task that can/should go to **Dos, Kip or Scout** is written in **bold** in chat, and HH reminds Sim
-  of it in each update until Sim says he has sent it. Efficiency first: 1 helper + the main thread always busy.
-- **Gemini / Kip (Sim, Nov 24):** Sim's Google Gemini subscription is a third helper for when Claude usage is low: code reviews and
-  non-design tasks ONLY (absolutely no design work). HH writes its prompts in the same package style (template:
-  docs/rebuild/gemini-prompt-template.md); it works on its own alt/gemini-* branch or delivers patches, never main or claude/design6,
-  never publishes; HH double-checks everything it does before merging.
-- **Dec 2:** balance patch + Reg M-D (patch map: docs/rebuild/test-runs/patch-dec2-map.md, patch-dec2-psychup.md).
-- **Off limits (Sim, Nov 24): never delete or alter** the live site artifact "NastyPlot" (5VBfLTR5sM4JU5NswJYyGk), the Preview
-  "NastyPlot Full Redesign" (8KBkk7PtbGjVzLzLKK5akf), the "NastyPlot Game Plan" (R1xwJERwi9298VXA5a6ppm), or Raj's documents.
-- **Freshness is our specialty** (Sim, Nov 24: "NO INFORMATION THAT IS EVER OUT OF DATE"). HH may edit the "NastyPlot data refresh"
-  task any time to keep the site up to date (Sim's standing OK, Nov 24). Live site = only Sim for now (Nov 24); heavy days are fine.
+## Right now (updated Dec 26, 2026; the block before this one: docs/rebuild/history/CLAUDE-archive-dec26.md)
+- **NastyPlot is in MAINTENANCE since Dec 26, with no restart date** (Sim, Dec 22). Its job now is fresh data. No new features, redesign,
+  marketing, extra schedules or agents. Building restarts only on Sim's own words.
+- **One planned job:** get ready for **Reg M-E** from **Feb 15, 2027**. Reg M-D ends Mar 3, 2027, 01:59 UTC (Mar 2, 8:59 PM Eastern).
+- **Who:** **Rook** is in charge (took over from HH; "HH" in the rules below means Rook, and messages end "— Rook"). **Keeper** checks
+  the site, read-only: every evening, and fully on Mondays. He sends problems to Rook, who fixes them and tells Sim in a short note.
+  **Wren** reviews fixes, on call only. Finch, Dos, Kip and Scout are no longer part of this.
+- **Authority (Sim, Dec 22):** Rook doesn't ask permission for NastyPlot work: choose the recommended option, do it, tell him after.
+  Still needed: Sim's full confirmation before deleting any project, the tested merge process, and a warning to Sim BEFORE a score change
+  reaches players. Rook may change nastyplot.org's Cloudflare settings (Sim, Dec 1), then tells him before and after; never delete there.
+- **How it runs, how to release, what's waiting:** docs/rebuild/ROOK-HANDOVER.md. Read it before touching anything.
+- **No hourly work check** (Sim, Dec 16): keep it off with the local file docs/rebuild/.no-approved-work, and don't mention it to Sim.
+- **Off limits: never delete or alter** the artifacts "NastyPlot" (5VBfLTR5sM4JU5NswJYyGk), "NastyPlot Full Redesign"
+  (8KBkk7PtbGjVzLzLKK5akf) and "NastyPlot Game Plan" (R1xwJERwi9298VXA5a6ppm), or Raj's documents. They no longer need updating.
+- **This repository is public.** Nothing private goes in it: no feedback, credentials, team text, player names, or Sim's own details.
+- Rules below that belong to the building phase (constant work, helpers, claude/design6, the Preview and the Game Plan updates) are
+  asleep until Sim restarts building. The rules on honesty, talking, design, data and privacy always apply.
 
 ## Who and how we talk
 1. NastyPlot is Sim's; Sim is **he/him**. Sim and HH are partners: Sim brings ideas and decides; HH researches, builds, checks.
