@@ -5,11 +5,11 @@
   "frozen": "6b6d257cf2b83ecac25ab7c1a94bb0c7eb79f848",
   "minEvents": 20,
   "minMatches": 2000,
-  "date": "2026-12-20",
-  "source": "dd499f288c45362b37d01dea1473c1ae1a144432",
-  "matchesUpdated": "2026-12-20T15:35:37.404Z",
-  "modelUpdated": "2026-12-19T15:20:56.999Z",
-  "trainedModelActive": false,
+  "date": "2026-12-27",
+  "source": "a98080e9c727645dd5470c21256c1396883c0517",
+  "matchesUpdated": "2026-12-27T16:27:31.601Z",
+  "modelUpdated": "2026-12-27T16:30:06.860Z",
+  "trainedModelActive": true,
   "locked": {
     "shrink": 10,
     "half": 14,
@@ -24,9 +24,15 @@
     "zeroCenter": true
   },
   "settingsChanged": false,
-  "status": "collecting",
-  "events": 1,
-  "matches": 180,
-  "throughExclusive": "2026-12-20",
-  "verdict": "Collecting new tournaments. No accuracy verdict or settings change."
+  "status": "checkpoint",
+  "events": 20,
+  "matches": 2774,
+  "throughExclusive": "2026-12-27",
+  "verdict": "Checkpoint frozen. Run the private sealed comparison on this snapshot. No settings change.",
+  "checkpoint": {
+    "source": "a98080e9c727645dd5470c21256c1396883c0517",
+    "metricsHash": "19ca2418e63865e89a403664cabb53821a9880533c17e5c4f0431e8b615d2872",
+    "dataHash": "cecdfb343bc3c0c8962408d490baf9bf374414052df93784813833bf22849e93",
+    "predictionsHash": "c2894777050358395ebd57e6ee939ea61b91866e8b335deab9c28ac026d74e96"
+  }
 }
