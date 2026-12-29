@@ -1,24 +1,24 @@
 {
- "updated": "2026-12-28T20:24:11.056Z",
+ "updated": "2026-12-29T17:31:57.152Z",
  "reg": "M-D",
  "latest": {
   "date": "2026-12-28",
-  "scoredAt": "2026-12-28",
+  "scoredAt": "2026-12-29",
   "unseen": true,
   "reg": "M-D",
-  "games": 494,
+  "games": 161,
   "live": {
-   "acc": 0.5891,
-   "logloss": 0.6797
+   "acc": 0.6025,
+   "logloss": 0.6823
   },
   "shadow": {
    "name": "combo",
-   "acc": 0.5628,
-   "logloss": 0.6855
+   "acc": 0.5839,
+   "logloss": 0.6716
   },
   "delta": {
-   "acc": -0.0263,
-   "logloss": 0.0058
+   "acc": -0.0186,
+   "logloss": -0.0107
   }
  },
  "byReg": {
@@ -187,22 +187,22 @@
    },
    {
     "date": "2026-12-28",
-    "scoredAt": "2026-12-28",
+    "scoredAt": "2026-12-29",
     "unseen": true,
     "reg": "M-D",
-    "games": 494,
+    "games": 161,
     "live": {
-     "acc": 0.5891,
-     "logloss": 0.6797
+     "acc": 0.6025,
+     "logloss": 0.6823
     },
     "shadow": {
      "name": "combo",
-     "acc": 0.5628,
-     "logloss": 0.6855
+     "acc": 0.5839,
+     "logloss": 0.6716
     },
     "delta": {
-     "acc": -0.0263,
-     "logloss": 0.0058
+     "acc": -0.0186,
+     "logloss": -0.0107
     }
    }
   ]
@@ -250,22 +250,22 @@
   },
   {
    "date": "2026-12-28",
-   "scoredAt": "2026-12-28",
+   "scoredAt": "2026-12-29",
    "unseen": true,
    "reg": "M-D",
-   "games": 494,
+   "games": 161,
    "live": {
-    "acc": 0.5891,
-    "logloss": 0.6797
+    "acc": 0.6025,
+    "logloss": 0.6823
    },
    "shadow": {
     "name": "combo",
-    "acc": 0.5628,
-    "logloss": 0.6855
+    "acc": 0.5839,
+    "logloss": 0.6716
    },
    "delta": {
-    "acc": -0.0263,
-    "logloss": 0.0058
+    "acc": -0.0186,
+    "logloss": -0.0107
    }
   }
  ]

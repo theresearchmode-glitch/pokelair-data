@@ -1,33 +1,35 @@
 {
- "updated": "2026-12-28T20:31:53.226Z",
+ "updated": "2026-12-29T17:39:04.817Z",
  "reg": "M-D",
  "today": {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "reg": "M-D",
   "model": {
-   "heldOutAcc": 0.5629,
-   "calibratedLogloss": 0.6799,
+   "heldOutAcc": 0.5659,
+   "calibratedLogloss": 0.6813,
    "eventsBeatCoinFlip": "11/12",
-   "rawWinRateAcc": 0.5685,
-   "games": 6924
+   "rawWinRateAcc": 0.5695,
+   "games": 7085
   },
   "teamStrengthOnEvents": {
-   "acc": 0.5446,
-   "pairs": 920,
-   "events": 33
+   "acc": 0.5368,
+   "pairs": 950,
+   "events": 34
   },
   "ratingsForward": {
    "snapshot": "2026-12-02",
-   "acc": 0.5177,
-   "games": 6591,
-   "snapshots": 13,
-   "avgAcc": 0.52
+   "acc": 0.5187,
+   "games": 6750,
+   "snapshots": 14,
+   "avgAcc": 0.5209
   },
   "replays": {
    "games": 20000,
-   "rated1300": 9476
+   "rated1300": 9599
   },
-  "warnings": []
+  "warnings": [
+   "Team strength on real events: 0.5368 vs 0.5523 recently"
+  ]
  },
  "byReg": {
   "M-C": [
@@ -1453,6 +1455,36 @@
      "rated1300": 9476
     },
     "warnings": []
+   },
+   {
+    "date": "2026-12-29",
+    "reg": "M-D",
+    "model": {
+     "heldOutAcc": 0.5659,
+     "calibratedLogloss": 0.6813,
+     "eventsBeatCoinFlip": "11/12",
+     "rawWinRateAcc": 0.5695,
+     "games": 7085
+    },
+    "teamStrengthOnEvents": {
+     "acc": 0.5368,
+     "pairs": 950,
+     "events": 34
+    },
+    "ratingsForward": {
+     "snapshot": "2026-12-02",
+     "acc": 0.5187,
+     "games": 6750,
+     "snapshots": 14,
+     "avgAcc": 0.5209
+    },
+    "replays": {
+     "games": 20000,
+     "rated1300": 9599
+    },
+    "warnings": [
+     "Team strength on real events: 0.5368 vs 0.5523 recently"
+    ]
    }
   ]
  },
@@ -1995,6 +2027,36 @@
     "rated1300": 9476
    },
    "warnings": []
+  },
+  {
+   "date": "2026-12-29",
+   "reg": "M-D",
+   "model": {
+    "heldOutAcc": 0.5659,
+    "calibratedLogloss": 0.6813,
+    "eventsBeatCoinFlip": "11/12",
+    "rawWinRateAcc": 0.5695,
+    "games": 7085
+   },
+   "teamStrengthOnEvents": {
+    "acc": 0.5368,
+    "pairs": 950,
+    "events": 34
+   },
+   "ratingsForward": {
+    "snapshot": "2026-12-02",
+    "acc": 0.5187,
+    "games": 6750,
+    "snapshots": 14,
+    "avgAcc": 0.5209
+   },
+   "replays": {
+    "games": 20000,
+    "rated1300": 9599
+   },
+   "warnings": [
+    "Team strength on real events: 0.5368 vs 0.5523 recently"
+   ]
   }
  ]
 }
