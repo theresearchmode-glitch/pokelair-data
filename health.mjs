@@ -58,7 +58,7 @@ const FILES = [
   ['weekly.json', 'This week vs last week', 2, d => d.updated, [200, 1e6], d => d.v === 1 || 'unknown version', [20, d => d.v === 1], 'daily weekly.mjs + 1d buffer'],
   ['calendar.json', 'Event calendar', 3, d => d.checked || d.updated, [200, 1e6], d => Array.isArray(d.ev) || 'no event list', null, 'daily calendar.mjs (Victory Road season page)', {skipRegCheck: true}],
   ['track.json', 'Ratings track record', 2, d => d.updated, [200, 1e6], d => d.v === 1 || 'unknown version', [20, d => d.v === 1], 'daily track.mjs + 1d buffer'],
-  ['sources.json', 'Outside sources', 2, d => d.updated, [200, 2e6], () => true, [20, () => true], 'daily sources.mjs (Showdowntier + Pikalytics)'],
+  ['sources.json', 'Outside sources', 2, d => d.updated, [200, 2e6], () => true, [20, () => true], 'daily sources.mjs (Showdowntier; Pikalytics off since Jan 1, 2027)'],
   ['crosscheck.json', 'Cross-check', 2, d => d.updated, [200, 2e6], d => Array.isArray(d.checks) || 'no checks', [20, d => Array.isArray(d.checks)], 'daily crosscheck.mjs + 1d buffer'],
   ['ratings_log.json', 'Ratings snapshots', 2, d => d.updated, [200, 5e6], d => arr(rlDays(d)) || 'no snapshots', [20, d => !!(d && (Array.isArray(rlDays(d)) || d.byReg))] /* Kip job 93: byReg history on a switch night */, 'daily ratings-snapshot.mjs + 1d buffer', {skipRegCheck: true}],
   ['scoreboard.json', 'Ratings scoreboard', 3, d => d.updated, [200, 2e6], () => true, [20, () => true], 'daily scoreboard.mjs (2d+1d buffer)', {skipRegCheck: true}],

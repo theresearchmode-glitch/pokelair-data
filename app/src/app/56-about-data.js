@@ -10,7 +10,7 @@ const DATA_SOURCES = [
   {name: 'Pokémon Showdown', url: 'https://pokemonshowdown.com', use: 'Game data (Pokémon, moves, items, abilities) and public battle replays', terms: 'Game data under the MIT License (notice below); replays from its public replay API'},
   {name: 'Smogon', url: 'https://www.smogon.com/stats/', use: 'Monthly Showdown ladder usage stats', terms: 'Public stats files, read when a new month is out'},
   {name: 'Pokémon Champions Battle Data', url: 'https://championsbattledata.com', use: 'In-game ranked doubles usage', terms: 'Read once a day through its public API; credited as its rules ask. Battle data provided by Pokémon Champions Battle Data.'},
-  {name: 'Pikalytics', url: 'https://www.pikalytics.com', use: 'Ladder usage, items and moves', terms: 'Read once a day from the pages its robots rules open to tools'},
+  {name: 'Pikalytics', url: 'https://www.pikalytics.com', use: 'A check on our tournament numbers, until Dec 29, 2026', terms: 'No longer read: its robots rules changed on Dec 28, 2026', off: true /* kept as credit, not counted */},
   {name: 'Showdown Tier', url: 'https://showdowntier.com', use: 'Ladder tier list, usage and win rates', terms: 'Read once a day; its robots rules allow it'}];
 const SD_MIT = `The MIT License (MIT)
 
@@ -49,7 +49,7 @@ const ABT_ICON = {
 /* the eight parts of About & legal as [key, icon tone, title, line under it, body]; each site passes its own privacy text, since
    what is saved differs (today's page also keeps usage counts and feedback; the new site keeps fonts on its own server) */
 const ABT_PARTS = priv => {
-  const src = DATA_SOURCES.map(s => `<li class="abtsrc"><div class="abtsn"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>${s.note ? ` <span class="abtlic">${esc(s.note)}</span>` : ''}</div><div class="abtuse">${esc(s.use)}</div><div class="abtterm"><span aria-hidden="true">✓</span> ${esc(s.terms)}</div></li>`).join('');
+  const src = DATA_SOURCES.map(s => `<li class="abtsrc"><div class="abtsn"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>${s.note ? ` <span class="abtlic">${esc(s.note)}</span>` : ''}</div><div class="abtuse">${esc(s.use)}</div><div class="abtterm"><span aria-hidden="true">${s.off ? '–' : '✓'}</span> ${esc(s.terms)}</div></li>`).join('');
   return [
     ['what', 'b', 'What NastyPlot is', 'A free fan tool for Champions VGC doubles',
       `<p>NastyPlot helps you build and check teams for Pokémon Champions VGC doubles (${esc(regName())}): what to bring, which threats you're ready for, damage, speed and the current meta from real tournament results.</p>
@@ -57,7 +57,7 @@ const ABT_PARTS = priv => {
     ['disc', 'v', 'Disclaimer &amp; trademarks', 'Unofficial · not linked to Nintendo or The Pokémon Company',
       `<p>${esc(LEGAL_P1)}</p>
       <p>Pokémon pictures are Pokémon HOME artwork from the PokéAPI sprite collection, © Nintendo, Game Freak, Creatures Inc. and The Pokémon Company.</p>`],
-    ['data', 'g', 'Where the data comes from', `${DATA_SOURCES.length} sources, credited and used by their rules`,
+    ['data', 'g', 'Where the data comes from', `${DATA_SOURCES.filter(s => !s.off).length} sources, credited and used by their rules`,
       `<p>Our daily data job names itself (NastyPlot, with a link and a contact email), runs once a day, waits at least a second between requests to the same site, and follows each site's terms and robots rules. None of these sources is connected with NastyPlot or endorses it.</p>
       <ul class="abtsrcs">${src}</ul>
       <h3 class="abth">Liquipedia</h3>

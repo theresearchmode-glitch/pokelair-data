@@ -23,7 +23,7 @@ Reg M-C data workflow (historical). A scheduled GitHub Action runs each morning 
 | In-game ranked doubles: op.gg's official Ranked Battle order (headless browser) | `opgg.mjs` | `out/meta_ingame.json` |
 | Data health gate (runs after the commit): fails the job (GitHub emails you) when a file the page uses is missing, broken, the wrong size/shape, or older than its limit (daily sources 2 days, op.gg/official events/events/calendar 3, practice 4, Smogon 40 days past its month); writes a table to the job summary, and the next step opens, refreshes or closes one "Daily data problem" issue; prints the cross-check. Dry run: `node health.mjs --root=<copy> --now=<date>` | `health.mjs` | none |
 | Showdown ladder: Smogon monthly usage stats, 1630+ sets and 1760+ usage (only rebuilt when a new month is out) | `ladder.mjs` | `out/meta_ladder.json` |
-| Outside sources: Showdowntier (ladder, 14 days), Pikalytics (recent tournaments, sets). (Pokémon Zone refuses automated reads; project-red-data was dropped Nov 1: no licence) | `sources.mjs` | `out/sources.json` |
+| Outside sources: Showdowntier (ladder, 14 days). (Pikalytics was a cross-check until Dec 29, 2026: its robots.txt no longer allows our reads; Pokémon Zone refuses automated reads; project-red-data was dropped Nov 1: no licence) | `sources.mjs` | `out/sources.json` |
 | Ratings inputs: every outside table the ratings use, each with the date of its data, for the page's `meta/perf` | `perf.mjs` | `out/perf.json` |
 | Cross-check: our usage, win rates and top sets next to the outside sources, with flags beyond tolerance | `crosscheck.mjs` | `out/crosscheck.json` (summary in the health step) |
 
