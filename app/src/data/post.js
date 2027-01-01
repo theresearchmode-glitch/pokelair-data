@@ -157,6 +157,7 @@ var POST = {checked: '2026-11-29T04:53:22Z',
       src: ['https://www.levelup.com/en/news/pokemon-world-championships-2026-here-are-all-the-freebies-you-can-get-by-watching-the-event/']}
   ],
   news: [
+    {id: 'n897', date: '2027-01-01T02:00:00Z', type: 'Campaign', kind: 6, title: 'New Year’s Campaign 2027! Mega Evolve Ampharos!', url: 'https://champions-news.pokemon-home.com/page/897.html'},
     {id: 'n908', date: '2026-12-17T03:00:00Z', type: 'Maintenance', kind: 3, title: 'Maintenance Completion Notice', url: 'https://champions-news.pokemon-home.com/page/908.html'},
     {id: 'n889', date: '2026-12-18T02:00:00Z', type: 'Roster', kind: 15, title: 'The 2027 Global Challenge III & IV Special Roster', url: 'https://champions-news.pokemon-home.com/page/889.html'},
     {id: 'n905', date: '2026-12-10T04:00:00Z', type: 'Maintenance', kind: 3, title: 'Maintenance Completion Notice', url: 'https://champions-news.pokemon-home.com/page/905.html'},
