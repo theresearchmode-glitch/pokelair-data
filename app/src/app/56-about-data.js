@@ -10,7 +10,7 @@ const DATA_SOURCES = [
   {name: 'Pokémon Showdown', url: 'https://pokemonshowdown.com', use: 'Game data (Pokémon, moves, items, abilities) and public battle replays', terms: 'Game data under the MIT License (notice below); replays from its public replay API'},
   {name: 'Smogon', url: 'https://www.smogon.com/stats/', use: 'Monthly Showdown ladder usage stats', terms: 'Public stats files, read when a new month is out'},
   {name: 'Pokémon Champions Battle Data', url: 'https://championsbattledata.com', use: 'In-game ranked doubles usage', terms: 'Read once a day through its public API; credited as its rules ask. Battle data provided by Pokémon Champions Battle Data.'},
-  {name: 'Pikalytics', url: 'https://www.pikalytics.com', use: 'Ladder usage, items and moves', terms: 'Read once a day from the pages its robots rules open to tools'},
+  {name: 'Pikalytics', url: 'https://www.pikalytics.com', use: 'A check on our tournament numbers, until Dec 29, 2026', terms: 'No longer read: its robots rules changed on Dec 28, 2026'},
   {name: 'Showdown Tier', url: 'https://showdowntier.com', use: 'Ladder tier list, usage and win rates', terms: 'Read once a day; its robots rules allow it'}];
 const SD_MIT = `The MIT License (MIT)
 

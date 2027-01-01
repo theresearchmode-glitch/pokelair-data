@@ -67,7 +67,7 @@ Anything whose script file was not in the review package is marked **not checked
   - When `nextProf = regProfile(nextRegIds(id)[0])` has a `since` date (e.g., `2026-12-02` for M-D), `reg.mjs` switches on launch day (`today UTC >= nextProf.since`), even if Limitless/Showdown are unreachable that morning (`dateDue`).
   - `REG_SWITCH` (`{events: 20, players: 1200}`) stays as a backstop only when the next regulation has no `since` date in `regulation.json`.
   - Setting env `REG_AUTO_SWITCH=0` holds the switch (shows a banner only) for manual review.
-- **Outside-source guard (`sources.mjs` + `formats.mjs`):** Null source IDs in `regulation.json` log `"not available yet"` instead of reading old-regulation pages. `sourcePageCheck()` verifies Showdowntier names `Regulation <id>` and Pikalytics' sample events are at least half `<id>`.
+- **Outside-source guard (`sources.mjs` + `formats.mjs`):** Pikalytics is off since Jan 1, 2027 (`null`; its robots.txt disallows `/ai/`, see `docs/legal-sources.md`). Null source IDs in `regulation.json` log `"not available yet"` instead of reading old-regulation pages. `sourcePageCheck()` verifies Showdowntier names `Regulation <id>` and Pikalytics' sample events are at least half `<id>`.
 
 ---
 
