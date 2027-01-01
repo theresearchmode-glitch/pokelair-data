@@ -162,7 +162,10 @@ const MQ = async () => {
     const r = await scan(), bad = r.hosts.filter(h => LOGIN.test(h));
     ok(/Submenu and choose Mystery Gift/.test(r.steps) && /Mailbox/.test(r.steps) && !bad.length, `MQ-9e: #gifts gives the in-game steps and #gifts, #news and Home's band link no login or code redemption site (${r.hosts.length} links; ${bad.join(',') || 'none bad'})`);
     /* Nov 22 evening: plant the link in a gift that is still LIVE (the first coded gift, 2 Training Tickets, ended at midnight Nov 22, so it no longer shows and the control failed on the clock, not the page) */
-    await q.evaluate(() => window.__ev(`(() => { const live = new Set(V2.postNow().live); (POST.gifts.find(g => g.code && live.has(g)) || POST.gifts.find(g => g.code)).src.unshift('https://serial-web-front.app.pokemonchampions.jp/?lng=10'); })()`));
+    await q.evaluate(() => window.__ev(`(() => { const live = new Set(V2.postNow().live); let g = POST.gifts.find(g => g.code && live.has(g));
+      if (!g) { const t = Date.now(); g = Object.assign({}, POST.gifts[0], {id: 'mq9e', how: 'Serial Code', code: 'AB12', start: new Date(t - 864e5).toISOString(), end: new Date(t + 9 * 864e5).toISOString(), src: []}); POST.gifts.unshift(g); }
+      g.src.unshift('https://serial-web-front.app.pokemonchampions.jp/?lng=10'); })()`));
+    /* Jan 1, 2027: the last live code ended Dec 31 23:59 UTC and the control failed on the clock again. With no live code, a made-up live one (in this test page only) carries the link, so the date no longer matters */
     const c = await scan(); ok(c.hosts.some(h => LOGIN.test(h)), 'MQ-9e control: a redemption-site link put into the data is found by the same scan'); await q.close(); }
   // MQ-2c (answer 2c): the Back Page's column names are the word list's: "Top Ratings" and "Next Events" (were The Standings / Fixtures), full paper and Home's small one
   { const q = await open('#news'); const r = await q.evaluate(() => { const h = [...document.querySelectorAll('#main .nw2-bk h3')].map(x => x.textContent.trim()), all = document.body.innerText; /* Nov 22: News on the kit (Sim approved "as drawn"): the back page's columns (.nw2-bk), kit sentence case */

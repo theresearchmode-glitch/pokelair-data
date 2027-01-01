@@ -10,7 +10,7 @@ const NP_SOURCES = [
   {k: 'smogon', name: 'Smogon usage stats', what: 'Monthly Showdown ladder stats, in two cuts: 1760+ rating (the strongest players) and 1630+.', use: 'Pokémon ratings (the 1760+ usage: how strong players build); Usage page (ladder view) and common spreads for speed tiers (the 1630+ stats)'}, /* Nov 16 (words audit): the row named one cut but the site uses both (ladder.mjs) */
   {k: 'ingame', name: 'Pokémon Champions Battle Data', what: 'The in-game Ranked Doubles usage order, read once a day from its public API (a fan site, not official).', use: 'Usage page (in-game view)'},
   {k: 'ladder', name: 'Showdowntier', what: 'Showdown ladder usage and win rates, last 14 days, and its tier list.', use: 'Each Pokémon’s sheet, cross-check'},
-  {k: 'pika', name: 'Pikalytics', what: 'Tournament usage, read until Dec 29, 2026. Its robots rules no longer allow it, so we stopped.', use: 'Was a cross-check only'}];
+  {k: 'pika', name: 'Pikalytics', what: 'Tournament usage, read until Dec 29, 2026. Its robots rules no longer allow it, so we stopped.', use: 'A cross-check only, until then'}];
 // themed or restricted cups left out by name (formats.mjs OFF_FORMAT; keep the two in step)
 const NP_OFF_WORDS = ['Off-meta', 'Spooky', 'Monotype', 'Small Pokémon', 'Ultra Beast', 'Draft', 'BST', '−1%', 'Under X%', 'Little Cup', 'NFE'];
 const NP_BAND_C = {light: ['#E8590C', '#9B4DE0', '#0E9F7E', '#1F6FD1'], dark: ['#E8590C', '#A464EA', '#17A283', '#3F86E6']};
