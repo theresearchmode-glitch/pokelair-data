@@ -98,7 +98,10 @@ ok(found.length === 0, `the data passes every check (${found.length} problems)`)
 
 console.log('the checks can fail (each broken copy must be caught):');
 const base = load(new URL('app/src/data/post.js', root)); // broken copies are always made from the repo's post.js
-const clone = () => JSON.parse(JSON.stringify(base)), one = g => g.find(x => x.code);
+const clone = () => JSON.parse(JSON.stringify(base)), one = g => { let x = g.find(x => x.code); if (x) return x; /* Jan 2, 2027: no live code in the list: use a made-up one that is fine by every rule (the control below) */
+  const t = Date.parse(base.checked); x = {id: 'g-made-up-code', kind: 'item', item: 'Quick Coupon', name: 'Quick Coupons', amount: 1, how: 'Serial Code', start: new Date(t - 864e5).toISOString(), end: new Date(t + 9 * 864e5).toISOString(),
+    code: 'MADEUP01', src: ['https://www.nintendolife.com/a', 'https://nintendoeverything.com/b']}; g.push(x); return x; };
+{ const c = clone(); one(c.gifts); const b = check(c); ok(!b.length, `control: a live code printed by two outlets passes (${b[0] || 'no problems'})`); }
 const broken = {
   'an empty gift': c => c.gifts.push({}),
   'a gift with no src': c => { delete c.gifts[0].src; },
