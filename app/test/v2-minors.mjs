@@ -25,7 +25,15 @@
 //              redraws at 1100-1439 don't move My Team, keyboard Apply keeps the focus (ONLY=BR runs these alone)
 // Exit 1 on any failure.   PAGE=app/dist/v2.html node app/test/v2-minors.mjs   (a --v2 --preview-data build)
 import {chromium} from 'playwright'; import path from 'node:path'; import fs from 'node:fs';
-const PAGE = path.resolve(process.env.PAGE || 'app/dist/v2.html');
+let PAGE = path.resolve(process.env.PAGE || 'app/dist/v2.html');
+/* Jan 2, 2027: the gift checks (MQ-1b, MQ-1i, MQ-1f, SDP-1, SDP-2, HQ Post X) need a live gift, and the last one in post.js ends Jan 31, 2027
+   14:59 UTC; from then they would fail on the clock, not the page. With no live gift, every check reads a copy of the page beside the
+   real one whose first gift is a made-up live one. What the page shows with no gift at all is SDP-6's and SDP-7's to check */
+{ const vm = await import('node:vm'), ctx = {}, t = Date.now(); vm.runInNewContext(fs.readFileSync(new URL('../src/data/post.js', import.meta.url), 'utf8'), ctx); const G = ctx.POST.gifts;
+  if (!G.some(g => Date.parse(g.start) <= t && Date.parse(g.end) > t)) { const h = fs.readFileSync(PAGE, 'utf8'), at = h.search(/var POST ?= ?\{/), i = at < 0 ? -1 : h.indexOf('gifts:', at), j = i < 0 ? -1 : h.indexOf('[', i) + 1;
+    if (j < 1) { console.log('v2-minors: no gift list found in the page'); process.exit(1); }
+    const g = {...G[0], id: 'g-made-up', start: new Date(t - 864e5).toISOString(), end: new Date(t + 9 * 864e5).toISOString()}, to = path.join(path.dirname(PAGE), `v2-minors-gift-${process.pid}.html`);
+    fs.writeFileSync(to, h.slice(0, j) + JSON.stringify(g) + ',' + h.slice(j)); process.on('exit', () => fs.rmSync(to, {force: true})); PAGE = to; console.log('  (no live gift in post.js today: the checks read a copy of the page with a made-up one)'); } }
 const fails = [], ok = (c, msg) => { console.log((c ? '  pass  ' : '  FAIL  ') + msg); if (!c) fails.push(msg); };
 /* Parts (Nov 18): the whole file took 18-21 min on GitHub, which pushed the code-tests job past its 35-min limit (runs 1331-1351
    cancelled; golden, same-grade and the logic checks never ran). test.yml runs it as parallel jobs, one per PART; together they run every
@@ -1919,6 +1927,15 @@ for (const [w, h] of [[390, 844], [768, 1024]]) { const c = await b.newContext({
       out.solo = !!c && !s.querySelector('.sdp-news') && c.classList.contains('sdp-solo') && Math.abs(g.getBoundingClientRect().width - c.getBoundingClientRect().width) < 2 && two.length === 2 && Math.abs(two[0].top - two[1].top) < 2 && two[1].left > two[0].right;
     } finally { POST = keep; V2.redraw(); } return JSON.stringify(out); })()`);
   ok(em.none === true && em.solo === true, `SDP-6: empty states: no live gift = one line with a link to #gifts and the stamps; no news = no news column, the gifts take the full width as two parcels side by side (${JSON.stringify(em)})`);
+  /* SDP-7 (Jan 2, 2027): the no-gift line can be read at every width, day and night. From 700 the band is beige, and the line was still
+     white on it (1.2:1 by day); it only shows with no live gift, so no check had seen it */
+  const nw = []; for (const th of ['day', 'night']) { await qe(t => localStorage.setItem('np2.theme', t), th); await q.reload(); await q.waitForTimeout(2200);
+    await ev(`(() => { const t = Date.now(), iso = x => new Date(x).toISOString(); POST = {checked: null, gifts: [{name: 'Old Gift', how: 'Event Gift', start: iso(t - 9 * 864e5), end: iso(t - 2 * 864e5)}], news: POST.news}; V2.redraw(); return '1'; })()`);
+    for (const w of [390, 768, 1440]) { await q.setViewportSize({width: w, height: 900}); await q.waitForTimeout(450);
+      nw.push(await qe(x => { const s = document.querySelector('.sdp'), P = s && [...s.querySelectorAll('.sdp-none, .sdp-none a')]; if (!P || P.length !== 2) return {at: x, low: 0}; const rgb = c => (c.match(/[\d.]+/g) || []).map(Number),
+        L = c => { const v = c.slice(0, 3).map(x => x / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, bg = L(rgb(getComputedStyle(s, '::before').backgroundColor));
+        return {at: x, low: Math.min(...P.map(e => { const f = L(rgb(getComputedStyle(e).color)); return Math.round((Math.max(f, bg) + .05) / (Math.min(f, bg) + .05) * 100) / 100; }))}; }, th + ' ' + w)); } }
+  ok(nw.length === 6 && nw.every(x => x.low >= 4.5), `SDP-7: with no live gift the line and its link are 4.5:1 on the band, day and night, 390 / 768 / 1440 (${nw.map(x => x.at + ': ' + (x.low ?? x.err)).join(', ')})`);
   await q.close(); }
 // Sim, Nov 18 (My Team Q1 C and Q2 option 1): phone length and the desktop links row. Each of these failed on the build before the change.
 { const mtOpen = async (W, long) => { const c = await b.newContext({viewport: {width: W, height: 844}, hasTouch: W < 1100}), q = await c.newPage(); await q.addInitScript(() => { window.__PL_TEST = 1; });
