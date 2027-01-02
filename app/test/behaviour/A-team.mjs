@@ -1363,6 +1363,7 @@ t('X-07', 'Folds and views stay as left after reload (Game Plan, Types view, inf
   if (NEW) { /* new build (Sim, Nov 12): Game Plan is a sheet from the plan line (nothing remembered: no sheet after a reload); Types sits
     in the Things to Know fold (fold kept open, cc2.chf.rfix) and keeps its Offense / Defense view (cc2.seg.types); the pool is kept */
     const r = await myTeam(); await r.ui.openFold('Things to Know', true, 600); await r.ui.choose('Defense', 800); await r.ui.choose('Whole roster', 900);
+    await r.ui.settle(); /* Jan 2: while the suggestions recalculate, a one-line note comes and goes above the button (58px); Safari's engine doesn't hold the scroll, so a tap in that moment landed beside it (3 of 120) */
     await r.ui.tapText(/^Game [Pp]lan( ›)?($| How to play)/, 900); /* Nov 21: My Team frame (Sim approved): the Game Plan bar is one button */ ok(await r.ui.gamePlanSheet(), 'Game Plan sheet did not open');
     await r.ui.reload(2500); await r.ui.go('My Team', 2500); ok(!(await r.ui.gamePlanSheet()), 'Game Plan sheet came back after a reload');
     ok(await r.ui.foldOpen('Things to Know') === true, 'Things to Know closed'); ok(await r.ui.chosen('Defense') === true && /^Types Offense Defense What hits you\./.test(await r.ui.typesPart() || ''), 'Types view not kept');

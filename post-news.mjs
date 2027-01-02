@@ -39,7 +39,7 @@ const iso = s => { const n = Number(s); if (!Number.isFinite(n) || n <= 0) retur
 // one feed item -> one POST.news entry (or null when a field we need is missing or not safe)
 export function toNews(x) { if (!x || typeof x !== 'object') return null;
   const id = String(x.id == null ? '' : x.id).replace(/\D/g, ''), kind = Number(x.infoKind), title = clean(x.title), date = iso(x.stAt);
-  let url = ''; try { const u = new URL(String(x.link || ''), BASE); url = u.protocol === 'https:' && u.hostname === new URL(BASE).hostname ? u.href : ''; } catch (e) { url = ''; }
+  let url = ''; try { const u = new URL(String(x.link || ''), BASE); u.pathname = u.pathname.replace(/^\/page\//, '/en/page/'); /* Jan 2, 2027: without /en/ it opens the Japanese list */ url = u.protocol === 'https:' && u.hostname === new URL(BASE).hostname ? u.href : ''; } catch (e) { url = ''; }
   if (!id || !title || !date || !url || !TYPES[kind]) return null;
   // a balance change filed under Maintenance (kind 3) is labelled Update, so it reads as the news it is (Nov 18)
   return {id: 'n' + id, date, type: kind === 3 && /balance/i.test(title) ? 'Update' : TYPES[kind], kind, title, url}; }

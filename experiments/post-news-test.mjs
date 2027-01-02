@@ -61,6 +61,10 @@ const code = fs.readFileSync(path.join(root, 'post-news.mjs'), 'utf8');
 { const b = toNews({id: '877', title: 'Wednesday, December 2, 2026 Battle Balance Adjustments', infoKind: 3, stAt: 1794967200, link: 'page/877.html'}),
     m = toNews({id: '900', title: 'Maintenance Notice', infoKind: 3, stAt: 1794967200, link: 'page/900.html'});
   ok(b && b.type === 'Update' && m && m.type === 'Maintenance', `a balance change filed under Maintenance is labelled Update; a plain maintenance notice stays Maintenance (${b && b.type} / ${m && m.type})`); }
+{ /* Jan 2, 2027: since Nov 25 the feed gives links without the language ('page/897.html'); that address opens the Japanese list, not the story */
+  const want = 'https://champions-news.pokemon-home.com/en/page/897.html', got = ['page/897.html', '/page/897.html', '/en/page/897.html', 'en/page/897.html'].map(link => (toNews({id: '897', title: 'x', infoKind: 6, stAt: 1798768800, link}) || {}).url);
+  ok(got.every(u => u === want), `a story's link always opens the English story (${[...new Set(got)].join(', ')})`);
+  const bad = P0.news.filter(n => !/^https:\/\/champions-news\.pokemon-home\.com\/en\/page\/\d+\.html$/.test(n.url)); ok(!bad.length, `every story in post.js links its English page (${bad.length} don't: ${bad.slice(0, 3).map(n => n.id)})`); }
 ok(!/serial-web|redeem|redemption-api|rewards\.pokemon/i.test(code.replace(/^\/\/.*$/gm, '')), 'the script never calls the code redemption site or its API');
 ok(/from '\.\/http\.mjs'/.test(code) && /politeFetch\(FEED/.test(code), 'it reads the feed through http.mjs (the one NastyPlot-data User-Agent, paced)');
 fs.rmSync(tmp, {recursive: true, force: true});
