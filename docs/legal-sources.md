@@ -66,6 +66,8 @@ The Post Room (#gifts), The Champions Dispatch (#news) and Home's post band read
   official page and adds a gift to post.js only if it is a Mystery Gift (Serial Code or Event Gift; Sim, Nov 18). The script
   never writes a gift.
 - **Codes: manual.** A person adds each code by the 2-outlet rule above.
+- **After any change by hand to post.js, run `node post-news.mjs` and commit `out/post.json` with it** (Jan 2, 2027): the page shows that
+  file's gifts and links, not post.js's, so without it players wait for the next daily update.
 - Status (Nov 18): the script and its test exist; it is **not yet a step of the daily job** (`.github/workflows/update.yml`).
 
 ### Past codes and the redemption site (9d, 9e)
