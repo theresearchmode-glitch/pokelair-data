@@ -10,17 +10,23 @@
 import fs from 'node:fs'; import {execSync} from 'node:child_process';
 const DAYS = +(process.env.CHECK_DAYS || 30), T = 'out/', sh = (c, env = {}) => execSync(c, {stdio: 'inherit', env: {...process.env, ...env}});
 const M = JSON.parse(fs.readFileSync(T + 'matches.json', 'utf8')), dayOf = g => M.events[g[3]][1], MIN_TRAIN = 2000;
-let FROM = new Date(Date.now() - DAYS * 864e5).toISOString().slice(0, 10);
+const skip = (from, games, why) => { console.log(`::warning::monthly check: skipped, ${why}`); fs.writeFileSync(T + 'monthly.json', JSON.stringify({from, games, skipped: true, why})); process.exit(0); };
+// Jan 2, 2027: a regulation with sealed games is not scored here: this check prints and publishes its numbers. Reg M-D's tournaments from
+// Dec 19, 2026 are sealed (experiments/md-trial.md), and every 30-day window from Jan 1 on holds them. A new sealed trial adds its line here.
+const SEALED_REG = {'M-D': '2026-12-19'};
+if (SEALED_REG[M.reg]) skip(null, 0, `Reg ${M.reg}'s tournaments from ${SEALED_REG[M.reg]} are sealed (experiments/md-trial.md), so they are not scored or published`);
+let FROM = new Date(Date.now() - DAYS * 864e5).toISOString().slice(0, 10), MIN_LATER = 500;
 // Jan 2, 2027: matches.json holds this regulation only, so in its first weeks the last 30 days hold every game and nothing is left to
-// train on (Jan 1: Reg M-D began Dec 2; 0 training games, every team equal, site-board crashed). Then the scored days start later: on the
-// first day with MIN_TRAIN games before it. The limits are the same; too few games left to score is a skip, as before.
+// train on (Jan 1: 0 training games, every team equal, site-board crashed). Then the scored days start later: on the first day with
+// MIN_TRAIN games before it, and at least 5,000 games must be left to score (fewer can cross the limits by chance). Limits unchanged.
 { const want = FROM, before = d => M.m.filter(g => dayOf(g) < d).length;
-  if (M.m.length && before(FROM) < MIN_TRAIN) { FROM = [...new Set(M.m.map(dayOf))].sort().find(d => d > want && before(d) >= MIN_TRAIN) || '9999-12-31';
-    console.log(`monthly check: only ${before(want)} games before ${want} (new regulation), so the scored days start ${FROM === '9999-12-31' ? 'later: not enough games yet' : 'on ' + FROM}`); } }
+  if (M.m.length && before(FROM) < MIN_TRAIN) { FROM = [...new Set(M.m.map(dayOf))].sort().find(d => d > want && before(d) >= MIN_TRAIN) || null; MIN_LATER = 5000;
+    if (!FROM) skip(null, 0, `new regulation, only ${M.m.length} games so far; ${MIN_TRAIN} are needed to train on`);
+    console.log(`monthly check: only ${before(want)} games before ${want} (new regulation), so the scored days start on ${FROM}`); } }
 const nLater = M.m.filter(g => dayOf(g) >= FROM).length;
 console.log(`monthly check: games from ${FROM} (${nLater}) scored by a model trained on games before it`);
+if (nLater < MIN_LATER) skip(FROM, nLater, `only ${nLater} games from ${FROM}; ${MIN_LATER} are needed to judge`);
 if (process.env.CHECK_PLAN === '1') process.exit(0); // experiments/monthly-window-test.mjs: the plan only
-if (nLater < 500) { console.log(`::warning::monthly check: only ${nLater} games to score after ${MIN_TRAIN} to train on or in the last ${DAYS} days; too few to judge, skipped`); fs.writeFileSync(T + 'monthly.json', JSON.stringify({from: FROM, games: nLater, skipped: true})); process.exit(0); }
 // games before FROM only, for the six records and learned matchups
 fs.writeFileSync(T + 'matches_mtrain.json', JSON.stringify({...M, m: M.m.filter(g => M.events[g[3]][1] < FROM)}));
 sh('node model.mjs', {MATCHES: T + 'matches.json', TEST_DATE: FROM, TRAIN_ONLY: '1', MODEL_OUT: T + 'model_month.json'});
