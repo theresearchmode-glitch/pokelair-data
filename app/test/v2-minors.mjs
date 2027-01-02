@@ -103,7 +103,12 @@ if (process.env.ONLY === 'BR') { await BR(); await b.close(); console.log(`v2-mi
 // ---- MQ begin: Sim's answers to the Nov 18 morning questions (docs/rebuild/morning-questions-nov18.md) and his Gifts-only rule.
 //   Each check failed on the build before its change. ONLY=MQ runs these alone; the full run calls MQ() just before the browser closes.
 const MQ = async () => {
-  const open = async (hash, W = 1440) => { const q = await b.newPage({viewport: {width: W, height: 900}}); await q.addInitScript(() => { window.__PL_TEST = 1; }); await q.goto('file://' + PAGE + hash); await q.waitForTimeout(2000); return q; };
+  const open = async (hash, W = 1440) => { const q = await b.newPage({viewport: {width: W, height: 900}}); await q.addInitScript(() => { window.__PL_TEST = 1; }); await q.goto('file://' + PAGE + hash); await q.waitForTimeout(2000);
+    /* Jan 2, 2027: the last live gift ends Jan 31, 2027 14:59 UTC, and from then MQ-1b, MQ-1i and MQ-1f would fail on the clock, not the page.
+       With no live gift, a made-up live one (in this test page only) goes up and the page is drawn again */
+    if (await q.evaluate(() => window.__ev(`(() => { if (V2.postNow().live.length) return false; const t = Date.now();
+      POST.gifts.unshift(Object.assign({}, POST.gifts[0], {id: 'mq-live', start: new Date(t - 864e5).toISOString(), end: new Date(t + 9 * 864e5).toISOString()})); render(); return true; })()`))) await q.waitForTimeout(600);
+    return q; };
   // MQ-G1 (Sim, Nov 18: "just mystery gifts"): #gifts shows only Serial Code and Event Gift entries, from the real post.js; the tabs' counts match the stamps
   { const q = await open('#gifts'); await q.click('#main [data-prmore]', {timeout: 3000}).catch(() => {}); await q.waitForTimeout(400);
     const r = await q.evaluate(() => window.__ev(`(() => { const kinds = [...document.querySelectorAll('#main .pr-sw')].map(li => (li.className.match(/pr-(\\w+)$/) || [])[1]);
