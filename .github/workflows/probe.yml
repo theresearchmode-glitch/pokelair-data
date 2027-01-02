@@ -1,0 +1,18 @@
+name: Safari tap probe (throwaway)
+on: {push: {branches: [probe/safari-x07]}}
+permissions: {contents: read}
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy: {fail-fast: false, matrix: {load: [0, 3, 8]}}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: {node-version: '22'}
+      - run: npm ci && npm install --no-save playwright@1.63.0 && npx playwright install --with-deps webkit chromium
+      - run: node app/build.mjs --v2 --art=../src/v2/art/
+      - run: |
+          for i in $(seq 1 ${{ matrix.load }}); do (while :; do :; done) & done
+          BROWSER=webkit PAGE=app/dist/v2.html ADAPTER=v2 timeout 1500 node app/test/behaviour/_probe.mjs; kill $(jobs -p) 2>/dev/null; true
