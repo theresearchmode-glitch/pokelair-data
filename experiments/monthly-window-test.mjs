@@ -16,5 +16,6 @@ const b = plan(60, 300); ok(b.code === 0 && b.from === day(30), `an older regula
 const c = plan(30, 70, {}); ok(c.code === 0 && c.json && c.json.skipped === true, `too few games to train on and score: an honest skip, no crash (${JSON.stringify(c.json)})`);
 const c2 = plan(30, 200); ok(c2.code === 0 && c2.json && c2.json.skipped === true && c2.later < 5000, `a new regulation with too few games left to score (${c2.later}): a skip, not a result by chance`);
 const e = plan(60, 300, {CHECK_PLAN: '1'}, 'M-D'); ok(e.code === 0 && e.json && e.json.skipped === true && /sealed/.test(e.json.why) && !e.from, `Reg M-D: its sealed tournaments are never scored or published (${JSON.stringify(e.json)})`);
+const n = plan(60, 300, {CHECK_PLAN: '1'}, null); ok(n.code === 0 && n.json && n.json.skipped === true && /which regulation/.test(n.json.why), `no regulation named in the data: a skip (${JSON.stringify(n.json)})`);
 const d = plan(5, 20, {}); ok(d.code === 0 && d.json && d.json.skipped === true && d.json.from === null, `a regulation five days old: a skip with no start day (${JSON.stringify(d.json)})`);
 console.log(bad ? `monthly-window-test: ${bad} FAILED` : 'monthly-window-test: ALL PASSED'); process.exit(bad ? 1 : 0);

@@ -1,8 +1,7 @@
 // Monthly accuracy check (Foundation Phase 4, Nov 9; .github/workflows/monthly.yml). Catches the grade slowly drifting.
 // A model is trained only on games BEFORE the last CHECK_DAYS days (default 30), exactly as the daily run builds one; then the
 // last CHECK_DAYS days (fewer in a new regulation's first weeks, see below) of tournament games are scored the way the site works (experiments/site-board.mjs), so every number is
-// real later performance. Scoring only: nothing here tunes anything (the sealed-set rule allows scoring; decisions are then
-// tested on dev data). Fails (exit 1, GitHub emails the owner) when:
+// real later performance. Scoring only: nothing here tunes anything, and a regulation with sealed games is skipped (below). Fails (exit 1, GitHub emails the owner) when:
 //   grade      picks the winner less than 53% of games, or log-loss above 0.688 (coin flip 0.693), or A teams don't beat C teams
 //   battle     the one-opponent chance (Plan a Match) is worse than the grade alone by more than 0.002 log-loss
 //   threats    the verdicts point the wrong way (95% upper bound below 0)
@@ -14,6 +13,7 @@ const skip = (from, games, why) => { console.log(`::warning::monthly check: skip
 // Jan 2, 2027: a regulation with sealed games is not scored here: this check prints and publishes its numbers. Reg M-D's tournaments from
 // Dec 19, 2026 are sealed (experiments/md-trial.md), and every 30-day window from Jan 1 on holds them. A new sealed trial adds its line here.
 const SEALED_REG = {'M-D': '2026-12-19'};
+if (!M.reg) skip(null, 0, 'matches.json does not say which regulation it holds, so sealed games cannot be ruled out');
 if (SEALED_REG[M.reg]) skip(null, 0, `Reg ${M.reg}'s tournaments from ${SEALED_REG[M.reg]} are sealed (experiments/md-trial.md), so they are not scored or published`);
 let FROM = new Date(Date.now() - DAYS * 864e5).toISOString().slice(0, 10), MIN_LATER = 500;
 // Jan 2, 2027: matches.json holds this regulation only, so in its first weeks the last 30 days hold every game and nothing is left to
